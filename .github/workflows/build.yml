@@ -33,8 +33,9 @@ jobs:
           echo '{"maps": {"maps": ["narrows"], "files": []}, "the_covenant": {"maps": ["the_covenant"], "files": []}}' > $L/packs.json
           ./gradlew --no-daemon localAllInOneJar localPacks
           ls -l build/libs
-          has() { unzip -l build/libs/$1 | grep -q "$2" || { echo "$1 lacks $2"; exit 1; }; }
-          not() { ! unzip -l build/libs/$1 | grep -q "$2" || { echo "$1 has $2"; exit 1; }; }
+          holds() { jar tf $(ls build/libs/$1) > /tmp/holds.txt; grep -q "$2" /tmp/holds.txt; }
+          has() { holds "$1" "$2" || { echo "$1 lacks $2"; head -5 /tmp/holds.txt; exit 1; }; }
+          not() { ! holds "$1" "$2" || { echo "$1 has $2"; exit 1; }; }
           has 'halo3mc-0*-all-in-one.jar' halo/objects.json
           has 'halo3mc-0*-all-in-one.jar' maps/guardian/a.json
           has 'halo3mc-0*-all-in-one.jar' fabric.mod.json
