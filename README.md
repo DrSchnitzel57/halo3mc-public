@@ -11,6 +11,10 @@ menus, in an ordinary Minecraft world that stays one. A free Fabric mod by fans,
 converter reads all of that from Halo 3 files you own and puts it into a folder on your own computer. That is for you alone: never
 share what it makes, nor the jar that contains it.
 
+**This is an early alpha.** The survival world, the 24 maps and their games can be played. All nine campaign levels can be
+walked, built and fought in, but only The Covenant has its story so far, and the others are little tested. The heaviest
+battles slow down on older machines. Expect bugs, and keep copies of worlds you care about.
+
 ## What you need
 
 | | |
@@ -25,6 +29,9 @@ About 35 GB of free space besides the kit for everything, of which the 20 GB in 
 result is 14 GB with all levels and 3 GB with one.
 
 ## From nothing to playing
+
+0. Get the code, with `git clone` or as a zip from *Code* on the page of this repository, and open a terminal in its folder.
+   Everything below is typed there.
 
 1. Convert the files. This takes hours, most of it for the nine campaign levels (Halo alone took two on an old machine with two
    cores); if it is interrupted, run it again and it carries on. `--levels the_covenant,halo` takes only those, `--levels none`
