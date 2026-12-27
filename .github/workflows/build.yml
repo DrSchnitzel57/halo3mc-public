@@ -1,0 +1,30 @@
+# Builds the mod from what is in here alone, and runs the tests that need nobody's Halo files.
+name: build
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  mod:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
+      - run: ./gradlew --no-daemon jar testClasses gametestClasses
+        working-directory: fabric
+
+  converter:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements.txt pytest
+      - run: python tools/check.py --all
+      - run: python -m pytest -q
+        working-directory: converter
