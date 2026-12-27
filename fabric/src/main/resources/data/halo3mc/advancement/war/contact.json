@@ -1,0 +1,20 @@
+{
+  "parent": "halo3mc:war/root",
+  "display": {
+    "icon": {
+      "id": "halo3mc:plasma_pistol"
+    },
+    "title": {
+      "text": "First Contact"
+    },
+    "description": {
+      "text": "Take down one of the Covenant"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

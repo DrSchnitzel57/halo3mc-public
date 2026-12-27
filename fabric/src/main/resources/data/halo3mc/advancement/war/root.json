@@ -1,0 +1,22 @@
+{
+  "display": {
+    "icon": {
+      "id": "halo3mc:assault_rifle"
+    },
+    "title": {
+      "text": "Halo"
+    },
+    "description": {
+      "text": "The war has come to this world"
+    },
+    "frame": "task",
+    "background": "minecraft:gui/advancements/backgrounds/stone",
+    "show_toast": false,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:tick"
+    }
+  }
+}

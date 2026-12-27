@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "halo3mc:unsc_metal_wall",
+  "result": {
+    "count": 1,
+    "id": "halo3mc:unsc_grate"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "minecraft:magma_cream",
+    "minecraft:gunpowder"
+  ],
+  "result": {
+    "id": "halo3mc:firebomb_grenade",
+    "count": 2
+  }
+}

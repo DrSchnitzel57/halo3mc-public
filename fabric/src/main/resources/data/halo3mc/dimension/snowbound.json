@@ -1,0 +1,4 @@
+{
+  "type": "halo3mc:map",
+  "generator": { "type": "halo3mc:map", "map": "snowbound", "biome": "minecraft:the_void" }
+}

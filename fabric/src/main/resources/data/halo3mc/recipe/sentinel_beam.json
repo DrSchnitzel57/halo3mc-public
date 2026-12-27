@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "A": "minecraft:amethyst_shard",
+    "E": "minecraft:end_rod",
+    "N": "minecraft:netherite_ingot"
+  },
+  "pattern": [
+    "NE",
+    "AA",
+    "AE"
+  ],
+  "result": {
+    "id": "halo3mc:sentinel_beam"
+  }
+}

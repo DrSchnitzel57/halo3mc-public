@@ -1,0 +1,20 @@
+{
+  "parent": "halo3mc:war/root",
+  "display": {
+    "icon": {
+      "id": "halo3mc:flare"
+    },
+    "title": {
+      "text": "Smoke on the Horizon"
+    },
+    "description": {
+      "text": "Find a place somebody is fighting over"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

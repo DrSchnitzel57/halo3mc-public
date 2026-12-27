@@ -1,0 +1,4 @@
+{
+  "type": "halo3mc:map",
+  "generator": { "type": "halo3mc:map", "map": "sandtrap", "biome": "minecraft:the_void" }
+}

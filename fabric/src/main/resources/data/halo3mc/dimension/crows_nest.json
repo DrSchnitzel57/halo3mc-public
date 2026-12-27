@@ -1,0 +1,4 @@
+{
+  "type": "halo3mc:level",
+  "generator": { "type": "halo3mc:map", "map": "crows_nest", "biome": "minecraft:the_void" }
+}

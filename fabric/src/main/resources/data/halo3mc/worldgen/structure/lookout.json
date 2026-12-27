@@ -1,0 +1,8 @@
+{
+  "type": "halo3mc:site",
+  "site": "lookout",
+  "biomes": "#halo3mc:has_sites",
+  "spawn_overrides": {},
+  "step": "top_layer_modification",
+  "terrain_adaptation": "beard_thin"
+}

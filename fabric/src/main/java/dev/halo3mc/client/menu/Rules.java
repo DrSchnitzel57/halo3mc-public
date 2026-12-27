@@ -1,0 +1,96 @@
+package dev.halo3mc.client.menu;
+
+import dev.halo3mc.HaloFiles;
+import dev.halo3mc.HaloNetworking;
+import dev.halo3mc.HaloNetworking.SettingsPayload;
+import dev.halo3mc.HaloSettings;
+import dev.halo3mc.HaloSettings.Mode;
+import dev.halo3mc.HaloSettings.Rule;
+import dev.halo3mc.HaloSpartanMode;
+import dev.halo3mc.client.RemoteSettings;
+import dev.halo3mc.client.menu.Picker.Choice;
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
+
+/** HALO SETTINGS: how Halo and Minecraft mix, and who you are in it. */
+public final class Rules {
+    private Rules() {
+    }
+
+    public static void open(Screen before) {
+        Minecraft.getInstance().gui.setScreen(Board.of("main") == null ? new Without(before) : new ListScreen("HALO SETTINGS", Rules::all, true, before));
+    }
+
+    private static List<Choice> all() {
+        Minecraft mc = Minecraft.getInstance();
+        var line = mc.getConnection();
+        boolean theirs = line != null && !line.getConnection().isMemoryConnection();
+        SettingsPayload says = theirs ? RemoteSettings.INSTANCE.forConnection(line) : null;
+        String whose = theirs ? "\n\nThis server decides that." : "";
+        List<Choice> out = new ArrayList<>();
+        if (mc.player != null) {
+            var who = HaloSpartanMode.who(mc.player);
+            out.add(new Choice("Who you are", "All are as strong as each other. Until you choose, you are the Chief in your own world and the Arbiter in a friend's.",
+                    -1, false, java.util.stream.Stream.of(HaloSpartanMode.Appearance.values()).map(a -> Choice.of(a.title(), a == who,
+                    () -> mc.player.connection.sendCommand("halo3 spartan species " + a.id()))).toList(), null));
+        }
+        for (Rule rule : Rule.values()) {
+            boolean on = theirs ? says != null && says.is(rule) : HaloSettings.is(rule);
+            out.add(new Choice(rule.title, rule.about + whose, -1, false, List.of(either("On", on, theirs, () -> HaloSettings.set(rule, true)),
+                    either("Off", !on, theirs, () -> HaloSettings.set(rule, false))), null));
+            if (rule == Rule.COMBAT_TERRAIN) {
+                Mode mode = theirs ? Mode.parse(says == null ? null : says.destruction()) : HaloSettings.destruction();
+                out.add(new Choice("What breaks", "Everything, or only glass, leaves, plants and lamps, so that whatever is built stays whole." + whose, -1, false, List.of(
+                        either("Everything", mode == Mode.FULL, theirs, () -> HaloSettings.setDestruction(Mode.FULL)),
+                        either("Only what is fragile", mode == Mode.SOFT_ONLY, theirs, () -> HaloSettings.setDestruction(Mode.SOFT_ONLY))), null));
+            }
+        }
+        return out;
+    }
+
+    private static Choice either(String words, boolean on, boolean theirs, Runnable act) {
+        return Choice.of(words, on, theirs ? null : () -> {
+            act.run();
+            var server = Minecraft.getInstance().getSingleplayerServer();
+            if (server != null) {
+                server.execute(() -> HaloNetworking.syncSettings(server.overworld()));
+            }
+        });
+    }
+
+    /** What there is to see while Halo's own files are missing. */
+    private static final class Without extends Screen {
+        private static final String[] WORDS = {"Halo 3 for Minecraft brings nothing of Halo's along.", "Every model, picture, sound and motion comes from your own copy of the game,",
+                "and none has been found yet.", "", "README.md, which came with this mod, says how to have them made.", "It takes about half an hour, once."};
+        private final Screen before;
+
+        private Without(Screen before) {
+            super(Component.literal("Halo's files"));
+            this.before = before;
+        }
+
+        @Override
+        protected void init() {
+            addRenderableWidget(Button.builder(Component.literal("Done"), b -> onClose()).bounds(width / 2 - 100, height / 2 + 60, 200, 20).build());
+        }
+
+        @Override
+        public void extractRenderState(GuiGraphicsExtractor gui, int x, int y, float part) {
+            super.extractRenderState(gui, x, y, part);
+            gui.centeredText(font, title, width / 2, height / 2 - 70, 0xFFFFFFFF);
+            for (int i = 0; i < WORDS.length; i++) {
+                gui.centeredText(font, Component.literal(HaloFiles.present() && i == 2 ? "and what has been made of it is too old for this version." : WORDS[i]), width / 2, height / 2 - 40 + i * 12, 0xFFCCCCCC);
+            }
+        }
+
+        @Override
+        public void onClose() {
+            minecraft.gui.setScreen(before);
+        }
+    }
+}

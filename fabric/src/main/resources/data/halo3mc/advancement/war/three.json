@@ -1,0 +1,20 @@
+{
+  "parent": "halo3mc:war/hold",
+  "display": {
+    "icon": {
+      "id": "halo3mc:missile_pod"
+    },
+    "title": {
+      "text": "Front Line"
+    },
+    "description": {
+      "text": "Hold three outposts at once"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

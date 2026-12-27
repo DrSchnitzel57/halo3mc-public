@@ -1,0 +1,125 @@
+package dev.halo3mc.client.story;
+
+import dev.halo3mc.client.fx.FxPlace;
+import dev.halo3mc.client.hud.HudFrontier;
+import dev.halo3mc.client.sound.HaloSound;
+import dev.halo3mc.client.sound.Noises;
+import dev.halo3mc.story.Script;
+import dev.halo3mc.story.Talk;
+import java.util.ArrayDeque;
+import java.util.Deque;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.minecraft.client.Minecraft;
+import net.minecraft.world.entity.Entity;
+
+/**
+ * Has the talks of the story heard, one line after the other. A line whose sound nobody has made yet is read on the visor,
+ * for as long as it would take to say it.
+ */
+public final class Talks {
+    /** Where their sounds are. */
+    private static final String FOLDER = "story/";
+    /** Seconds between two lines. */
+    private static final float BREATH = 0.35f;
+
+    private record Next(Script.Line line, int by) {
+    }
+
+    private static final Deque<Next> COMING = new ArrayDeque<>();
+    /** Whole talks that wait until the one before is over, and when they were to begin. */
+    private static final Deque<Waiting> LATER = new ArrayDeque<>();
+    private static final long STALE = 25_000_000_000L;
+
+    private record Waiting(Talk talk, long since) {
+    }
+
+    /** Seconds until the next line, and whether there is a sound to wait for. */
+    private static float rest;
+
+    private Talks() {
+    }
+
+    public static void init() {
+        ClientPlayNetworking.registerGlobalReceiver(Talk.TYPE, (talk, context) -> begins(talk));
+        ClientTickEvents.END_CLIENT_TICK.register(Talks::tick);
+    }
+
+    /** Whether somebody of the story speaks just now, or is about to go on. */
+    public static boolean on() {
+        return !COMING.isEmpty() || rest > BREATH;
+    }
+
+    /** Whether a sound is one of the story's. */
+    public static boolean told(String path) {
+        return path.contains(FOLDER);
+    }
+
+    private static void begins(Talk talk) {
+        // Nobody is talked over: what comes in the middle of something waits for its end.
+        if (on()) {
+            if (LATER.size() < 3) {
+                LATER.add(new Waiting(talk, System.nanoTime()));
+            }
+            return;
+        }
+        Script.Scene scene = Script.scene(talk.scene());
+        if (scene == null || talk.talk() >= scene.talks().size()) {
+            return;
+        }
+        COMING.clear();
+        var lines = scene.talks().get(talk.talk());
+        for (int i = 0; i < lines.size() && i < talk.by().length; i++) {
+            if (talk.by()[i] != Talk.LEFT_OUT) {
+                COMING.add(new Next(lines.get(i), talk.by()[i]));
+                Noises.prepare(FOLDER + lines.get(i).file());
+            }
+        }
+        rest = 0.0f;
+    }
+
+    private static void tick(Minecraft mc) {
+        if (mc.level == null) {
+            COMING.clear();
+            LATER.clear();
+            rest = 0.0f;
+            return;
+        }
+        if (mc.isPaused() || (rest = Math.max(0.0f, rest - 0.05f)) > 0.0f) {
+            return;
+        }
+        if (COMING.isEmpty()) {
+            for (Waiting w = LATER.poll(); w != null; w = LATER.poll()) {
+                if (System.nanoTime() - w.since < STALE) {
+                    begins(w.talk);
+                    break;
+                }
+            }
+            return;
+        }
+        Next next = COMING.peek();
+        String path = FOLDER + next.line.file();
+        Boolean spoken = HaloSound.there(path);
+        if (spoken == null) {
+            return; // it is being read
+        }
+        COMING.poll();
+        float seconds = next.line.seconds();
+        if (spoken) {
+            seconds = Math.max(0.4f, HaloSound.seconds(path));
+            Entity from = next.by < 0 ? null : mc.level.getEntity(next.by);
+            switch (next.line.who()) {
+                case "chief", "cortana" -> HaloSound.play(path, HaloSound.at(0.0, 0.0, 0.0), 1.0f, true, 0);
+                case "adeyemi" -> HaloSound.play(Noises.RADIO + path, HaloSound.at(0.0, 0.0, 0.0), 1.0f, true, 0);
+                default -> {
+                    String sounds = next.line.who().equals("corner") ? Noises.MACHINE + path : path;
+                    FxPlace place = from == null ? HaloSound.at(0.0, 0.0, 0.0) : HaloSound.at(from.getX(), from.getEyeY(), from.getZ());
+                    HaloSound.play(sounds, place, 1.0f, from == null, next.by);
+                }
+            }
+        }
+        // Who speaks, and what he says, can always be read: guns are loud.
+        HudFrontier.says(Script.name(next.line.who()), next.line.says(), seconds);
+        rest = seconds + BREATH;
+    }
+}

@@ -1,0 +1,20 @@
+{
+  "parent": "halo3mc:war/beachhead",
+  "display": {
+    "icon": {
+      "id": "halo3mc:detached_turret"
+    },
+    "title": {
+      "text": "Hold the Line"
+    },
+    "description": {
+      "text": "Keep an outpost when the Covenant come for it"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

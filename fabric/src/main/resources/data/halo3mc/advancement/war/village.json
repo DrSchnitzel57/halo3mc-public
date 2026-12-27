@@ -1,0 +1,20 @@
+{
+  "parent": "halo3mc:war/survivors",
+  "display": {
+    "icon": {
+      "id": "halo3mc:bubble_shield"
+    },
+    "title": {
+      "text": "Good Neighbor"
+    },
+    "description": {
+      "text": "Drive the Covenant out of a village"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "parent": "halo3mc:war/beachhead",
+  "display": {
+    "icon": {
+      "id": "minecraft:iron_ingot"
+    },
+    "title": {
+      "text": "War Effort"
+    },
+    "description": {
+      "text": "Hand over materials at an outpost's radio"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

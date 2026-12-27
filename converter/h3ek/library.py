@@ -1,0 +1,516 @@
+"""Builds the game's model library from the kit: ``python -m converter.h3ek.library``.
+
+Writes these under ``assets/halo3mc/halo``:
+
+* ``objects.json``  every object the game can show, with its ranks, paint and glow (``objects.py``)
+* ``arms.json``  guns, shots, blows and bodies (``armory.py``)
+* ``bodies.json``  how the dead and the broken fall (``bodies.py``)
+* ``minds.json``  how everybody fights, and what they say (``minds.py``)
+* ``crews.json``  who stands where aboard a Scarab (``crews.py``)
+* ``camps.json``  Bungie's own camps, wrecks and gun positions (``camps.py``)
+* ``widgets.json``  the cloth of flags, antennas and the wall around a hill (``dangles.py``)
+* ``menu.json``  Halo 3's main menu: its scene, its camera flights and its lobbies (``stage.py``)
+* ``sky.json``  the pictures and the air of Halo's skies (``sky.py``)
+* ``hulls/<id>.json`` and ``vehicles/<id>.json``  what things are solid as, and how the vehicles drive (``hulls.py``, ``vehicles.py``)
+* ``solids/<kit path>.json``  what shots can hit of each body (``solids.py``)
+* ``models/<kit path>.hkm``  one file per render model (``models.py``)
+* ``animations/<kit path>.hka``  one file per animation graph (``animations.py``)
+* ``effects/<kit path>.<kind>.json``  one file per effect, particle, trail, ... (``effects.py``)
+* ``sounds/<kit path>.hks``  one file per sound, with ``<path>.loop.json`` for those that go on (``sounds.py``)
+* ``hud.json`` and ``fonts.hkf``  Halo's HUD and its letters (``hud.py``)
+* ``textures/<kit path>.h3tx``  one file per bitmap those materials use (``bitmaps.py``)
+
+``ENTRIES`` maps the game's own ids to a kit object and, where an id is one rank, its variant.
+Existing files are kept unless ``--force`` is given, so an interrupted run carries on.
+"""
+from __future__ import annotations
+
+import argparse
+import collections
+import json
+import sys
+import time
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+
+from converter.h3ek import air, animations, armory, bitmaps, bodies, camps, crews, dangles, effects, hud, hulls, journeys, levels, maps, matches, minds, missions, models, objects, screens, sky, solids, sounds, stage, tether, vehicles, waters
+from converter.h3ek.archive import H3EKArchive, NotInKit
+from converter.h3ek.materials import ShaderLibrary
+from converter.h3ek.tagfile import TagFile
+
+#: The large files of the kit that are needed; everything small is taken whole.
+HEAVY = Path(__file__).with_name("heavy.txt")
+HEAVY_KINDS = ("bitmap", "sound", "scenario_lightmap_bsp_data", "scenario_structure_bsp", "fsb", "bin")
+#: Pictures taken in the game, for the lobby and other lists; never committed.
+PHOTOS = Path("data/photos")
+#: Maps that come with the mod itself; all the others lie beside it, and so does each campaign level.
+HOME = ("guardian", "the_pit", "valhalla", "last_resort", *maps.ROOMS)
+CHAR, WEAP, VEHI = "objects/characters/", "objects/weapons/", "objects/vehicles/"
+
+
+def _same(folder: str, name: str) -> str:
+    return f"{folder}{name}/{name.rsplit('/', 1)[-1]}"
+
+
+#: game id -> (kit object, tag type, variant or "")
+ENTRIES: dict[str, tuple[str, str, str]] = {
+    "masterchief": (_same(CHAR, "masterchief"), "biped", ""),
+    "player_spartan": (CHAR + "masterchief/mp_masterchief/mp_masterchief", "biped", ""),
+    "player_elite": (CHAR + "elite/mp_elite/mp_elite", "biped", ""),
+    "hunter": (_same(CHAR, "hunter"), "biped", ""),
+    "drone": (_same(CHAR, "bugger"), "biped", ""),
+    "sentinel": (_same(CHAR, "sentinel_aggressor"), "biped", ""),
+    "monitor": (_same(CHAR, "monitor"), "biped", ""),
+    "guilty_spark": (_same(CHAR, "monitor"), "biped", "monitor_combat"),
+    "odst": (_same(CHAR, "odst"), "biped", ""),
+    "arbiter": (_same(CHAR, "dervish"), "biped", ""),
+    "dervish": (_same(CHAR, "dervish"), "biped", ""),
+    "flood_combat_elite": (_same(CHAR, "floodcombat_elite"), "biped", "standard_fce"),
+    "flood_combat_brute": (_same(CHAR, "floodcombat_brute"), "biped", ""),
+    "flood_infection": (_same(CHAR, "flood_infection"), "creature", ""),
+    "flood_carrier": (_same(CHAR, "floodcarrier"), "biped", ""),
+    "flood_pure_stalker": (_same(CHAR, "flood_stalker"), "biped", ""),
+    "flood_pure_ranged": (_same(CHAR, "flood_ranged"), "biped", ""),
+    "flood_pure_tank": (_same(CHAR, "flood_tank"), "biped", ""),
+    "scarab": ("objects/giants/scarab/scarab", "giant", "default"),
+    "scarab_main_turret": ("objects/giants/scarab/turrets/main_turret/main_turret", "vehicle", ""),
+    "scarab_engine_shield": ("objects/giants/scarab/engine_inner_shield/engine_inner_shield", "scenery", ""),
+    "elephant": ("objects/levels/multi/shrine/behemoth/behemoth", "vehicle", ""),
+}
+ENTRIES.update({f"flood{s}": (_same(CHAR, "floodcombat_human"), "biped", "standard_fch") for s in ("", "_combat_human")})
+ENTRIES.update({i: (_same(CHAR, "grunt"), "biped", v) for i, v in {
+    "grunt": "minor", "grunt_major": "major", "grunt_ultra": "ultra", "grunt_heavy": "heavy",
+    "grunt_specops": "spec_ops"}.items()})
+ENTRIES.update({i: (_same(CHAR, "jackal"), "biped", v) for i, v in {
+    "jackal": "minor", "jackal_major": "major", "jackal_sniper": "sniper"}.items()})
+ENTRIES.update({i: (_same(CHAR, "elite"), "biped", v) for i, v in {
+    "elite": "minor_scl", "elite_major": "major_scl", "elite_specops": "spec_ops_scl",
+    "elite_stealth": "stealth_scl", "elite_specops_commander": "soc"}.items()})
+ENTRIES.update({f"brute{'_' + i if i else ''}": (_same(CHAR, "brute"), "biped", v) for i, v in {
+    "": "minor", "major": "major", "ultra": "ultra", "captain": "captain", "captain_major": "captain_major",
+    "captain_ultra": "captain_ultra", "stalker": "stalker", "bodyguard": "bodyguard", "jumppack": "jumppack",
+    "chieftain": "chieftain_armor", "chieftain_weapon": "chieftain_weapon"}.items()})
+ENTRIES.update({i: (_same(CHAR, "marine"), "biped", v) for i, v in {"marine": "ma1", "marine_sgt": "sg1"}.items()})
+ENTRIES.update({i: (_same(WEAP, p), "weapon", "") for i, p in {
+    "assault_rifle": "rifle/assault_rifle", "battle_rifle": "rifle/battle_rifle", "smg": "rifle/smg",
+    "smg_silenced": "rifle/smg_silenced", "shotgun": "rifle/shotgun", "sniper_rifle": "rifle/sniper_rifle",
+    "plasma_rifle": "rifle/plasma_rifle", "plasma_rifle_red": "rifle/plasma_rifle_red",
+    "spiker": "rifle/spike_rifle", "carbine": "rifle/covenant_carbine", "beam_rifle": "rifle/beam_rifle",
+    "magnum": "pistol/magnum", "automag": "pistol/automag", "plasma_pistol": "pistol/plasma_pistol",
+    "mauler": "pistol/excavator", "needler": "pistol/needler", "energy_sword": "melee/energy_blade",
+    "gravity_hammer": "melee/gravity_hammer", "spartan_laser": "support_high/spartan_laser",
+    "rocket_launcher": "support_high/rocket_launcher", "fuel_rod_gun": "support_high/flak_cannon",
+    "brute_shot": "support_low/brute_shot", "sentinel_gun": "support_low/sentinel_gun",
+    "flag": "multiplayer/flag", "oddball": "multiplayer/ball", "assault_bomb": "multiplayer/assault_bomb",
+    "missile_pod": "turret/missile_pod", "flamethrower": "turret/flamethrower",
+    "machinegun_turret": "turret/machinegun_turret", "plasma_cannon": "turret/plasma_cannon"}.items()})
+ENTRIES.update({i: (_same(VEHI, p), "vehicle", v) for i, (p, v) in {
+    "warthog": ("warthog", "default"), "gauss_hog": ("warthog", "gauss"), "mongoose": ("mongoose", ""),
+    "scorpion": ("scorpion", ""), "hornet": ("hornet", ""), "ghost": ("ghost", ""), "banshee": ("banshee", ""),
+    "wraith": ("wraith", ""), "chopper": ("brute_chopper", ""), "prowler": ("mauler", ""), "shade": ("shade", ""),
+    "phantom": ("phantom", ""), "pelican": ("pelican", "attack"), "drop_pod": ("insertion_pod", ""),
+    "gauss_turret": ("warthog/turrets/gauss", ""), "scorpion_turret": ("scorpion/turrets/cannon", ""),
+    "scorpion_anti_infantry": ("scorpion/turrets/anti_infantry", ""),
+    "wraith_turret": ("wraith/turrets/mortar", ""), "wraith_anti_infantry": ("wraith/turrets/anti_infantry", ""),
+    "wraith_anti_air": ("wraith/turrets/anti_air", ""), "prowler_turret": ("mauler/anti_infantry", ""),
+    "phantom_chin_gun": ("phantom/turrets/chin_gun", ""),
+    }.items()})
+ENTRIES.update({i: (WEAP + p, "projectile", "") for i, p in {
+    "frag_grenade": "grenade/frag_grenade/frag_grenade", "plasma_grenade": "grenade/plasma_grenade/plasma_grenade",
+    "spike_grenade": "grenade/claymore_grenade/claymore_grenade",
+    "firebomb_grenade": "grenade/firebomb_grenade/projectiles/firebomb_grenade",
+    "projectile_rocket": "support_high/rocket_launcher/projectiles/rocket",
+    "projectile_flak_bolt": "support_high/flak_cannon/projectiles/flak_bolt/flak_bolt",
+    "projectile_brute_shot_grenade": "support_low/brute_shot/projectiles/grenade/grenade",
+    "projectile_needler_shard": "pistol/needler/projectiles/needler_shard/needler_shard",
+    "projectile_missile_pod": "turret/missile_pod/projectiles/missile_pod_missile"}.items()})
+ENTRIES.update({i: (_same(VEHI, p), "scenery", "") for i, p in {
+    "longsword": "longsword", "cruiser": "cov_cruiser", "gravity_throne": "gravity_throne"}.items()})
+ENTRIES.update({f"{i}_mounted": (_same(WEAP + "turret/", i), "vehicle", "") for i in (
+    "missile_pod", "machinegun_turret", "plasma_cannon")})
+ENTRIES["cortana"] = (_same(CHAR, "cortana"), "biped", "")
+ENTRIES["projectile_hornet_missile"] = (VEHI + "hornet/weapon/hornet_missile", "projectile", "")
+EQUIPMENT = {"bubbleshield": "bubbleshield", "gravlift": "gravlift", "powerdrain": "powerdrain",
+             "regenerator": "regenerator", "trip_mine": "tripmine", "radar_jammer": "jammer",
+             "deployable_cover": "instantcover", "auto_turret": "autoturret", "flare": "superflare",
+             "active_camo": "invisibility", "invincibility": "invincibility"}
+ENTRIES["warthog_turret"] = ENTRIES["machinegun_turret_mounted"]
+ENTRIES["plasma_turret"] = ENTRIES["plasma_cannon_mounted"]
+ENTRIES["missile_turret"] = ENTRIES["missile_pod_mounted"]
+# What equipment turns into once it is let go.
+GEAR = {"bubble_shield": "bubbleshield", "regenerator": "regenerator", "power_drainer": "powerdrain", "grav_lift": "gravlift",
+        "trip_mine": "tripmine", "radar_jammer": "jammer", "deployable_cover": "instantcover", "flare": "superflare"}
+ENTRIES.update({f"gear_{i}": (f"objects/equipment/{p}/{p}", "equipment", "") for i, p in GEAR.items()})
+ENTRIES["gear_auto_turret"] = ("objects/equipment/autoturret/autoturret", "vehicle", "")
+ENTRIES.update({f"equipment_{i}": (f"objects/equipment/{p}_equipment/{p}_equipment", "equipment", "")
+                for i, p in EQUIPMENT.items()})
+ENTRIES.update(stage.ENTRIES)
+#: Models no object tag above points at.
+EXTRA_MODELS = {
+    "masterchief_fp": CHAR + "masterchief/fp/fp", "masterchief_fp_body": CHAR + "masterchief/fp_body/fp_body",
+    "player_spartan_fp": CHAR + "masterchief/mp_masterchief/fp/fp",
+    "player_elite_fp": CHAR + "elite/mp_elite/fp/fp", "dervish_fp": CHAR + "dervish/fp/fp", **stage.SHELLS,
+}
+#: Animation graphs of scenes the game plays that no object uses by itself.
+EXTRA_ANIMATIONS = ("objects/giants/scarab/cinematics/perspectives/100pb_scarab_orbital/100pb_scarab_orbital",
+                    *stage.ANIMATIONS)
+#: Effects made for a cutscene that the game plays too.
+EXTRA_EFFECTS = (("effect", "fx/cinematics/100pb_scarab_orbital/scarab_impact"), *stage.EFFECTS)
+#: Player models carry every armour later games added to them; the game wears Halo 3's own.
+LATER_ARMOUR = ("el_", "belos", "blackguard", "drengr", "raven", "spi", "xbox", "legacy", "vanity", "legendary")
+PLAYER_MODELS = (CHAR + "masterchief/mp_masterchief/", CHAR + "elite/mp_elite/")
+
+
+#: How a shield shimmers when it is hit: whose has no way of its own first.
+SHIMMERS = ("globals/global_shield_impact_settings", "globals/elite_3p_shield_impact", "globals/elite_fp_shield_impact",
+            "globals/masterchief_fp_shield_impact")
+
+#: Debris of things the game does not have.
+NO_DEBRIS = ("/ambient_life/", "/civilian", "/sentinel_constructor/")
+
+
+def _halo3_armour(permutation: str) -> bool:
+    return not permutation.startswith(LATER_ARMOUR)
+
+
+class Library:
+    def __init__(self, kit: H3EKArchive, out: Path, force: bool = False, voices: Path | None = None) -> None:
+        self.kit, self.out, self.force, self.voices = kit, out, force, voices
+        self.shaders = ShaderLibrary(kit.read)
+        self.problems: list[str] = []
+        self.failed: list[str] = []
+
+    def _wrong(self, what: str, error: Exception) -> None:
+        """What the kit does not have is said and left out; anything else is a fault of this converter."""
+        (self.problems if isinstance(error, NotInKit) else self.failed).append(f"{what}: {type(error).__name__} {error}")
+
+    def describe(self, entries: dict[str, tuple[str, str, str]]) -> dict[str, Any]:
+        seen: dict[tuple[str, str], dict[str, Any]] = {}
+        table: dict[str, Any] = {}
+
+        def look(name: str, path: str, kind: str) -> bool:
+            if (path, kind) not in seen:
+                try:
+                    seen[path, kind] = objects.describe(self.kit.read, path, kind)
+                except Exception as error:  # noqa: BLE001 - told at the end, the rest still builds
+                    self._wrong(f"{name}: {path}.{kind}", error)
+                    return False
+                # Turrets, shields and backpacks a variant wears come along with it.
+                for variant in seen[path, kind].get("variants", ()):
+                    for worn in variant.get("objects", ()):
+                        look(f"worn by {name}", worn["object"], worn["type"])
+            return True
+
+        for name, (path, kind, variant) in entries.items():
+            if not look(name, path, kind):
+                continue
+            if "model" not in seen[path, kind]:
+                if kind != "projectile":  # most shots are nothing but their effects
+                    self.problems.append(f"{name}: {path}.{kind} shows nothing")
+                continue
+            names = {v["name"] for v in seen[path, kind]["variants"]}
+            if variant and variant not in names:
+                self.problems.append(f"{name}: no variant {variant!r} in {sorted(names)}")
+            table[name] = {"object": f"{path}.{kind}", "variant": variant or seen[path, kind]["default"]}
+        return {"ids": table, "objects": {f"{p}.{k}": o for (p, k), o in seen.items() if "model" in o or "attachments" in o}}
+
+    def bodies(self, shown: dict[str, Any]) -> dict[str, Any]:
+        """The physics models of everything that can fall over or break off."""
+        out: dict[str, Any] = {}
+        for o in shown.values():
+            path = o.get("physics")
+            if not path or path in out or o["type"] not in ("biped", "crate", "creature", "weapon") or "model" not in o:
+                continue
+            try:
+                out[path] = bodies.describe(TagFile(self.kit.read(f"tags/{path}.physics_model")),
+                                            TagFile(self.kit.read(f"tags/{o['model']}.render_model")))
+            except Exception as error:  # noqa: BLE001 - told at the end, the rest still builds
+                self._wrong(f"body {path}", error)
+        return out
+
+    def model(self, path: str) -> set[str]:
+        """Writes one model; returns the bitmaps it needs."""
+        target = self.out / "models" / f"{path}.hkm"
+        if self.force or not target.exists():
+            if path == tether.PATH:
+                data = tether.build(self.kit, self.shaders)
+            elif path in stage.SHELLS.values():
+                data = levels.convert(self.kit.read(f"tags/{path}.scenario_structure_bsp"), self._material, path)
+            else:
+                data = models.convert(self.kit.read(f"tags/{path}.render_model"), self._material,
+                                      _halo3_armour if path.startswith(PLAYER_MODELS) else None)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(data)
+        header = models.read(target.read_bytes())[0]
+        return {m["tex"] for material in header["materials"] if material for m in material["maps"].values()}
+
+    def _material(self, group: str, path: str) -> dict[str, Any] | None:
+        try:
+            return self.shaders.shader(group, path)
+        except KeyError as error:
+            self.problems.append(f"material {path}: {error}")
+            return None
+
+    def texture(self, path: str) -> None:
+        target = self.out / _texture(path)
+        if self.force or not target.exists():
+            if path.endswith(maps.SHEET) and f"tags/{path}.bitmap" not in self.kit.entries:
+                data = waters.sheet(self.kit.read(f"tags/{path.removesuffix(maps.SHEET)}.bitmap"))
+            else:
+                data = bitmaps.convert(self.kit.read(f"tags/{path}.bitmap"))
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(data)
+
+    def _whose(self, table: dict[str, Any]) -> dict[str, set[str]]:
+        """In which jars each model is needed: "" for the mod's own."""
+        used: dict[str, set[str]] = collections.defaultdict(set)
+        for name in (*maps.MAPS, *maps.ROOMS, *maps.LEVELS):
+            text = json.loads((self.out / "maps" / f"{name}.json").read_text())
+            for what in {text.get("sky", ""), *(s.get("sky", "") for s in text.get("sections", ())), *(f"map:{t['what']}" for t in text["things"])}:
+                used[what].add(_pack(name))
+        out: dict[str, set[str]] = collections.defaultdict(set)
+        for name, row in table["ids"].items():
+            model = table["objects"].get(row.get("object", ""), {}).get("model")
+            if model:
+                out[model] |= used.get(name.split("@")[0], set()) if name.startswith("map:") else {""}
+        return {k: v or {""} for k, v in out.items()}
+
+    def photos(self, folder: Path) -> None:
+        """What Halo's lists show of maps, places and vehicles. The kit has no such pictures, so they're taken in the game: ``<folder>/<name>.png``."""
+        for taken in sorted(folder.glob("*.png")):
+            from PIL import Image
+            target = self.out / "textures" / "photo" / f"{taken.stem}.h3tx"
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(bitmaps.photo(Image.open(taken)))
+
+    def solid(self, path: str) -> None:
+        target = self.out / "solids" / f"{path}.json"
+        if self.force or not target.exists():
+            data = solids.convert(TagFile(self.kit.read(f"tags/{path}.collision_model")).root)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(json.dumps(data, separators=(",", ":")))
+
+    def animation(self, path: str) -> None:
+        target = self.out / "animations" / f"{path}.hka"
+        if self.force or not target.exists():
+            data, problems = animations.convert(self.kit.read(f"tags/{path}.model_animation_graph"))
+            self.problems += [f"animation {path} {p}" for p in problems]
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(data)
+
+    def hulls(self, stood: dict[str, Any], objects_: dict[str, Any]) -> None:
+        """What vehicles, crates and machines are solid as, and where they push whoever comes into them."""
+        folder = self.out / "hulls"
+        hulls.export_hulls(self.kit, folder)
+        vehicles.export_vehicles(self.kit, self.out / "vehicles")
+        for path, row in stood.items():
+            known = objects_[row["object"]]
+            if known["type"] not in ("crate", "device_machine", "scenery") or "physics" not in known:
+                continue
+            try:
+                shape = hulls.HullReader(TagFile(self.kit.read(f"tags/{known['physics']}.physics_model")),
+                                         TagFile(self.kit.read(f"tags/{known['model']}.render_model"))).export(f"map:{path}", known["physics"])
+            except Exception as error:  # noqa: BLE001 - told at the end, the rest still builds
+                self._wrong(f"hull {path}", error)
+                continue
+            (folder / f"{path}.json").parent.mkdir(parents=True, exist_ok=True)
+            (folder / f"{path}.json").write_text(json.dumps(shape, separators=(",", ":")))
+
+    def build(self, budget: float) -> bool:
+        """Builds what is missing for at most ``budget`` seconds; True once everything is there."""
+        start = time.monotonic()
+        played = effects.Effects(self.kit, self.shaders)
+        for kind, path in (*effects.everything(self.kit), *EXTRA_EFFECTS):
+            played.add(kind, path)
+        known = self.out / "camps.json"
+        pitched = (json.loads(known.read_text()) if known.exists() and not self.force else camps.build(self.kit)) | camps.nests()
+        stood = maps.entries(self.kit) | camps.entries(pitched)
+        arms, armoury = armory.build(self.kit, {**ENTRIES, **{i: e for i, e in stood.items() if e[1] in ("crate", "device_machine")}},
+                                     played.acting())
+        self.problems += armoury.problems
+        shots = {f"shot:{path}": (path, "projectile", "") for path in arms["rounds"]}
+        loose = {f"loose:{path}": (path, "crate", "") for kind, path in played.objects
+                 if kind == "bloc" and not any(n in path for n in NO_DEBRIS)}
+        table = self.describe({**ENTRIES, **stood, **shots, **loose})
+        for o in list(table["objects"].values()):
+            for kind, path, *_ in o.get("attachments", ()):
+                if kind in effects.WRITTEN:
+                    played.add(kind, path)
+        for name, path in EXTRA_MODELS.items():
+            table["ids"][name] = {"model": path}
+        table["ids"]["tether"], table["objects"][f"{tether.PATH}.scenery"] = tether.entry()
+        self.out.mkdir(parents=True, exist_ok=True)
+        known.write_text(json.dumps(pitched, separators=(",", ":")))
+        (self.out / "arms.json").write_text(json.dumps(arms, separators=(",", ":")))
+        before = self.out / "objects.json"
+        if before.exists():
+            gone = json.loads(before.read_text())["objects"].keys() - table["objects"].keys()
+            self.failed += [f"{o} was there the last time" for o in sorted(gone)]
+        before.write_text(json.dumps(table, separators=(",", ":")))
+        (self.out / "bodies.json").write_text(json.dumps(self.bodies(table["objects"]), separators=(",", ":")))
+        thoughts, spoken, wrong = minds.build(self.kit)
+        (self.out / "minds.json").write_text(json.dumps(thoughts, separators=(",", ":")))
+        self.problems += wrong
+        aboard, wrong = crews.build(self.kit, {o["object"].rsplit(".", 1)[0]: i for i, o in table["ids"].items()
+                                               if o.get("object", "").endswith(".weapon") and not i.startswith("map:")})
+        (self.out / "crews.json").write_text(json.dumps(aboard, separators=(",", ":")))
+        self.problems += wrong
+        for path in sorted(armoury.solids):
+            self.solid(path)
+        wanted = {o["model"] for o in table["objects"].values() if "model" in o} | set(EXTRA_MODELS.values())
+        wanted |= {p for o in table["objects"].values() for p in o.get("first_person", {}).values()}
+        moves = {o["animation"] for o in table["objects"].values() if "animation" in o and "/cinematics/" not in o["animation"]}
+        moves |= {p for o in table["objects"].values() for p in o.get("first_person_animation", {}).values()}
+        moves |= set(EXTRA_ANIMATIONS)
+        for path in sorted(moves):
+            if time.monotonic() - start > budget:
+                return False
+            try:
+                self.animation(path)
+            except Exception as error:  # noqa: BLE001 - told at the end, the rest still builds
+                self._wrong(f"animation {path}", error)
+        effects.write(played, self.out)
+        self.problems += played.problems
+        noise = sounds.Sounds(self.kit, self.out, self.force, self.voices)
+        for kind, path in played.sounds:
+            noise.want(kind, path)
+        for path in sorted(moves):
+            for heard in animations.read((self.out / "animations" / f"{path}.hka").read_bytes())[0].get("sounds", ()):
+                noise.want("sound", heard.rsplit(".", 1)[0] if heard.endswith(".sound") else heard)
+        for o in table["objects"].values():
+            for kind, path, *_ in o.get("attachments", ()):
+                if kind not in ("cloth", "antenna"):
+                    noise.want(kind, path)
+            for key in ("opens", "shuts"):
+                if key in o.get("device", {}):
+                    noise.want("sound", o["device"][key])
+        screen = hud.Hud(self.kit)
+        hud.write(screen, screen.build(), self.out)
+        self.problems += screen.problems
+        for kind, path in screen.sounds:
+            noise.want(kind, path)
+        for kind, path in (*stage.SOUNDS, *sounds.music(self.kit), *air.write(self.kit, self.out)):
+            noise.want(kind, path)
+        for name, (_, level, *_) in (maps.MAPS | maps.ROOMS | maps.LEVELS).items():
+            own = maps.belongs(name)
+            for path, *at in air.noises(self.kit, TagFile(self.kit.read(f"tags/{level}.scenario")).root, np.zeros(3)):
+                if own(at[:3]):
+                    noise.want("sound_looping", path)
+        for _, level, _ in maps.LEVELS.values():
+            for kind, path in missions.sounds(missions.write(self.kit, TagFile(self.kit.read(f"tags/{level}.scenario")).root, np.zeros(3))):
+                if path.startswith("sound/dialog/"):
+                    spoken.add(path)
+                else:
+                    noise.want(kind, path)
+        noise.want("sound", "sound/weapons/battle_rifle/flashlight")
+        for path in sounds.announcer(self.kit):  # his words are in the kit's own bank, unlike everybody else's
+            noise.want("sound", path)
+        rules = matches.describe(self.kit)
+        (self.out / "match.json").write_text(json.dumps(rules, separators=(",", ":")))
+        for path in sorted(matches.sounds(rules)):
+            noise.want("sound", path)
+        noise.speech(spoken)
+        noise.write()
+        self.problems += noise.problems
+        (self.out / "menu.json").write_text(json.dumps(stage.export_menu(self.kit), separators=(",", ":")))
+        above = sky.export_sky(self.kit)
+        (self.out / "sky.json").write_text(json.dumps(above, separators=(",", ":")))
+        boards, shown = screens.export_screens(self.kit)
+        (self.out / "screens.json").write_text(json.dumps(boards, separators=(",", ":")))
+        widgets, hung = dangles.build(self.kit, table["objects"], self._material)
+        (self.out / "widgets.json").write_text(json.dumps(widgets, separators=(",", ":")))
+        textures = {t for t in played.bitmaps | screen.bitmaps | shown | hung | set(above["pictures"].values()) if f"tags/{t}.bitmap" in self.kit.entries}
+        shimmers = {p: armory.plain(TagFile(self.kit.read(f"tags/{p}.shield_impact")).root) for p in SHIMMERS}
+        (self.out / "shimmers.json").write_text(json.dumps(shimmers, separators=(",", ":")))
+        textures |= {row[f"shield_impact_noise_texture_{i}"].rsplit(".", 1)[0] for row in shimmers.values() for i in (1, 2)}
+        textures |= maps.building(self.kit, self.out, self._material)
+        needs: dict[str, set[str]] = collections.defaultdict(set)
+        for name in (*maps.MAPS, *maps.ROOMS):
+            if self.force or not all((self.out / "maps" / f"{name}.{end}").exists() for end in ("look", "ground", "light", "green", "mirror", "json")):
+                if time.monotonic() - start > budget:
+                    return False
+                maps.export(self.kit, self.out, name, self._material, shaders=self.shaders)
+            needs[_pack(name)] |= maps.pictures(self.out, name)
+        for name in maps.LEVELS:
+            if self.force or journeys.pictures(self.out, name) is None:
+                journeys.export(self.kit, self.out, name, self._material, self.shaders, self.kit.cache.parent / "levels" / name)
+            needs[_pack(name)] |= journeys.pictures(self.out, name)
+        self.hulls({i[4:]: o for i, o in table["ids"].items() if i.startswith("map:")}, table["objects"])
+        whose = self._whose(table)
+        for path in sorted(wanted):
+            if time.monotonic() - start > budget:
+                return False
+            try:
+                for pack in whose.get(path, {""}):
+                    needs[pack] |= self.model(path)
+            except Exception as error:  # noqa: BLE001 - told at the end, the rest still builds
+                self._wrong(f"model {path}", error)
+        self.photos(PHOTOS)
+        needs[""] |= textures
+        (self.out / "packs.json").write_text(json.dumps(_packs(self.out, needs), separators=(",", ":")))
+        textures = set().union(*needs.values())
+        for path in sorted(textures):
+            if time.monotonic() - start > budget:
+                return False
+            try:
+                self.texture(path)
+            except Exception as error:  # noqa: BLE001 - told at the end, the rest still builds
+                self._wrong(f"texture {path}", error)
+        return True
+
+
+def _pack(name: str) -> str:
+    """The jar a map goes into."""
+    return "" if name in HOME else name if name in maps.LEVELS else "maps"
+
+
+def _texture(path: str) -> str:
+    return f"textures/{path.replace(' ', '_')}.h3tx"
+
+
+def _packs(library: Path, needs: dict[str, set[str]]) -> dict[str, dict[str, list[str]]]:
+    """What goes into each jar beside the mod: its maps, what is said in them, and the pictures nobody else needs."""
+    count = collections.Counter(p for some in needs.values() for p in some)
+    out = {}
+    for name in (*maps.MAPS, *maps.LEVELS):
+        if _pack(name):
+            out.setdefault(_pack(name), {"maps": [], "files": []})["maps"].append(name)
+    for pack, row in out.items():
+        row["files"] = sorted(_texture(p) for p in needs[pack] if count[p] == 1)
+        if pack in maps.LEVELS:
+            lines = json.loads((library / "maps" / pack / "mission.json").read_text())["lines"].values()
+            row["files"] += sorted({f"sounds/{sounds.kept(say[1])}.hks" for line in lines for say in line["says"]})
+    return out
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--kit", type=Path, required=True, help="H3EK.7z")
+    parser.add_argument("--cache", type=Path, default=Path("data/h3ek/files"))
+    parser.add_argument("--out", type=Path,
+                        default=Path("fabric/run/resourcepacks/Halo3-Converted/assets/halo3mc/halo"))
+    parser.add_argument("--voices", type=Path, help="the game's own halo3/fmod/pc/english.fsb; the kit has no voices")
+    parser.add_argument("--levels", help="which of the campaign's levels, with commas, such as the_covenant,halo; or none; all by default")
+    parser.add_argument("--force", action="store_true")
+    parser.add_argument("--seconds", type=float, default=1e9, help="stop after this long; run again to continue")
+    options = parser.parse_args(argv)
+    if options.levels is not None:
+        for name in [n for n in maps.LEVELS if n not in options.levels.split(",")]:
+            del maps.LEVELS[name]
+    library = Library(H3EKArchive(options.kit, options.cache), options.out, options.force, options.voices)
+    needed = [n for n in library.kit.entries if n.startswith("tags/") and n.rsplit(".", 1)[-1] not in HEAVY_KINDS]
+    taken = library.kit.take(needed + ["fmod/pc/sfx.fsb.info", *HEAVY.read_text(encoding="utf-8").split("\n")])
+    print(f"{taken} files taken out of the kit")
+    done = library.build(options.seconds)
+    for problem in library.problems:
+        print("!", problem)
+    for fault in library.failed:
+        print("FAILED", fault)
+    print("more to do" if not done else f"{len(library.failed)} things failed" if library.failed else "complete")
+    return 2 if not done else 3 if library.failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

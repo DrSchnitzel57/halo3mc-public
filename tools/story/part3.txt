@@ -1,0 +1,154 @@
+= PART 3: TALK IN A FIGHT. Several versions of each, so they do not repeat. Keep these quick, two or three seconds.
+
+## see_base: An enemy base comes into view
+cortana | focused | - | Covenant base ahead. Watchtower, crates, no visible sense of danger.
+chief | calm | - | Let's give them one.
+-
+cortana | cheerful | - | There's a base over there with nobody friendly in it. Yet.
+-
+cortana | businesslike | - | That tower sees everything for half a kilometer. I want it.
+chief | agreeing | - | It's yours.
+-
+cortana | playful | - | Base ahead. Front door or roof?
+chief | dead serious | - | Wall.
+
+## see_many: A large group of enemies
+cortana | dry | - | I count fifteen. I could keep counting, but it would only ruin the mood.
+chief | unbothered | - | Keep counting.
+-
+cortana | concerned | - | That's a lot of Brutes.
+chief | flat | - | Not for long.
+-
+cortana | wry | - | They brought everybody. I'm almost flattered.
+
+## few_left: Only a few of them are left
+cortana | encouraging | - | Two left. They're thinking about running.
+-
+cortana | satisfied | - | One more. Behind the crates. He thinks he's hiding.
+
+## taken: A base has been taken
+cortana | bright | - | And that's ours. I'll send somebody to change the curtains.
+chief | content | - | Next.
+-
+cortana | proud | - | Clean work. Commander Adeyemi will pretend she isn't impressed.
+-
+chief | calm | - | Secure.
+cortana | teasing | - | Such a talker.
+
+## grunts: Grunts, and only Grunts
+cortana | light | - | Just Grunts. Try to look less terrifying. No, never mind, don't.
+-
+cortana | amused | - | They've seen you. Listen to that. That's the sound of forty short legs.
+
+## brute: A Brute charges him
+cortana | urgent | - | He's lost his temper! Here he comes!
+-
+cortana | warning | - | Big one, on your left!
+
+## chieftain: A Brute Chieftain with a hammer
+cortana | urgent | - | Chieftain! Do not let him get close with that hammer!
+chief | calm | - | I'll get close first.
+-
+cortana | respectful | when it's over | He was the biggest thing on this field. Well. Second biggest.
+
+## hunters: A pair of Hunters
+cortana | tense | - | Hunters. Two of them, it's always two of them. Get behind them.
+-
+cortana | satisfied | after the second falls | Both down. I think the ground just thanked you.
+
+## sniper: A Jackal sniper
+cortana | sharp | - | Sniper! Purple light, up high!
+chief | steady | - | I see him.
+
+## dropship: A Phantom comes in with troops
+cortana | warning | - | Phantom inbound. It's bringing friends.
+-
+chief | flat | - | More of them.
+cortana | dry | - | You did knock down their house.
+
+## vehicles: Enemy vehicles
+cortana | urgent | - | Ghosts, coming in fast!
+-
+cortana | urgent | - | Wraith! Keep moving, it can't hit what won't stand still!
+-
+cortana | tempted | - | That's a very nice Banshee. Shame about the pilot.
+
+## scarab_far: A Scarab, still far away
+cortana | awed, low | - | Scarab. On the ridge. It hasn't seen us.
+chief | calm | - | It will.
+-
+cortana | half joking | - | Tell me you have a plan for that.
+chief | flat | - | Climb it.
+cortana | resigned | - | That's not a plan, that's a hobby.
+
+## scarab_near: Right underneath a Scarab
+cortana | shouting over the noise | - | The legs, Chief! Take out a leg and it has to kneel!
+-
+cortana | shouting, exhilarated | - | It's down! Get aboard, now!
+-
+cortana | urgent | on deck, close to the core | The core's behind that panel. Once it's glowing, we should be somewhere else.
+
+## scarab_dead: The Scarab blows up
+cortana | exhilarated | - | I never get tired of that.
+chief | content | - | No.
+
+## shields: His shields are gone
+cortana | alarmed | - | Shields are down! Cover!
+-
+cortana | sharp | - | You're hit! Get behind something!
+-
+cortana | strained | - | I can hear you bleeding, Chief. Move!
+
+## shields_up: The shields come back
+cortana | relieved | - | Shields are back. Don't make a habit of that.
+
+## ammo: Almost out of ammunition
+cortana | practical | - | That's your last magazine. There's a Brute over there with a full one.
+chief | flat | - | I'll ask him.
+
+## streak: Many kills in a row
+cortana | impressed | - | Somebody's in a good mood.
+-
+cortana | playful | - | You could leave some for the Marines.
+chief | honest | - | They're busy.
+
+## longshot: A kill from very far away
+cortana | impressed | low whistle allowed | I did the math on that shot. It didn't want to work.
+chief | calm | - | It did.
+
+## stick: A plasma grenade sticks to somebody
+cortana | wincing | - | Ooh. He's going to notice that in a second.
+
+## splat: Somebody run over
+cortana | wincing, amused | - | He was in the road.
+chief | flat | - | There is no road.
+
+## sword: A kill with the energy sword or the gravity hammer
+cortana | approving | - | You know, that suits you.
+
+## flood_fight: Fighting the Flood
+cortana | tense | - | Combat forms, all around! Don't stop moving!
+-
+cortana | disgusted | - | Carrier! Shoot it before it falls over next to you!
+-
+cortana | grim | - | That one used to be one of ours. Make it quick.
+chief | quiet | - | I will.
+-
+cortana | exhausted relief | - | That's the last of them. Until tomorrow night.
+
+## enemies_fight: The Covenant and the Flood fight each other
+cortana | tactical, pleased | - | They're fighting each other. We could wait.
+chief | honest | - | We could.
+cortana | knowing | - | You're not going to wait.
+
+## ally_down: A Marine beside him dies
+cortana | quiet | - | We lost one.
+chief | heavy | - | I know.
+
+## calm: A big fight is over
+cortana | relaxed | - | Clear. I'd say take a breath, but I know you won't.
+-
+cortana | wry | - | Everything within a hundred meters is either dead or a sheep.
+-
+chief | flat | - | Done here.
+cortana | warm | - | Then pick a direction. I'll come along.

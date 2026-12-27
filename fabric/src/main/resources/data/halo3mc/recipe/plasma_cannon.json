@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "A": "minecraft:amethyst_shard",
+    "K": "minecraft:nether_bricks",
+    "M": "minecraft:magma_cream",
+    "I": "minecraft:iron_ingot"
+  },
+  "pattern": [
+    "AK",
+    "MI",
+    "AI"
+  ],
+  "result": {
+    "id": "halo3mc:plasma_cannon"
+  }
+}

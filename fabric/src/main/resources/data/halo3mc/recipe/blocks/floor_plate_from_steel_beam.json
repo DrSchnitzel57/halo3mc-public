@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "halo3mc:steel_beam",
+  "result": {
+    "count": 1,
+    "id": "halo3mc:floor_plate"
+  }
+}

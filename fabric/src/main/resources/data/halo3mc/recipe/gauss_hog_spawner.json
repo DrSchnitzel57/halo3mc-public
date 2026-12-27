@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "R": "minecraft:redstone",
+    "C": "minecraft:quartz"
+  },
+  "pattern": [
+    "ICI",
+    "CRC",
+    "I I"
+  ],
+  "result": {
+    "id": "halo3mc:gauss_hog_spawner"
+  }
+}

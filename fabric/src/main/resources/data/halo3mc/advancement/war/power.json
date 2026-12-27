@@ -1,0 +1,39 @@
+{
+  "parent": "halo3mc:war/borrowed",
+  "display": {
+    "icon": {
+      "id": "halo3mc:rocket_launcher"
+    },
+    "title": {
+      "text": "Heavy Hitter"
+    },
+    "description": {
+      "text": "Get hold of a power weapon"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "halo3mc:rocket_launcher",
+              "halo3mc:sniper_rifle",
+              "halo3mc:beam_rifle",
+              "halo3mc:spartan_laser",
+              "halo3mc:energy_sword",
+              "halo3mc:gravity_hammer",
+              "halo3mc:fuel_rod_gun",
+              "halo3mc:missile_pod",
+              "halo3mc:flamethrower",
+              "halo3mc:sentinel_beam",
+              "halo3mc:plasma_cannon"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

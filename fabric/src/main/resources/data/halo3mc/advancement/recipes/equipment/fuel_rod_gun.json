@@ -1,0 +1,43 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "conditions": {
+        "recipes": "halo3mc:fuel_rod_gun"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_nether": {
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:nether_bricks"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_gun": {
+      "conditions": {
+        "items": [
+          {
+            "items": "halo3mc:fuel_rod_gun"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_nether",
+      "has_the_gun"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "halo3mc:fuel_rod_gun"
+    ]
+  }
+}

@@ -1,0 +1,4 @@
+{
+  "type": "halo3mc:level",
+  "generator": { "type": "halo3mc:map", "map": "the_storm", "biome": "minecraft:the_void" }
+}

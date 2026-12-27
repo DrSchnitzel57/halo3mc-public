@@ -1,0 +1,35 @@
+{
+  "parent": "halo3mc:war/contact",
+  "display": {
+    "icon": {
+      "id": "halo3mc:needler"
+    },
+    "title": {
+      "text": "Borrowed Arms"
+    },
+    "description": {
+      "text": "Pick up one of their guns"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "halo3mc:plasma_pistol",
+              "halo3mc:plasma_rifle",
+              "halo3mc:needler",
+              "halo3mc:carbine",
+              "halo3mc:spiker",
+              "halo3mc:mauler",
+              "halo3mc:brute_shot"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

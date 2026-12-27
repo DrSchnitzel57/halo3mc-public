@@ -1,0 +1,28 @@
+{
+  "values": [
+    "halo3mc:forerunner_metal",
+    "halo3mc:forerunner_wall",
+    "halo3mc:forerunner_panel",
+    "halo3mc:forerunner_floor",
+    "halo3mc:forerunner_ramp",
+    "halo3mc:forerunner_rail",
+    "halo3mc:forerunner_plate",
+    "halo3mc:forerunner_dark_plate",
+    "halo3mc:forerunner_base_floor",
+    "halo3mc:unsc_concrete",
+    "halo3mc:unsc_concrete_sections",
+    "halo3mc:unsc_metal_wall",
+    "halo3mc:unsc_floor",
+    "halo3mc:unsc_grate",
+    "halo3mc:unsc_boilerplate",
+    "halo3mc:unsc_ramp",
+    "halo3mc:coastal_concrete",
+    "halo3mc:coastal_plaster",
+    "halo3mc:steel_beam",
+    "halo3mc:factory_panel",
+    "halo3mc:floor_plate",
+    "halo3mc:red_steel",
+    "halo3mc:rusty_steel",
+    "halo3mc:valley_rock"
+  ]
+}

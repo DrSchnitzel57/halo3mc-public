@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "C": "minecraft:cobblestone",
+    "I": "minecraft:iron_ingot"
+  },
+  "pattern": [
+    "CIC",
+    "III",
+    "CIC"
+  ],
+  "result": {
+    "count": 16,
+    "id": "halo3mc:steel_beam"
+  }
+}

@@ -1,0 +1,178 @@
+= PART 2: FIRST TIMES. Each of these plays once, the first time it happens to him.
+
+## tree: The first tree he punches down
+cortana | amused, disbelieving | smile on "fist" | You just knocked down a tree with your fist.
+chief | flat | - | It was in the way.
+cortana | bothered | she keeps looking at it | The top half is still floating, Chief.
+
+## table: The first crafting table
+cortana | fascinated | - | You put four planks in a square and it became a table. I watched it happen, and I'd still like to see it again.
+chief | flat | - | It works.
+cortana | dry | - | That's what worries me.
+
+## pig: The first pig, cow or sheep up close
+cortana | delighted, scientific | very precise | That's a pig. I'm fairly sure that's a pig. It has the right number of legs and none of the right shapes.
+chief | deadpan | - | It's staring at us.
+-
+cortana | thoughtful | - | Cows have eight corners here. I looked it up. They usually have none.
+
+## chicken: The first chicken
+cortana | mock grave | whisper | Chief. Don't move. It's a chicken.
+chief | deadpan | plays along, barely | I see it.
+
+## night: The first sunset
+cortana | uneasy | - | Sun's going down already. By my clock that day was twenty minutes long.
+chief | alert | - | Then we don't have long.
+
+## zombie: The first zombie
+cortana | tense | quick | Contact! Human shape, no pulse, badly square. It isn't Flood. I checked twice.
+chief | calm | - | Looks close enough.
+-
+cortana | puzzled | after it dies | It turned into a puff of smoke and a piece of meat. I have no follow-up questions.
+
+## skeleton: The first skeleton
+cortana | incredulous | - | That's a skeleton. With a bow. It has no eyes, and it's a better shot than half the Marines I know.
+chief | flat | - | Don't tell the Marines.
+
+## creeper: The first creeper he sees
+cortana | curious, cautious | trails off | What is that? No arms, no weapon, no expression. It's just walking up to you.
+chief | wary | lower than usual | I don't like it.
+cortana | concerned | - | It's hissing, Chief. Why is it hissing?
+
+## creeperbang: The first creeper that goes off near him
+cortana | shocked | just after the bang | It blew up! It walked over, said hello, and blew up!
+chief | dust settling | dry cough allowed | Noted.
+cortana | outraged | - | It took the wall with it! That was a perfectly good wall!
+
+## enderman: The first enderman
+cortana | unsettled, whispering | - | Tall, purple eyes, carrying a block of dirt. Chief, I don't think it likes being looked at.
+chief | calm | - | Then stop looking.
+cortana | quick, alarmed | - | I'm not the one with the helmet!
+
+## spider: The first spider
+cortana | disgusted, controlled | - | Eight legs, eight eyes, size of a Mongoose. I am so glad I don't have skin.
+
+## babyzombie: The first small zombie, or one riding a chicken
+cortana | lost for words | long pause in the middle | It's small. It's fast. And it's... riding a chicken.
+chief | resigned | - | I'm shooting it.
+
+## skyphantom: The first phantom of the night sky, not the dropship
+cortana | alarmed | - | Something's circling above us, and it isn't one of theirs. When did you last sleep?
+chief | honest | thinks | What year is it?
+
+## deepdark: The first time he meets the Warden, deep down
+cortana | frightened, whispering | barely any voice | Don't shoot. Don't run. It can't see us. It's listening.
+chief | whispering | - | How big?
+cortana | whispering | - | Remember the Hunters? It would eat one.
+
+## cavein: Sand or gravel falls on him for the first time
+cortana | startled, then dry | - | So the trees float, but the sand falls. I'm starting a list.
+
+## water: He makes an endless spring with two buckets
+cortana | awed | - | Two buckets. Endless water. Chief, that's not engineering. That's a crime.
+
+## lava: The first lava
+cortana | firm | - | That's lava. Your shields will hold for a moment. Please don't find out how long a moment is.
+
+## diamond: The first diamond
+cortana | impressed | whistles, or nearly | Diamond. A lot of it, just sitting in the wall.
+chief | practical | - | Good for armor?
+cortana | affectionate | - | You're wearing six hundred kilos of armor. But I like that you asked.
+
+## bed: The first night he sleeps in a bed
+cortana | tender | hushed | You're lying down. In a bed. In full armor. I didn't know you could do that.
+chief | drowsy | - | Neither did I.
+
+## house: The first real house, four walls, a roof and a door
+cortana | touched, teasing | - | You built a house. All these years of blowing things up, and it turns out you're good at this.
+chief | modest | - | It has a door.
+cortana | warm | - | It's a very good door.
+
+## farm: The first crops harvested
+cortana | amused | - | Super soldier. Savior of Earth. Wheat farmer.
+chief | content | - | It's quiet.
+
+## wolf: The first tamed wolf or cat
+cortana | melting | drops the professional voice | It followed you home. Chief, look at it. It's sitting.
+chief | softer than usual | - | It can stay.
+
+## horse: The first ride on a horse
+cortana | laughing | - | A Spartan on a horse. If only somebody were here to take a picture.
+
+## villager: The first villager
+cortana | baffled | - | They're people. I think. They have one word, and it's "hm."
+chief | diplomatic | - | Hm.
+cortana | impressed | - | I believe you just made a friend.
+
+## trade: The first trade with a villager
+cortana | indignant | - | He wants twenty bundles of wheat for one green stone, and you're nodding. Why are you nodding?
+
+## golem: The first iron golem
+cortana | wary, then charmed | - | Three meters of solid iron, and it's holding a flower. Let's stay on its good side.
+chief | respectful | - | Agreed.
+
+## portal: He lights a Nether portal
+cortana | suspicious | - | You built a door frame, set it on fire, and now it goes somewhere. I'd like it noted that I said wait.
+chief | already walking | - | Noted.
+
+## nether: The first steps in the Nether
+cortana | uneasy | - | No sky. No signal. Everything's on fire, including the ground. Our Monitor left this off the tour.
+chief | dry | - | I can see why.
+
+## ghast: The first ghast
+cortana | horrified | - | It's enormous, it's crying, and it's spitting fire at us. I feel bad about this. Shoot it anyway.
+
+## piglin: The first piglins
+cortana | intrigued | - | They're ignoring us. They keep looking at your visor. Chief, I think they want the gold.
+chief | flat | - | No.
+
+## dragon: The first sight of the Ender Dragon
+cortana | awed and afraid | - | That's a dragon. An actual dragon. Humble Corner, you have a lot to answer for.
+chief | steady | - | Where do I aim?
+cortana | sharp, focused | - | The crystals first! They're healing it!
+
+## dragondead: The dragon falls
+cortana | breathless, proud | - | You killed a dragon. I'm going to need a bigger service record.
+
+## elytra: The first flight on wings
+cortana | thrilled, terrified | rising | You're flying! With no engine! Chief, this is a terrible idea. Go faster!
+
+## boat: The first boat
+cortana | doubtful | - | Half a ton of Spartan in a wooden boat. And it floats. Add it to the list.
+
+## rain: The first thunderstorm
+cortana | wary | - | Lightning. And you're the tallest piece of metal for a kilometer. No pressure.
+
+## death: He comes back after his first death
+cortana | shaken, hiding it badly | - | You were gone. Then you were back in the bed. Chief, we are never going to talk about how that works.
+chief | quiet | - | Fine by me.
+cortana | small | almost to herself | Don't do it again, though.
+
+## fall: He survives a very long fall
+cortana | exasperated | - | Next time, may I suggest the stairs?
+chief | getting up | slight grunt | This was faster.
+
+## hook: He uses the grappling hook for the first time
+cortana | impressed | - | Where did you get that?
+chief | flat | - | Found it.
+cortana | not buying it | - | You found a grappling hook.
+
+## warthog: The first Warthog
+cortana | cheerful | - | Oh, finally. Something here with round wheels. Somebody hide it from the Monitor.
+chief | satisfied | engine starting | Hold on.
+
+## flying: The first Hornet or Banshee
+cortana | brisk, happy | - | We have wings. It looks better from up here. You can almost forget about the corners.
+
+## tank: The first Scorpion tank
+cortana | gleeful | trying to stay professional | A tank. They left a tank just sitting here. It would be rude not to.
+
+## ownscarab: The first Scarab he takes over
+cortana | giddy | can't believe her luck | Chief. We own a Scarab. I'd like to be the one who parks it.
+
+## flood: The first Flood
+cortana | fear under control | cold and fast | Flood. It's here. Of all the things he could have copied.
+chief | hard | - | How many?
+cortana | grim | - | Enough. Don't let the small ones reach you.
+-
+corner | mortified | over the open band | Ah. You have found the, ah, storage problem. I could not make a round door, you see. Square ones do not quite seal.

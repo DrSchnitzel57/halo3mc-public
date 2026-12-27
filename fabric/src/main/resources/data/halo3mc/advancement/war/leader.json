@@ -1,0 +1,20 @@
+{
+  "parent": "halo3mc:war/power",
+  "display": {
+    "icon": {
+      "id": "halo3mc:gravity_hammer"
+    },
+    "title": {
+      "text": "A Name Less"
+    },
+    "description": {
+      "text": "Kill one of their leaders and take what he had"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

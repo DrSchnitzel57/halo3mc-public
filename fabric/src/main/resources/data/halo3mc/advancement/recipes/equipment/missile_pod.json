@@ -1,0 +1,43 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "conditions": {
+        "recipes": "halo3mc:missile_pod"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_netherite": {
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:netherite_ingot"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_gun": {
+      "conditions": {
+        "items": [
+          {
+            "items": "halo3mc:missile_pod"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_netherite",
+      "has_the_gun"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "halo3mc:missile_pod"
+    ]
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "required": true,
+  "package": "dev.halo3mc.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "mixins": ["PlayerShieldOverflowMixin", "PlayerDismountMixin",
+    "PlayerChiefMovementMixin", "EntityHullMixin", "LevelHullMixin", "PlayerHullEdgeMixin", "ServerHullFloatingMixin",
+    "HaloVehicleMovePacketMixin", "StarterProfileMixin", "TerrainProgressMixin", "HaloFeetMixin", "ThrownGunMixin", "LevelTerrainMixin", "ChunkTerrainMixin", "PlayerRoomMixin", "IronGolemMixin", "VillagerFearMixin",
+    "PlayerKeepsMixin", "ServerPlayerKeepsMixin", "DistanceManagerMixin", "WildsMixin", "WildsChunkMixin"],
+  "client": ["ChunkBatchMixin", "FramePaceMixin", "ShoulderPickMixin", "FirstPersonHandsMixin", "EntityRenderDispatcherMixin",
+    "CameraZoomMixin", "CameraShoulderMixin", "MouseSensitivityMixin", "GameRendererBobMixin", "GameRendererFxMixin",
+    "GameRendererHandsMixin",
+    "MinecraftGunplayMixin", "SkyRendererMixin", "CubeMapMixin", "CloudRendererMixin", "AtmosphericFogMixin", "MapFogMixin", "SkyFlashAccessor", "TitleScreenMixin", "FontAccessor", "MinecraftFontAccessor", "MenuScreenMixin", "LoadingOverlayMixin", "LevelLoadingScreenMixin", "HullViewMixin", "SoundBufferMixin", "SoundBufferLibraryMixin", "SoundEngineMixin", "LevelRendererMapMixin", "ClientLightMixin", "ClientBlockMixin", "TextureUnitsMixin", "SoundManagerAccessor", "ChannelAccessor",
+    "MountMessageMixin",
+    "PlayerListMixin",
+    "ItemPictureMixin",
+    "FigureMixin"],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

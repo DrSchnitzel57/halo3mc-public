@@ -1,0 +1,2443 @@
+{
+ "names": {
+  "chief": "Master Chief",
+  "cortana": "Cortana",
+  "corner": "16807 Humble Corner",
+  "adeyemi": "Commander Adeyemi",
+  "dunn": "Private Dunn",
+  "vance": "Sergeant Vance",
+  "ruiz": "Corporal Ruiz",
+  "yaptik": "Yaptik",
+  "flup": "Flup",
+  "gorvane": "Captain Gorvane",
+  "arbiter": "The Arbiter",
+  "orna": "Commander Orna 'Rethan",
+  "kesh": "Kesh 'Varo"
+ },
+ "scenes": {
+  "wake": [
+   [
+    {
+     "who": "cortana",
+     "says": "Chief? Chief, wake up. We're down, and I think we're in one piece."
+    },
+    {
+     "who": "chief",
+     "says": "Where are we?"
+    },
+    {
+     "who": "cortana",
+     "says": "A Halo. Right size, right gravity, air you can breathe. But the ground is..."
+    },
+    {
+     "who": "cortana",
+     "says": "Chief, I'm counting corners. There are a lot of corners."
+    },
+    {
+     "who": "chief",
+     "says": "Show me."
+    },
+    {
+     "who": "cortana",
+     "says": "Just look down."
+    }
+   ],
+   [
+    {
+     "who": "cortana",
+     "says": "Something pulled us in. One moment we were drifting, the next this ring was right underneath us."
+    },
+    {
+     "who": "chief",
+     "says": "Covenant?"
+    },
+    {
+     "who": "cortana",
+     "says": "Some. I've got Brutes on the open band, and they sound as lost as we are."
+    },
+    {
+     "who": "chief",
+     "says": "Good."
+    }
+   ]
+  ],
+  "needgun": [
+   [
+    {
+     "who": "cortana",
+     "says": "You're unarmed. I don't love that. We need iron, and there's stone just under the grass."
+    },
+    {
+     "who": "chief",
+     "says": "I'll dig."
+    },
+    {
+     "who": "cortana",
+     "says": "With your hands. Of course you will."
+    }
+   ],
+   [
+    {
+     "who": "cortana",
+     "says": "A little iron makes a sidearm. A little more makes a rifle. Don't ask me how, it just does."
+    }
+   ]
+  ],
+  "firstgun": [
+   [
+    {
+     "who": "cortana",
+     "says": "You just made a rifle on a wooden table. Out of iron. With no tools. Where did you learn that?"
+    },
+    {
+     "who": "chief",
+     "says": "Training."
+    },
+    {
+     "who": "cortana",
+     "says": "They did not teach that in training."
+    }
+   ]
+  ],
+  "radio": [
+   [
+    {
+     "who": "adeyemi",
+     "says": "Any UNSC station, this is Commander Adeyemi of the frigate Level Best. Somebody down there is shooting Brutes. Identify yourself."
+    },
+    {
+     "who": "chief",
+     "says": "Sierra one one seven."
+    },
+    {
+     "who": "adeyemi",
+     "says": "Say again? Spartan, there's a monument with your number on it."
+    },
+    {
+     "who": "chief",
+     "says": "It can wait."
+    },
+    {
+     "who": "cortana",
+     "says": "Oh, I like her."
+    },
+    {
+     "who": "adeyemi",
+     "says": "We followed a beacon and lost half our dropships to this place. My people are scattered, and every map they send me looks like graph paper."
+    },
+    {
+     "who": "adeyemi",
+     "says": "I'm marking the nearest enemy position. Take it, and I can put Marines and supplies on the ground beside you."
+    },
+    {
+     "who": "chief",
+     "says": "On my way."
+    }
+   ]
+  ],
+  "firstbase": [
+   [
+    {
+     "who": "adeyemi",
+     "says": "That position is ours. Marines are inbound. It's good to have you back, Spartan."
+    },
+    {
+     "who": "cortana",
+     "says": "One down. She's already marked the next, you know."
+    },
+    {
+     "who": "chief",
+     "says": "I saw."
+    }
+   ],
+   [
+    {
+     "who": "cortana",
+     "says": "Stay close to that beacon and it's yours. Beds, ammunition, a place to come back to. They'll try to take it back, too."
+    }
+   ]
+  ],
+  "monitor": [
+   [
+    {
+     "who": "corner",
+     "says": "Visitors! Oh, splendid! One hundred thousand years, and at last somebody has come to look at it!"
+    },
+    {
+     "who": "chief",
+     "says": "Monitor."
+    },
+    {
+     "who": "corner",
+     "says": "I am 16807 Humble Corner, architect and caretaker of this installation. Do be honest. The trees. Are they too much?"
+    },
+    {
+     "who": "cortana",
+     "says": "They're very... consistent."
+    },
+    {
+     "who": "corner",
+     "says": "Consistent! She said consistent!"
+    },
+    {
+     "who": "chief",
+     "says": "Why is it made of blocks?"
+    },
+    {
+     "who": "corner",
+     "says": "Blocks? Reclaimer, those are units. My fine tools failed in the first century. One meter was the smallest I could still place. So I placed two hundred quadrillion of them. By hand!"
+    },
+    {
+     "who": "cortana",
+     "says": "It doesn't have hands."
+    },
+    {
+     "who": "chief",
+     "says": "Don't."
+    }
+   ],
+   [
+    {
+     "who": "corner",
+     "says": "You must see the mountains! I did those last. I had run out of ideas by then, and I believe it shows, in a good way."
+    }
+   ]
+  ],
+  "tour": [
+   [
+    {
+     "who": "corner",
+     "says": "You have been to the lowlands. I noticed. Did you notice the cows?"
+    },
+    {
+     "who": "chief",
+     "says": "Yes."
+    },
+    {
+     "who": "corner",
+     "says": "And?"
+    },
+    {
+     "who": "chief",
+     "says": "Square."
+    },
+    {
+     "who": "corner",
+     "says": "Six sides. He understands."
+    }
+   ],
+   [
+    {
+     "who": "cortana",
+     "says": "Humble Corner, why build all this? Rings are built for one reason."
+    },
+    {
+     "who": "corner",
+     "says": "All in good time! One does not hurry an unveiling."
+    },
+    {
+     "who": "cortana",
+     "says": "I don't like that word. Unveiling."
+    }
+   ]
+  ],
+  "secret": [
+   [
+    {
+     "who": "corner",
+     "says": "It is nearly ready! When the ring is lit, it will correct everything else."
+    },
+    {
+     "who": "cortana",
+     "says": "Correct it how?"
+    },
+    {
+     "who": "corner",
+     "says": "Stars. Moons. You! All of it, properly squared, one meter to every edge. The whole universe, Reclaimer! Imagine the storage!"
+    },
+    {
+     "who": "chief",
+     "says": "No."
+    },
+    {
+     "who": "corner",
+     "says": "You say that now. Everybody is round until they are not."
+    },
+    {
+     "who": "cortana",
+     "says": "Chief, it isn't joking. If this ring fires, everything out there ends up like the pig."
+    },
+    {
+     "who": "chief",
+     "says": "Then it doesn't fire."
+    }
+   ],
+   [
+    {
+     "who": "chief",
+     "says": "Commander. The ring's a weapon."
+    },
+    {
+     "who": "adeyemi",
+     "says": "They always are. What does this one do?"
+    },
+    {
+     "who": "cortana",
+     "says": "It turns the universe into cubes."
+    },
+    {
+     "who": "adeyemi",
+     "says": "I'm going to need that in writing."
+    }
+   ]
+  ],
+  "control": [
+   [
+    {
+     "who": "adeyemi",
+     "says": "We've found the control room. The Brutes found it first. They think it makes them gods, and they've put a Scarab on the doorstep."
+    },
+    {
+     "who": "cortana",
+     "says": "One Scarab. They must be running low."
+    },
+    {
+     "who": "chief",
+     "says": "I'll knock."
+    },
+    {
+     "who": "adeyemi",
+     "says": "Spartan. Every one of us down here would like to stay round. Good luck."
+    }
+   ],
+   [
+    {
+     "who": "cortana",
+     "says": "There it is. And that one is not made of blocks, Chief."
+    },
+    {
+     "who": "chief",
+     "says": "Good."
+    }
+   ],
+   [
+    {
+     "who": "cortana",
+     "says": "Scarab's down! The door's open. Go!"
+    }
+   ]
+  ],
+  "end": [
+   [
+    {
+     "who": "corner",
+     "says": "You are standing on my floor in muddy boots. I have never been happier."
+    },
+    {
+     "who": "chief",
+     "says": "Shut it down."
+    },
+    {
+     "who": "corner",
+     "says": "But it is nearly finished."
+    },
+    {
+     "who": "cortana",
+     "says": "Humble Corner, when everything is squared, who comes to visit?"
+    },
+    {
+     "who": "corner",
+     "says": "Why, everyone! From... there would be... there would be nowhere left to visit from."
+    },
+    {
+     "who": "cortana",
+     "says": "You'd have built the last place anybody ever sees. With nobody left to see it."
+    },
+    {
+     "who": "corner",
+     "says": "Oh."
+    },
+    {
+     "who": "corner",
+     "says": "I would like people to come and see it."
+    },
+    {
+     "who": "chief",
+     "says": "Then leave the rest alone."
+    },
+    {
+     "who": "corner",
+     "says": "One ring. One single, perfect example. The only one of its kind! Rarity, Reclaimer! It raises the value enormously!"
+    }
+   ],
+   [
+    {
+     "who": "cortana",
+     "says": "Countdown's stopped. The universe gets to stay round."
+    },
+    {
+     "who": "adeyemi",
+     "says": "Level Best to ground. Nobody up here is square. Well done, both of you."
+    }
+   ],
+   [
+    {
+     "who": "cortana",
+     "says": "So. A whole ring, nobody trying to end the universe, and you own a bed. What now?"
+    },
+    {
+     "who": "chief",
+     "says": "Now we look around."
+    }
+   ],
+   [
+    {
+     "who": "corner",
+     "says": "Violence! In the good hall! Very well, I yield, I yield! One ring! Just mind the corners!"
+    }
+   ]
+  ],
+  "after": [
+   [
+    {
+     "who": "adeyemi",
+     "says": "Level Best is staying in orbit. Somebody should keep an eye on this place. Also, the crew likes the beds."
+    },
+    {
+     "who": "corner",
+     "says": "I have had eleven visitors this week. Eleven! One of them said \"huh.\""
+    },
+    {
+     "who": "corner",
+     "says": "I have been considering a second hill. No rush. I will show you the plans."
+    }
+   ]
+  ],
+  "tree": [
+   [
+    {
+     "who": "cortana",
+     "says": "You just knocked down a tree with your fist."
+    },
+    {
+     "who": "chief",
+     "says": "It was in the way."
+    },
+    {
+     "who": "cortana",
+     "says": "The top half is still floating, Chief."
+    }
+   ]
+  ],
+  "table": [
+   [
+    {
+     "who": "cortana",
+     "says": "You put four planks in a square and it became a table. I watched it happen, and I'd still like to see it again."
+    },
+    {
+     "who": "chief",
+     "says": "It works."
+    },
+    {
+     "who": "cortana",
+     "says": "That's what worries me."
+    }
+   ]
+  ],
+  "pig": [
+   [
+    {
+     "who": "cortana",
+     "says": "That's a pig. I'm fairly sure that's a pig. It has the right number of legs and none of the right shapes."
+    },
+    {
+     "who": "chief",
+     "says": "It's staring at us."
+    }
+   ],
+   [
+    {
+     "who": "cortana",
+     "says": "Cows have eight corners here. I looked it up. They usually have none."
+    }
+   ]
+  ],
+  "chicken": [
+   [
+    {
+     "who": "cortana",
+     "says": "Chief. Don't move. It's a chicken."
+    },
+    {
+     "who": "chief",
+     "says": "I see it."
+    }
+   ]
+  ],
+  "night": [
+   [
+    {
+     "who": "cortana",
+     "says": "Sun's going down already. By my clock that day was twenty minutes long."
+    },
+    {
+     "who": "chief",
+     "says": "Then we don't have long."
+    }
+   ]
+  ],
+  "zombie": [
+   [
+    {
+     "who": "cortana",
+     "says": "Contact! Human shape, no pulse, badly square. It isn't Flood. I checked twice."
+    },
+    {
+     "who": "chief",
+     "says": "Looks close enough."
+    }
+   ],
+   [
+    {
+     "who": "cortana",
+     "says": "It turned into a puff of smoke and a piece of meat. I have no follow-up questions."
+    }
+   ]
+  ],
+  "skeleton": [
+   [
+    {
+     "who": "cortana",
+     "says": "That's a skeleton. With a bow. It has no eyes, and it's a better shot than half the Marines I know."
+    },
+    {
+     "who": "chief",
+     "says": "Don't tell the Marines."
+    }
+   ]
+  ],
+  "creeper": [
+   [
+    {
+     "who": "cortana",
+     "says": "What is that? No arms, no weapon, no expression. It's just walking up to you."
+    },
+    {
+     "who": "chief",
+     "says": "I don't like it."
+    },
+    {
+     "who": "cortana",
+     "says": "It's hissing, Chief. Why is it hissing?"
+    }
+   ]
+  ],
+  "creeperbang": [
+   [
+    {
+     "who": "cortana",
+     "says": "It blew up! It walked over, said hello, and blew up!"
+    },
+    {
+     "who": "chief",
+     "says": "Noted."
+    },
+    {
+     "who": "cortana",
+     "says": "It took the wall with it! That was a perfectly good wall!"
+    }
+   ]
+  ],
+  "enderman": [
+   [
+    {
+     "who": "cortana",
+     "says": "Tall, purple eyes, carrying a block of dirt. Chief, I don't think it likes being looked at."
+    },
+    {
+     "who": "chief",
+     "says": "Then stop looking."
+    },
+    {
+     "who": "cortana",
+     "says": "I'm not the one with the helmet!"
+    }
+   ]
+  ],
+  "spider": [
+   [
+    {
+     "who": "cortana",
+     "says": "Eight legs, eight eyes, size of a Mongoose. I am so glad I don't have skin."
+    }
+   ]
+  ],
+  "babyzombie": [
+   [
+    {
+     "who": "cortana",
+     "says": "It's small. It's fast. And it's... riding a chicken."
+    },
+    {
+     "who": "chief",
+     "says": "I'm shooting it."
+    }
+   ]
+  ],
+  "skyphantom": [
+   [
+    {
+     "who": "cortana",
+     "says": "Something's circling above us, and it isn't one of theirs. When did you last sleep?"
+    },
+    {
+     "who": "chief",
+     "says": "What year is it?"
+    }
+   ]
+  ],
+  "deepdark": [
+   [
+    {
+     "who": "cortana",
+     "says": "Don't shoot. Don't run. It can't see us. It's listening."
+    },
+    {
+     "who": "chief",
+     "says": "How big?"
+    },
+    {
+     "who": "cortana",
+     "says": "Remember the Hunters? It would eat one."
+    }
+   ]
+  ],
+  "cavein": [
+   [
+    {
+     "who": "cortana",
+     "says": "So the trees float, but the sand falls. I'm starting a list."
+    }
+   ]
+  ],
+  "water": [
+   [
+    {
+     "who": "cortana",
+     "says": "Two buckets. Endless water. Chief, that's not engineering. That's a crime."
+    }
+   ]
+  ],
+  "lava": [
+   [
+    {
+     "who": "cortana",
+     "says": "That's lava. Your shields will hold for a moment. Please don't find out how long a moment is."
+    }
+   ]
+  ],
+  "diamond": [
+   [
+    {
+     "who": "cortana",
+     "says": "Diamond. A lot of it, just sitting in the wall."
+    },
+    {
+     "who": "chief",
+     "says": "Good for armor?"
+    },
+    {
+     "who": "cortana",
+     "says": "You're wearing six hundred kilos of armor. But I like that you asked."
+    }
+   ]
+  ],
+  "bed": [
+   [
+    {
+     "who": "cortana",
+     "says": "You're lying down. In a bed. In full armor. I didn't know you could do that."
+    },
+    {
+     "who": "chief",
+     "says": "Neither did I."
+    }
+   ]
+  ],
+  "house": [
+   [
+    {
+     "who": "cortana",
+     "says": "You built a house. All these years of blowing things up, and it turns out you're good at this."
+    },
+    {
+     "who": "chief",
+     "says": "It has a door."
+    },
+    {
+     "who": "cortana",
+     "says": "It's a very good door."
+    }
+   ]
+  ],
+  "farm": [
+   [
+    {
+     "who": "cortana",
+     "says": "Super soldier. Savior of Earth. Wheat farmer."
+    },
+    {
+     "who": "chief",
+     "says": "It's quiet."
+    }
+   ]
+  ],
+  "wolf": [
+   [
+    {
+     "who": "cortana",
+     "says": "It followed you home. Chief, look at it. It's sitting."
+    },
+    {
+     "who": "chief",
+     "says": "It can stay."
+    }
+   ]
+  ],
+  "horse": [
+   [
+    {
+     "who": "cortana",
+     "says": "A Spartan on a horse. If only somebody were here to take a picture."
+    }
+   ]
+  ],
+  "villager": [
+   [
+    {
+     "who": "cortana",
+     "says": "They're people. I think. They have one word, and it's \"hm.\""
+    },
+    {
+     "who": "chief",
+     "says": "Hm."
+    },
+    {
+     "who": "cortana",
+     "says": "I believe you just made a friend."
+    }
+   ]
+  ],
+  "trade": [
+   [
+    {
+     "who": "cortana",
+     "says": "He wants twenty bundles of wheat for one green stone, and you're nodding. Why are you nodding?"
+    }
+   ]
+  ],
+  "golem": [
+   [
+    {
+     "who": "cortana",
+     "says": "Three meters of solid iron, and it's holding a flower. Let's stay on its good side."
+    },
+    {
+     "who": "chief",
+     "says": "Agreed."
+    }
+   ]
+  ],
+  "portal": [
+   [
+    {
+     "who": "cortana",
+     "says": "You built a door frame, set it on fire, and now it goes somewhere. I'd like it noted that I said wait."
+    },
+    {
+     "who": "chief",
+     "says": "Noted."
+    }
+   ]
+  ],
+  "nether": [
+   [
+    {
+     "who": "cortana",
+     "says": "No sky. No signal. Everything's on fire, including the ground. Our Monitor left this off the tour."
+    },
+    {
+     "who": "chief",
+     "says": "I can see why."
+    }
+   ]
+  ],
+  "ghast": [
+   [
+    {
+     "who": "cortana",
+     "says": "It's enormous, it's crying, and it's spitting fire at us. I feel bad about this. Shoot it anyway."
+    }
+   ]
+  ],
+  "piglin": [
+   [
+    {
+     "who": "cortana",
+     "says": "They're ignoring us. They keep looking at your visor. Chief, I think they want the gold."
+    },
+    {
+     "who": "chief",
+     "says": "No."
+    }
+   ]
+  ],
+  "dragon": [
+   [
+    {
+     "who": "cortana",
+     "says": "That's a dragon. An actual dragon. Humble Corner, you have a lot to answer for."
+    },
+    {
+     "who": "chief",
+     "says": "Where do I aim?"
+    },
+    {
+     "who": "cortana",
+     "says": "The crystals first! They're healing it!"
+    }
+   ]
+  ],
+  "dragondead": [
+   [
+    {
+     "who": "cortana",
+     "says": "You killed a dragon. I'm going to need a bigger service record."
+    }
+   ]
+  ],
+  "elytra": [
+   [
+    {
+     "who": "cortana",
+     "says": "You're flying! With no engine! Chief, this is a terrible idea. Go faster!"
+    }
+   ]
+  ],
+  "boat": [
+   [
+    {
+     "who": "cortana",
+     "says": "Half a ton of Spartan in a wooden boat. And it floats. Add it to the list."
+    }
+   ]
+  ],
+  "rain": [
+   [
+    {
+     "who": "cortana",
+     "says": "Lightning. And you're the tallest piece of metal for a kilometer. No pressure."
+    }
+   ]
+  ],
+  "death": [
+   [
+    {
+     "who": "cortana",
+     "says": "You were gone. Then you were back in the bed. Chief, we are never going to talk about how that works."
+    },
+    {
+     "who": "chief",
+     "says": "Fine by me."
+    },
+    {
+     "who": "cortana",
+     "says": "Don't do it again, though."
+    }
+   ]
+  ],
+  "fall": [
+   [
+    {
+     "who": "cortana",
+     "says": "Next time, may I suggest the stairs?"
+    },
+    {
+     "who": "chief",
+     "says": "This was faster."
+    }
+   ]
+  ],
+  "hook": [
+   [
+    {
+     "who": "cortana",
+     "says": "Where did you get that?"
+    },
+    {
+     "who": "chief",
+     "says": "Found it."
+    },
+    {
+     "who": "cortana",
+     "says": "You found a grappling hook."
+    }
+   ]
+  ],
+  "warthog": [
+   [
+    {
+     "who": "cortana",
+     "says": "Oh, finally. Something here with round wheels. Somebody hide it from the Monitor."
+    },
+    {
+     "who": "chief",
+     "says": "Hold on."
+    }
+   ]
+  ],
+  "flying": [
+   [
+    {
+     "who": "cortana",
+     "says": "We have wings. It looks better from up here. You can almost forget about the corners."
+    }
+   ]
+  ],
+  "tank": [
+   [
+    {
+     "who": "cortana",
+     "says": "A tank. They left a tank just sitting here. It would be rude not to."
+    }
+   ]
+  ],
+  "ownscarab": [
+   [
+    {
+     "who": "cortana",
+     "says": "Chief. We own a Scarab. I'd like to be the one who parks it."
+    }
+   ]
+  ],
+  "flood": [
+   [
+    {
+     "who": "cortana",
+     "says": "Flood. It's here. Of all the things he could have copied."
+    },
+    {
+     "who": "chief",
+     "says": "How many?"
+    },
+    {
+     "who": "cortana",
+     "says": "Enough. Don't let the small ones reach you."
+    }
+   ],
+   [
+    {
+     "who": "corner",
+     "says": "Ah. You have found the, ah, storage problem. I could not make a round door, you see. Square ones do not quite seal."
+    }
+   ]
+  ],
+  "see_base": [
+   [
+    {
+     "who": "cortana",
+     "says": "Covenant base ahead. Watchtower, crates, no visible sense of danger."
+    },
+    {
+     "who": "chief",
+     "says": "Let's give them one."
+    }
+   ],
+   [
+    {
+     "who": "cortana",
+     "says": "There's a base over there with nobody friendly in it. Yet."
+    }
+   ],
+   [
+    {
+     "who": "cortana",
+     "says": "That tower sees everything for half a kilometer. I want it."
+    },
+    {
+     "who": "chief",
+     "says": "It's yours."
+    }
+   ],
+   [
+    {
+     "who": "cortana",
+     "says": "Base ahead. Front door or roof?"
+    },
+    {
+     "who": "chief",
+     "says": "Wall."
+    }
+   ]
+  ],
+  "see_many": [
+   [
+    {
+     "who": "cortana",
+     "says": "I count fifteen. I could keep counting, but it would only ruin the mood."
+    },
+    {
+     "who": "chief",
+     "says": "Keep counting."
+    }
+   ],
+   [
+    {
+     "who": "cortana",
+     "says": "That's a lot of Brutes."
+    },
+    {
+     "who": "chief",
+     "says": "Not for long."
+    }
+   ],
+   [
+    {
+     "who": "cortana",
+     "says": "They brought everybody. I'm almost flattered."
+    }
+   ]
+  ],
+  "few_left": [
+   [
+    {
+     "who": "cortana",
+     "says": "Two left. They're thinking about running."
+    }
+   ],
+   [
+    {
+     "who": "cortana",
+     "says": "One more. Behind the crates. He thinks he's hiding."
+    }
+   ]
+  ],
+  "taken": [
+   [
+    {
+     "who": "cortana",
+     "says": "And that's ours. I'll send somebody to change the curtains."
+    },
+    {
+     "who": "chief",
+     "says": "Next."
+    }
+   ],
+   [
+    {
+     "who": "cortana",
+     "says": "Clean work. Commander Adeyemi will pretend she isn't impressed."
+    }
+   ],
+   [
+    {
+     "who": "chief",
+     "says": "Secure."
+    },
+    {
+     "who": "cortana",
+     "says": "Such a talker."
+    }
+   ]
+  ],
+  "grunts": [
+   [
+    {
+     "who": "cortana",
+     "says": "Just Grunts. Try to look less terrifying. No, never mind, don't."
+    }
+   ],
+   [
+    {
+     "who": "cortana",
+     "says": "They've seen you. Listen to that. That's the sound of forty short legs."
+    }
+   ]
+  ],
+  "brute": [
+   [
+    {
+     "who": "cortana",
+     "says": "He's lost his temper! Here he comes!"
+    }
+   ],
+   [
+    {
+     "who": "cortana",
+     "says": "Big one, on your left!"
+    }
+   ]
+  ],
+  "chieftain": [
+   [
+    {
+     "who": "cortana",
+     "says": "Chieftain! Do not let him get close with that hammer!"
+    },
+    {
+     "who": "chief",
+     "says": "I'll get close first."
+    }
+   ],
+   [
+    {
+     "who": "cortana",
+     "says": "He was the biggest thing on this field. Well. Second biggest."
+    }
+   ]
+  ],
+  "hunters": [
+   [
+    {
+     "who": "cortana",
+     "says": "Hunters. Two of them, it's always two of them. Get behind them."
+    }
+   ],
+   [
+    {
+     "who": "cortana",
+     "says": "Both down. I think the ground just thanked you."
+    }
+   ]
+  ],
+  "sniper": [
+   [
+    {
+     "who": "cortana",
+     "says": "Sniper! Purple light, up high!"
+    },
+    {
+     "who": "chief",
+     "says": "I see him."
+    }
+   ]
+  ],
+  "dropship": [
+   [
+    {
+     "who": "cortana",
+     "says": "Phantom inbound. It's bringing friends."
+    }
+   ],
+   [
+    {
+     "who": "chief",
+     "says": "More of them."
+    },
+    {
+     "who": "cortana",
+     "says": "You did knock down their house."
+    }
+   ]
+  ],
+  "vehicles": [
+   [
+    {
+     "who": "cortana",
+     "says": "Ghosts, coming in fast!"
+    }
+   ],
+   [
+    {
+     "who": "cortana",
+     "says": "Wraith! Keep moving, it can't hit what won't stand still!"
+    }
+   ],
+   [
+    {
+     "who": "cortana",
+     "says": "That's a very nice Banshee. Shame about the pilot."
+    }
+   ]
+  ],
+  "scarab_far": [
+   [
+    {
+     "who": "cortana",
+     "says": "Scarab. On the ridge. It hasn't seen us."
+    },
+    {
+     "who": "chief",
+     "says": "It will."
+    }
+   ],
+   [
+    {
+     "who": "cortana",
+     "says": "Tell me you have a plan for that."
+    },
+    {
+     "who": "chief",
+     "says": "Climb it."
+    },
+    {
+     "who": "cortana",
+     "says": "That's not a plan, that's a hobby."
+    }
+   ]
+  ],
+  "scarab_near": [
+   [
+    {
+     "who": "cortana",
+     "says": "The legs, Chief! Take out a leg and it has to kneel!"
+    }
+   ],
+   [
+    {
+     "who": "cortana",
+     "says": "It's down! Get aboard, now!"
+    }
+   ],
+   [
+    {
+     "who": "cortana",
+     "says": "The core's behind that panel. Once it's glowing, we should be somewhere else."
+    }
+   ]
+  ],
+  "scarab_dead": [
+   [
+    {
+     "who": "cortana",
+     "says": "I never get tired of that."
+    },
+    {
+     "who": "chief",
+     "says": "No."
+    }
+   ]
+  ],
+  "shields": [
+   [
+    {
+     "who": "cortana",
+     "says": "Shields are down! Cover!"
+    }
+   ],
+   [
+    {
+     "who": "cortana",
+     "says": "You're hit! Get behind something!"
+    }
+   ],
+   [
+    {
+     "who": "cortana",
+     "says": "I can hear you bleeding, Chief. Move!"
+    }
+   ]
+  ],
+  "shields_up": [
+   [
+    {
+     "who": "cortana",
+     "says": "Shields are back. Don't make a habit of that."
+    }
+   ]
+  ],
+  "ammo": [
+   [
+    {
+     "who": "cortana",
+     "says": "That's your last magazine. There's a Brute over there with a full one."
+    },
+    {
+     "who": "chief",
+     "says": "I'll ask him."
+    }
+   ]
+  ],
+  "streak": [
+   [
+    {
+     "who": "cortana",
+     "says": "Somebody's in a good mood."
+    }
+   ],
+   [
+    {
+     "who": "cortana",
+     "says": "You could leave some for the Marines."
+    },
+    {
+     "who": "chief",
+     "says": "They're busy."
+    }
+   ]
+  ],
+  "longshot": [
+   [
+    {
+     "who": "cortana",
+     "says": "I did the math on that shot. It didn't want to work."
+    },
+    {
+     "who": "chief",
+     "says": "It did."
+    }
+   ]
+  ],
+  "stick": [
+   [
+    {
+     "who": "cortana",
+     "says": "Ooh. He's going to notice that in a second."
+    }
+   ]
+  ],
+  "splat": [
+   [
+    {
+     "who": "cortana",
+     "says": "He was in the road."
+    },
+    {
+     "who": "chief",
+     "says": "There is no road."
+    }
+   ]
+  ],
+  "sword": [
+   [
+    {
+     "who": "cortana",
+     "says": "You know, that suits you."
+    }
+   ]
+  ],
+  "flood_fight": [
+   [
+    {
+     "who": "cortana",
+     "says": "Combat forms, all around! Don't stop moving!"
+    }
+   ],
+   [
+    {
+     "who": "cortana",
+     "says": "Carrier! Shoot it before it falls over next to you!"
+    }
+   ],
+   [
+    {
+     "who": "cortana",
+     "says": "That one used to be one of ours. Make it quick."
+    },
+    {
+     "who": "chief",
+     "says": "I will."
+    }
+   ],
+   [
+    {
+     "who": "cortana",
+     "says": "That's the last of them. Until tomorrow night."
+    }
+   ]
+  ],
+  "enemies_fight": [
+   [
+    {
+     "who": "cortana",
+     "says": "They're fighting each other. We could wait."
+    },
+    {
+     "who": "chief",
+     "says": "We could."
+    },
+    {
+     "who": "cortana",
+     "says": "You're not going to wait."
+    }
+   ]
+  ],
+  "ally_down": [
+   [
+    {
+     "who": "cortana",
+     "says": "We lost one."
+    },
+    {
+     "who": "chief",
+     "says": "I know."
+    }
+   ]
+  ],
+  "calm": [
+   [
+    {
+     "who": "cortana",
+     "says": "Clear. I'd say take a breath, but I know you won't."
+    }
+   ],
+   [
+    {
+     "who": "cortana",
+     "says": "Everything within a hundred meters is either dead or a sheep."
+    }
+   ],
+   [
+    {
+     "who": "chief",
+     "says": "Done here."
+    },
+    {
+     "who": "cortana",
+     "says": "Then pick a direction. I'll come along."
+    }
+   ]
+  ],
+  "idle": [
+   [
+    {
+     "who": "cortana",
+     "says": "I've mapped forty kilometers of this ring. I've drawn all of it with a ruler."
+    }
+   ],
+   [
+    {
+     "who": "cortana",
+     "says": "The sun is square. I've been trying not to mention it."
+    },
+    {
+     "who": "chief",
+     "says": "I noticed."
+    }
+   ],
+   [
+    {
+     "who": "cortana",
+     "says": "If you had to live here, Chief. Mountains or beach?"
+    },
+    {
+     "who": "chief",
+     "says": "High ground."
+    },
+    {
+     "who": "cortana",
+     "says": "Mountains, then."
+    }
+   ],
+   [
+    {
+     "who": "cortana",
+     "says": "Theory number eleven: we're both asleep, and one of us has very little imagination."
+    }
+   ],
+   [
+    {
+     "who": "cortana",
+     "says": "It's peaceful, isn't it? Hideous, but peaceful."
+    },
+    {
+     "who": "chief",
+     "says": "It grows on you."
+    }
+   ],
+   [
+    {
+     "who": "cortana",
+     "says": "You've been carrying dirt around for an hour. Is there a plan for the dirt?"
+    },
+    {
+     "who": "chief",
+     "says": "There's always a plan for the dirt."
+    }
+   ],
+   [
+    {
+     "who": "cortana",
+     "says": "No war for ten whole minutes. I don't quite know what to do with myself."
+    }
+   ],
+   [
+    {
+     "who": "cortana",
+     "says": "I tried to work out the area of that lake. Easiest thing I've ever done."
+    }
+   ],
+   [
+    {
+     "who": "cortana",
+     "says": "You could take the helmet off, you know. Smell the flowers. They're very flat."
+    },
+    {
+     "who": "chief",
+     "says": "I'm fine."
+    }
+   ],
+   [
+    {
+     "who": "chief",
+     "says": "They respawn. The pigs."
+    },
+    {
+     "who": "cortana",
+     "says": "Yes, Chief. They do."
+    }
+   ],
+   [
+    {
+     "who": "cortana",
+     "says": "I'm glad it's you I got stranded with."
+    },
+    {
+     "who": "chief",
+     "says": "Same."
+    }
+   ]
+  ],
+  "idle_night": [
+   [
+    {
+     "who": "cortana",
+     "says": "Listen to them out there. Groaning at the door. You'd think they'd learn to knock."
+    }
+   ],
+   [
+    {
+     "who": "cortana",
+     "says": "Those aren't our stars. I looked for one we know. I'm still looking."
+    },
+    {
+     "who": "chief",
+     "says": "We'll find one."
+    }
+   ],
+   [
+    {
+     "who": "cortana",
+     "says": "Get some rest. I'll watch the door. It's a very good door."
+    }
+   ]
+  ],
+  "idle_cave": [
+   [
+    {
+     "who": "cortana",
+     "says": "It's dark, it's quiet, and something just said \"ssss.\" I vote we light another torch."
+    }
+   ],
+   [
+    {
+     "who": "cortana",
+     "says": "We're sixty meters down. You dug all this with one pickaxe, and you haven't complained once."
+    },
+    {
+     "who": "chief",
+     "says": "It's exercise."
+    }
+   ]
+  ],
+  "idle_build": [
+   [
+    {
+     "who": "cortana",
+     "says": "A little to the left. No. My left. Perfect."
+    }
+   ],
+   [
+    {
+     "who": "cortana",
+     "says": "That's really taking shape. I mean it's a cube, but it's becoming a very nice cube."
+    }
+   ],
+   [
+    {
+     "who": "cortana",
+     "says": "You've placed four hundred blocks today. Humble Corner would weep."
+    }
+   ]
+  ],
+  "idle_idle": [
+   [
+    {
+     "who": "cortana",
+     "says": "Take your time. I'm only capable of a few trillion thoughts a second."
+    }
+   ],
+   [
+    {
+     "who": "cortana",
+     "says": "Chief? You're staring at a wall again."
+    }
+   ]
+  ],
+  "new_lookout": [
+   [
+    {
+     "who": "adeyemi",
+     "says": "Spartan, there's a Covenant watchtower near you. As long as it stands, they see everything we do. I'd like it not to stand."
+    }
+   ]
+  ],
+  "new_camp": [
+   [
+    {
+     "who": "adeyemi",
+     "says": "We've spotted a Covenant camp. Tents, crates, a lot of Grunts asleep. You know what to do."
+    }
+   ]
+  ],
+  "new_battery": [
+   [
+    {
+     "who": "adeyemi",
+     "says": "One of their big guns is in range of my dropships. Nothing of mine flies until that gun is scrap."
+    }
+   ]
+  ],
+  "new_firebase": [
+   [
+    {
+     "who": "adeyemi",
+     "says": "That was our firebase until last night. I want it back."
+    }
+   ]
+  ],
+  "new_wreck": [
+   [
+    {
+     "who": "adeyemi",
+     "says": "One of our Pelicans went down near you. I'm still getting a signal. Somebody may be alive in there. Hurry."
+    }
+   ]
+  ],
+  "new_hulk": [
+   [
+    {
+     "who": "adeyemi",
+     "says": "There's a downed Phantom close by, and nothing on it is answering anybody, not even the Brutes. Go in slowly. Watch for Flood."
+    }
+   ]
+  ],
+  "new_drop": [
+   [
+    {
+     "who": "adeyemi",
+     "says": "Sending you a supply pod. It will land near you. Please do not stand under it."
+    }
+   ]
+  ],
+  "saved": [
+   [
+    {
+     "who": "adeyemi",
+     "says": "They're alive. All of them who could be. Thank you, Spartan."
+    }
+   ]
+  ],
+  "gun_dead": [
+   [
+    {
+     "who": "adeyemi",
+     "says": "That gun is down. The sky's open. Call if you need anything that flies."
+    }
+   ]
+  ],
+  "under_attack": [
+   [
+    {
+     "who": "adeyemi",
+     "says": "One of our positions is under attack! They're asking for you by number!"
+    }
+   ],
+   [
+    {
+     "who": "adeyemi",
+     "says": "Brutes at the wire! If you're anywhere near that base, now would be good!"
+    }
+   ]
+  ],
+  "base_held": [
+   [
+    {
+     "who": "adeyemi",
+     "says": "They're running. The Marines would like you to know they had it under control."
+    }
+   ]
+  ],
+  "base_lost": [
+   [
+    {
+     "who": "adeyemi",
+     "says": "We've lost that position. We got most of them out. We'll take it back tomorrow."
+    }
+   ]
+  ],
+  "flood_warning": [
+   [
+    {
+     "who": "adeyemi",
+     "says": "All stations, dusk in five. We're seeing Flood on the move. Stay in the light, and stay behind something."
+    }
+   ]
+  ],
+  "morning": [
+   [
+    {
+     "who": "adeyemi",
+     "says": "Good morning, everybody still down there. Breakfast is bread. It is always bread."
+    }
+   ]
+  ],
+  "air": [
+   [
+    {
+     "who": "adeyemi",
+     "says": "On its way. Mark the ground with something, and then please walk away from it."
+    }
+   ],
+   [
+    {
+     "who": "adeyemi",
+     "says": "Your vehicle's on its way down. Sign for it when it lands. I'm joking. Nobody signs for anything here."
+    }
+   ]
+  ],
+  "scarab_warning": [
+   [
+    {
+     "who": "adeyemi",
+     "says": "Spartan, we have a Scarab walking your way. It's stepping over the trees."
+    }
+   ]
+  ],
+  "friend": [
+   [
+    {
+     "who": "adeyemi",
+     "says": "Spartan, there's an Elite on my frequency, asking for you by name. He says he's with you."
+    },
+    {
+     "who": "chief",
+     "says": "He is."
+    },
+    {
+     "who": "arbiter",
+     "says": "You see, Commander. I did tell you."
+    },
+    {
+     "who": "cortana",
+     "says": "Well, look at that. The band's back together."
+    }
+   ]
+  ],
+  "m_arrive": [
+   [
+    {
+     "who": "dunn",
+     "says": "Okay. Okay. So it's really all like this. The whole thing."
+    },
+    {
+     "who": "vance",
+     "says": "Boots on the ground, people. Yes, the ground is square. Move."
+    },
+    {
+     "who": "ruiz",
+     "says": "Dibs on the bed! There's one bed? Why is there one bed?"
+    }
+   ]
+  ],
+  "m_chief": [
+   [
+    {
+     "who": "dunn",
+     "says": "That's him. That's actually him. Do I look normal? Act normal."
+    },
+    {
+     "who": "vance",
+     "says": "Good to see you, sir. We were starting to think you were a story."
+    },
+    {
+     "who": "ruiz",
+     "says": "Hey, Chief! Tell them it's round back home. They're starting to forget."
+    }
+   ]
+  ],
+  "m_follow": [
+   [
+    {
+     "who": "vance",
+     "says": "On you, Chief."
+    },
+    {
+     "who": "ruiz",
+     "says": "He's walking toward the explosions. Of course he is. Coming!"
+    },
+    {
+     "who": "dunn",
+     "says": "Yes, sir. Right behind you, sir. Quite far behind you."
+    }
+   ]
+  ],
+  "m_stay": [
+   [
+    {
+     "who": "vance",
+     "says": "We'll hold it. Go do your thing."
+    },
+    {
+     "who": "dunn",
+     "says": "Stay here. With the cows. Got it."
+    }
+   ]
+  ],
+  "m_tree": [
+   [
+    {
+     "who": "dunn",
+     "says": "Sarge. The tree's still up. There's no trunk, and the tree's still up."
+    },
+    {
+     "who": "vance",
+     "says": "Don't look at it, Private."
+    }
+   ]
+  ],
+  "m_cow": [
+   [
+    {
+     "who": "ruiz",
+     "says": "I had a cow like that growing up. Same eyes. Fewer edges."
+    },
+    {
+     "who": "dunn",
+     "says": "Sarge, the cow's a box. Requesting permission to go home."
+    },
+    {
+     "who": "vance",
+     "says": "Denied. Everybody go say hello to the cow."
+    }
+   ]
+  ],
+  "m_creeper": [
+   [
+    {
+     "who": "dunn",
+     "says": "Green one! Green one! It's looking at me!"
+    },
+    {
+     "who": "vance",
+     "says": "Do not let it hug anybody! Fire!"
+    },
+    {
+     "who": "ruiz",
+     "says": "Nope! Nope, nope, nope!"
+    }
+   ]
+  ],
+  "m_creeperbang": [
+   [
+    {
+     "who": "ruiz",
+     "says": "I built that wall. That was my wall."
+    },
+    {
+     "who": "vance",
+     "says": "Anybody missing anything? Count your fingers."
+    }
+   ]
+  ],
+  "m_night": [
+   [
+    {
+     "who": "dunn",
+     "says": "They're just standing out there. Groaning. What do they want?"
+    },
+    {
+     "who": "vance",
+     "says": "Us, Private. Shut the door."
+    },
+    {
+     "who": "ruiz",
+     "says": "Twenty minutes till sunrise. I love this planet. I love how short the bad part is."
+    }
+   ]
+  ],
+  "m_villager": [
+   [
+    {
+     "who": "ruiz",
+     "says": "I traded that guy my boots for an emerald. No idea what an emerald's for. Feels like I won."
+    },
+    {
+     "who": "dunn",
+     "says": "He won't stop looking at me. He just says \"hm.\" Is that good?"
+    }
+   ]
+  ],
+  "m_sand": [
+   [
+    {
+     "who": "vance",
+     "says": "Listen up. Rock stays put. Sand does not. We learned that yesterday. Poor Hopkins."
+    },
+    {
+     "who": "dunn",
+     "says": "What happened to Hopkins?"
+    },
+    {
+     "who": "vance",
+     "says": "He's fine. He's very sandy."
+    }
+   ]
+  ],
+  "m_food": [
+   [
+    {
+     "who": "ruiz",
+     "says": "You hold the meat near the hot box and wait ten seconds. Best chow I've had in years."
+    }
+   ]
+  ],
+  "m_ride": [
+   [
+    {
+     "who": "ruiz",
+     "says": "Yes! Ramp! Take the ramp! Why are they all ramps?"
+    },
+    {
+     "who": "dunn",
+     "says": "Sir, there's a cliff. Sir. Sir!"
+    },
+    {
+     "who": "vance",
+     "says": "Eyes front, Private. He does this."
+    }
+   ]
+  ],
+  "m_mobs": [
+   [
+    {
+     "who": "dunn",
+     "says": "The skeleton shot me! The skeleton shot me with an arrow!"
+    },
+    {
+     "who": "vance",
+     "says": "Then shoot it with a rifle! We're ahead here!"
+    },
+    {
+     "who": "ruiz",
+     "says": "They burn in the sun! Oh, that is the nicest thing about this place!"
+    }
+   ]
+  ],
+  "m_scarab": [
+   [
+    {
+     "who": "dunn",
+     "says": "That's as tall as the mountain. It's walking over the mountain."
+    },
+    {
+     "who": "vance",
+     "says": "Spread out! Give the Chief some room!"
+    }
+   ]
+  ],
+  "m_won": [
+   [
+    {
+     "who": "ruiz",
+     "says": "We're alive! Somebody dig a hole and put a flower in it, we're alive!"
+    },
+    {
+     "who": "vance",
+     "says": "Not bad. Nobody write home about it, there's no mail."
+    },
+    {
+     "who": "dunn",
+     "says": "I got one. Sarge, I got one!"
+    }
+   ]
+  ],
+  "m_house": [
+   [
+    {
+     "who": "vance",
+     "says": "Four walls and a roof. That's more than Command ever built us."
+    },
+    {
+     "who": "ruiz",
+     "says": "Chief, did you do the windows yourself?"
+    }
+   ]
+  ],
+  "g_talk": [
+   [
+    {
+     "who": "yaptik",
+     "says": "Why sun is square? Nobody say anything. I say something. Why sun is square?"
+    },
+    {
+     "who": "flup",
+     "says": "Go to sleep."
+    }
+   ],
+   [
+    {
+     "who": "yaptik",
+     "says": "Bird look at me. White bird, red chin. It know things."
+    },
+    {
+     "who": "flup",
+     "says": "Is chicken. Go to sleep."
+    }
+   ],
+   [
+    {
+     "who": "flup",
+     "says": "I sit on round rock whole life. Here, no round rock. Everything has edge."
+    }
+   ],
+   [
+    {
+     "who": "yaptik",
+     "says": "I make friend today! Pink friend, four legs. I call him Lunch."
+    },
+    {
+     "who": "flup",
+     "says": "Good name."
+    }
+   ],
+   [
+    {
+     "who": "flup",
+     "says": "Boss say dig hole. I dig hole. Boss fall in hole. Now I in trouble."
+    }
+   ]
+  ],
+  "g_creeper": [
+   [
+    {
+     "who": "yaptik",
+     "says": "It have no arms. It hiss. Why it hiss?!"
+    },
+    {
+     "who": "flup",
+     "says": "It explode worse than us!"
+    }
+   ]
+  ],
+  "g_seen": [
+   [
+    {
+     "who": "yaptik",
+     "says": "Demon! Demon, and he have a pickaxe!"
+    },
+    {
+     "who": "flup",
+     "says": "No, no, no! I just sat down!"
+    }
+   ]
+  ],
+  "g_flee": [
+   [
+    {
+     "who": "yaptik",
+     "says": "Run round the corner! There so many corners!"
+    },
+    {
+     "who": "flup",
+     "says": "Wait for me! Legs too short for the stairs!"
+    }
+   ]
+  ],
+  "g_night": [
+   [
+    {
+     "who": "yaptik",
+     "says": "Dead human at the gate. Dead human with a shovel. I am on break!"
+    }
+   ]
+  ],
+  "b_talk": [
+   [
+    {
+     "who": "gorvane",
+     "says": "This ring insults me. I struck a tree, and it did not fall. It only waited."
+    }
+   ],
+   [
+    {
+     "who": "gorvane",
+     "says": "The green ones are not to be challenged. We have lost four captains to pride and one small green thing."
+    }
+   ],
+   [
+    {
+     "who": "gorvane",
+     "says": "The caretaker says the ring will remake all creation. Then let it be remade in our name."
+    }
+   ]
+  ],
+  "b_seen": [
+   [
+    {
+     "who": "gorvane",
+     "says": "The Demon! Even here! Even square!"
+    }
+   ],
+   [
+    {
+     "who": "gorvane",
+     "says": "At last, something on this ring worth killing!"
+    }
+   ]
+  ],
+  "b_taunt": [
+   [
+    {
+     "who": "gorvane",
+     "says": "You hide behind dirt, Demon? You brought your own dirt?"
+    }
+   ],
+   [
+    {
+     "who": "gorvane",
+     "says": "Stop building walls and fight me!"
+    }
+   ]
+  ],
+  "b_dying": [
+   [
+    {
+     "who": "gorvane",
+     "says": "So many... corners..."
+    }
+   ]
+  ],
+  "h_tree": [
+   [
+    {
+     "who": "corner",
+     "says": "Oh, you are using the trees. That is what they are for. I just was not ready."
+    }
+   ]
+  ],
+  "h_dig": [
+   [
+    {
+     "who": "corner",
+     "says": "That is quite a deep hole. You will put it back, will you not? Reclaimer?"
+    }
+   ]
+  ],
+  "h_build": [
+   [
+    {
+     "who": "corner",
+     "says": "Hm! Bold. Very bold. I would not have put a wall there. But I see now that I was wrong."
+    }
+   ],
+   [
+    {
+     "who": "corner",
+     "says": "You built something! With my blocks! A hundred thousand years I hoped somebody would!"
+    }
+   ]
+  ],
+  "h_boom": [
+   [
+    {
+     "who": "corner",
+     "says": "The hill! Not the hill! I had just finished the hill!"
+    }
+   ]
+  ],
+  "h_smooth": [
+   [
+    {
+     "who": "corner",
+     "says": "Are those wheels? Round ones? On my grass?"
+    }
+   ]
+  ],
+  "h_cow": [
+   [
+    {
+     "who": "corner",
+     "says": "That one had a name. No matter. I will make another. They are quite simple inside."
+    }
+   ]
+  ],
+  "h_view": [
+   [
+    {
+     "who": "corner",
+     "says": "You climbed it. Nobody climbs it. Is it not something? You do not have to answer. Is it not, though?"
+    }
+   ]
+  ],
+  "h_flood": [
+   [
+    {
+     "who": "corner",
+     "says": "Do excuse the noise. It is only the storage. I am looking for a better door."
+    }
+   ]
+  ],
+  "h_hit": [
+   [
+    {
+     "who": "corner",
+     "says": "Ow! That was a corner! I need all of those!"
+    }
+   ]
+  ],
+  "h_night": [
+   [
+    {
+     "who": "corner",
+     "says": "I do enjoy the company. I thought I should mention it. Good night."
+    }
+   ]
+  ],
+  "e_meet": [
+   [
+    {
+     "who": "kesh",
+     "says": "Halt! Human, or... no. That armor. It is the Demon."
+    },
+    {
+     "who": "orna",
+     "says": "Lower your blade, Kesh. He is the reason there is still a galaxy to be lost in."
+    },
+    {
+     "who": "chief",
+     "says": "Elites."
+    },
+    {
+     "who": "cortana",
+     "says": "Friendly ones. I checked. Twice."
+    },
+    {
+     "who": "orna",
+     "says": "Our ship answered the same call as yours, Spartan. It landed. In several very square pieces."
+    },
+    {
+     "who": "chief",
+     "says": "Need a hand?"
+    },
+    {
+     "who": "orna",
+     "says": "We need an enemy worth the journey. You have a gift for finding them."
+    }
+   ]
+  ],
+  "e_arbiter": [
+   [
+    {
+     "who": "arbiter",
+     "says": "Spartan. They told me you were lost with your ship."
+    },
+    {
+     "who": "chief",
+     "says": "They tell everybody that."
+    },
+    {
+     "who": "arbiter",
+     "says": "And I find you here. In a land without a single curve."
+    },
+    {
+     "who": "cortana",
+     "says": "It's good to see you too, Arbiter."
+    },
+    {
+     "who": "arbiter",
+     "says": "I have seen worlds burn, and worlds drown. I have never seen one that needed a ruler."
+    }
+   ]
+  ],
+  "e_talk": [
+   [
+    {
+     "who": "kesh",
+     "says": "Commander. I challenged the white bird. It did not yield."
+    },
+    {
+     "who": "orna",
+     "says": "That is a chicken, Kesh."
+    },
+    {
+     "who": "kesh",
+     "says": "It fought well."
+    }
+   ],
+   [
+    {
+     "who": "kesh",
+     "says": "This tree has no honor. I cut it down, and it refused to fall."
+    }
+   ],
+   [
+    {
+     "who": "kesh",
+     "says": "The green one came to me unarmed. I let it pass. That was a mistake."
+    },
+    {
+     "who": "orna",
+     "says": "We heard the mistake from here."
+    }
+   ],
+   [
+    {
+     "who": "orna",
+     "says": "I have fought on two of these rings. Neither of them had hills made of stairs."
+    }
+   ],
+   [
+    {
+     "who": "kesh",
+     "says": "Commander, what is the purpose of the square sheep?"
+    },
+    {
+     "who": "orna",
+     "says": "Beds."
+    }
+   ]
+  ],
+  "e_night": [
+   [
+    {
+     "who": "kesh",
+     "says": "The dead groan at the gate like Grunts at mealtime."
+    },
+    {
+     "who": "orna",
+     "says": "Leave them. The sun will settle it. This sun has a temper."
+    }
+   ]
+  ],
+  "e_villager": [
+   [
+    {
+     "who": "kesh",
+     "says": "He says one word, and then he waits. It is a test of patience."
+    },
+    {
+     "who": "orna",
+     "says": "It is a man selling bread."
+    }
+   ]
+  ],
+  "e_house": [
+   [
+    {
+     "who": "kesh",
+     "says": "He raised this hall with his own hands. In an afternoon."
+    },
+    {
+     "who": "orna",
+     "says": "A warrior who can build is rare. Say nothing about the roof."
+    }
+   ]
+  ],
+  "e_follow": [
+   [
+    {
+     "who": "orna",
+     "says": "Lead on, Spartan. My blade goes where you go."
+    },
+    {
+     "who": "arbiter",
+     "says": "Together, then. As before."
+    }
+   ]
+  ],
+  "e_stay": [
+   [
+    {
+     "who": "orna",
+     "says": "We hold here. Nothing will pass. Not even the sheep."
+    }
+   ]
+  ],
+  "e_fight": [
+   [
+    {
+     "who": "orna",
+     "says": "To the Spartan! Let the Brutes learn to fear us both!"
+    }
+   ],
+   [
+    {
+     "who": "kesh",
+     "says": "For the... Commander, what do we fight for here?"
+    },
+    {
+     "who": "orna",
+     "says": "The high ground!"
+    }
+   ],
+   [
+    {
+     "who": "arbiter",
+     "says": "The Brutes broke our people. Here, we break them."
+    }
+   ]
+  ],
+  "e_flood": [
+   [
+    {
+     "who": "orna",
+     "says": "The Parasite! Burn everything it has touched!"
+    },
+    {
+     "who": "arbiter",
+     "says": "Even here. Is there no corner of creation it has not found?"
+    }
+   ]
+  ],
+  "e_scarab": [
+   [
+    {
+     "who": "kesh",
+     "says": "A Scarab! At last, something on this ring that was built properly!"
+    }
+   ]
+  ],
+  "e_won": [
+   [
+    {
+     "who": "kesh",
+     "says": "A worthy battle! I also fell into a hole."
+    },
+    {
+     "who": "orna",
+     "says": "You fight well, Spartan. You also build. I am told that is a house."
+    },
+    {
+     "who": "arbiter",
+     "says": "It is done. Let us find the next."
+    }
+   ]
+  ],
+  "e_ask": [
+   [
+    {
+     "who": "arbiter",
+     "says": "Your Marines say the ring's keeper made all of this with one tool. I have known Prophets with less conviction."
+    }
+   ],
+   [
+    {
+     "who": "arbiter",
+     "says": "When this is over I will go home, and I will tell them of this place. They will not believe me about the pigs."
+    }
+   ]
+  ]
+ }
+}

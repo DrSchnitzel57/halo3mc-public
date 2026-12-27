@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_transmute",
+  "category": "equipment",
+  "input": "halo3mc:fuel_rod_gun",
+  "material": "minecraft:amethyst_shard",
+  "result": {
+    "id": "halo3mc:fuel_rod_gun",
+    "components": {
+      "!halo3mc:weapon_state": {}
+    }
+  }
+}

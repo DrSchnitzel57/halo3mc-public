@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_transmute",
+  "category": "equipment",
+  "input": "halo3mc:carbine",
+  "material": "minecraft:amethyst_shard",
+  "result": {
+    "id": "halo3mc:carbine",
+    "components": {
+      "!halo3mc:weapon_state": {}
+    }
+  }
+}

@@ -1,0 +1,43 @@
+# Nothing of Halo's, nor anything made from it, ever goes in here.
+/data/
+resourcepacks/
+*.7z
+*.map
+*.iso
+*.fsb
+*.fsb.info
+*.dds
+*.wav
+*.ogg
+*.hk*
+!fabric/src/main/resources/assets/halo3mc/halo/sounds/story/*.hks
+*.jar
+!fabric/gradle/wrapper/gradle-wrapper.jar
+
+# Built, or left by a run
+build/
+run/
+logs/
+.gradle/
+*.class
+*.schem
+*.mca
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# The editor's and the system's own
+.idea/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Notes and tools of whoever works on it, which stay on his own computer
+/AGENTS.md
+/docs/
+/private/
+/tools/rig/
+/tools/cloud-build.sh
+/tools/nonatives.init.gradle

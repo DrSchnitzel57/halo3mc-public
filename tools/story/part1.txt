@@ -1,0 +1,117 @@
+= PART 1: THE STORY, in order. Eight moments spread over the first days. Nobody has to follow them.
+
+## wake: Moment 1. The first minute in a new survival world
+cortana | worried, then relieved | soft start, as if leaning over him | Chief? Chief, wake up. We're down, and I think we're in one piece.
+chief | groggy, calm | low, only just awake | Where are we?
+cortana | puzzled, reading data | brisk, slows down at the end | A Halo. Right size, right gravity, air you can breathe. But the ground is...
+cortana | baffled | very slow, choosing each word | Chief, I'm counting corners. There are a lot of corners.
+chief | flat | - | Show me.
+cortana | dry | can't believe she's saying it | Just look down.
+-
+cortana | thinking aloud | quick and quiet | Something pulled us in. One moment we were drifting, the next this ring was right underneath us.
+chief | alert | already moving | Covenant?
+cortana | concentrating, then amused | listening to a radio while she talks | Some. I've got Brutes on the open band, and they sound as lost as we are.
+chief | satisfied | almost a growl | Good.
+
+## needgun: Moment 1. A few minutes later, still without a gun
+cortana | practical | light, not nagging | You're unarmed. I don't love that. We need iron, and there's stone just under the grass.
+chief | matter of fact | - | I'll dig.
+cortana | amused | small pause before "with" | With your hands. Of course you will.
+-
+cortana | helpful | like reading a label | A little iron makes a sidearm. A little more makes a rifle. Don't ask me how, it just does.
+
+## firstgun: Moment 1. He makes his first gun
+cortana | impressed, suspicious | speeds up | You just made a rifle on a wooden table. Out of iron. With no tools. Where did you learn that?
+chief | flat | instantly | Training.
+cortana | teasing | sing-song on "did not" | They did not teach that in training.
+
+## radio: Moment 2. First contact, after his first fight with the Covenant
+adeyemi | commanding, tense | through static, in a hurry | Any UNSC station, this is Commander Adeyemi of the frigate Level Best. Somebody down there is shooting Brutes. Identify yourself.
+chief | calm | no drama at all | Sierra one one seven.
+adeyemi | stunned, then recovers | quiet, as if she had to sit down first; I add the pause | Say again? Spartan, there's a monument with your number on it.
+chief | flat | - | It can wait.
+cortana | delighted | whispered, just to him | Oh, I like her.
+adeyemi | brisk, a little weary | back to business | We followed a beacon and lost half our dropships to this place. My people are scattered, and every map they send me looks like graph paper.
+adeyemi | firm | clear orders | I'm marking the nearest enemy position. Take it, and I can put Marines and supplies on the ground beside you.
+chief | ready | - | On my way.
+
+## firstbase: Moment 3. The first base is taken
+adeyemi | satisfied, warm under the discipline | - | That position is ours. Marines are inbound. It's good to have you back, Spartan.
+cortana | pleased | - | One down. She's already marked the next, you know.
+chief | content | nearly a smile, nearly | I saw.
+-
+cortana | explaining, friendly | - | Stay close to that beacon and it's yours. Beds, ammunition, a place to come back to. They'll try to take it back, too.
+
+## monitor: Moment 4. The Monitor shows up, the morning after the first base
+corner | overjoyed | bursts in, breathless | Visitors! Oh, splendid! One hundred thousand years, and at last somebody has come to look at it!
+chief | wary | quiet, weapon up | Monitor.
+corner | ceremonial, bursting with pride | bows with its voice | I am 16807 Humble Corner, architect and caretaker of this installation. Do be honest. The trees. Are they too much?
+cortana | carefully polite | like talking to someone holding a vase | They're very... consistent.
+corner | ecstatic | nearly squeaks | Consistent! She said consistent!
+chief | blunt | - | Why is it made of blocks?
+corner | hurt, then proud again | sniffs first | Blocks? Reclaimer, those are units. My fine tools failed in the first century. One meter was the smallest I could still place. So I placed two hundred quadrillion of them. By hand!
+cortana | dry aside | barely moving her lips | It doesn't have hands.
+chief | warning, quiet | - | Don't.
+-
+corner | eager host | rushing after him | You must see the mountains! I did those last. I had run out of ideas by then, and I believe it shows, in a good way.
+
+## tour: Moment 5. He meets the Monitor again, a day or two later
+corner | hopeful | trying to sound casual | You have been to the lowlands. I noticed. Did you notice the cows?
+chief | flat | - | Yes.
+corner | hanging on his every word | leaning in | And?
+chief | thinks it over honestly | slow; I add the pause before it | Square.
+corner | moved nearly to tears | whispered | Six sides. He understands.
+-
+cortana | curious, probing | friendly, but she's digging | Humble Corner, why build all this? Rings are built for one reason.
+corner | evasive, too cheerful | speeds up | All in good time! One does not hurry an unveiling.
+cortana | uneasy | quiet, to Chief only | I don't like that word. Unveiling.
+
+## secret: Moment 6. The Monitor tells them what the ring is for, after about three bases
+corner | confiding, thrilled | like a birthday surprise | It is nearly ready! When the ring is lit, it will correct everything else.
+cortana | alarm creeping in | very still | Correct it how?
+corner | rapturous | builds and builds | Stars. Moons. You! All of it, properly squared, one meter to every edge. The whole universe, Reclaimer! Imagine the storage!
+chief | ice cold | - | No.
+corner | gentle, utterly certain | the way you talk to a child | You say that now. Everybody is round until they are not.
+cortana | shaken | quiet, no jokes left | Chief, it isn't joking. If this ring fires, everything out there ends up like the pig.
+chief | decided | - | Then it doesn't fire.
+-
+chief | to the point | on the radio | Commander. The ring's a weapon.
+adeyemi | tired, not surprised | sighs through her nose | They always are. What does this one do?
+cortana | hesitant | hears how it sounds | It turns the universe into cubes.
+adeyemi | deadpan | as if after a very long pause; I add the pause | I'm going to need that in writing.
+
+## control: Moment 7. The control room is found, and somebody is parked in front of it
+adeyemi | grave, focused | - | We've found the control room. The Brutes found it first. They think it makes them gods, and they've put a Scarab on the doorstep.
+cortana | wry | - | One Scarab. They must be running low.
+chief | calm, ready | - | I'll knock.
+adeyemi | sincere | drops the rank for a second | Spartan. Every one of us down here would like to stay round. Good luck.
+-
+cortana | tense | as it comes into view | There it is. And that one is not made of blocks, Chief.
+chief | almost pleased | - | Good.
+-
+cortana | exhilarated | catching her breath, if she had any | Scarab's down! The door's open. Go!
+
+## end: Moment 8. In the control room, with Humble Corner
+corner | delighted, oblivious | echoing hall | You are standing on my floor in muddy boots. I have never been happier.
+chief | hard | - | Shut it down.
+corner | confused, wounded | the first crack in the cheer | But it is nearly finished.
+cortana | gentle | she has understood it now | Humble Corner, when everything is squared, who comes to visit?
+corner | begins to answer, falters | slower and slower | Why, everyone! From... there would be... there would be nowhere left to visit from.
+cortana | kind | almost a whisper | You'd have built the last place anybody ever sees. With nobody left to see it.
+corner | very small | the saddest it ever sounds | Oh.
+corner | shy, honest | - | I would like people to come and see it.
+chief | quiet, not unkind | - | Then leave the rest alone.
+corner | brightening, idea dawning | picks up speed to full joy | One ring. One single, perfect example. The only one of its kind! Rarity, Reclaimer! It raises the value enormously!
+-
+cortana | huge relief | laughs once | Countdown's stopped. The universe gets to stay round.
+adeyemi | relieved, hiding it | clears her throat | Level Best to ground. Nobody up here is square. Well done, both of you.
+-
+cortana | content, teasing | looking at the view | So. A whole ring, nobody trying to end the universe, and you own a bed. What now?
+chief | at peace | first time he sounds it | Now we look around.
+-
+corner | politely furious | only if the Monitor is shot instead | Violence! In the good hall! Very well, I yield, I yield! One ring! Just mind the corners!
+
+## after: Now and then, once the story is over
+adeyemi | warm, dry | - | Level Best is staying in orbit. Somebody should keep an eye on this place. Also, the crew likes the beds.
+corner | proud, hopeful | - | I have had eleven visitors this week. Eleven! One of them said "huh."
+corner | conspiratorial | - | I have been considering a second hill. No rush. I will show you the plans.

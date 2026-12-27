@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "halo3mc:item/flood_combat_human_spawn_egg"
+  }
+}

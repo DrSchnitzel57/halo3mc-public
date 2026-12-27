@@ -1,0 +1,13 @@
+chief | Master Chief | Man, 40s. Deep, calm, unhurried, a little rough. Says as little as possible and means all of it. Never sounds like he's telling a joke, even when it is one. Your own take on him, not a copy of the actor.
+cortana | Cortana | Woman, sounds about 30. Quick, warm, very clever, and you can hear when she's smiling. Teases him, worries about him. In a fight she's fast and clear. Your own take on her, not a copy of the actress.
+corner | 16807 Humble Corner, the Monitor | Neither man nor woman. Light, bright, fussy, every word spoken perfectly. A museum guide who adores his own museum. Joy, hurt feelings, joy again. (I add the robot sound.)
+adeyemi | Commander Adeyemi, frigate Level Best | Woman, 50s. Low, firm, tired, very dry. Never raises her voice because she never has to. (I add the radio sound.)
+dunn | Private Dunn, Marine | Man, 19. Nervous, polite, voice goes up when he's scared, and he's usually scared.
+vance | Sergeant Vance, Marine | Woman, 40s. Gravelly, loud when needed, completely unimpressed by everything.
+ruiz | Corporal Ruiz, Marine | Man, late 20s. Fast, cheerful, always halfway to a joke.
+yaptik | Yaptik, a Grunt | High, squeaky, breathless. Terrified of all of it.
+flup | Flup, a Grunt | Lower and whinier than Yaptik. Lazy, sulky, wants a nap.
+gorvane | Captain Gorvane, a Brute | Huge, deep, growling, slow. Full of contempt. Every word is a threat.
+arbiter | The Arbiter | Man. Very deep, grave, noble, measured. Speaks like somebody who has lost everything once and is no longer afraid of anything. Dry humour, far down. Your own take on him, not a copy of the actor.
+orna | Commander Orna 'Rethan, an Elite | Deep, proud, formal, battle-worn. Patient with his troops, just about.
+kesh | Kesh 'Varo, an Elite | Younger, loud, eager. Takes everything literally and everything as a challenge.

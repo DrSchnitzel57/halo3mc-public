@@ -1,0 +1,4 @@
+{
+  "type": "minecraft:overworld",
+  "generator": { "type": "halo3mc:build", "biome": "minecraft:the_void" }
+}

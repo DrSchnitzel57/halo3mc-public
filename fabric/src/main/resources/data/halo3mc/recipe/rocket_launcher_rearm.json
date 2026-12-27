@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_transmute",
+  "category": "equipment",
+  "input": "halo3mc:rocket_launcher",
+  "material": "minecraft:iron_ingot",
+  "result": {
+    "id": "halo3mc:rocket_launcher",
+    "components": {
+      "!halo3mc:weapon_state": {}
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_transmute",
+  "category": "equipment",
+  "input": "halo3mc:detached_turret",
+  "material": "minecraft:iron_ingot",
+  "result": {
+    "id": "halo3mc:detached_turret",
+    "components": {
+      "!halo3mc:weapon_state": {}
+    }
+  }
+}

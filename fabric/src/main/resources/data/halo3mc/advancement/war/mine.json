@@ -1,0 +1,20 @@
+{
+  "parent": "halo3mc:war/three",
+  "display": {
+    "icon": {
+      "id": "halo3mc:fuel_rod_gun"
+    },
+    "title": {
+      "text": "Finders Keepers"
+    },
+    "description": {
+      "text": "Clear a Scarab of its crew and take the controls"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

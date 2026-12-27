@@ -1,0 +1,149 @@
+package dev.halo3mc.client.hud;
+
+import dev.halo3mc.frontier.FrontierNet;
+import org.joml.Matrix3x2f;
+
+/** What the visor says about the places out in the world: their names, and how far one has been taken. */
+public final class HudFrontier {
+    private static final float COMES = 0.5f, STAYS = 4.5f, GOES = 0.8f;
+    private static final float WIDE = 230.0f, HIGH = 7.0f;
+    private static final Matrix3x2f TO = new Matrix3x2f();
+    private static final HudCanvas.Paint PAINT = new HudCanvas.Paint();
+
+    private static String title = "", line = "";
+    private static float titled = -100.0f;
+    private static FrontierNet.Taking taking;
+    private static float told = -100.0f;
+    private static float share;
+    private static FrontierNet.Foe foe;
+    private static float seen = -100.0f;
+    private static float life, guard, lag;
+    private static String speaker = "", speech = "";
+    /** When that has been read. */
+    private static float spoken = -100.0f;
+
+    private HudFrontier() {
+    }
+
+    public static void clear() {
+        titled = told = spoken = -100.0f;
+        taking = null;
+    }
+
+    /** Says something large, with something small under it. */
+    public static void title(String what, String under) {
+        title = what.toUpperCase(java.util.Locale.ROOT);
+        line = under;
+        titled = HaloVisor.now();
+        told = -100.0f;
+    }
+
+    /** What somebody says, for whoever wants to read it. */
+    public static void says(String who, String what, float seconds) {
+        speaker = who;
+        speech = what;
+        spoken = HaloVisor.now() + seconds + 0.6f;
+    }
+
+    /** Whether there is something large to read, which everything else makes room for. */
+    static boolean speaks() {
+        float age = HaloVisor.now() - titled;
+        return age >= 0.0f && age < COMES + STAYS + GOES;
+    }
+
+    public static void foe(FrontierNet.Foe now) {
+        if (foe == null || !foe.name().equals(now.name()) || HaloVisor.now() - seen > 3.0f) {
+            life = lag = now.health();
+            guard = now.shield();
+        }
+        foe = now;
+        seen = HaloVisor.now();
+    }
+
+    /** Whoever has a name has it over the field, with what is left of him under it. */
+    private static void foe(HudCanvas canvas, HudFile.Skin skin, float now, float dt) {
+        float since = now - seen;
+        if (foe == null || since < 0.0f || since > 2.0f || HaloVisor.now() - titled < COMES + STAYS) {
+            return;
+        }
+        float ease = Math.min(1.0f, dt * 9.0f);
+        life += (foe.health() - life) * ease;
+        guard += (foe.shield() - guard) * ease;
+        lag = Math.max(life, lag - dt * 0.35f);
+        float alpha = Math.clamp((2.0f - since) / 0.6f, 0.0f, 1.0f), middle = canvas.wide * 0.5f, y = HudFile.HIGH * 0.165f, half = 150.0f;
+        int red = skin.colour("navpt_enemy"), blue = skin.colour("highlight");
+        canvas.text(HudFont.of("full_screen_hud_message"), foe.name().toUpperCase(java.util.Locale.ROOT), middle, y - 17.0f, 1.05f, 0.0f, 0.0f, 0xFF000000 | blue, alpha);
+        bar(canvas, middle - half - 1.5f, y - 1.5f, middle + half + 1.5f, y + 7.5f, 0x101820, alpha * 0.45f);
+        bar(canvas, middle - half, y, middle - half + 2.0f * half * lag, y + 6.0f, 0xFFFFFF, alpha * 0.35f);
+        bar(canvas, middle - half, y, middle - half + 2.0f * half * life, y + 6.0f, red, alpha * 0.95f);
+        if (foe.shield() >= 0.0f && guard > 0.004f) {
+            bar(canvas, middle - half, y - 5.0f, middle - half + 2.0f * half * guard, y - 2.5f, blue, alpha * 0.95f);
+        }
+    }
+
+    public static void taking(FrontierNet.Taking now) {
+        taking = now;
+        told = HaloVisor.now();
+    }
+
+    /** Letters that go into one line. */
+    private static final int LONG = 72;
+
+    /** Cut into lines of about the same length. */
+    static java.util.List<String> broken(String all) {
+        int many = (all.length() + LONG - 1) / LONG, each = many == 0 ? LONG : Math.min(LONG, all.length() / many + 8);
+        java.util.List<String> out = new java.util.ArrayList<>();
+        StringBuilder line = new StringBuilder();
+        for (String word : all.split(" ")) {
+            if (!line.isEmpty() && line.length() + 1 + word.length() > each) {
+                out.add(line.toString());
+                line.setLength(0);
+            }
+            line.append(line.isEmpty() ? "" : " ").append(word);
+        }
+        out.add(line.toString());
+        return out;
+    }
+
+    private static void bar(HudCanvas canvas, float x0, float y0, float x1, float y1, int colour, float alpha) {
+        canvas.quad(null, false, TO.identity(), 0.0f, x0, y0, x1, y1, 0.0f, 0.0f, 1.0f, 1.0f, PAINT.set(HudCanvas.Kind.SOLID, alpha, 0xFF000000 | colour));
+    }
+
+    static void draw(HudCanvas canvas, HudFile.Skin skin, float now, float dt) {
+        foe(canvas, skin, now, dt);
+        int colour = 0xFF000000 | skin.colour("highlight");
+        float middle = canvas.wide * 0.5f;
+        float age = now - titled;
+        if (age >= 0.0f && age < COMES + STAYS + GOES) {
+            float alpha = Math.min(1.0f, Math.min(age / COMES, (COMES + STAYS + GOES - age) / GOES));
+            float y = HudFile.HIGH * 0.235f;
+            canvas.text(HudFont.of("title"), title, middle, y, 0.9f, 0.0f, 0.0f, colour, alpha);
+            // Halo's titles open from the middle.
+            float open = Math.min(1.0f, age / (COMES * 1.4f)) * 190.0f;
+            bar(canvas, middle - open, y + 19.0f, middle + open, y + 20.2f, colour, alpha * 0.7f);
+            canvas.text(HudFont.of("full_screen_hud_message"), line, middle, y + 34.0f, 1.0f, 0.0f, 0.0f, colour, alpha * 0.9f);
+        }
+        if (now < spoken) {
+            float alpha = Math.min(1.0f, (spoken - now) / 0.3f);
+            String all = (speaker.isEmpty() ? "" : speaker + ": ") + speech;
+            java.util.List<String> lines = broken(all);
+            for (int i = 0; i < lines.size(); i++) {
+                canvas.text(HudFont.of("subtitle"), lines.get(i), middle, HudFile.HIGH * 0.79f + (i - lines.size() + 1) * 15.0f, 1.0f, 0.0f, 0.0f, 0xFFFFFF, alpha);
+            }
+        }
+        float since = now - told;
+        if (taking == null || since < 0.0f || since > 1.2f) {
+            share = 0.0f;
+            return;
+        }
+        share += (taking.share() - share) * Math.min(1.0f, dt * 6.0f);
+        float alpha = Math.clamp((1.2f - since) / 0.4f, 0.0f, 1.0f), y = HudFile.HIGH * 0.335f;
+        int paint = 0xFF000000 | skin.colour(taking.contested() ? "navpt_enemy" : "navpt_normal");
+        String say = taking.contested() ? "Contested" : taking.share() > 0.0f ? "Securing " + taking.where() : "Hold the middle to secure " + taking.where();
+        canvas.text(HudFont.of("full_screen_hud_message"), say, middle, y - 14.0f, 1.0f, 0.0f, 0.0f, colour, alpha);
+        bar(canvas, middle - WIDE * 0.5f - 1.5f, y - 1.5f, middle + WIDE * 0.5f + 1.5f, y + HIGH + 1.5f, 0x101820, alpha * 0.45f);
+        if (share > 0.004f) {
+            bar(canvas, middle - WIDE * 0.5f, y, middle - WIDE * 0.5f + WIDE * share, y + HIGH, paint, alpha * 0.9f);
+        }
+    }
+}

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_transmute",
+  "category": "equipment",
+  "input": "halo3mc:smg",
+  "material": "minecraft:copper_ingot",
+  "result": {
+    "id": "halo3mc:smg",
+    "components": {
+      "!halo3mc:weapon_state": {}
+    }
+  }
+}

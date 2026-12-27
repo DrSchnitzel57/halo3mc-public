@@ -1,0 +1,387 @@
+package dev.halo3mc.client.sky;
+
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.renderpearl.api.GpuFormat;
+import com.mojang.renderpearl.api.buffers.GpuBuffer;
+import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
+import com.mojang.renderpearl.api.commands.CommandEncoder;
+import com.mojang.renderpearl.api.commands.RenderPass;
+import com.mojang.renderpearl.api.pipeline.BindGroupLayout;
+import com.mojang.renderpearl.api.pipeline.ColorTargetState;
+import com.mojang.renderpearl.api.pipeline.CompareOp;
+import com.mojang.renderpearl.api.pipeline.DepthStencilState;
+import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
+import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.mojang.renderpearl.api.pipeline.UniformType;
+import com.mojang.renderpearl.api.textures.GpuTexture;
+import com.mojang.renderpearl.api.textures.GpuTextureView;
+import com.mojang.renderpearl.api.vertex.VertexFormat;
+import dev.halo3mc.Halo3Mod;
+import dev.halo3mc.client.model.HaloModels;
+import dev.halo3mc.client.model.HaloTextures;
+import java.io.IOException;
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
+import java.nio.charset.StandardCharsets;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Optional;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.BindGroupLayouts;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.attribute.EnvironmentAttributes;
+import net.minecraft.world.level.dimension.DimensionType;
+import org.joml.Matrix3f;
+import org.joml.Matrix4f;
+import org.joml.Vector3f;
+import org.joml.Vector4f;
+import org.lwjgl.system.MemoryUtil;
+
+/**
+ * The sky over the overworld, seen from the inside of a Halo. It takes the place of Minecraft's sky, sun, moon,
+ * stars and clouds; the sun, the moon and the stars keep Minecraft's own hours.
+ */
+public final class HaloSky {
+    /** Off when the player likes Minecraft's own sky better. */
+    public static volatile boolean enabled = true;
+
+    /** Which way the ring runs and how far it leans from straight overhead, so that the sun is not always behind it. */
+    private static final float RUNS = (float) Math.toRadians(62.0), LEANS = (float) Math.toRadians(15.0);
+    /** Half its width against its radius, about twice what Halo's rings measure: Minecraft shows it on small screens. */
+    private static final float HALF_WIDTH = 0.060f;
+    private static final String[] SAMPLERS = {"Land", "Peaks", "Wall", "Lights", "Cloud", "Puffs", "Wisps", "Bank", "Stars", "Nebula", "Planet"};
+    private static final String[] PICTURES = {"land", "peaks", "wall", "lights", "cloud", "puffs", "wisps", "bank", "stars", "nebula", "giant"};
+    private static final int BYTES = 16 * 13;
+
+    private static RenderPipeline pipeline;
+    private static GpuBuffer box;
+    private static GpuTexture airTexture;
+    private static GpuTextureView airView;
+    private static Map<String, String> pictures;
+    private static final Air AIR = new Air();
+    private static boolean fresh = true;
+    private static float mean = 0.4f;
+    private static float exposed = Float.NaN;
+    private static final Vector3f SUN = new Vector3f(0.0f, 1.0f, 0.0f);
+    private static final float[] DARK = new float[3];
+    private static long worked = Long.MIN_VALUE;
+
+    private HaloSky() {
+    }
+
+    public static void register() {
+        BindGroupLayout.Builder layout = BindGroupLayout.builder().withUniform("HaloSky", UniformType.UNIFORM_BUFFER)
+                .withUniform("Air", UniformType.COMBINED_IMAGE_SAMPLER);
+        for (String sampler : SAMPLERS) {
+            layout.withUniform(sampler, UniformType.COMBINED_IMAGE_SAMPLER);
+        }
+        Identifier shader = Identifier.fromNamespaceAndPath(Halo3Mod.MOD_ID, "core/halo_sky");
+        pipeline = RenderPipelines.register(RenderPipeline.builder()
+                .withLocation(Identifier.fromNamespaceAndPath(Halo3Mod.MOD_ID, "pipeline/halo_sky"))
+                .withVertexShader(shader).withFragmentShader(shader)
+                .withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
+                .withBindGroupLayout(BindGroupLayouts.PROJECTION)
+                .withBindGroupLayout(layout.build())
+                .withVertexBinding(0, VertexFormat.builder(0).addAttribute("Position", GpuFormat.RGB32_FLOAT).build())
+                .withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
+                .withColorTargetState(new ColorTargetState(Optional.empty(), GpuFormat.RGBA8_UNORM, ColorTargetState.WRITE_COLOR))
+                .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false))
+                .withCull(false)
+                .build());
+    }
+
+    // ------------------------------------------------------------------ light
+
+    /** How far the eye opens for a sky of this brightness: wide at dusk, but never so wide that night becomes day. */
+    static float exposure(float mean) {
+        return 0.78f / (float) Math.pow(mean + 0.012f, 0.62);
+    }
+
+    /** From an amount of light to what a screen shows. */
+    static float shown(float light) {
+        return (float) Math.pow(1.0 - Math.exp(-Math.max(light, 0.0f)), 1.0 / 2.2);
+    }
+
+    /** Whether this level has a sky of Halo's over it. */
+    public static boolean over(ClientLevel level) {
+        return enabled && level != null && level.dimensionType().skybox() == DimensionType.Skybox.OVERWORLD
+                && dev.halo3mc.arena.Arenas.mapOf(level) == null && pictures() != null;
+    }
+
+    private static Map<String, String> pictures() {
+        if (pictures == null) {
+            pictures = Map.of();
+            try {
+                byte[] file = HaloModels.read("sky.json");
+                if (file != null) {
+                    Map<String, String> out = new LinkedHashMap<>();
+                    JsonObject o = JsonParser.parseString(new String(file, StandardCharsets.UTF_8)).getAsJsonObject().getAsJsonObject("pictures");
+                    for (Map.Entry<String, JsonElement> e : o.entrySet()) {
+                        out.put(e.getKey(), e.getValue().getAsString());
+                    }
+                    pictures = out;
+                }
+            } catch (IOException | RuntimeException e) {
+                Halo3Mod.LOGGER.error("Could not read Halo's sky", e);
+            }
+        }
+        return pictures.isEmpty() ? null : pictures;
+    }
+
+    /** The files changed. */
+    public static void forget() {
+        pictures = null;
+    }
+
+    private static float partial() {
+        return Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
+    }
+
+    /** Works out this picture's light, once however many ask for it. */
+    private static void work(ClientLevel level) {
+        var camera = Minecraft.getInstance().gameRenderer.mainCamera();
+        float partial = partial();
+        long key = level.getGameTime() * 1000L + (long) (partial * 999.0f);
+        if (key == worked) {
+            return;
+        }
+        worked = key;
+        float angle = (float) Math.toRadians(camera.attributeProbe().getValue(EnvironmentAttributes.SUN_ANGLE, partial));
+        SUN.set((float) -Math.sin(angle), (float) Math.cos(angle), 0.38f).normalize();
+        if (AIR.follow(SUN.y, 12)) {
+            fresh = true;
+            float[] c = new float[3];
+            float sum = 0.0f;
+            int n = 0;
+            for (double up = 0.05; up < 1.0; up += 0.1) {
+                for (double turn = 0.0; turn < 3.2; turn += 0.35) {
+                    AIR.look(up, turn, c);
+                    sum += c[0] * 0.2126f + c[1] * 0.7152f + c[2] * 0.0722f;
+                    n++;
+                }
+            }
+            mean = sum / n;
+        }
+        // What is left without a sun: the ring's own light, scattered.
+        float night = night();
+        DARK[0] = 0.0007f * night;
+        DARK[1] = 0.0014f * night;
+        DARK[2] = 0.0034f * night;
+        float want = exposure(mean);
+        exposed = Float.isNaN(exposed) || Math.abs(want - exposed) > want * 0.5f ? want : exposed + (want - exposed) * 0.08f;
+    }
+
+    /** 0 by day, 1 at night. */
+    private static float night() {
+        float x = Math.clamp((0.04f - SUN.y) / 0.24f, 0.0f, 1.0f);
+        return x * x * (3.0f - 2.0f * x);
+    }
+
+    /** Turns the rain and thunder of the hour into grey. */
+    private static float rain(ClientLevel level) {
+        return Math.clamp(level.getRainLevel(partial()) * (0.86f + 0.14f * level.getThunderLevel(partial())), 0.0f, 1.0f);
+    }
+
+    /**
+     * What far land fades into, as shown: the air just over the horizon where the camera looks.
+     *
+     * @return false when Minecraft's own is to stay
+     */
+    public static boolean haze(ClientLevel level, Vector3f out) {
+        if (!over(level)) {
+            return false;
+        }
+        work(level);
+        Vector3f look = new Vector3f(0.0f, 0.0f, -1.0f).rotate(Minecraft.getInstance().gameRenderer.mainCamera().rotation());
+        double turn = Math.atan2(look.x, look.z) - Math.atan2(SUN.x, SUN.z);
+        float[] c = new float[3];
+        float[] sum = new float[3];
+        // A little to each side as well, so that it does not change colour at every glance.
+        for (int i = -2; i <= 2; i++) {
+            double t = Math.abs(Math.IEEEremainder(turn + i * 0.35, Math.PI * 2.0));
+            AIR.look(0.035, t, c);
+            for (int j = 0; j < 3; j++) {
+                sum[j] += c[j] / 5.0f;
+            }
+        }
+        float rain = rain(level);
+        float grey = (sum[0] * 0.2126f + sum[1] * 0.7152f + sum[2] * 0.0722f) * 0.62f + (DARK[0] + DARK[1] + DARK[2]) * 0.4f;
+        float[] lid = {grey * 0.92f, grey * 0.98f, grey * 1.06f};
+        for (int j = 0; j < 3; j++) {
+            float light = sum[j] + DARK[j] * 2.2f;
+            out.setComponent(j, shown((light + (lid[j] - light) * rain * 0.92f) * exposed));
+        }
+        return true;
+    }
+
+    /** The colours of the sky overhead and over the land, as shown, for what stands under it; false when they are Minecraft's own. */
+    public static boolean colours(ClientLevel level, Vector3f overhead, Vector3f haze) {
+        if (!haze(level, haze)) {
+            return false;
+        }
+        float[] c = new float[3];
+        AIR.look(0.8, 1.6, c);
+        for (int j = 0; j < 3; j++) {
+            overhead.setComponent(j, shown((c[j] + DARK[j]) * exposed));
+        }
+        return true;
+    }
+
+    /** The light of the sun down here, or of what lights the night, for whoever wants to match it. */
+    static void sunlight(float[] out) {
+        Air.sunlight(0.4, SUN.y, out);
+        for (int c = 0; c < 3; c++) {
+            out[c] *= Air.SUN;
+        }
+    }
+
+    // ------------------------------------------------------------------ drawing
+
+    private static void vector(ByteBuffer out, float x, float y, float z, float w) {
+        out.putFloat(x).putFloat(y).putFloat(z).putFloat(w);
+    }
+
+    private static ByteBuffer block(ClientLevel level) {
+        var camera = Minecraft.getInstance().gameRenderer.mainCamera();
+        var probe = camera.attributeProbe();
+        float partial = partial();
+        float moon = (float) Math.toRadians(probe.getValue(EnvironmentAttributes.MOON_ANGLE, partial));
+        float star = (float) Math.toRadians(probe.getValue(EnvironmentAttributes.STAR_ANGLE, partial));
+        float rain = rain(level);
+        float seconds = (float) (level.getGameTime() % 1728000L) / 20.0f + partial / 20.0f;
+        ByteBuffer out = MemoryUtil.memAlloc(BYTES).order(ByteOrder.nativeOrder());
+        float rises = Math.clamp((SUN.y + 0.03f) / 0.05f, 0.0f, 1.0f);
+        vector(out, SUN.x, SUN.y, SUN.z, rises);
+        Vector3f giant = new Vector3f((float) -Math.sin(moon), (float) Math.cos(moon), 0.38f).normalize();
+        vector(out, giant.x, giant.y, giant.z, probe.getValue(EnvironmentAttributes.MOON_PHASE, partial).index() * (float) Math.PI / 4.0f);
+        Vector3f along = new Vector3f((float) Math.sin(RUNS), 0.0f, (float) Math.cos(RUNS));
+        Vector3f across = new Vector3f(along.z, 0.0f, -along.x);
+        Vector3f up = new Vector3f(0.0f, (float) Math.cos(LEANS), 0.0f).add(across.mul((float) Math.sin(LEANS)));
+        vector(out, up.x, up.y, up.z, HALF_WIDTH);
+        vector(out, along.x, along.y, along.z, 0.0f);
+        // Skies are never quite the same two days running.
+        double slow = seconds / 300.0;
+        float cover = 0.42f + 0.16f * (float) (Math.sin(slow * 1.7) * 0.6 + Math.sin(slow * 0.61 + 2.0) * 0.4);
+        cover = cover + (1.18f - cover) * rain;
+        vector(out, cover, rain, flash(level), seconds);
+        vector(out, (float) (camera.position().x % 5200000.0), (float) camera.position().y, (float) (camera.position().z % 5200000.0), exposed);
+        float[] light = new float[3];
+        sunlight(light);
+        float night = night();
+        // By night the far side of the ring lights the clouds.
+        float left = (1.0f - 0.85f * rain);
+        vector(out, light[0] * left + 0.012f * night, light[1] * left + 0.019f * night, light[2] * left + 0.032f * night, night);
+        Vector3f haze = new Vector3f();
+        haze(level, haze);
+        vector(out, haze.x, haze.y, haze.z, 0.045f);
+        vector(out, DARK[0], DARK[1], DARK[2], night * (1.0f - rain));
+        Matrix3f stars = new Matrix3f().rotateZ(-star).rotateX(-0.36f);
+        vector(out, stars.m00, stars.m10, stars.m20, 0.0f);
+        vector(out, stars.m01, stars.m11, stars.m21, 0.0f);
+        vector(out, stars.m02, stars.m12, stars.m22, 0.0f);
+        // By day the eye is closed to it; it still has to be seen.
+        vector(out, 0.0f, 0.0f, 0.0f, 0.95f + (0.10f - 0.95f) * night);
+        return out.flip();
+    }
+
+    private static float flash(ClientLevel level) {
+        return ((dev.halo3mc.mixin.SkyFlashAccessor) level).halo3mc$skyFlash() > 0 ? 0.8f : 0.0f;
+    }
+
+    private static GpuBuffer box() {
+        if (box == null) {
+            float[][] faces = {{1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}};
+            ByteBuffer all = MemoryUtil.memAlloc(36 * 12).order(ByteOrder.nativeOrder());
+            for (float[] f : faces) {
+                Vector3f n = new Vector3f(f[0], f[1], f[2]);
+                Vector3f a = new Vector3f(f[1], f[2], f[0]);
+                Vector3f b = new Vector3f(f[2], f[0], f[1]);
+                for (int[] c : new int[][] {{-1, -1}, {1, -1}, {1, 1}, {-1, -1}, {1, 1}, {-1, 1}}) {
+                    all.putFloat(n.x + a.x * c[0] + b.x * c[1]).putFloat(n.y + a.y * c[0] + b.y * c[1]).putFloat(n.z + a.z * c[0] + b.z * c[1]);
+                }
+            }
+            box = RenderSystem.getDevice().createBuffer(() -> "halo sky", GpuBuffer.USAGE_VERTEX, all.flip());
+            MemoryUtil.memFree(all);
+        }
+        return box;
+    }
+
+    private static void colours(CommandEncoder encoder) {
+        if (airTexture == null) {
+            airTexture = RenderSystem.getDevice().createTexture(() -> "halo air", GpuTexture.USAGE_COPY_DST | GpuTexture.USAGE_TEXTURE_BINDING,
+                    GpuFormat.RGBA16_FLOAT, Air.WIDE, Air.HIGH, 1, 1);
+            airView = RenderSystem.getDevice().createTextureView(airTexture);
+            fresh = true;
+        }
+        if (!fresh) {
+            return;
+        }
+        fresh = false;
+        float[] from = AIR.colours();
+        ByteBuffer halves = MemoryUtil.memAlloc(Air.WIDE * Air.HIGH * 8).order(ByteOrder.nativeOrder());
+        try {
+            for (int i = 0; i < Air.WIDE * Air.HIGH; i++) {
+                halves.putShort(Float.floatToFloat16(from[i * 3])).putShort(Float.floatToFloat16(from[i * 3 + 1]))
+                        .putShort(Float.floatToFloat16(from[i * 3 + 2])).putShort(Float.floatToFloat16(1.0f));
+            }
+            encoder.writeToTexture(airTexture, halves.flip(), 0, 0, 0, 0, Air.WIDE, Air.HIGH);
+        } finally {
+            MemoryUtil.memFree(halves);
+        }
+    }
+
+    private static GpuBufferSlice uniforms, transforms;
+    private static HaloTextures.Entry[] shown;
+
+    /**
+     * Has everything ready for {@link #draw}.
+     *
+     * @return false when it could not, and Minecraft's own is wanted
+     */
+    public static boolean ready() {
+        ClientLevel level = Minecraft.getInstance().level;
+        if (!over(level) || pipeline == null) {
+            return false;
+        }
+        HaloTextures.upload();
+        HaloTextures.Entry[] all = new HaloTextures.Entry[PICTURES.length];
+        for (int i = 0; i < all.length; i++) {
+            all[i] = HaloTextures.get(pictures().get(PICTURES[i]));
+            if (!all[i].ready()) {
+                return false;
+            }
+        }
+        work(level);
+        CommandEncoder encoder = RenderSystem.getDevice().createCommandEncoder();
+        colours(encoder);
+        ByteBuffer block = block(level);
+        try {
+            uniforms = encoder.transientMemory().uploadGpu(block, 256, GpuBuffer.USAGE_UNIFORM);
+        } finally {
+            MemoryUtil.memFree(block);
+        }
+        transforms = RenderSystem.getDynamicUniforms().writeTransform(RenderSystem.getModelViewMatrixCopy(), new Vector4f(1.0f));
+        shown = all;
+        return true;
+    }
+
+    /** Draws it wherever nothing stands before it. */
+    public static void draw(RenderPass pass) {
+        pass.setPipeline(RenderSystem.getCompiledPipeline(pipeline));
+        RenderSystem.bindDefaultUniforms(pass);
+        pass.setUniform("DynamicTransforms", transforms);
+        pass.setUniform("HaloSky", uniforms);
+        pass.setUniform("Air", airView, HaloTextures.sampler(true, true));
+        for (int i = 0; i < shown.length; i++) {
+            boolean clampY = PICTURES[i].equals("bank") || PICTURES[i].equals("giant");
+            pass.setUniform(SAMPLERS[i], shown[i].view(0), HaloTextures.sampler(PICTURES[i].equals("giant"), clampY));
+        }
+        pass.setVertexBuffer(0, box().slice());
+        pass.draw(36, 1, 0, 0);
+    }
+}

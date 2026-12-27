@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "id": "halo3mc-gametest",
+  "version": "0.1.0",
+  "name": "Halo 3 game tests",
+  "environment": "*",
+  "entrypoints": {
+    "server": [
+      "dev.halo3mc.crowd.HaloBattleBench"
+    ],
+    "fabric-gametest": [
+      "dev.halo3mc.arena.BlockItemsGameTest",
+      "dev.halo3mc.match.HaloRoadsGameTest",
+      "dev.halo3mc.match.HaloMatchGameTest",
+      "dev.halo3mc.match.EveryMapGameTest",
+      "dev.halo3mc.match.OwnMapsGameTest",
+      "dev.halo3mc.match.RoyaleGameTest",
+      "dev.halo3mc.match.FairFightGameTest",
+      "dev.halo3mc.mission.MissionGameTest",
+      "dev.halo3mc.mission.StoryGameTest",
+      "dev.halo3mc.arena.LiftGameTest",
+      "dev.halo3mc.arena.MapFitGameTest",
+      "dev.halo3mc.story.StoryTalkGameTest",
+      "dev.halo3mc.combat.HaloGearGameTest",
+      "dev.halo3mc.combat.HaloRoundsGameTest",
+      "dev.halo3mc.physics.HaloHullGameTest",
+      "dev.halo3mc.physics.HaloLooseGameTest",
+      "dev.halo3mc.entity.HaloWeaponAcquisitionGameTest",
+      "dev.halo3mc.mind.HaloMindGameTest",
+      "dev.halo3mc.arms.HaloShotsGameTest",
+      "dev.halo3mc.arms.HaloEnemyFireGameTest",
+      "dev.halo3mc.combat.HaloCombatRulesGameTest",
+      "dev.halo3mc.mind.FairGameTest",
+      "dev.halo3mc.gametest.HaloSurvivalCraftGameTest",
+      "dev.halo3mc.gametest.HaloCommandsGameTest",
+      "dev.halo3mc.frontier.FrontierGameTest",
+      "dev.halo3mc.grapple.GrappleGameTest",
+      "dev.halo3mc.vehicle.DriveGameTest",
+      "dev.halo3mc.vehicle.MachinesGameTest",
+      "dev.halo3mc.HaloPlayableEliteGameTest",
+      "dev.halo3mc.combat.HaloDualGameTest",
+      "dev.halo3mc.scarab.HaloScarabGameTest",
+      "dev.halo3mc.dropship.HaloDropshipGameTest",
+      "dev.halo3mc.war.HaloWarGameTest",
+      "dev.halo3mc.WorldsGameTest"
+    ]
+  },
+  "depends": {
+    "halo3mc": "*"
+  }
+}

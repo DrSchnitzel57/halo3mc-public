@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "halo3mc:item/elite_specops_commander_spawn_egg"
+  }
+}

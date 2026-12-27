@@ -1,0 +1,198 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 1,
+        "max": 1
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "halo3mc:assault_rifle",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "name": "halo3mc:battle_rifle",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:item",
+          "name": "halo3mc:smg",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:item",
+          "name": "halo3mc:magnum",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "name": "halo3mc:shotgun",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "halo3mc:sniper_rifle",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "halo3mc:rocket_launcher",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "halo3mc:frag_grenade",
+          "weight": 8,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 3
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 1,
+        "max": 3
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "halo3mc:frag_grenade",
+          "weight": 6,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 2
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:iron_ingot",
+          "weight": 8,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 4
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:copper_ingot",
+          "weight": 6,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 2,
+                "max": 6
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:bread",
+          "weight": 5,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 3
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:gunpowder",
+          "weight": 5,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 4
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:gold_ingot",
+          "weight": 2,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 3
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:diamond",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 1
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "halo3mc:bubble_shield",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "halo3mc:regenerator",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "halo3mc:deployable_cover",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "halo3mc:trip_mine",
+          "weight": 2
+        }
+      ]
+    }
+  ]
+}

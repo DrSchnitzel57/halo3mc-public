@@ -1,0 +1,20 @@
+{
+  "parent": "halo3mc:war/horizon",
+  "display": {
+    "icon": {
+      "id": "halo3mc:regenerator"
+    },
+    "title": {
+      "text": "Leave Nobody Behind"
+    },
+    "description": {
+      "text": "Save the survivors of a crash"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

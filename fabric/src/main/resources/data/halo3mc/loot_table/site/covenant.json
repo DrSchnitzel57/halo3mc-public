@@ -1,0 +1,223 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 1,
+        "max": 1
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "halo3mc:plasma_pistol",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "name": "halo3mc:plasma_rifle",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "halo3mc:needler",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "halo3mc:carbine",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "halo3mc:spiker",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:item",
+          "name": "halo3mc:mauler",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "halo3mc:brute_shot",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "halo3mc:beam_rifle",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "halo3mc:energy_sword",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "halo3mc:plasma_grenade",
+          "weight": 8,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 3
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "halo3mc:spike_grenade",
+          "weight": 5,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 2
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 1,
+        "max": 3
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "halo3mc:plasma_grenade",
+          "weight": 6,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 2
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "halo3mc:spike_grenade",
+          "weight": 4,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 2
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:amethyst_shard",
+          "weight": 8,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 5
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:cooked_beef",
+          "weight": 5,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 3
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:gold_ingot",
+          "weight": 4,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 4
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:diamond",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 2
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:glowstone_dust",
+          "weight": 3,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 5
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "halo3mc:power_drainer",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "halo3mc:flare",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "halo3mc:grav_lift",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "halo3mc:radar_jammer",
+          "weight": 1
+        }
+      ]
+    }
+  ]
+}

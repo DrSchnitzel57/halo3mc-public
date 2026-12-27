@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "N": "minecraft:netherite_ingot",
+    "B": "minecraft:blaze_rod",
+    "F": "minecraft:flint",
+    "I": "minecraft:iron_ingot"
+  },
+  "pattern": [
+    "NB",
+    "FI"
+  ],
+  "result": {
+    "id": "halo3mc:flamethrower"
+  }
+}

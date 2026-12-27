@@ -1,0 +1,7 @@
+# Normalize line endings repo-wide: LF in the index and for everything on Linux/macOS.
+* text=auto eol=lf
+# Shell scripts must stay LF so they run on Linux/macOS.
+gradlew text eol=lf
+*.sh text eol=lf
+# Windows batch scripts need CRLF.
+*.bat text eol=crlf

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "A": "minecraft:amethyst_shard",
+    "K": "minecraft:nether_bricks",
+    "I": "minecraft:iron_ingot"
+  },
+  "pattern": [
+    "AK",
+    "KI",
+    "AI"
+  ],
+  "result": {
+    "id": "halo3mc:brute_shot"
+  }
+}

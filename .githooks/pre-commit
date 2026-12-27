@@ -1,0 +1,3 @@
+#!/bin/sh
+# Nothing of Halo's and nothing private gets into a commit.
+if command -v python3 >/dev/null 2>&1; then exec python3 tools/check.py; else exec python tools/check.py; fi

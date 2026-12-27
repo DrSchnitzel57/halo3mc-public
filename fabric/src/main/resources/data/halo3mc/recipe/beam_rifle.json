@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "A": "minecraft:amethyst_shard",
+    "D": "minecraft:diamond",
+    "Q": "minecraft:quartz"
+  },
+  "pattern": [
+    "AD",
+    "DQ"
+  ],
+  "result": {
+    "id": "halo3mc:beam_rifle"
+  }
+}

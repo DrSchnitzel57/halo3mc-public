@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_transmute",
+  "category": "equipment",
+  "input": "halo3mc:needler",
+  "material": "minecraft:amethyst_shard",
+  "result": {
+    "id": "halo3mc:needler",
+    "components": {
+      "!halo3mc:weapon_state": {}
+    }
+  }
+}

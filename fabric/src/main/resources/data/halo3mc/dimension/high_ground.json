@@ -1,0 +1,4 @@
+{
+  "type": "halo3mc:map",
+  "generator": { "type": "halo3mc:map", "map": "high_ground", "biome": "minecraft:the_void" }
+}

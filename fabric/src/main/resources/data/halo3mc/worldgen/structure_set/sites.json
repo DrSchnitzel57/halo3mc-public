@@ -1,0 +1,17 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 24,
+    "separation": 14,
+    "salt": 390124811
+  },
+  "structures": [
+    { "structure": "halo3mc:lookout", "weight": 4 },
+    { "structure": "halo3mc:camp", "weight": 4 },
+    { "structure": "halo3mc:firebase", "weight": 3 },
+    { "structure": "halo3mc:wreck", "weight": 3 },
+    { "structure": "halo3mc:hulk", "weight": 2 },
+    { "structure": "halo3mc:drop", "weight": 3 },
+    { "structure": "halo3mc:nest", "weight": 3 }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "G": "minecraft:gunpowder",
+    "I": "minecraft:iron_ingot",
+    "N": "minecraft:netherite_ingot"
+  },
+  "pattern": [
+    "GG",
+    "IN",
+    "IN"
+  ],
+  "result": {
+    "id": "halo3mc:missile_pod"
+  }
+}

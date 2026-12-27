@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "F": "halo3mc:flood_flesh",
+    "B": "minecraft:bone_meal"
+  },
+  "pattern": [
+    "FFF",
+    "FBF",
+    "FFF"
+  ],
+  "result": {
+    "count": 8,
+    "id": "halo3mc:flood_growth"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "O": "minecraft:obsidian",
+    "N": "minecraft:netherite_ingot",
+    "K": "minecraft:nether_bricks",
+    "I": "minecraft:iron_ingot"
+  },
+  "pattern": [
+    "ON",
+    "NK",
+    "II"
+  ],
+  "result": {
+    "id": "halo3mc:gravity_hammer"
+  }
+}

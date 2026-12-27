@@ -1,0 +1,18 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 72,
+    "separation": 32,
+    "salt": 390124812,
+    "exclusion_zone": {
+      "other_set": "halo3mc:sites",
+      "chunk_count": 10
+    }
+  },
+  "structures": [
+    {
+      "structure": "halo3mc:battery",
+      "weight": 1
+    }
+  ]
+}

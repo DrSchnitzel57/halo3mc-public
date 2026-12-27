@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "halo3mc",
+  "version": "${version}",
+  "name": "Halo 3 for Minecraft",
+  "description": "Halo 3 inside Minecraft: its guns, enemies, vehicles, maps, sounds and menus, read from Halo 3 files you own.",
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "preLaunch": ["dev.halo3mc.client.Threads"],
+    "main": ["dev.halo3mc.Halo3Mod"],
+    "client": ["dev.halo3mc.client.Halo3Client"]
+  },
+  "mixins": ["halo3mc.mixins.json"],
+  "accessWidener": "halo3mc.accesswidener",
+  "depends": {
+    "fabricloader": ">=0.19.5",
+    "fabric-api": ">=0.163.0+26.3",
+    "minecraft": "~26.3",
+    "java": ">=25"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_transmute",
+  "category": "equipment",
+  "input": "halo3mc:missile_pod",
+  "material": "minecraft:iron_ingot",
+  "result": {
+    "id": "halo3mc:missile_pod",
+    "components": {
+      "!halo3mc:weapon_state": {}
+    }
+  }
+}

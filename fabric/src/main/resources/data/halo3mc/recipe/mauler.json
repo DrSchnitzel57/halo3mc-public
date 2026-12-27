@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "A": "minecraft:amethyst_shard",
+    "I": "minecraft:iron_ingot",
+    "K": "minecraft:nether_bricks"
+  },
+  "pattern": [
+    "AI",
+    "KA"
+  ],
+  "result": {
+    "id": "halo3mc:mauler"
+  }
+}

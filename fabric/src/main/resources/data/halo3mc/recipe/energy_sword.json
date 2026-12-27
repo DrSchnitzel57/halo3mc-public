@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "A": "minecraft:amethyst_shard",
+    "B": "minecraft:blaze_rod",
+    "N": "minecraft:netherite_ingot"
+  },
+  "pattern": [
+    "AB",
+    "AB",
+    "AN"
+  ],
+  "result": {
+    "id": "halo3mc:energy_sword"
+  }
+}

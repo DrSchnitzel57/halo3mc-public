@@ -1,0 +1,20 @@
+{
+  "parent": "halo3mc:war/beachhead",
+  "display": {
+    "icon": {
+      "id": "halo3mc:warthog_spawner"
+    },
+    "title": {
+      "text": "Call It In"
+    },
+    "description": {
+      "text": "Call for something by radio at an outpost"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

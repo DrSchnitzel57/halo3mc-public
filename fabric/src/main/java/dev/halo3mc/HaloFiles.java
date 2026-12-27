@@ -1,0 +1,64 @@
+package dev.halo3mc;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import net.fabricmc.loader.api.FabricLoader;
+
+/**
+ * Reads the converted Halo files under {@code assets/halo3mc/halo} for both sides of the game. A client
+ * reads them through its resource packs; a server takes them out of the jar, or out of the converter's
+ * pack folder in the game's own folder ({@code -Dhalo3mc.library} names another place for it).
+ */
+public final class HaloFiles {
+    /** Returns null when the file does not exist. */
+    public interface Source {
+        /** Null when it has no such file. */
+        InputStream open(String path) throws IOException;
+    }
+
+    private static final String ROOT = "assets/" + Halo3Mod.MOD_ID + "/halo/";
+    private static final String ELSEWHERE = System.getProperty("halo3mc.library", "");
+    private static volatile Source client;
+
+    private HaloFiles() {
+    }
+
+    /** Set once by the client, whose resource packs win over the jar's own copies. */
+    public static void setClientSource(Source source) {
+        client = source;
+    }
+
+    /** Whether there are any at all. */
+    public static boolean present() {
+        try (InputStream in = open("objects.json")) {
+            return in != null;
+        } catch (IOException e) {
+            return false;
+        }
+    }
+
+    /** @param path below {@code assets/halo3mc/halo}, such as {@code models/objects/.../scarab.hkm} */
+    public static byte[] read(String path) throws IOException {
+        try (InputStream in = open(path)) {
+            return in == null ? null : in.readAllBytes();
+        }
+    }
+
+    /** The same for what is too large to be held twice; null when there is no such file. */
+    public static InputStream open(String path) throws IOException {
+        path = path.replace(' ', '_').replace('&', '_'); // the converter does the same: the game takes no such names
+        Source packs = client;
+        InputStream found = packs == null ? null : packs.open(path);
+        if (found == null) {
+            found = HaloFiles.class.getResourceAsStream("/" + ROOT + path);
+        }
+        if (found != null) {
+            return found;
+        }
+        Path file = ELSEWHERE.isEmpty() ? FabricLoader.getInstance().getGameDir().resolve("resourcepacks/Halo3-Converted").resolve(ROOT + path)
+                : Path.of(ELSEWHERE).resolve(path);
+        return Files.isRegularFile(file) ? Files.newInputStream(file) : null;
+    }
+}
