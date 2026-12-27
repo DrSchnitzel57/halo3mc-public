@@ -11,6 +11,7 @@
     "fabric-gametest": [
       "dev.halo3mc.arena.BlockItemsGameTest",
       "dev.halo3mc.match.HaloRoadsGameTest",
+      "dev.halo3mc.match.LobbyGameTest",
       "dev.halo3mc.match.HaloMatchGameTest",
       "dev.halo3mc.match.EveryMapGameTest",
       "dev.halo3mc.match.OwnMapsGameTest",
@@ -27,6 +28,7 @@
       "dev.halo3mc.physics.HaloLooseGameTest",
       "dev.halo3mc.entity.HaloWeaponAcquisitionGameTest",
       "dev.halo3mc.mind.HaloMindGameTest",
+      "dev.halo3mc.mind.BruteArmourGameTest",
       "dev.halo3mc.arms.HaloShotsGameTest",
       "dev.halo3mc.arms.HaloEnemyFireGameTest",
       "dev.halo3mc.combat.HaloCombatRulesGameTest",

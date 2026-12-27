@@ -46,8 +46,7 @@ public final class MatchClient {
             Announcer.clear();
         });
         ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> {
-            if (LobbyWorld.wanted) {
-                LobbyWorld.wanted = false;
+            if (LobbyWorld.here()) {
                 act("enter", "");
                 client.execute(() -> LobbyWorld.friends(true));
             }

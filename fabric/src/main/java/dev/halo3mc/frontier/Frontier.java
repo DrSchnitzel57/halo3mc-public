@@ -603,9 +603,8 @@ public final class Frontier extends SavedData {
                 UUID id = it.next();
                 if (level.getEntity(id) instanceof HaloMobEntity mob && mob.isAlive()) {
                     s.missed.remove(id);
-                    if (s.kind == Kind.WRECK) {
-                        // Nobody wins this fight before there is somebody to see it.
-                        mob.setPermanentlyInvulnerable(far > 56.0);
+                    if (s.kind == Kind.WRECK && far <= 56.0) {
+                        mob.setPermanentlyInvulnerable(false); // there is somebody to see it now, and that is that
                     }
                 } else if (s.missed.merge(id, 1, Integer::sum) > 40) {
                     s.missed.remove(id);

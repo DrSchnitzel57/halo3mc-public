@@ -101,7 +101,7 @@ public final class Arenas {
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> tell(handler.player));
         // Who dies in a map comes back in it.
         net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents.AFTER_RESPAWN.register((old, now, alive) -> {
-            String map = alive || dev.halo3mc.match.Matches.plays(now) ? null : mapOf(old.level());
+            String map = alive || dev.halo3mc.match.Matches.busy(now) ? null : mapOf(old.level());
             if (map != null && mapOf(now.level()) == null) {
                 WayBack back = now.level().getServer().overworld().getDataStorage().computeIfAbsent(WayBack.TYPE);
                 net.minecraft.core.GlobalPos kept = back.from.get(now.getUUID());
@@ -262,7 +262,7 @@ public final class Arenas {
     public static boolean visit(ServerPlayer player, String map) {
         ServerLevel level = level(player.level().getServer(), map);
         MapThings things = level == null ? null : MapThings.get(map);
-        if (things == null) {
+        if (things == null || dev.halo3mc.match.Matches.of(level) != null) {
             return false;
         }
         MapThings.Start far = dev.halo3mc.mission.Mission.arrives(level, player);
@@ -289,7 +289,7 @@ public final class Arenas {
      * @return false when he is not in one
      */
     public static boolean leave(ServerPlayer player) {
-        if (mapOf(player.level()) == null) {
+        if (!apart(player.level())) {
             return false;
         }
         MinecraftServer server = player.level().getServer();

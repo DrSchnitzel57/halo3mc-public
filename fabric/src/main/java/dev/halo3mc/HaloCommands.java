@@ -183,9 +183,9 @@ public final class HaloCommands {
 
         map.then(Commands.literal("visit").then(Commands.argument("name", StringArgumentType.word())
                 .suggests(suggest(dev.halo3mc.arena.Arenas::all))
-                .executes(ctx -> dev.halo3mc.arena.Arenas.visit(ctx.getSource().getPlayerOrException(), StringArgumentType.getString(ctx, "name")) ? 1
+                .executes(ctx -> dev.halo3mc.match.Lobby.visit(ctx.getSource().getPlayerOrException(), StringArgumentType.getString(ctx, "name")) ? 1
                         : usage(ctx.getSource(), "There is no such map here."))));
-        map.then(Commands.literal("leave").executes(ctx -> dev.halo3mc.arena.Arenas.leave(ctx.getSource().getPlayerOrException()) ? 1
+        map.then(Commands.literal("leave").executes(ctx -> dev.halo3mc.match.Lobby.quit(ctx.getSource().getPlayerOrException()) ? 1
                 : usage(ctx.getSource(), "You are not in one of Halo's maps.")));
         map.then(Commands.literal("reset").executes(ctx -> {
             int count = dev.halo3mc.arena.Arenas.restore(ctx.getSource().getLevel());
@@ -474,7 +474,7 @@ public final class HaloCommands {
                 }))
                 .then(Commands.literal("join").executes(ctx -> dev.halo3mc.match.Lobby.join(ctx.getSource().getPlayerOrException()) ? 1
                         : usage(ctx.getSource(), "Nobody is playing right now.")))
-                .then(Commands.literal("leave").executes(ctx -> dev.halo3mc.match.Matches.leave(ctx.getSource().getPlayerOrException()) ? 1
+                .then(Commands.literal("leave").executes(ctx -> dev.halo3mc.match.Lobby.quit(ctx.getSource().getPlayerOrException()) ? 1
                         : usage(ctx.getSource(), "You are not in a match.")))
                 .then(Commands.literal("stop").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).executes(ctx ->
                         dev.halo3mc.match.Matches.stop(ctx.getSource().getServer()) > 0 ? 1 : usage(ctx.getSource(), "Nobody is playing right now.")))

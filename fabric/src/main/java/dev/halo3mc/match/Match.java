@@ -132,18 +132,28 @@ public final class Match {
         return null;
     }
 
+    /** Whether somebody is in it right now, alive or waiting. */
+    boolean holds(ServerPlayer p) {
+        Seat s = seat(p.getUUID());
+        return s != null && s.here;
+    }
+
+    /** Whether there is anybody in it but bots. */
+    boolean peopled() {
+        return seats.stream().anyMatch(s -> s.here && !s.bot);
+    }
+
     Seat seat(UUID id) {
         return seats.stream().filter(s -> s.id.equals(id)).findFirst().orElse(null);
     }
 
     /** Somebody comes in, or comes back to the place he had. */
     Seat join(ServerPlayer player, int team) {
-        if (player.isDeadOrDying()) {
-            // He was looking at the ground somewhere else; he gets up there first.
-            player = level.getServer().getPlayerList().respawn(player, false, net.minecraft.world.entity.Entity.RemovalReason.KILLED);
-        }
         Seat seat = seat(player.getUUID());
         boolean known = seat != null;
+        if (!known || !Kept.has(player)) {
+            player = Lobby.home(player); // whatever he was doing is over before this begins
+        }
         if (seat == null) {
             seat = new Seat(player.getUUID(), player.getGameProfile().name(), false, own());
             seats.add(seat);
@@ -151,10 +161,6 @@ public final class Match {
         }
         seat.here = true;
         seat.body = null;
-        // From one of Halo's levels it goes on to where he lives, not back into the middle of that level.
-        if (Arenas.mapOf(player.level()) != null) {
-            Arenas.leave(player);
-        }
         Kept.take(player);
         if (wide()) {
             MatchNet.land(player, field.chart);

@@ -332,7 +332,7 @@ final class Words implements Teller.World {
                 yield null;
             }
             case "ai_cannot_die", "object_cannot_die", "object_cannot_take_damage" -> {
-                boolean so = !word.equals("ai_cannot_die") || yes(a, 1);
+                boolean so = a.size() < 2 || yes(a, 1);
                 bodies(a.getFirst()).stream().filter(e -> !(e instanceof ServerPlayer)).forEach(e -> e.setPermanentlyInvulnerable(so));
                 yield null;
             }

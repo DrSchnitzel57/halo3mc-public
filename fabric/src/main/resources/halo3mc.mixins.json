@@ -5,7 +5,7 @@
   "mixins": ["PlayerShieldOverflowMixin", "PlayerDismountMixin",
     "PlayerChiefMovementMixin", "EntityHullMixin", "LevelHullMixin", "PlayerHullEdgeMixin", "ServerHullFloatingMixin",
     "HaloVehicleMovePacketMixin", "StarterProfileMixin", "TerrainProgressMixin", "HaloFeetMixin", "ThrownGunMixin", "LevelTerrainMixin", "ChunkTerrainMixin", "PlayerRoomMixin", "IronGolemMixin", "VillagerFearMixin",
-    "PlayerKeepsMixin", "ServerPlayerKeepsMixin", "DistanceManagerMixin", "WildsMixin", "WildsChunkMixin"],
+    "PlayerKeepsMixin", "ServerPlayerKeepsMixin", "DistanceManagerMixin", "WildsMixin", "ArrivalMixin", "WildsChunkMixin"],
   "client": ["ChunkBatchMixin", "FramePaceMixin", "ShoulderPickMixin", "FirstPersonHandsMixin", "EntityRenderDispatcherMixin",
     "CameraZoomMixin", "CameraShoulderMixin", "MouseSensitivityMixin", "GameRendererBobMixin", "GameRendererFxMixin",
     "GameRendererHandsMixin",

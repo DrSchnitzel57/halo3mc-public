@@ -16,11 +16,14 @@ import net.minecraft.world.level.levelgen.presets.WorldPresets;
 
 /** A world of its own for matches, so that whoever only wants to play one need not go into his survival world first. */
 public final class LobbyWorld {
-    private static final String ID = "halo3mc-matches";
-    /** Whether the lobby opens as soon as a world is there. */
-    static boolean wanted;
-
+    public static final String ID = "halo3mc-matches";
     private LobbyWorld() {
+    }
+
+    /** Whether he is in it. */
+    public static boolean here() {
+        IntegratedServer own = Minecraft.getInstance().getSingleplayerServer();
+        return own != null && dev.halo3mc.match.Lobby.ours(own);
     }
 
     /** Whether this is his own game and others on his network can come in; null when it is somebody else's. */
@@ -48,7 +51,6 @@ public final class LobbyWorld {
             MatchClient.act("enter", "");
             return;
         }
-        wanted = true;
         if (Files.isRegularFile(mc.getLevelSource().getBaseDir().resolve(ID).resolve("level.dat"))) {
             mc.createWorldOpenFlows().openWorld(ID, () -> mc.gui.setScreen(from));
             return;

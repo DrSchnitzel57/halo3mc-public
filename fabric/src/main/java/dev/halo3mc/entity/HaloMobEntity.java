@@ -936,8 +936,9 @@ public class HaloMobEntity extends Monster implements Bodies.Wounded {
             case "regenerator" -> "regenerator";
             default -> "";
         };
-        if (kind.isEmpty() || Arms.get().body("gear_" + kind) == null) {
-            return false;
+        if (kind.isEmpty() || Arms.get().body("gear_" + kind) == null
+                || !level.getEntitiesOfClass(HaloGear.class, getBoundingBox().inflate(24.0), g -> g.kind().equals(kind)).isEmpty()) {
+            return false; // one of a kind is enough for all of them
         }
         if (how.equals("throw_at_enemy")) {
             face(at.at.subtract(position()));
@@ -1077,12 +1078,12 @@ public class HaloMobEntity extends Monster implements Bodies.Wounded {
         shieldRest = Math.max(shieldRest, 60);
     }
 
-    /** A regenerator is near. */
+    /** A regenerator is near. Armour takes its time even so, and can be shot to pieces meanwhile. */
     public void mendShield() {
         if (shieldCapacity() > 0f && shield < shieldCapacity() && (shield > 0f || !armoured())) {
-            shield = Math.min(shieldCapacity(), shield + shieldCapacity() / 35f);
+            shield = Math.min(shieldCapacity(), shield + shieldCapacity() / (armoured() ? 160f : 35f));
             entityData.set(DATA_SHIELD, shield);
-            shieldRest = 0;
+            shieldRest = armoured() ? shieldRest : 0;
         }
     }
 
@@ -1140,6 +1141,10 @@ public class HaloMobEntity extends Monster implements Bodies.Wounded {
 
     @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        if (isInvulnerable() && source.getEntity() instanceof Player && team() != HaloFactions.Team.UNSC && team() != HaloFactions.Team.FORERUNNER
+                && !dev.halo3mc.arena.Arenas.apart(level)) {
+            setPermanentlyInvulnerable(false); // it was only kept until somebody came
+        }
         if (amount <= 0f || isInvulnerableTo(level, source)) {
             if (faction == HaloFactions.MONITOR && source.getEntity() instanceof net.minecraft.server.level.ServerPlayer p) {
                 dev.halo3mc.story.Moments.struck(p, this);

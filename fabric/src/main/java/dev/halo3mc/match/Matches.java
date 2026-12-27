@@ -43,14 +43,25 @@ public final class Matches {
             }
         });
         ServerLivingEntityEvents.ALLOW_DEATH.register((who, source, amount) -> {
-            Match m = who instanceof ServerPlayer ? of(who.level()) : null;
-            Seat s = m == null ? null : m.seat(who);
-            if (s == null || s.body != who || m.stage != Match.Stage.PLAY) {
+            Match m = who instanceof ServerPlayer p ? holding(p) : null;
+            if (m == null) {
                 return true;
             }
+            // Nobody in a match ever dies the way Minecraft has it, which would send him elsewhere.
+            Seat s = m.seat(who);
             who.setHealth(who.getMaxHealth());
-            m.died(s, source);
+            if (s.body == who && m.stage == Match.Stage.PLAY) {
+                m.died(s, source);
+            } else {
+                Players.lift(m, s, (ServerPlayer) who);
+            }
             return false;
+        });
+        net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents.AFTER_RESPAWN.register((old, now, alive) -> {
+            Match m = holding(now);
+            if (m != null) {
+                m.join(now, -1);
+            }
         });
         ServerLivingEntityEvents.AFTER_DEATH.register((who, source) -> {
             if (who instanceof Rival r && r.match() != null && r.seat().body == r) {
@@ -68,7 +79,11 @@ public final class Matches {
             if (m != null) {
                 m.join(p, -1);
             } else {
-                Kept.give(p); // the match he left is long over
+                if (Lobby.ours(server) || Wilds.is(p.level())) {
+                    Lobby.home(p);
+                } else {
+                    Kept.give(p); // the match he left is long over
+                }
                 Rotation.welcomes(p);
             }
         });
@@ -77,6 +92,9 @@ public final class Matches {
             Seat s = m == null ? null : m.seat(handler.player);
             if (s != null) {
                 m.leave(s, handler.player, false);
+                if (!m.peopled() && !Rotation.runs()) {
+                    end(m);
+                }
             }
         });
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
@@ -105,6 +123,16 @@ public final class Matches {
     /** The match somebody has a place in, or null. */
     static Match in(MinecraftServer server, ServerPlayer p) {
         return all(server).stream().filter(m -> m.stage != Match.Stage.OVER && m.seat(p.getUUID()) != null).findFirst().orElse(null);
+    }
+
+    /** The match somebody is in, even when it is over and only its result is shown; or null. */
+    private static Match holding(ServerPlayer p) {
+        return all(p.level().getServer()).stream().filter(m -> m.holds(p)).findFirst().orElse(null);
+    }
+
+    /** Whether somebody has a place in one, wherever he is. */
+    public static boolean busy(ServerPlayer p) {
+        return holding(p) != null;
     }
 
     /** Whether somebody is playing one right now. */
@@ -151,7 +179,10 @@ public final class Matches {
     }
 
     private static String begin(ServerLevel level, Setup setup, MatchFile file, List<ServerPlayer> players, Map<java.util.UUID, Integer> teams) {
-        if (of(level) != null) {
+        Match old = of(level);
+        if (old != null && !old.peopled()) {
+            end(old);
+        } else if (old != null) {
             return "Somebody is playing there already";
         }
         Match m = new Match(level, setup.map(), setup, file);
@@ -168,27 +199,25 @@ public final class Matches {
     }
 
     static void end(Match m) {
+        List<java.util.UUID> stayed = m.seats.stream().filter(s -> s.here && !s.bot).map(s -> s.id).toList();
         ALL.remove(m.level, m);
         m.close();
         if (m.field != null) {
             Wilds.over(m.level);
         }
-        Lobby.finished(m);
+        Lobby.finished(m.level.getServer(), stayed);
     }
 
-    /** Takes somebody out of his match and back to where he came from. @return false when he is in none */
-    public static boolean leave(ServerPlayer p) {
-        Match m = of(p.level());
-        Seat s = m == null ? null : m.seat(p);
-        if (s == null) {
-            return false;
+    /** Takes somebody out of a match and back to where he came from; nothing when he is not in it. */
+    static void leave(Match m, ServerPlayer p) {
+        if (!m.holds(p)) {
+            return;
         }
-        m.leave(s, p, true);
+        m.leave(m.seat(p.getUUID()), p, true);
         MatchNet.nothing(p);
-        if (m.seats.stream().noneMatch(o -> o.here && !o.bot)) {
+        if (!m.peopled() && !Rotation.runs()) {
             end(m);
         }
-        return true;
     }
 
     /** Ends all there are. @return how many */
@@ -206,7 +235,7 @@ public final class Matches {
             return;
         }
         if (what.equals("leave")) {
-            leave(p);
+            Lobby.quit(p);
             return;
         }
         if (!s.alive() || m.stage != Match.Stage.PLAY) {

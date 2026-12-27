@@ -206,7 +206,8 @@ public final class MainMenu {
     private static Path lastWorld(Minecraft mc) {
         Path saves = mc.getLevelSource().getBaseDir();
         try (Stream<Path> all = Files.list(saves)) {
-            return all.filter(p -> Files.isRegularFile(p.resolve("level.dat"))).max(java.util.Comparator.comparingLong(p -> changed(p.resolve("level.dat"))))
+            // The world for matches has its own way in.
+            return all.filter(p -> Files.isRegularFile(p.resolve("level.dat")) && !p.getFileName().toString().equals(LobbyWorld.ID)).max(java.util.Comparator.comparingLong(p -> changed(p.resolve("level.dat"))))
                     .orElse(null);
         } catch (IOException | java.io.UncheckedIOException e) {
             return null;

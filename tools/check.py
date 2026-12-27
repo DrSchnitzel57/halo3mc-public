@@ -26,6 +26,19 @@ def git(*what: str) -> bytes:
     return subprocess.run(["git", *what], cwd=ROOT, capture_output=True, check=True).stdout
 
 
+def contents(names: list[str]) -> list[bytes]:
+    """What git would commit of each of them."""
+    asked = "".join(f":{n}\n" for n in names).encode("utf-8")
+    said = subprocess.run(["git", "cat-file", "--batch"], cwd=ROOT, input=asked, capture_output=True, check=True).stdout
+    out, at = [], 0
+    for _ in names:
+        end = said.index(b"\n", at)
+        size = int(said[at:end].rsplit(b" ", 1)[1])
+        out.append(said[end + 1:end + 1 + size])
+        at = end + size + 2
+    return out
+
+
 def faults(name: str, data: bytes, words: list[str]) -> list[str]:
     out = []
     if not OURS.match(name):
@@ -45,8 +58,9 @@ def main(argv: list[str]) -> int:
     own = ROOT / "private/words.txt"
     words = [w.strip() for w in own.read_text(encoding="utf-8").splitlines() if w.strip()] if own.exists() else []
     bad = 0
-    for name in filter(None, listed.decode("utf-8").split("\0")):
-        for fault in faults(name, git("show", f":{name}"), words):
+    names = [n for n in listed.decode("utf-8").split("\0") if n]
+    for name, data in zip(names, contents(names)):
+        for fault in faults(name, data, words):
             print(f"{name} {fault}")
             bad += 1
     if bad:

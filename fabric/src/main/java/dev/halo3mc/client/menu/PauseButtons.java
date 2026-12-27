@@ -24,7 +24,7 @@ public final class PauseButtons {
             boolean away = Arenas.apart(mc.level);
             all.add(button(mc, "Halo maps and matches", "halo3 match lobby", height - EDGE - HIGH));
             if (away) {
-                all.add(button(mc, "Back to my world", dev.halo3mc.client.match.MatchClient.plays() ? "halo3 match leave" : "halo3 map leave", height - 2 * (EDGE + HIGH)));
+                all.add(button(mc, dev.halo3mc.client.match.LobbyWorld.here() ? "Back to the lobby" : "Back to my world", "halo3 map leave", height - 2 * (EDGE + HIGH)));
             }
         });
     }

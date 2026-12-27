@@ -14,6 +14,7 @@ import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
@@ -23,6 +24,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.GameType;
 
 /** Where people meet before a match: one of them chooses what is played, everybody chooses his team, and off they go. */
 public final class Lobby {
@@ -131,12 +133,12 @@ public final class Lobby {
         ServerPlayNetworking.registerGlobalReceiver(Act.TYPE, (act, context) -> act(context.player(), act));
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> leave(handler.player));
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> server.execute(() -> {
-            if (host == null || !server.getPlayerList().getPlayers().contains(handler.player)) {
+            if (!server.getPlayerList().getPlayers().contains(handler.player)) {
                 return;
             }
-            if (server.getWorldData().getLevelName().equals(WORLD)) {
+            if (ours(server)) {
                 enter(handler.player); // there is nothing else to do in that world
-            } else {
+            } else if (host != null) {
                 tell(server, null); // he can be asked now
             }
         }));
@@ -148,7 +150,7 @@ public final class Lobby {
             }
         });
         ServerLifecycleEvents.SERVER_STARTED.register(server -> {
-            boolean ours = server.getWorldData().getLevelName().equals(WORLD);
+            boolean ours = ours(server);
             dev.halo3mc.HaloSettings.quiet(ours);
             if (ours) {
                 // Who waits for a match is left in peace.
@@ -156,6 +158,14 @@ public final class Lobby {
                 server.getGameRules().set(net.minecraft.world.level.gamerules.GameRules.SPAWN_MONSTERS, false, server);
             }
         });
+        // Where people wait for a match nobody lives, and nobody comes to harm.
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents.ENTITY_LOAD.register((who, level) -> {
+            if (who instanceof net.minecraft.world.entity.Mob && waiting(level)) {
+                who.discard();
+            }
+        });
+        net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.ALLOW_DAMAGE.register((who, source, amount) ->
+                !(who instanceof ServerPlayer && waiting(who.level())));
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
             dev.halo3mc.HaloSettings.quiet(false);
             told = -1.0f;
@@ -171,7 +181,74 @@ public final class Lobby {
 
     /** Whether he is waiting for a match, or in the world that is there for nothing else. */
     public static boolean holds(ServerPlayer p) {
-        return MEMBERS.containsKey(p.getUUID()) || p.level().getServer().getWorldData().getLevelName().equals(WORLD);
+        return MEMBERS.containsKey(p.getUUID()) || ours(p.level().getServer());
+    }
+
+    /** Whether a level is the one people wait in, in the world for matches. */
+    private static boolean waiting(net.minecraft.world.level.Level level) {
+        return level.dimension() == net.minecraft.world.level.Level.OVERWORLD && level.getServer() != null && ours(level.getServer());
+    }
+
+    /** Whether this is the world that is there for nothing but matches. */
+    public static boolean ours(MinecraftServer server) {
+        return server.getWorldData().getLevelName().equals(WORLD);
+    }
+
+    /**
+     * What is known of somebody who comes into the world for matches: what he owns, but nothing of what he was doing. He
+     * always begins in the lobby, alive, wherever he was when he left.
+     */
+    public static CompoundTag arrives(CompoundTag saved) {
+        CompoundTag now = saved.copy();
+        for (String what : List.of("Pos", "Dimension", "Motion", "RootVehicle", "Health", "DeathTime", "fall_distance", "respawn", "active_effects")) {
+            now.remove(what);
+        }
+        if (now.getIntOr("playerGameType", 0) == GameType.SPECTATOR.getId()) {
+            now.putInt("playerGameType", GameType.SURVIVAL.getId());
+        }
+        return now;
+    }
+
+    /**
+     * Takes somebody out of whatever he is doing, back to where he lives and as he was there. Everything new begins with
+     * this, so that nothing he did before can reach for him again.
+     *
+     * @return him, who is somebody new when he was dead
+     */
+    public static ServerPlayer home(ServerPlayer p) {
+        MinecraftServer server = p.level().getServer();
+        if (p.isDeadOrDying()) {
+            p = server.getPlayerList().respawn(p, false, net.minecraft.world.entity.Entity.RemovalReason.KILLED);
+        }
+        for (Match m : Matches.all(server)) {
+            Matches.leave(m, p);
+        }
+        Kept.give(p);
+        Arenas.leave(p);
+        return p;
+    }
+
+    /** Takes somebody to one of Halo's places, whatever he was doing. @return false when it is not there or others play on it */
+    public static boolean visit(ServerPlayer p, String map) {
+        net.minecraft.server.level.ServerLevel level = Arenas.level(p.level().getServer(), map);
+        Match m = level == null ? null : Matches.of(level);
+        if (level == null || m != null && !(m.holds(p) && m.seats.stream().noneMatch(s -> s.here && !s.bot && !s.id.equals(p.getUUID())))) {
+            return false;
+        }
+        return Arenas.visit(home(p), map);
+    }
+
+    /** Somebody has had enough of a match or a map. @return false when he is in none */
+    public static boolean quit(ServerPlayer p) {
+        MinecraftServer server = p.level().getServer();
+        if (!Arenas.apart(p.level()) && Matches.in(server, p) == null) {
+            return false;
+        }
+        p = home(p);
+        if (ours(server)) {
+            enter(p);
+        }
+        return true;
     }
 
     /** Somebody comes in; the first one is in charge. */
@@ -202,6 +279,7 @@ public final class Lobby {
             case "leave" -> leave(p);
             case "setup" -> {
                 if (leads) {
+                    Wilds.drop(server); // land for what nobody wants any more
                     setup = a.setup.sane();
                     tell(server, null);
                 }
@@ -243,7 +321,7 @@ public final class Lobby {
 
     /** @return what is wrong, or null */
     private static String start(MinecraftServer server) {
-        List<ServerPlayer> all = here(server);
+        List<ServerPlayer> all = here(server).stream().map(Lobby::home).toList();
         if (setup.along()) {
             net.minecraft.server.level.ServerLevel level = Arenas.level(server, setup.map());
             dev.halo3mc.mission.Mission mission = level == null ? null : dev.halo3mc.mission.Mission.of(level);
@@ -263,7 +341,7 @@ public final class Lobby {
             }
             for (ServerPlayer p : all) {
                 if (!Arenas.visit(p, setup.map())) {
-                    return "This world does not have " + Arenas.title(setup.map()) + ".";
+                    return (level != null && Matches.of(level) != null ? "Somebody is playing on " : "This world does not have ") + Arenas.title(setup.map()) + ".";
                 }
             }
             return null;
@@ -282,20 +360,26 @@ public final class Lobby {
         return Matches.begin(server, what.sane(), who, Map.of());
     }
 
+    /** The match others play that somebody could join, or null; none when he is in it himself. */
+    private static Match going(ServerPlayer p) {
+        return Matches.all(p.level().getServer()).stream().filter(m -> m.stage != Match.Stage.OVER && !m.holds(p) && (m.peopled() || Rotation.runs()))
+                .findFirst().orElse(null);
+    }
+
     /** Takes somebody into the match that is being played. @return false when there is none */
     public static boolean join(ServerPlayer p) {
-        Match m = Matches.all(p.level().getServer()).stream().filter(x -> x.stage != Match.Stage.OVER).findFirst().orElse(null);
-        if (m == null || Matches.plays(p)) {
+        Match m = going(p);
+        if (m == null) {
             return false;
         }
         m.join(p, MEMBERS.getOrDefault(p.getUUID(), -1));
         return true;
     }
 
-    /** After a match everybody who came from the lobby is back in it. */
-    static void finished(Match m) {
-        for (ServerPlayer p : here(m.level.getServer())) {
-            send(m.level.getServer(), p, true);
+    /** After a match everybody who came from the lobby and stayed to the end is back in it. */
+    static void finished(MinecraftServer server, List<UUID> stayed) {
+        for (ServerPlayer p : here(server)) {
+            send(server, p, stayed.contains(p.getUUID()));
         }
     }
 
@@ -325,7 +409,7 @@ public final class Lobby {
                 maps.add(Build.NAME + id + "\t" + title);
             });
         }
-        Match going = Matches.all(server).stream().filter(x -> x.stage != Match.Stage.OVER).findFirst().orElse(null);
+        Match going = going(p);
         ServerPlayNetworking.send(p, new View(setup, host, members, maps, around, opens,
                 going == null ? "" : going.rules.title + " on " + Arenas.title(going.map), Wilds.share(server)));
     }

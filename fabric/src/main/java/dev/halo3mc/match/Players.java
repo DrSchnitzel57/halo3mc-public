@@ -47,6 +47,13 @@ final class Players {
         p.setDeltaMovement(Vec3.ZERO);
     }
 
+    /** Takes somebody who only looks on back to where there is something to see. */
+    static void lift(Match match, Seat seat, ServerPlayer p) {
+        out(match, seat, p);
+        Vec3 at = match.middle().add(0.0, 9.0, 0.0);
+        p.teleportTo(match.level, at.x, at.y, at.z, Set.of(), p.getYRot(), 20.0f, true);
+    }
+
     /** What stays where he died: his body, and all he had on him. */
     static void fall(Match match, Seat seat, ServerPlayer p, DamageSource source) {
         if (seat.traits.mayTake || !seat.zombie) {
