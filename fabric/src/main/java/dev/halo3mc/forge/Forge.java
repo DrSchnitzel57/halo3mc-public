@@ -78,7 +78,7 @@ public final class Forge {
 
     /** Whether somebody may use it. */
     public static boolean may(ServerPlayer p) {
-        return p.gameMode().isCreative() || Commands.hasPermission(Commands.LEVEL_GAMEMASTERS).test(p.createCommandSourceStack());
+        return p.gameMode().isCreative() || Commands.hasPermission(net.minecraft.commands.CommandPermissionLevels.LEVEL_GAMEMASTERS).test(p.createCommandSourceStack());
     }
 
     public static boolean holds(ServerPlayer p) {

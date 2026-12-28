@@ -1,7 +1,7 @@
 package dev.halo3mc.client.map;
 
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.renderpearl.api.GpuFormat;
 import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import com.mojang.renderpearl.api.commands.RenderPass;
 import com.mojang.renderpearl.api.pipeline.BindGroupLayout;
@@ -9,10 +9,10 @@ import com.mojang.renderpearl.api.pipeline.ColorTargetState;
 import com.mojang.renderpearl.api.pipeline.CompareOp;
 import com.mojang.renderpearl.api.pipeline.DepthStencilState;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import com.mojang.renderpearl.api.pipeline.UniformType;
 import dev.halo3mc.Halo3Mod;
 import dev.halo3mc.arena.MapThings;
+import dev.halo3mc.client.GpuPass;
 import dev.halo3mc.client.HaloAssembly;
 import dev.halo3mc.client.model.HaloModelFeature;
 import java.util.ArrayList;
@@ -21,7 +21,6 @@ import java.util.Optional;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.BindGroupLayouts;
 import net.minecraft.client.renderer.ProjectionMatrixBuffer;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
@@ -103,7 +102,7 @@ final class MapSky {
     }
 
     static void register() {
-        beyond = RenderPipelines.register(RenderPipeline.builder()
+        beyond = RenderPipeline.builder()
                 .withLocation(Identifier.fromNamespaceAndPath(Halo3Mod.MOD_ID, "pipeline/halo_beyond"))
                 .withVertexShader(Identifier.fromNamespaceAndPath(Halo3Mod.MOD_ID, "core/halo_mist"))
                 .withFragmentShader(Identifier.fromNamespaceAndPath(Halo3Mod.MOD_ID, "core/halo_beyond"))
@@ -111,16 +110,16 @@ final class MapSky {
                 .withBindGroupLayout(BindGroupLayouts.PROJECTION)
                 .withBindGroupLayout(BindGroupLayout.builder().withUniform("HaloMap", UniformType.UNIFORM_BUFFER).build())
                 .withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
-                .withColorTargetState(new ColorTargetState(Optional.empty(), GpuFormat.RGBA8_UNORM, ColorTargetState.WRITE_COLOR))
+                .withColorTargetState(new ColorTargetState(Optional.empty(), ColorTargetState.WRITE_COLOR))
                 .withShaderDefine("HALO_BEYOND")
                 .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false))
                 .withCull(false)
-                .build());
+                .build();
     }
 
     /** Open water all around, for where a level ends before its sky begins. */
     private void beyond(RenderPass pass) {
-        pass.setPipeline(RenderSystem.getCompiledPipeline(beyond));
+        GpuPass.use(pass, beyond);
         RenderSystem.bindDefaultUniforms(pass);
         pass.setUniform("DynamicTransforms", transforms);
         pass.setUniform("HaloMap", water);

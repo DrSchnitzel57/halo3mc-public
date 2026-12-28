@@ -4,7 +4,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import com.mojang.renderpearl.api.GpuFormat;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.renderpearl.api.commands.CommandEncoder;
 import com.mojang.renderpearl.api.commands.RenderPassDescriptor;
 import com.mojang.renderpearl.api.pipeline.BlendFactor;
@@ -12,7 +12,6 @@ import com.mojang.renderpearl.api.pipeline.BlendFunction;
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
 import com.mojang.renderpearl.api.pipeline.CompareOp;
 import com.mojang.renderpearl.api.pipeline.DepthStencilState;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import dev.halo3mc.HaloFiles;
 import dev.halo3mc.Halo3Mod;
 import dev.halo3mc.arms.Arms;
@@ -22,7 +21,6 @@ import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
-import net.minecraft.client.renderer.RenderPipelines;
 
 /**
  * The plasma that runs over a shield when it is hit, and over one that is stronger than it should be. What it looks like
@@ -56,10 +54,10 @@ public final class Shimmer {
 
     static void register() {
         Optional<BlendFunction> added = Optional.of(new BlendFunction(BlendFactor.ONE, BlendFactor.ONE, BlendFactor.ZERO, BlendFactor.ONE));
-        pipeline = RenderPipelines.register(Reskin.pipeline("halo_shimmer", "NoiseOne", "NoiseTwo")
-                .withColorTargetState(0, new ColorTargetState(added, GpuFormat.RGBA8_UNORM, ColorTargetState.WRITE_COLOR))
-                .withColorTargetState(1, new ColorTargetState(added, GpuFormat.RGBA16_FLOAT, ColorTargetState.WRITE_COLOR))
-                .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false)).build());
+        pipeline = Reskin.pipeline("halo_shimmer", "NoiseOne", "NoiseTwo")
+                .withColorTargetState(0, new ColorTargetState(added, ColorTargetState.WRITE_COLOR))
+                .withColorTargetState(1, new ColorTargetState(added, ColorTargetState.WRITE_COLOR))
+                .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false)).build();
     }
 
     /** Forgets what the resource packs said. */

@@ -375,17 +375,17 @@ public final class HaloVehicleCameraController {
             return;
         }
         if (Machines.isHelm(machine.vehicleId())) {
-            player.setXRot(Mth.clamp(player.getXRot(), -30.0f, 60.0f));
+            player.setXRot(Math.clamp(player.getXRot(), -30.0f, 60.0f));
             return;
         }
         Perch perch = Perch.of(machine.vehicleId(), machine.seatIndexOf(player));
         if (perch == null) {
             return;
         }
-        float pitch = Mth.clamp(player.getXRot(), -perch.up(), -perch.down());
+        float pitch = Math.clamp(player.getXRot(), -perch.up(), -perch.down());
         if (pitch != player.getXRot()) {
             player.setXRot(pitch);
-            player.xRotO = Mth.clamp(player.xRotO, -perch.up(), -perch.down());
+            player.xRotO = Math.clamp(player.xRotO, -perch.up(), -perch.down());
         }
         float nose = machine.getYRot();
         float yaw = nose - perch.turned(Mth.wrapDegrees(nose - player.getYRot()));

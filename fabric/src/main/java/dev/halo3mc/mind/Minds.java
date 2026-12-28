@@ -46,7 +46,7 @@ public final class Minds {
         }
 
         public float at(float share) {
-            return Mth.lerp(Mth.clamp(share, 0.0f, 1.0f), low, high);
+            return Mth.lerp(Math.clamp(share, 0.0f, 1.0f), low, high);
         }
 
         public boolean holds(double value) {

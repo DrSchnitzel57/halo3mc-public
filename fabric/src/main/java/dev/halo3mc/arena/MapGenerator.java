@@ -3,29 +3,26 @@ package dev.halo3mc.arena;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.List;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.BiConsumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelHeightAccessor;
-import net.minecraft.world.level.NoiseColumn;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.level.biome.FixedBiomeSource;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.chunk.ChunkGeneratorStructureState;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.NoiseColumn;
 import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.blending.Blender;
 import net.minecraft.world.level.levelgen.densityfunction.SamplerContext;
@@ -52,7 +49,7 @@ public final class MapGenerator extends ChunkGenerator {
 
     @Override
     public CompletableFuture<ChunkAccess> buildTerrain(ChunkAccess chunk, Blender blender, RandomState random, StructureManager structures,
-                                                       BiomeManager biomes, WorldGenRegion region, Set<Holder<Biome>> around) {
+                                                       WorldGenRegion region, Set<Holder<Biome>> around) {
         MapGround ground = MapGround.get(map);
         if (ground == null) {
             return CompletableFuture.completedFuture(chunk);
@@ -87,8 +84,9 @@ public final class MapGenerator extends ChunkGenerator {
     }
 
     @Override
-    public void createStructures(RegistryAccess registries, ChunkGeneratorStructureState state, StructureManager structures, ChunkAccess chunk,
+    public CompletableFuture<ChunkAccess> createStructures(HolderGetter.Provider registries, ChunkGeneratorStructureState state, StructureManager structures, ChunkAccess chunk,
                                  StructureTemplateManager templates, ResourceKey<Level> level) {
+        return CompletableFuture.completedFuture(chunk);
     }
 
     @Override
@@ -111,30 +109,22 @@ public final class MapGenerator extends ChunkGenerator {
     }
 
     @Override
-    public int getBaseHeight(int x, int z, Heightmap.Types type, LevelHeightAccessor level, RandomState random) {
+    public NoiseColumn getBaseColumn(int x, int z, LevelHeightAccessor level, RandomState random) {
+        NoiseColumn column = new NoiseColumn(level.getMinY(), level.getHeight());
         MapGround ground = MapGround.get(map);
         if (ground != null) {
-            for (int y = ground.lowY + ground.sizeY - 1; y >= ground.lowY; y--) {
-                if (ground.block(x, y, z) != null) {
-                    return y + 1;
+            for (int i = 0; i < level.getHeight(); i++) {
+                int y = level.getMinY() + i;
+                BlockState state = ground.block(x, y, z);
+                if (state != null && !state.isAir()) {
+                    column.setSolid(y);
                 }
             }
         }
-        return level.getMinY();
+        return column;
     }
 
     @Override
-    public NoiseColumn getBaseColumn(int x, int z, LevelHeightAccessor level, RandomState random) {
-        BlockState[] column = new BlockState[level.getHeight()];
-        MapGround ground = MapGround.get(map);
-        for (int i = 0; i < column.length; i++) {
-            BlockState state = ground == null ? null : ground.block(x, level.getMinY() + i, z);
-            column[i] = state == null ? Blocks.AIR.defaultBlockState() : state;
-        }
-        return new NoiseColumn(level.getMinY(), column);
-    }
-
-    @Override
-    public void addDebugScreenInfo(List<String> lines, RandomState random, BlockPos pos, SamplerContext context) {
+    public void addDebugScreenInfo(BiConsumer<String, String> lines, RandomState random, BlockPos pos, SamplerContext context) {
     }
 }

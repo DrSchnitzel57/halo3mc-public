@@ -20,7 +20,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.biome.BiomeResolver;
+import net.minecraft.world.level.biome.NoiseBiomeResolver;
 import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -312,7 +312,7 @@ public final class Wilds {
         ChunkGenerator generator = level.getChunkSource().getGenerator();
         BiomeSource biomes = generator.getBiomeSource();
         RandomState state = level.getChunkSource().randomState();
-        BiomeResolver known = biomes.createCachingResolver(state);
+        NoiseBiomeResolver known = biomes.createCachingResolver(state);
         BlockPos best = null;
         double least = Double.MAX_VALUE;
         for (int i = 0; i < LOOKS && least > 4.0; i++) {
@@ -338,7 +338,7 @@ public final class Wilds {
         return biome.unwrapKey().map(ResourceKey::identifier).filter(i -> i.getNamespace().equals(Identifier.DEFAULT_NAMESPACE)).map(Identifier::getPath).orElse("");
     }
 
-    private static double bad(ServerLevel level, ChunkGenerator generator, BiomeResolver biomes, RandomState state, Land land, int x, int z, int reach) {
+    private static double bad(ServerLevel level, ChunkGenerator generator, NoiseBiomeResolver biomes, RandomState state, Land land, int x, int z, int reach) {
         int n = 5, sea = level.getSeaLevel(), wet = 0, other = 0;
         int[][] high = new int[n][n];
         double bad = 0.0, rough = 0.0, all = 0.0;
@@ -351,7 +351,7 @@ public final class Wilds {
                 if (wet > 4) {
                     return 1000.0 + wet; // no need to look any closer
                 }
-                high[i][k] = generator.getBaseHeight(px, pz, Heightmap.Types.OCEAN_FLOOR_WG, level, state);
+                high[i][k] = generator.getFirstFreeHeight(px, pz, Heightmap.Types.OCEAN_FLOOR_WG, level, state);
                 wet += high[i][k] < sea ? 1 : 0;
                 all += high[i][k];
             }

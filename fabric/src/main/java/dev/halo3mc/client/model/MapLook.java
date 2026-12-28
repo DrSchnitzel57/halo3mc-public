@@ -4,7 +4,9 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.renderpearl.api.GpuFormat;
 import com.mojang.renderpearl.api.buffers.GpuBuffer;
 import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
@@ -18,16 +20,15 @@ import com.mojang.renderpearl.api.pipeline.CompareOp;
 import com.mojang.renderpearl.api.pipeline.DepthStencilState;
 import com.mojang.renderpearl.api.pipeline.IndexType;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import com.mojang.renderpearl.api.pipeline.UniformType;
 import com.mojang.renderpearl.api.textures.GpuSampler;
 import com.mojang.renderpearl.api.textures.GpuTexture;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
-import com.mojang.renderpearl.api.vertex.VertexFormat;
 import dev.halo3mc.Halo3Mod;
 import dev.halo3mc.HaloFiles;
 import dev.halo3mc.arena.MapGround;
 import dev.halo3mc.arena.Terrain;
+import dev.halo3mc.client.GpuPass;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.ByteBuffer;
@@ -44,7 +45,6 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.stream.IntStream;
 import net.minecraft.client.renderer.BindGroupLayouts;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 import org.joml.FrustumIntersection;
@@ -214,7 +214,7 @@ public final class MapLook implements AutoCloseable {
         for (String s : WaterMaterial.SAMPLERS) {
             look.withUniform(s, UniformType.COMBINED_IMAGE_SAMPLER);
         }
-        waterPipeline = RenderPipelines.register(RenderPipeline.builder()
+        waterPipeline = RenderPipeline.builder()
                 .withLocation(Identifier.fromNamespaceAndPath(Halo3Mod.MOD_ID, "pipeline/halo_map_water"))
                 .withVertexShader(Identifier.fromNamespaceAndPath(Halo3Mod.MOD_ID, "core/halo_water"))
                 .withFragmentShader(Identifier.fromNamespaceAndPath(Halo3Mod.MOD_ID, "core/halo_water"))
@@ -228,7 +228,7 @@ public final class MapLook implements AutoCloseable {
                 .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT_PREMULTIPLIED_ALPHA))
                 .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false))
                 .withCull(false)
-                .build());
+                .build();
     }
 
     private static BindGroupLayout.Builder common() {
@@ -250,13 +250,13 @@ public final class MapLook implements AutoCloseable {
                 .withBindGroupLayout(look)
                 .withVertexBinding(0, FORMAT)
                 .withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
-                .withColorTargetState(new ColorTargetState(java.util.Optional.empty(), GpuFormat.RGBA8_UNORM, ColorTargetState.WRITE_NONE))
+                .withColorTargetState(new ColorTargetState(java.util.Optional.empty(), ColorTargetState.WRITE_NONE))
                 .withDepthStencilState(DepthStencilState.DEFAULT)
                 .withCull(true);
         if (cut) {
             b.withShaderDefine("HALO_CUT");
         }
-        return RenderPipelines.register(b.build());
+        return b.build();
     }
 
     private static RenderPipeline pipeline(String name, String shader, BindGroupLayout look, BindGroupLayout light, boolean mapped, BlendFunction blend,
@@ -283,7 +283,7 @@ public final class MapLook implements AutoCloseable {
         if (depth == AGAIN) {
             b.withShaderDefine("HALO_EARLY");
         }
-        return RenderPipelines.register(b.build());
+        return b.build();
     }
 
     // ------------------------------------------------------------------ reading
@@ -702,7 +702,7 @@ public final class MapLook implements AutoCloseable {
         if (mapSlice == null || solid.isEmpty()) {
             return;
         }
-        pass.setPipeline(RenderSystem.getCompiledPipeline(cut == null ? depth : depthCut));
+        GpuPass.use(pass, cut == null ? depth : depthCut);
         RenderSystem.bindDefaultUniforms(pass);
         pass.setUniform("DynamicTransforms", transforms);
         pass.setUniform("HaloMap", mapSlice);
@@ -757,7 +757,7 @@ public final class MapLook implements AutoCloseable {
             }
             if (pipeline != current) {
                 current = pipeline;
-                pass.setPipeline(RenderSystem.getCompiledPipeline(pipeline));
+                GpuPass.use(pass, pipeline);
                 RenderSystem.bindDefaultUniforms(pass);
                 pass.setUniform("DynamicTransforms", transforms);
                 pass.setUniform("HaloMap", mapSlice);
@@ -802,7 +802,7 @@ public final class MapLook implements AutoCloseable {
                 continue;
             }
             if (worn == null) {
-                pass.setPipeline(RenderSystem.getCompiledPipeline(waterPipeline));
+                GpuPass.use(pass, waterPipeline);
                 RenderSystem.bindDefaultUniforms(pass);
                 pass.setUniform("DynamicTransforms", transforms);
                 pass.setUniform("HaloMap", mapSlice);

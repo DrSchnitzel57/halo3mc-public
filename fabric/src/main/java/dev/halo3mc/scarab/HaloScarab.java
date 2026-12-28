@@ -183,7 +183,7 @@ public final class HaloScarab extends Entity implements HullCarrier, Bodies.Fram
     }
 
     public Stage stage() {
-        return Stage.values()[Mth.clamp(entityData.get(STAGE), 0, Stage.values().length - 1)];
+        return Stage.values()[Math.clamp(entityData.get(STAGE), 0, Stage.values().length - 1)];
     }
 
     private void go(Stage stage) {
@@ -433,7 +433,7 @@ public final class HaloScarab extends Entity implements HullCarrier, Bodies.Fram
         for (int i = 0; i < ScarabRig.LEGS; i++) {
             pose.sole(i, m);
             double x = stance.x + m.m30(), z = stance.z + m.m32();
-            double ground = Mth.clamp(ScarabGround.footing(level, x, z, stance.y), stance.y - 6.0, stance.y + 6.0);
+            double ground = Math.clamp(ScarabGround.footing(level, x, z, stance.y), stance.y - 6.0, stance.y + 6.0);
             float lifted = Math.max(0.0f, m.m31() - rig.dropFloor[i]);
             stance.feet[i * 3] = m.m30();
             stance.feet[i * 3 + 1] = (float) (ground - stance.y) + lifted;
@@ -600,10 +600,10 @@ public final class HaloScarab extends Entity implements HullCarrier, Bodies.Fram
         float forward = held ? asked.gas() : 0.0f, right = held ? asked.turn() : 0.0f;
         if (forward != 0.0f) {
             double most = walk().uphill(Math.signum(forward), 34);
-            forward *= most > STEEP ? 0.0f : (float) Mth.clamp(1.6 - most / HILLY, 0.4, 1.0);
+            forward *= most > STEEP ? 0.0f : (float) Math.clamp(1.6 - most / HILLY, 0.4, 1.0);
         }
         if (held && asked.brake() != asked.boost()) {
-            walk().stature = Mth.clamp(walk().stature + (asked.brake() ? 0.2 : -0.2), -6.0, 9.0);
+            walk().stature = Math.clamp(walk().stature + (asked.brake() ? 0.2 : -0.2), -6.0, 9.0);
         }
         step(level, forward, right);
         mind.fight(level, who, held && !asked.aim().equals(Vec3.ZERO) ? asked.aim() : null, held && asked.firing());
@@ -692,13 +692,13 @@ public final class HaloScarab extends Entity implements HullCarrier, Bodies.Fram
         }
         double mean = sumY / n, riseZ = zy / zz, riseX = xy / xx;
         // Forward is -z: ground that rises towards the back tips the nose down.
-        liePitch = (float) Mth.clamp(-Math.atan(riseZ), -0.436, 0.436);
-        lieRoll = (float) Mth.clamp(Math.atan(riseX), -0.436, 0.436);
+        liePitch = (float) Math.clamp(-Math.atan(riseZ), -0.436, 0.436);
+        lieRoll = (float) Math.clamp(Math.atan(riseX), -0.436, 0.436);
         double over = 0;
         for (double[] p : at) {
             over = Math.max(over, p[1] - (mean - Math.tan(liePitch) * p[2] + Math.tan(lieRoll) * p[0]));
         }
-        lieLift = (float) Mth.clamp(mean + Math.min(over, 2.5) + sunk, -6.0, 9.0);
+        lieLift = (float) Math.clamp(mean + Math.min(over, 2.5) + sunk, -6.0, 9.0);
     }
 
     private void buckled(ServerLevel level) {
@@ -1169,10 +1169,10 @@ public final class HaloScarab extends Entity implements HullCarrier, Bodies.Fram
 
     @Override
     protected void readAdditionalSaveData(ValueInput input) {
-        Stage stage = Stage.values()[Mth.clamp(input.getIntOr("stage", 1), 0, Stage.values().length - 1)];
+        Stage stage = Stage.values()[Math.clamp(input.getIntOr("stage", 1), 0, Stage.values().length - 1)];
         if (wounds != null) {
             for (Section s : Section.values()) {
-                wounds.set(wounds.body.part(s.part), Mth.clamp(input.getFloatOr("strength_" + s.part, 1.0f), 0.0f, 1.0f));
+                wounds.set(wounds.body.part(s.part), Math.clamp(input.getFloatOr("strength_" + s.part, 1.0f), 0.0f, 1.0f));
             }
             wounds.recall(input.getStringOr("broken", ""));
             innerShield = input.getFloatOr("inner_shield", innerShield);

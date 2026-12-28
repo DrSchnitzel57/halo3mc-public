@@ -5,60 +5,66 @@ import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.Map;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.LeavesBlock;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.tags.FluidTags;
 
 /** Which of Halo's materials each of Minecraft's blocks is, going by what it sounds like when walked on. */
 public final class Surfaces {
-    private static final Map<SoundType, String> BY_SOUND = new IdentityHashMap<>();
+    private static final Map<ResourceKey<BlockSoundSet>, String> BY_SOUND = new IdentityHashMap<>();
 
     static {
-        put("hard_terrain_stone", SoundType.STONE, SoundType.DEEPSLATE, SoundType.TUFF, SoundType.BASALT, SoundType.CALCITE,
-                SoundType.DRIPSTONE_BLOCK, SoundType.POINTED_DRIPSTONE, SoundType.NETHERRACK, SoundType.NETHER_ORE,
-                SoundType.NETHER_GOLD_ORE, SoundType.GILDED_BLACKSTONE, SoundType.CORAL_BLOCK, SoundType.LODESTONE,
-                SoundType.SULFUR, SoundType.POTENT_SULFUR, SoundType.SULFUR_SPIKE, SoundType.CINNABAR);
-        put("hard_terrain_concrete", SoundType.DEEPSLATE_BRICKS, SoundType.DEEPSLATE_TILES, SoundType.POLISHED_DEEPSLATE,
-                SoundType.TUFF_BRICKS, SoundType.POLISHED_TUFF, SoundType.NETHER_BRICKS, SoundType.MUD_BRICKS,
-                SoundType.RESIN_BRICKS, SoundType.DECORATED_POT);
-        put("tough_terrain_grass", SoundType.GRASS, SoundType.WET_GRASS, SoundType.MOSS, SoundType.MOSS_CARPET, SoundType.NYLIUM);
-        put("tough_terrain_dirt", SoundType.ROOTED_DIRT, SoundType.SOUL_SOIL, SoundType.PACKED_MUD);
-        put("tough_terrain_mud", SoundType.MUD, SoundType.MUDDY_MANGROVE_ROOTS);
-        put("tough_terrain_gravel", SoundType.GRAVEL, SoundType.SUSPICIOUS_GRAVEL);
-        put("tough_terrain_sand", SoundType.SAND, SoundType.SOUL_SAND, SoundType.SUSPICIOUS_SAND);
-        put("soft_terrain_snow", SoundType.SNOW, SoundType.POWDER_SNOW);
-        put("tough_organic_wood", SoundType.WOOD, SoundType.BAMBOO_WOOD, SoundType.NETHER_WOOD, SoundType.CHERRY_WOOD,
-                SoundType.LADDER, SoundType.SCAFFOLDING, SoundType.BAMBOO, SoundType.STEM, SoundType.HANGING_SIGN,
-                SoundType.NETHER_WOOD_HANGING_SIGN, SoundType.BAMBOO_WOOD_HANGING_SIGN, SoundType.CHERRY_WOOD_HANGING_SIGN,
-                SoundType.CHISELED_BOOKSHELF, SoundType.SHELF, SoundType.MANGROVE_ROOTS, SoundType.CREAKING_HEART);
-        put("hard_metal_thick", SoundType.METAL, SoundType.IRON, SoundType.NETHERITE_BLOCK, SoundType.ANVIL, SoundType.ANCIENT_DEBRIS,
-                SoundType.COPPER, SoundType.COPPER_BULB, SoundType.HEAVY_CORE, SoundType.VAULT, SoundType.TRIAL_SPAWNER,
-                SoundType.SPAWNER);
-        put("hard_metal_thin", SoundType.CHAIN, SoundType.LANTERN, SoundType.COPPER_GRATE, SoundType.COPPER_GOLEM_STATUE);
-        put("brittle_glass", SoundType.GLASS, SoundType.AMETHYST, SoundType.AMETHYST_CLUSTER, SoundType.SMALL_AMETHYST_BUD,
-                SoundType.MEDIUM_AMETHYST_BUD, SoundType.LARGE_AMETHYST_BUD, SoundType.FROGLIGHT, SoundType.SHROOMLIGHT,
-                SoundType.DECORATED_POT_CRACKED);
-        put("soft_organic_cloth", SoundType.WOOL, SoundType.COBWEB, SoundType.SPONGE, SoundType.WET_SPONGE, SoundType.STRAW_BED);
-        put("tough_inorganic_rubber", SoundType.SLIME_BLOCK, SoundType.HONEY_BLOCK, SoundType.RESIN, SoundType.CANDLE);
-        put("tough_organic_bone", SoundType.BONE_BLOCK, SoundType.DRIED_GHAST);
-        put("soft_organic_plant", SoundType.CROP, SoundType.HARD_CROP, SoundType.VINE, SoundType.ROOTS, SoundType.LILY_PAD,
-                SoundType.SWEET_BERRY_BUSH, SoundType.BAMBOO_SAPLING, SoundType.NETHER_WART, SoundType.NETHER_SPROUTS,
-                SoundType.WEEPING_VINES, SoundType.TWISTING_VINES, SoundType.CAVE_VINES, SoundType.SPORE_BLOSSOM,
-                SoundType.AZALEA, SoundType.FLOWERING_AZALEA, SoundType.BIG_DRIPLEAF, SoundType.SMALL_DRIPLEAF,
-                SoundType.HANGING_ROOTS, SoundType.PINK_PETALS, SoundType.LEAF_LITTER, SoundType.CACTUS_FLOWER,
-                SoundType.CHERRY_SAPLING, SoundType.GLOW_LICHEN, SoundType.RED_SHRUB, SoundType.SHELF_MUSHROOM);
-        put("soft_organic_plant_leafy", SoundType.AZALEA_LEAVES, SoundType.CHERRY_LEAVES, SoundType.POPLAR_LEAVES);
-        put("tough_organic_flesh", SoundType.FUNGUS, SoundType.WART_BLOCK, SoundType.FROGSPAWN);
-        put("tough_terrain_floodflesh", SoundType.SCULK, SoundType.SCULK_VEIN, SoundType.SCULK_SENSOR, SoundType.SCULK_CATALYST,
-                SoundType.SCULK_SHRIEKER);
+        put("hard_terrain_stone", BlockSoundSets.STONE, BlockSoundSets.DEEPSLATE, BlockSoundSets.TUFF, BlockSoundSets.BASALT, BlockSoundSets.CALCITE,
+                BlockSoundSets.DRIPSTONE_BLOCK, BlockSoundSets.POINTED_DRIPSTONE, BlockSoundSets.NETHERRACK, BlockSoundSets.NETHER_ORE,
+                BlockSoundSets.NETHER_GOLD_ORE, BlockSoundSets.GILDED_BLACKSTONE, BlockSoundSets.CORAL_BLOCK, BlockSoundSets.LODESTONE,
+                BlockSoundSets.SULFUR, BlockSoundSets.POTENT_SULFUR, BlockSoundSets.SULFUR_SPIKE, BlockSoundSets.CINNABAR,
+                BlockSoundSets.CHISELED_SOULSHALE);
+        put("hard_terrain_ice", BlockSoundSets.ICE, BlockSoundSets.BLUE_ICE, BlockSoundSets.PACKED_ICE, BlockSoundSets.BRITTLE_ICE,
+                BlockSoundSets.FROSTED_ICE, BlockSoundSets.ICE_CRYSTAL, BlockSoundSets.ICICLE);
+        put("hard_terrain_concrete", BlockSoundSets.DEEPSLATE_BRICKS, BlockSoundSets.DEEPSLATE_TILES, BlockSoundSets.POLISHED_DEEPSLATE,
+                BlockSoundSets.TUFF_BRICKS, BlockSoundSets.POLISHED_TUFF, BlockSoundSets.NETHER_BRICKS, BlockSoundSets.MUD_BRICKS,
+                BlockSoundSets.RESIN_BRICKS, BlockSoundSets.DECORATED_POT);
+        put("tough_terrain_grass", BlockSoundSets.GRASS, BlockSoundSets.WET_GRASS, BlockSoundSets.MOSS, BlockSoundSets.MOSS_CARPET, BlockSoundSets.NYLIUM);
+        put("tough_terrain_dirt", BlockSoundSets.ROOTED_DIRT, BlockSoundSets.SOUL_SOIL, BlockSoundSets.PACKED_MUD);
+        put("tough_terrain_mud", BlockSoundSets.MUD, BlockSoundSets.MUDDY_MANGROVE_ROOTS);
+        put("tough_terrain_gravel", BlockSoundSets.GRAVEL, BlockSoundSets.SUSPICIOUS_GRAVEL);
+        put("tough_terrain_sand", BlockSoundSets.SAND, BlockSoundSets.SOUL_SAND, BlockSoundSets.SUSPICIOUS_SAND);
+        put("soft_terrain_snow", BlockSoundSets.SNOW, BlockSoundSets.POWDER_SNOW);
+        put("tough_organic_wood", BlockSoundSets.WOOD, BlockSoundSets.BAMBOO_WOOD, BlockSoundSets.NETHER_WOOD, BlockSoundSets.CHERRY_WOOD,
+                BlockSoundSets.LADDER, BlockSoundSets.SCAFFOLDING, BlockSoundSets.BAMBOO, BlockSoundSets.STEM, BlockSoundSets.HANGING_SIGN,
+                BlockSoundSets.NETHER_WOOD_HANGING_SIGN, BlockSoundSets.BAMBOO_WOOD_HANGING_SIGN, BlockSoundSets.CHERRY_WOOD_HANGING_SIGN,
+                BlockSoundSets.CHISELED_BOOKSHELF, BlockSoundSets.SHELF, BlockSoundSets.MANGROVE_ROOTS, BlockSoundSets.CREAKING_HEART);
+        put("hard_metal_thick", BlockSoundSets.METAL, BlockSoundSets.IRON, BlockSoundSets.NETHERITE_BLOCK, BlockSoundSets.ANVIL, BlockSoundSets.ANCIENT_DEBRIS,
+                BlockSoundSets.COPPER, BlockSoundSets.COPPER_BULB, BlockSoundSets.HEAVY_CORE, BlockSoundSets.VAULT, BlockSoundSets.TRIAL_SPAWNER,
+                BlockSoundSets.SPAWNER);
+        put("hard_metal_thin", BlockSoundSets.CHAIN, BlockSoundSets.LANTERN, BlockSoundSets.COPPER_GRATE, BlockSoundSets.COPPER_GOLEM_STATUE);
+        put("brittle_glass", BlockSoundSets.GLASS, BlockSoundSets.AMETHYST_BLOCK, BlockSoundSets.AMETHYST_CLUSTER, BlockSoundSets.SMALL_AMETHYST_BUD,
+                BlockSoundSets.MEDIUM_AMETHYST_BUD, BlockSoundSets.LARGE_AMETHYST_BUD, BlockSoundSets.FROGLIGHT, BlockSoundSets.SHROOMLIGHT,
+                BlockSoundSets.DECORATED_POT_CRACKED);
+        put("soft_organic_cloth", BlockSoundSets.WOOL, BlockSoundSets.COBWEB, BlockSoundSets.SPONGE, BlockSoundSets.WET_SPONGE, BlockSoundSets.STRAW_BED);
+        put("tough_inorganic_rubber", BlockSoundSets.SLIME_BLOCK, BlockSoundSets.HONEY_BLOCK, BlockSoundSets.RESIN, BlockSoundSets.CANDLE);
+        put("tough_organic_bone", BlockSoundSets.BONE_BLOCK, BlockSoundSets.DRIED_GHAST);
+        put("soft_organic_plant", BlockSoundSets.CROP, BlockSoundSets.HARD_CROP, BlockSoundSets.VINE, BlockSoundSets.ROOTS, BlockSoundSets.LILY_PAD,
+                BlockSoundSets.SWEET_BERRY_BUSH, BlockSoundSets.BAMBOO_SAPLING, BlockSoundSets.NETHER_WART, BlockSoundSets.NETHER_SPROUTS,
+                BlockSoundSets.WEEPING_VINES, BlockSoundSets.CAVE_VINES, BlockSoundSets.SPORE_BLOSSOM,
+                BlockSoundSets.AZALEA, BlockSoundSets.FLOWERING_AZALEA, BlockSoundSets.BIG_DRIPLEAF, BlockSoundSets.SMALL_DRIPLEAF,
+                BlockSoundSets.HANGING_ROOTS, BlockSoundSets.PINK_PETALS, BlockSoundSets.LEAF_LITTER, BlockSoundSets.CACTUS_FLOWER,
+                BlockSoundSets.CHERRY_SAPLING, BlockSoundSets.GLOW_LICHEN, BlockSoundSets.RED_SHRUB, BlockSoundSets.SHELF_MUSHROOM);
+        put("soft_organic_plant_leafy", BlockSoundSets.AZALEA_LEAVES, BlockSoundSets.CHERRY_LEAVES, BlockSoundSets.POPLAR_LEAVES);
+        put("tough_organic_flesh", BlockSoundSets.FUNGUS, BlockSoundSets.WART_BLOCK, BlockSoundSets.FROGSPAWN);
+        put("tough_terrain_floodflesh", BlockSoundSets.SCULK, BlockSoundSets.SCULK_VEIN, BlockSoundSets.SCULK_SENSOR, BlockSoundSets.SCULK_CATALYST,
+                BlockSoundSets.SCULK_SHRIEKER);
     }
 
-    private static void put(String material, SoundType... sounds) {
-        for (SoundType s : sounds) {
+    @SafeVarargs
+    private static void put(String material, ResourceKey<BlockSoundSet>... sounds) {
+        for (ResourceKey<BlockSoundSet> s : sounds) {
             BY_SOUND.put(s, material);
         }
     }
@@ -91,18 +97,18 @@ public final class Surfaces {
             return "hard_terrain_ice";
         }
         String id = BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath();
-        SoundType sound = state.getSoundType();
-        if (sound == SoundType.STONE && (id.contains("concrete") || id.contains("brick") || id.contains("terracotta")
+        ResourceKey<BlockSoundSet> sound = state.getSounds().orElse(null);
+        if (sound == BlockSoundSets.STONE && (id.contains("concrete") || id.contains("brick") || id.contains("terracotta")
                 || id.contains("quartz") || id.contains("polished") || id.contains("smooth") || id.contains("tile"))) {
             return "hard_terrain_concrete";
         }
-        if (sound == SoundType.GRASS && (id.contains("hay") || id.contains("bed"))) {
+        if (sound == BlockSoundSets.GRASS && (id.contains("hay") || id.contains("bed"))) {
             return "soft_organic_cloth";
         }
         if (id.contains("dirt") || id.equals("farmland") || id.contains("clay")) {
             return "tough_terrain_dirt";
         }
-        if (sound == SoundType.STONE && (id.contains("obsidian") || id.contains("redstone_block"))) {
+        if (sound == BlockSoundSets.STONE && (id.contains("obsidian") || id.contains("redstone_block"))) {
             return "hard_terrain_stone";
         }
         return BY_SOUND.getOrDefault(sound, "hard_terrain_stone");

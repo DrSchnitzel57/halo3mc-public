@@ -335,7 +335,7 @@ public final class Rivalry {
 
         public Hand(Minds.Mind mind, Arms.Weapon def, net.minecraft.util.RandomSource random, int skill) {
             super(mind, def, random);
-            this.skill = Mth.clamp(skill, 0, 3);
+            this.skill = Math.clamp(skill, 0, 3);
         }
 
         private boolean sprays() {

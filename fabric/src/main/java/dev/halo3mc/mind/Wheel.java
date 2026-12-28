@@ -104,7 +104,7 @@ final class Wheel {
         Minds.Weapon gun = machineGun();
         Minds.Span range = gun == null ? new Minds.Span(10.0f, 24.0f) : gun.range(b.attitude);
         switch (way) {
-            case CIRCLE -> circle(foe, far, Math.max(9.0, range.low()), Mth.clamp(range.high(), 14.0f, 30.0f));
+            case CIRCLE -> circle(foe, far, Math.max(9.0, range.low()), Math.clamp(range.high(), 14.0f, 30.0f));
             case RAM -> {
                 float consider = file.aiChargeConsiderDistance() > 0.0f ? file.aiChargeConsiderDistance() : 40.0f;
                 if (away) {
@@ -290,7 +290,7 @@ final class Wheel {
         if (trail != null) {
             yaw = want;
         } else if (b.now() % 3 == 0) {
-            want = clear(here, want, (float) Mth.clamp(far, 4.0, Math.max(9.0, file.aiAvoidanceDistance() * 0.6)));
+            want = clear(here, want, (float) Math.clamp(far, 4.0, Math.max(9.0, file.aiAvoidanceDistance() * 0.6)));
             yaw = want;
         }
         double left = Math.abs(Math.toRadians(Mth.wrapDegrees(yaw - machine.getYRot())));
@@ -335,7 +335,7 @@ final class Wheel {
         want = airYaw;
         up = airPitch;
         yaw = Mth.rotLerp(0.25f, yaw, want);
-        pitch = Mth.lerp(0.2f, pitch, Mth.clamp(up, -60.0f, 50.0f));
+        pitch = Mth.lerp(0.2f, pitch, Math.clamp(up, -60.0f, 50.0f));
         if (way == Way.HOVER) {
             Brain.Known foe = b.target;
             float look = foe == null ? want : (float) Math.toDegrees(Math.atan2(-(foe.at.x - here.x), foe.at.z - here.z));
@@ -360,7 +360,7 @@ final class Wheel {
         for (int i = 0; i < 13; i++) {
             float off = (i + 1) / 2 * 28.0f * (i % 2 == 0 ? turn : -turn);
             for (float tilt : any ? new float[] {0.0f, -40.0f, 30.0f} : new float[] {up, up - 30.0f}) {
-                tilt = Mth.clamp(tilt, -60.0f, 45.0f);
+                tilt = Math.clamp(tilt, -60.0f, 45.0f);
                 double free = air(here, want + off, tilt, look);
                 double worth = any ? free - Math.abs(off) / 1800.0 : free * (1.1 + Math.cos(Math.toRadians(off))) - (tilt == up ? 0.0 : 0.05)
                         - Math.abs(Mth.wrapDegrees(want + off - airYaw)) / 1400.0;

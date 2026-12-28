@@ -1,6 +1,8 @@
 package dev.halo3mc.client.model;
 
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.renderpearl.api.GpuFormat;
 import com.mojang.renderpearl.api.buffers.GpuBuffer;
 import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
@@ -13,13 +15,12 @@ import com.mojang.renderpearl.api.pipeline.CompareOp;
 import com.mojang.renderpearl.api.pipeline.DepthStencilState;
 import com.mojang.renderpearl.api.pipeline.IndexType;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import com.mojang.renderpearl.api.pipeline.UniformType;
 import com.mojang.renderpearl.api.textures.FilterMode;
 import com.mojang.renderpearl.api.textures.GpuSampler;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
-import com.mojang.renderpearl.api.vertex.VertexFormat;
 import dev.halo3mc.client.FrameLog;
+import dev.halo3mc.client.GpuPass;
 import dev.halo3mc.Halo3Mod;
 import java.nio.ByteBuffer;
 import java.util.ArrayList;
@@ -28,7 +29,6 @@ import java.util.List;
 import java.util.Map;
 import net.fabricmc.fabric.api.client.rendering.v1.FeatureRendererRegistry;
 import net.minecraft.client.renderer.BindGroupLayouts;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.feature.FeatureFrameContext;
 import net.minecraft.client.renderer.feature.FeatureRenderer;
 import net.minecraft.client.renderer.feature.FeatureRendererType;
@@ -235,10 +235,10 @@ public final class HaloModelFeature implements FeatureRenderer<HaloModelFeature.
         if (depth != null) {
             builder.withDepthStencilState(depth);
         }
-        RenderPipeline plain = RenderPipelines.register(builder.build());
-        PROBED.put(plain, RenderPipelines.register(builder.withLocation(Identifier.fromNamespaceAndPath(Halo3Mod.MOD_ID, "pipeline/" + name + "_probed"))
+        RenderPipeline plain = builder.build();
+        PROBED.put(plain, builder.withLocation(Identifier.fromNamespaceAndPath(Halo3Mod.MOD_ID, "pipeline/" + name + "_probed"))
                 .withShaderDefine("HALO_PROBE").withShaderDefine("HALO_OWN")
-                .withBindGroupLayout(MapMirrors.layout(BindGroupLayout.builder().withUniform("HaloMap", UniformType.UNIFORM_BUFFER)).build()).build()));
+                .withBindGroupLayout(MapMirrors.layout(BindGroupLayout.builder().withUniform("HaloMap", UniformType.UNIFORM_BUFFER)).build()).build());
         return plain;
     }
 
@@ -461,8 +461,10 @@ public final class HaloModelFeature implements FeatureRenderer<HaloModelFeature.
      */
     public void paint(com.mojang.blaze3d.pipeline.RenderTarget target, List<Submit> all, org.joml.Matrix4f view) {
         ready(all, view);
-        try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "halo stage", target.getColorTextureView(),
-                java.util.Optional.empty(), target.getDepthTextureView(), java.util.OptionalDouble.empty())) {
+        GpuTextureView colorView = target.getColorTextureView();
+        GpuTextureView depthView = target.getDepthTextureView();
+        try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "halo stage",
+                GpuPass.layout(colorView, depthView), colorView, java.util.Optional.empty(), depthView, java.util.OptionalDouble.empty())) {
             show(pass, null);
         }
     }
@@ -518,7 +520,7 @@ public final class HaloModelFeature implements FeatureRenderer<HaloModelFeature.
             if (d.pipeline() != pipeline) {
                 pipeline = d.pipeline();
                 GpuBufferSlice map = seenFrom == null ? light.map() : around;
-                pass.setPipeline(RenderSystem.getCompiledPipeline(map == null ? pipeline : PROBED.get(pipeline)));
+                GpuPass.use(pass, map == null ? pipeline : PROBED.get(pipeline));
                 RenderSystem.bindDefaultUniforms(pass);
                 if (through != null) {
                     pass.setUniform("Projection", through);

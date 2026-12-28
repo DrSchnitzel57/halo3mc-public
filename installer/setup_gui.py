@@ -292,7 +292,7 @@ class SetupApp(tk.Tk):
             self.after(0, lambda: messagebox.showinfo(
                 "Setup Complete",
                 f"Halo 3 mod packs are ready in:\n{mods_dir}\n\n"
-                "Make sure you launch Minecraft Java 26.3 with Fabric Loader (0.19.5+) and Fabric API installed.\n"
+                "Make sure you launch Minecraft Java 26.4.1 with Fabric Loader (0.20.1+) and Fabric API installed.\n"
                 "If you exported to a separate folder, copy all .jar files there into your launcher's mods/ folder.",
             ))
         except Exception as exc:  # noqa: BLE001

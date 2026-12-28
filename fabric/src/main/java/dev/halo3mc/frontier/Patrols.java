@@ -236,7 +236,7 @@ public final class Patrols {
 
     /** How far the war has come here, from 0 to 4: with the days, and with what has been taken from the enemy. */
     private int stage(Frontier f) {
-        return (int) Mth.clamp(level.getOverworldClockTime() / (float) Frontier.DAY / 4.0f + f.taken * 0.7f + random.nextFloat() * 0.8f, 0.0f, 4.0f);
+        return (int) Math.clamp(level.getOverworldClockTime() / (float) Frontier.DAY / 4.0f + f.taken * 0.7f + random.nextFloat() * 0.8f, 0.0f, 4.0f);
     }
 
     private Kind pick(Frontier f, ServerPlayer p) {

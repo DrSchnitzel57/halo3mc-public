@@ -4,6 +4,8 @@ import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.mojang.renderpearl.api.commands.RenderPass;
 import dev.halo3mc.client.map.Maps;
 import dev.halo3mc.client.sky.Behind;
+import dev.halo3mc.client.sky.HaloSky;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.chunk.ChunkSectionsToRender;
 import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
@@ -16,14 +18,30 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(LevelRenderer.class)
 abstract class LevelRendererMapMixin {
     @Inject(method = "executeSolid", at = @At("HEAD"))
-    private void halo3mc$ground(ChunkSectionsToRender sections, FeatureRenderDispatcher.PreparedFrame frame, RenderPass pass, CallbackInfo ci) {
+    private void halo3mc$ground(ChunkSectionsToRender sections, ChunkSectionsToRender.ImprovedFogTextures improvedFog,
+                                FeatureRenderDispatcher.PreparedFrame frame, RenderPass pass, boolean improvedFogEnabled,
+                                CallbackInfo ci) {
         Maps.draw(pass, false);
     }
 
     @Inject(method = "executeSolid", at = @At("TAIL"))
-    private void halo3mc$glass(ChunkSectionsToRender sections, FeatureRenderDispatcher.PreparedFrame frame, RenderPass pass, CallbackInfo ci) {
-        Behind.draw(pass);
+    private void halo3mc$glass(ChunkSectionsToRender sections, ChunkSectionsToRender.ImprovedFogTextures improvedFog,
+                               FeatureRenderDispatcher.PreparedFrame frame, RenderPass pass, boolean improvedFogEnabled,
+                               CallbackInfo ci) {
+        Behind.drawAfterSolid(pass);
         Maps.draw(pass, true);
+    }
+
+    @Inject(method = "blitSky", at = @At("HEAD"), cancellable = true)
+    private void halo3mc$skipVanillaSkyBlitOnHaloMaps(CallbackInfo ci) {
+        if (Maps.entering()) {
+            ci.cancel();
+        }
+    }
+
+    @ModifyReturnValue(method = "shouldRenderClouds", at = @At("RETURN"))
+    private boolean halo3mc$skipVanillaClouds(boolean original) {
+        return original && !Maps.entering() && !HaloSky.over(Minecraft.getInstance().level);
     }
 
     /** One gets to see a level of Halo's when all of it is there, whatever blocks have been put into it. */

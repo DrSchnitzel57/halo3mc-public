@@ -28,7 +28,7 @@ public class MapFogMixin {
             return;
         }
         var camera = net.minecraft.client.Minecraft.getInstance().gameRenderer.mainCamera();
-        if (camera.getFluidInCamera() == FogType.NONE && player != null
+        if (camera.getFogType() == FogType.NONE && player != null
                 && !player.hasEffect(MobEffects.BLINDNESS) && !player.hasEffect(MobEffects.DARKNESS)) {
             fog.skyEnd = 1.1e6f;
             fog.cloudEnd = 1.1e6f;

@@ -203,7 +203,7 @@ public final class Tether {
         Vec3 way = to.subtract(from);
         for (ItemEntity e : p.level().getEntitiesOfClass(ItemEntity.class, new AABB(from, to).inflate(Grapple.CATCH), Entity::isAlive)) {
             Vec3 at = e.getBoundingBox().getCenter();
-            double along = Mth.clamp(at.subtract(from).dot(way) / way.lengthSqr(), 0.0, 1.0);
+            double along = Math.clamp(at.subtract(from).dot(way) / way.lengthSqr(), 0.0, 1.0);
             double far = from.distanceTo(at);
             if (from.add(way.scale(along)).distanceTo(at) < Grapple.CATCH && far > 2.5 && far < near && Paths.clear(p.level(), from, at.add(0.0, 0.15, 0.0))) {
                 near = far;

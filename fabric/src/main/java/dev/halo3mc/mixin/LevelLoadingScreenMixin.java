@@ -22,16 +22,16 @@ abstract class LevelLoadingScreenMixin extends net.minecraft.client.gui.screens.
     }
 
     @Inject(method = "extractBackground", at = @At("HEAD"), cancellable = true)
-    private void halo3mc$ring(GuiGraphicsExtractor gui, int mouseX, int mouseY, float part, CallbackInfo ci) {
+    private void halo3mc$ring(GuiGraphicsExtractor gui, CallbackInfo ci) {
         if (reason == LevelLoadingScreen.Reason.OTHER) {
             Loading.at(smoothedProgress);
-            extractPanorama(gui, part);
+            extractPanorama(gui);
             ci.cancel();
         }
     }
 
     @Inject(method = "extractRenderState", at = @At("HEAD"), cancellable = true)
-    private void halo3mc$nothingElse(GuiGraphicsExtractor gui, int mouseX, int mouseY, float part, CallbackInfo ci) {
+    private void halo3mc$nothingElse(GuiGraphicsExtractor gui, CallbackInfo ci) {
         if (reason == LevelLoadingScreen.Reason.OTHER) {
             ci.cancel();
         }

@@ -27,7 +27,7 @@ public final class ScarabEgg extends Item {
         if (!(context.getPlayer() instanceof ServerPlayer player) || player.isSpectator()
                 || !player.getAbilities().mayBuild || !level.mayInteract(player, pos)
                 || !player.mayUseItemAt(pos, context.getClickedFace(), context.getItemInHand())
-                || !Commands.hasPermission(Commands.LEVEL_GAMEMASTERS).test(player.createCommandSourceStack())) {
+                || !Commands.hasPermission(net.minecraft.commands.CommandPermissionLevels.LEVEL_GAMEMASTERS).test(player.createCommandSourceStack())) {
             return InteractionResult.FAIL;
         }
         // His own comes down before him, with room to spare.

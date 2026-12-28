@@ -16,7 +16,22 @@ See [PLAN.md](PLAN.md) for the full 5-milestone roadmap (dev loop & split jars �
 | Converted asset library (unpacked from active jars) | `fabric/run/resourcepacks/Halo3-Converted` (26,805 files, 13.02 GB, gitignored) |
 | Local workflow config & blocklist (gitignored) | `private/local.json`, `private/words.txt` |
 
-## Latest handoff (Survival Hotbar match toggle, non-technical Setup/README, 553/553 voices & real Halo 3 cutscenes on MC 26.3)
+## Latest handoff (Minecraft 26.4.1 + Native Vulkan Port & Scarab Biome-Matched Drop Blast)
+
+- **Minecraft 26.4.1 + Fabric Loader 0.20.1 + Fabric API `0.170.1+26.4.1` + Gradle `9.9.4` / Loom `1.20.2` (`fabric/build.gradle.kts`, `fabric.mod.json`, `halo3mc.accesswidener`, `GpuPass.java`, and all client/server/test/mixin sources):**
+  - Full RenderPearl / Blaze3D 26.4.1 Vulkan port: added `GpuPass.java` (dynamic `RenderPassLayout` cache matching exact attachment formats + `RenderSystem.getCompiledPipeline`), updated all 14 rendering classes to `com.mojang.blaze3d.pipeline.RenderPipeline`, `core/screentriangle`, non-blocking `GpuFence` readback (`MapEye`), and `LevelRenderEvents.AFTER_RENDER_PASS` (`Halo3Client`).
+  - Fixed `Shadows.java` Vulkan texture hazard (sampling mip `level - 1` while rendering mip `level` of the same texture) via a dedicated shared `scratch` mip chain copied into each cascade.
+  - Integrated `HaloSky` directly into Minecraft 26.4.1's `SkyRenderer.render` (`targets.sky` color-only pass + `COLOR_DEPTH` fallback) so **26.4.1 Improved Fog** automatically blends distant Overworld hills/trees seamlessly into Halo's ring, volumetric clouds, and rainy skies, while skipping `blitSky` on Halo maps and skipping redundant vanilla clouds.
+  - Ported all 26.4.1 vanilla/Fabric APIs (`Math.clamp`, `NoiseColumn`, `ChunkGenerator`, `BlockSoundSets`, `camera.getFogType()`, `Screen.extractRenderState(GuiGraphicsExtractor)`, `CommandPermissionLevels`, MC command argument/suggestion types, `EntityRenderers.register`, `FirstPersonHandsMixin`).
+  - Split asset packs (`halo3mc-core-assets.jar`, `halo3mc-maps*.jar`, 9 level packs) have no Minecraft version lock (`depends: { halo3mc: "*" }`) and carry straight over to 26.4.1 untouched.
+- **Scarab orbital crash-down biome tinting (`FxParticles.java`):**
+  - Inspects the ground block beneath `100pb_scarab_orbital/_particles/*snow*` emitters: keeps snow white on snow/ice biomes, tints to rich dirt/grass earth, desert sand, red terracotta, stone dust, or Nether ash on non-snow biomes.
+- **Verified on MC 26.4.1 Vulkan (TITAN X Pascal, Vulkan 1.4.312 NVIDIA 582.78):**
+  - **265/265** unit tests (`gradlew test`), **161/161** live-server GameTests (`gradlew runGameTest`), `tools/check.py --all`, converter tests.
+  - Live Vulkan GPU captures inspected visually: **Floodgate** (`60.01 FPS`, `16.74 ms p50`, `19.76 ms p95`), **Guardian** (`60.00 FPS`, `11.09 ms p50`), Overworld **opening cutscenes** (`dawn_orbit` + `dawn_interior` + playable hangar deck walkout + `HaloSky` + Improved Fog), and **Scarab** exterior + cannon/turret 2.2× visor scopes.
+- **Next active work:** Sodium (`0.9.4+mc26.4`) + Iris (`1.12.5+mc26.4.1`) + Complementary Unbound (`r5.10.1`) Vulkan compatibility (initial smoke test booted cleanly with shaders active in Overworld, and revealed Iris 1.12.5 skips unmapped custom pipelines `halo_model`, `halo_sky`, `halo_cast` during Iris's G-buffer pass — needs post-finalize / Iris integration work next).
+
+## Previous handoff (Survival Hotbar match toggle, non-technical Setup/README, 553/553 voices & real Halo 3 cutscenes on MC 26.3)
 
 - **Custom Games & Battle Royale Inventory/HUD toggle (`Setup.java`, `MatchView.java`, `MatchNet.java`, `Matches.java`, `Pack.java`, `MatchClient.java`, `Halo3Client.java`, `LobbyScreen.java`).**
   - Added `Inventory & HUD: Classic Halo (2 guns) / Survival hotbar` rule to both **Battle Royale** and all **Custom Games** in `LobbyScreen` (defaults to Classic 2-gun Halo).

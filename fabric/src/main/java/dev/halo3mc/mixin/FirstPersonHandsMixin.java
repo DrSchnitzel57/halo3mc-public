@@ -57,17 +57,17 @@ public abstract class FirstPersonHandsMixin {
         }
     }
 
-    @Inject(method = "renderPlayerArm", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "submitPlayerArm", at = @At("HEAD"), cancellable = true)
     private void halo3mc$suppressVanillaArm(PoseStack poseStack, SubmitNodeCollector collector,
                                             int light, float swingProgress, float equipProgress,
-                                            HumanoidArm arm, PlayerRenderState playerState,
+                                            InteractionHand hand, HumanoidArm arm, PlayerRenderState playerState,
                                             CallbackInfo ci) {
         if (HaloFPRenderer.armsTaken()) {
             ci.cancel();
         }
     }
 
-    @Inject(method = "renderMapHand", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "submitMapHand", at = @At("HEAD"), cancellable = true)
     private void halo3mc$suppressVanillaMapHand(PoseStack poseStack, SubmitNodeCollector collector,
                                                 int light, HumanoidArm arm,
                                                 PlayerRenderState playerState, CallbackInfo ci) {

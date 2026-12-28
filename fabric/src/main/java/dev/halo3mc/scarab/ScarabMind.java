@@ -117,8 +117,8 @@ final class ScarabMind {
             wantPitch = (float) Math.toDegrees(Math.atan2(to.y, Math.hypot(to.x, to.z)));
             bears = Math.abs(wantYaw) < HEAD_TURN && wantPitch < HEAD_UP && wantPitch > HEAD_DOWN;
         }
-        s.headYaw += Mth.clamp((bears ? wantYaw : 0.0f) - s.headYaw, -fast, fast);
-        s.headPitch += Mth.clamp((bears ? wantPitch : 0.0f) - s.headPitch, -fast, fast);
+        s.headYaw += Math.clamp((bears ? wantYaw : 0.0f) - s.headYaw, -fast, fast);
+        s.headPitch += Math.clamp((bears ? wantPitch : 0.0f) - s.headPitch, -fast, fast);
         return bears;
     }
 
@@ -191,7 +191,7 @@ final class ScarabMind {
             }
         } else {
             stuck = Math.max(0, stuck - 1);
-            wantGo *= (float) Mth.clamp(1.6 - most / 15.0, 0.4, 1.0);
+            wantGo *= (float) Math.clamp(1.6 - most / 15.0, 0.4, 1.0);
             if (level.getRandom().nextInt(500) == 0) {
                 circle = -circle;
             }
@@ -201,7 +201,7 @@ final class ScarabMind {
             forward = wantGo;
             kept = 0;
         }
-        right = Mth.clamp(wantTurn, -1.0f, 1.0f);
+        right = Math.clamp(wantTurn, -1.0f, 1.0f);
     }
 
     /** With nobody to fight it goes its rounds about the place it stood up at. */
@@ -304,7 +304,7 @@ final class ScarabMind {
             return;
         }
         s.gunYaw = Mth.wrapDegrees((float) Math.toDegrees(Math.atan2(-way.x, way.z)) - s.yaw);
-        s.gunPitch = (float) Math.toDegrees(Math.asin(Mth.clamp(way.y, -1.0, 1.0)));
+        s.gunPitch = (float) Math.toDegrees(Math.asin(Math.clamp(way.y, -1.0, 1.0)));
     }
 
     /** Whether somebody is where the gun on its back can point at all. */

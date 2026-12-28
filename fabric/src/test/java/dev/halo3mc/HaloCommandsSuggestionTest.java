@@ -114,14 +114,35 @@ class HaloCommandsSuggestionTest {
         return d;
     }
 
+    private static net.minecraft.commands.suggestions.SuggestionContext suggestionContext() {
+        return new net.minecraft.commands.suggestions.SuggestionContext() {
+            @Override public PermissionSet permissions() { return PermissionSet.ALL_PERMISSIONS; }
+            @Override public net.minecraft.world.flag.FeatureFlagSet enabledFeatures() { return net.minecraft.world.flag.FeatureFlagSet.of(); }
+            @Override public java.util.Collection<String> onlinePlayerNames() { return List.of(); }
+            @Override public java.util.Collection<String> allTeams() { return List.of(); }
+            @Override public java.util.stream.Stream<net.minecraft.resources.Identifier> availableSounds() { return java.util.stream.Stream.empty(); }
+            @Override public java.util.stream.Stream<net.minecraft.resources.Identifier> availablePostEffects() { return java.util.stream.Stream.empty(); }
+            @Override public net.minecraft.server.MinecraftServer server() { return null; }
+            @Override public net.minecraft.world.level.Level level() { return null; }
+            @Override public Set<net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level>> levels() { return Set.of(); }
+            @Override public net.minecraft.world.entity.Entity entity() { return null; }
+            @Override public Vec3 position() { return Vec3.ZERO; }
+            @Override public net.minecraft.core.HolderLookup.Provider holderLookups() { return null; }
+            @Override public java.util.concurrent.CompletableFuture<Suggestions> suggestObjectiveNames(com.mojang.brigadier.context.CommandContext<?> c, com.mojang.brigadier.suggestion.SuggestionsBuilder b) { return Suggestions.empty(); }
+            @Override public java.util.concurrent.CompletableFuture<Suggestions> customSuggestion(com.mojang.brigadier.context.CommandContext<?> c) { return Suggestions.empty(); }
+            @Override public <E> java.util.concurrent.CompletableFuture<Suggestions> suggestRegistryElements(com.mojang.brigadier.context.CommandContext<?> c, net.minecraft.resources.ResourceKey<? extends net.minecraft.core.Registry<? extends E>> k, ElementSuggestionType t, com.mojang.brigadier.suggestion.SuggestionsBuilder b, java.util.function.Predicate<E> p) { return Suggestions.empty(); }
+        };
+    }
+
     /** Tab-completion at the END of {@code input} — the client's cursor position when it asks.
      *  The leading slash is stripped because vanilla's command layer does the same before it
      *  hands the string to Brigadier (raw Brigadier treats "/halo3" as an unknown literal). */
     private static List<String> suggestions(CommandDispatcher<CommandSourceStack> d, String input) {
         Suggestions s;
         try {
-            var parse = d.parse(stripSlash(input), source(new Recorder()));
-            s = d.getCompletionSuggestions(parse, input.length() - 1).join();
+            var box = net.minecraft.commands.SuggestionBox.fromFullTree(d);
+            var parse = box.parse(stripSlash(input), suggestionContext());
+            s = parse.computeSuggestions(input.length() - 1).join();
         } catch (Exception e) {
             throw new AssertionError("completion for '" + input + "' threw " + e, e);
         }
@@ -303,7 +324,7 @@ class HaloCommandsSuggestionTest {
     void anArgumentWithoutASuggestionSourceSuggestsNothing() {
         CommandDispatcher<CommandSourceStack> bare = new CommandDispatcher<>();
         bare.register(Commands.literal("probe")
-                .then(Commands.argument("name", com.mojang.brigadier.arguments.StringArgumentType.word())));
+                .then(Commands.argument("name", net.minecraft.commands.arguments.StringArgument.word())));
         assertEquals(List.of(), suggestions(bare, "/probe "),
                 "a bare argument must complete to nothing — provider-removal red control");
     }

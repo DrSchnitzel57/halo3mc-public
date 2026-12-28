@@ -5,27 +5,27 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.BiConsumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
-import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelHeightAccessor;
-import net.minecraft.world.level.NoiseColumn;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.biome.BiomeManager;
-import net.minecraft.world.level.biome.BiomeResolver;
 import net.minecraft.world.level.biome.FixedBiomeSource;
-import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.biome.NoiseBiomeResolver;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.chunk.ChunkGeneratorStructureState;
+import net.minecraft.world.level.chunk.ProtoChunk;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.NoiseColumn;
 import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.blending.Blender;
 import net.minecraft.world.level.levelgen.densityfunction.SamplerContext;
@@ -64,13 +64,13 @@ public final class BuildGenerator extends ChunkGenerator {
     }
 
     @Override
-    protected BiomeResolver decorateBiomeResolver(Blender blender, ChunkAccess chunk, BiomeResolver usual) {
+    protected NoiseBiomeResolver decorateBiomeResolver(Blender blender, ProtoChunk chunk, NoiseBiomeResolver usual) {
         Placed p = of(chunk);
         return p == null ? usual : (x, y, z) -> p.biome;
     }
 
     @Override
-    public CompletableFuture<ChunkAccess> buildTerrain(ChunkAccess chunk, Blender blender, RandomState random, StructureManager structures, BiomeManager biomes, WorldGenRegion region,
+    public CompletableFuture<ChunkAccess> buildTerrain(ChunkAccess chunk, Blender blender, RandomState random, StructureManager structures, WorldGenRegion region,
                                                        Set<Holder<Biome>> around) {
         Placed p = of(chunk);
         if (p == null) {
@@ -111,8 +111,9 @@ public final class BuildGenerator extends ChunkGenerator {
     }
 
     @Override
-    public void createStructures(RegistryAccess registries, ChunkGeneratorStructureState state, StructureManager structures, ChunkAccess chunk, StructureTemplateManager templates,
+    public CompletableFuture<ChunkAccess> createStructures(HolderGetter.Provider registries, ChunkGeneratorStructureState state, StructureManager structures, ChunkAccess chunk, StructureTemplateManager templates,
                                  ResourceKey<Level> level) {
+        return CompletableFuture.completedFuture(chunk);
     }
 
     @Override
@@ -135,18 +136,11 @@ public final class BuildGenerator extends ChunkGenerator {
     }
 
     @Override
-    public int getBaseHeight(int x, int z, Heightmap.Types type, LevelHeightAccessor level, RandomState random) {
-        return level.getMinY();
-    }
-
-    @Override
     public NoiseColumn getBaseColumn(int x, int z, LevelHeightAccessor level, RandomState random) {
-        BlockState[] column = new BlockState[level.getHeight()];
-        java.util.Arrays.fill(column, Blocks.AIR.defaultBlockState());
-        return new NoiseColumn(level.getMinY(), column);
+        return new NoiseColumn(level.getMinY(), level.getHeight());
     }
 
     @Override
-    public void addDebugScreenInfo(List<String> lines, RandomState random, BlockPos pos, SamplerContext context) {
+    public void addDebugScreenInfo(BiConsumer<String, String> lines, RandomState random, BlockPos pos, SamplerContext context) {
     }
 }

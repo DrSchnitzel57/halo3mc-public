@@ -1,7 +1,9 @@
 package dev.halo3mc.client.hud;
 
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.renderpearl.api.GpuFormat;
 import com.mojang.renderpearl.api.buffers.GpuBuffer;
 import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
@@ -13,13 +15,12 @@ import com.mojang.renderpearl.api.pipeline.BlendFactor;
 import com.mojang.renderpearl.api.pipeline.BlendFunction;
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import com.mojang.renderpearl.api.pipeline.UniformType;
 import com.mojang.renderpearl.api.textures.FilterMode;
 import com.mojang.renderpearl.api.textures.GpuTexture;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
-import com.mojang.renderpearl.api.vertex.VertexFormat;
 import dev.halo3mc.Halo3Mod;
+import dev.halo3mc.client.GpuPass;
 import dev.halo3mc.client.model.HaloTextures;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
@@ -27,7 +28,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import org.joml.Matrix3x2f;
 import org.joml.Matrix3x2fc;
@@ -122,8 +122,8 @@ public final class HudCanvas {
                 .withUniform("HudSheet", UniformType.UNIFORM_BUFFER)
                 .withUniform("Picture", UniformType.COMBINED_IMAGE_SAMPLER)
                 .build();
-        pipeline = sheet("halo_hud", layout, GpuFormat.RGBA16_FLOAT, "");
-        flat = sheet("halo_menu", layout, GpuFormat.RGBA8_UNORM, "FLAT");
+        pipeline = sheet("halo_hud", layout, "");
+        flat = sheet("halo_menu", layout, "FLAT");
         over = screen("halo_visor", BindGroupLayout.builder()
                 .withUniform("Behind", UniformType.COMBINED_IMAGE_SAMPLER)
                 .withUniform("Visor", UniformType.COMBINED_IMAGE_SAMPLER)
@@ -132,7 +132,7 @@ public final class HudCanvas {
         copy = screen("halo_copy", BindGroupLayout.builder().withUniform("Behind", UniformType.COMBINED_IMAGE_SAMPLER).build());
     }
 
-    private static RenderPipeline sheet(String name, BindGroupLayout layout, GpuFormat to, String how) {
+    private static RenderPipeline sheet(String name, BindGroupLayout layout, String how) {
         RenderPipeline.Builder builder = RenderPipeline.builder()
                 .withLocation(Identifier.fromNamespaceAndPath(Halo3Mod.MOD_ID, "pipeline/" + name))
                 .withVertexShader(Identifier.fromNamespaceAndPath(Halo3Mod.MOD_ID, "core/halo_hud"))
@@ -141,24 +141,24 @@ public final class HudCanvas {
                 .withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
                 .withVertexBinding(0, FORMAT)
                 .withColorTargetState(new ColorTargetState(Optional.of(new BlendFunction(BlendFactor.ONE,
-                        BlendFactor.ONE_MINUS_SRC_ALPHA, BlendFactor.ONE, BlendFactor.ONE_MINUS_SRC_ALPHA)), to,
+                        BlendFactor.ONE_MINUS_SRC_ALPHA, BlendFactor.ONE, BlendFactor.ONE_MINUS_SRC_ALPHA)),
                         how.isEmpty() ? ColorTargetState.WRITE_ALL : ColorTargetState.WRITE_COLOR))
                 .withDepthStencilState(Optional.empty())
                 .withCull(false);
-        return RenderPipelines.register((how.isEmpty() ? builder : builder.withShaderDefine(how)).build());
+        return (how.isEmpty() ? builder : builder.withShaderDefine(how)).build();
     }
 
     private static RenderPipeline screen(String name, BindGroupLayout layout) {
-        return RenderPipelines.register(RenderPipeline.builder()
+        return RenderPipeline.builder()
                 .withLocation(Identifier.fromNamespaceAndPath(Halo3Mod.MOD_ID, "pipeline/" + name))
-                .withVertexShader(Identifier.withDefaultNamespace("core/screenquad"))
+                .withVertexShader(Identifier.withDefaultNamespace("core/screentriangle"))
                 .withFragmentShader(Identifier.fromNamespaceAndPath(Halo3Mod.MOD_ID, "core/" + name))
                 .withBindGroupLayout(layout)
                 .withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
-                .withColorTargetState(new ColorTargetState(Optional.empty(), GpuFormat.RGBA8_UNORM, ColorTargetState.WRITE_COLOR))
+                .withColorTargetState(new ColorTargetState(Optional.empty(), ColorTargetState.WRITE_COLOR))
                 .withDepthStencilState(Optional.empty())
                 .withCull(false)
-                .build());
+                .build();
     }
 
     /** Starts an empty sheet for a window of this shape. */
@@ -349,13 +349,14 @@ public final class HudCanvas {
                 .putFloat((tint >>> 24) / 255.0f).flip();
         GpuBufferSlice slice = encoder.transientMemory().uploadGpu(block, 256, GpuBuffer.USAGE_UNIFORM);
         var exact = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST);
-        try (RenderPass pass = encoder.createRenderPass(() -> "halo behind visor", behindView, Optional.<Vector4fc>empty())) {
-            pass.setPipeline(RenderSystem.getCompiledPipeline(copy));
+        try (RenderPass pass = encoder.createRenderPass(() -> "halo behind visor", GpuPass.layout(behindView), behindView, Optional.<Vector4fc>empty())) {
+            GpuPass.use(pass, copy);
             pass.setUniform("Behind", main.getColorTextureView(), exact);
             pass.draw(3, 1, 0, 0);
         }
-        try (RenderPass pass = encoder.createRenderPass(() -> "halo visor", main.getColorTextureView(), Optional.<Vector4fc>empty())) {
-            pass.setPipeline(RenderSystem.getCompiledPipeline(over));
+        GpuTextureView mainView = main.getColorTextureView();
+        try (RenderPass pass = encoder.createRenderPass(() -> "halo visor", GpuPass.layout(mainView), mainView, Optional.<Vector4fc>empty())) {
+            GpuPass.use(pass, over);
             pass.setUniform("Behind", behindView, exact);
             pass.setUniform("Visor", layerView, exact);
             pass.setUniform("HudTint", slice);
@@ -414,10 +415,10 @@ public final class HudCanvas {
         var quads = RenderSystem.getSequentialBuffer(PrimitiveTopology.QUADS);
         GpuBuffer indices = quads.getBuffer(most);
         HaloTextures.Entry white = HaloTextures.white();
-        RenderPassDescriptor target = RenderPassDescriptor.builder(() -> "halo hud")
-                .withColorAttachment(onto, Optional.<Vector4fc>empty()).build();
-        try (RenderPass pass = encoder.createRenderPass(target)) {
-            pass.setPipeline(RenderSystem.getCompiledPipeline(pipeline));
+        RenderPassDescriptor.Builder target = RenderPassDescriptor.builder(() -> "halo hud", GpuPass.layout(onto));
+        target.withAttachment(onto);
+        try (RenderPass pass = encoder.createRenderPass(target.build())) {
+            GpuPass.use(pass, pipeline);
             pass.setUniform("HudSheet", sheet);
             pass.setIndexBuffer(indices, quads.type());
             for (Batch b : batches) {

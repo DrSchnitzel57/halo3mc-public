@@ -1,19 +1,18 @@
 package dev.halo3mc.client.model;
 
+import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.commands.CommandEncoder;
 import com.mojang.renderpearl.api.commands.RenderPassDescriptor;
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
 import com.mojang.renderpearl.api.pipeline.DepthStencilState;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import com.mojang.renderpearl.api.textures.FilterMode;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
-import com.mojang.blaze3d.systems.RenderSystem;
 import dev.halo3mc.client.Pictures;
 import dev.halo3mc.combat.HaloEquipment;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Supplier;
-import net.minecraft.client.renderer.RenderPipelines;
 
 /**
  * Active camouflage the way Bungie draws it: whoever wears it is a bent piece of what is behind him. Every shot he fires
@@ -37,8 +36,8 @@ public final class Camo {
     }
 
     static void register() {
-        pipeline = RenderPipelines.register(Reskin.pipeline("halo_camo", "Picture").withColorTargetState(ColorTargetState.DEFAULT)
-                .withDepthStencilState(DepthStencilState.DEFAULT).build());
+        pipeline = Reskin.pipeline("halo_camo", "Picture").withColorTargetState(ColorTargetState.DEFAULT)
+                .withDepthStencilState(DepthStencilState.DEFAULT).build();
     }
 
     /**

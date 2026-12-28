@@ -1,6 +1,8 @@
 package dev.halo3mc.client.model;
 
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.renderpearl.api.GpuFormat;
 import com.mojang.renderpearl.api.buffers.GpuBuffer;
 import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
@@ -12,13 +14,13 @@ import com.mojang.renderpearl.api.pipeline.CompareOp;
 import com.mojang.renderpearl.api.pipeline.DepthStencilState;
 import com.mojang.renderpearl.api.pipeline.IndexType;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import com.mojang.renderpearl.api.pipeline.UniformType;
 import com.mojang.renderpearl.api.textures.FilterMode;
 import com.mojang.renderpearl.api.textures.GpuSampler;
 import com.mojang.renderpearl.api.textures.GpuTexture;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
 import dev.halo3mc.Halo3Mod;
+import dev.halo3mc.client.GpuPass;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.util.ArrayList;
@@ -27,7 +29,6 @@ import java.util.Optional;
 import java.util.OptionalDouble;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -68,6 +69,8 @@ public final class Shadows {
     private final GpuTexture[] pictures = new GpuTexture[2];
     private final GpuTextureView[] whole = new GpuTextureView[2];
     private final GpuTextureView[][] levels = new GpuTextureView[2][LEVELS];
+    private GpuTexture scratch;
+    private final GpuTextureView[] scratchLevels = new GpuTextureView[LEVELS];
     private GpuTexture depth;
     private GpuTextureView depthView;
     private GpuBuffer scene;
@@ -81,32 +84,32 @@ public final class Shadows {
     private Shadows() {
     }
 
-    static void register(com.mojang.renderpearl.api.vertex.VertexFormat corner) {
+    static void register(VertexFormat corner) {
         BindGroupLayout layout = BindGroupLayout.builder()
                 .withUniform("HaloShadow", UniformType.UNIFORM_BUFFER)
                 .withUniform("HaloThrower", UniformType.UNIFORM_BUFFER)
                 .withUniform("HaloScene", UniformType.TEXEL_BUFFER, GpuFormat.RGBA32_FLOAT).build();
-        outline = RenderPipelines.register(RenderPipeline.builder()
+        outline = RenderPipeline.builder()
                 .withLocation(id("pipeline/halo_shadow"))
                 .withVertexShader(id("core/halo_shadow"))
                 .withFragmentShader(id("core/halo_shadow"))
                 .withBindGroupLayout(layout)
                 .withVertexBinding(0, corner)
                 .withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
-                .withColorTargetState(new ColorTargetState(Optional.empty(), GpuFormat.RGBA16_FLOAT, ColorTargetState.WRITE_ALL))
+                .withColorTargetState(new ColorTargetState(Optional.empty(), ColorTargetState.WRITE_ALL))
                 .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, true))
                 .withCull(false)
-                .build());
-        soften = RenderPipelines.register(RenderPipeline.builder()
+                .build();
+        soften = RenderPipeline.builder()
                 .withLocation(id("pipeline/halo_soften"))
-                .withVertexShader(Identifier.withDefaultNamespace("core/screenquad"))
+                .withVertexShader(Identifier.withDefaultNamespace("core/screentriangle"))
                 .withFragmentShader(id("core/halo_soften"))
                 .withBindGroupLayout(BindGroupLayout.builder().withUniform("Picture", UniformType.COMBINED_IMAGE_SAMPLER).build())
                 .withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
-                .withColorTargetState(new ColorTargetState(Optional.empty(), GpuFormat.RGBA16_FLOAT, ColorTargetState.WRITE_ALL))
+                .withColorTargetState(new ColorTargetState(Optional.empty(), ColorTargetState.WRITE_ALL))
                 .withDepthStencilState(Optional.empty())
                 .withCull(false)
-                .build());
+                .build();
     }
 
     private static Identifier id(String name) {
@@ -328,6 +331,12 @@ public final class Shadows {
                 levels[i][level] = device.createTextureView(pictures[i], level, 1);
             }
         }
+        // Vulkan forbids sampling and rendering into different mip levels of the same texture in one pass.
+        scratch = device.createTexture(() -> "halo shadow scratch", GpuTexture.USAGE_RENDER_ATTACHMENT | GpuTexture.USAGE_COPY_SRC,
+                GpuFormat.RGBA16_FLOAT, SIDE, SIDE, 1, LEVELS);
+        for (int level = 1; level < LEVELS; level++) {
+            scratchLevels[level] = device.createTextureView(scratch, level, 1);
+        }
     }
 
     /** Draws both pictures. */
@@ -352,9 +361,9 @@ public final class Shadows {
                     MemoryUtil.memFree(block);
                 }
             }
-            try (RenderPass pass = encoder.createRenderPass(() -> "halo shadows", levels[i][0], Optional.of(new Vector4f(0.0f)), depthView, OptionalDouble.of(0.0))) {
+            try (RenderPass pass = encoder.createRenderPass(() -> "halo shadows", GpuPass.layout(levels[i][0], depthView), levels[i][0], Optional.of(new Vector4f(0.0f)), depthView, OptionalDouble.of(0.0))) {
                 if (places != null) {
-                    pass.setPipeline(RenderSystem.getCompiledPipeline(outline));
+                    GpuPass.use(pass, outline);
                     pass.setUniform("HaloShadow", frame);
                     pass.setUniform("HaloScene", scene.slice());
                     HaloModel model = null;
@@ -371,11 +380,13 @@ public final class Shadows {
                 }
             }
             for (int level = 1; level < LEVELS; level++) {
-                try (RenderPass pass = encoder.createRenderPass(() -> "halo soft shadows", levels[i][level], Optional.empty())) {
-                    pass.setPipeline(RenderSystem.getCompiledPipeline(soften));
+                try (RenderPass pass = encoder.createRenderPass(() -> "halo soft shadows", GpuPass.layout(scratchLevels[level]), scratchLevels[level], Optional.empty())) {
+                    GpuPass.use(pass, soften);
                     pass.setUniform("Picture", levels[i][level - 1], RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
                     pass.draw(3, 1, 0, 0);
                 }
+                int side = SIDE >> level;
+                encoder.copyTextureToTexture(scratch, pictures[i], level, 0, 0, 0, 0, side, side);
             }
         }
     }

@@ -118,7 +118,7 @@ public final class Machine {
      */
     static float smooth(float f, float ease) {
         float a = Math.min(ease, 0.5f), full = 1.0f / (1.0f - a);
-        f = Mth.clamp(f, 0.0f, 1.0f);
+        f = Math.clamp(f, 0.0f, 1.0f);
         return f < a ? full * f * f / (2.0f * a) : f > 1.0f - a ? 1.0f - full * (1.0f - f) * (1.0f - f) / (2.0f * a) : full * (f - a * 0.5f);
     }
 }

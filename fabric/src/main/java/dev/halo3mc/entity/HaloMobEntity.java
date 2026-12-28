@@ -654,7 +654,7 @@ public class HaloMobEntity extends Monster implements Bodies.Wounded {
             return;
         }
         float off = Mth.wrapDegrees(yHeadRot - yBodyRot);
-        yBodyRot = Mth.wrapDegrees(yBodyRot + Mth.clamp(off, -20.0f, 20.0f));
+        yBodyRot = Mth.wrapDegrees(yBodyRot + Math.clamp(off, -20.0f, 20.0f));
     }
 
     @Override
@@ -1064,7 +1064,7 @@ public class HaloMobEntity extends Monster implements Bodies.Wounded {
 
     public float shieldFraction() {
         float max = shieldCapacity();
-        return max <= 0f ? 0f : Mth.clamp(entityData.get(DATA_SHIELD) / max, 0f, 1f);
+        return max <= 0f ? 0f : Math.clamp(entityData.get(DATA_SHIELD) / max, 0f, 1f);
     }
 
     public boolean hasShield() {

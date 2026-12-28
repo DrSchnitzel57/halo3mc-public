@@ -84,8 +84,8 @@ public final class Finale {
                 }
                 int cx = (int) x + (column % 3 - 1) * 32, cz = (int) z + (column / 3 - 1) * 32 + (column / 3 == 2 ? 24 : 0);
                 var state = source.randomState();
-                high[column] = source.getGenerator().getBaseHeight(cx, cz, Heightmap.Types.OCEAN_FLOOR_WG, level, state);
-                wet |= source.getGenerator().getBaseHeight(cx, cz, Heightmap.Types.WORLD_SURFACE_WG, level, state) > high[column] + 1;
+                high[column] = source.getGenerator().getFirstFreeHeight(cx, cz, Heightmap.Types.OCEAN_FLOOR_WG, level, state);
+                wet |= source.getGenerator().getFirstFreeHeight(cx, cz, Heightmap.Types.WORLD_SURFACE_WG, level, state) > high[column] + 1;
                 if (++column < high.length) {
                     continue;
                 }

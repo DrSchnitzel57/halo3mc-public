@@ -480,7 +480,7 @@ public final class LobbyScreen extends Screen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor gui, int x, int y, float part) {
+    public void extractBackground(GuiGraphicsExtractor gui) {
         // Halo's own board brings what it needs.
     }
 

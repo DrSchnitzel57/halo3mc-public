@@ -1,7 +1,9 @@
 package dev.halo3mc.client.fx;
 
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.renderpearl.api.GpuFormat;
 import com.mojang.renderpearl.api.buffers.GpuBuffer;
 import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
@@ -16,13 +18,12 @@ import com.mojang.renderpearl.api.pipeline.CompareOp;
 import com.mojang.renderpearl.api.pipeline.DepthStencilState;
 import com.mojang.renderpearl.api.pipeline.IndexType;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import com.mojang.renderpearl.api.pipeline.UniformType;
 import com.mojang.renderpearl.api.textures.FilterMode;
 import com.mojang.renderpearl.api.textures.GpuTexture;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
-import com.mojang.renderpearl.api.vertex.VertexFormat;
 import dev.halo3mc.Halo3Mod;
+import dev.halo3mc.client.GpuPass;
 import dev.halo3mc.client.fx.FxTags.Blend;
 import dev.halo3mc.client.fx.FxTags.Look;
 import dev.halo3mc.client.fx.FxTags.Material;
@@ -42,10 +43,8 @@ import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.OptionalDouble;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.BindGroupLayouts;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import org.joml.Vector4f;
 import org.joml.Vector4fc;
@@ -137,59 +136,58 @@ public final class FxRenderer {
         BindGroupLayout picture = BindGroupLayout.builder()
                 .withUniform("Picture", UniformType.COMBINED_IMAGE_SAMPLER)
                 .withUniform("HaloSpread", UniformType.UNIFORM_BUFFER).build();
-        spread = screen(picture, "spread", "halo_spread", Optional.empty(), GpuFormat.RGBA16_FLOAT);
-        gather = screen(picture, "gather", "halo_spread", Optional.of(new BlendFunction(BlendFactor.ONE, BlendFactor.ONE)),
-                GpuFormat.RGBA16_FLOAT);
+        spread = screen(picture, "spread", "halo_spread", Optional.empty());
+        gather = screen(picture, "gather", "halo_spread", Optional.of(new BlendFunction(BlendFactor.ONE, BlendFactor.ONE)));
         shine = screen(picture, "shine", "halo_shine", Optional.of(new BlendFunction(BlendFactor.ONE,
-                BlendFactor.ONE_MINUS_SRC_COLOR, BlendFactor.ZERO, BlendFactor.ONE)), GpuFormat.RGBA8_UNORM);
+                BlendFactor.ONE_MINUS_SRC_COLOR, BlendFactor.ZERO, BlendFactor.ONE)));
         BindGroupLayout scene = BindGroupLayout.builder().withUniform("SceneDepth", UniformType.COMBINED_IMAGE_SAMPLER).build();
-        thinDepth = RenderPipelines.register(RenderPipeline.builder()
+        thinDepth = RenderPipeline.builder()
                 .withLocation(id("pipeline/halo_thin_depth"))
-                .withVertexShader(Identifier.withDefaultNamespace("core/screenquad"))
+                .withVertexShader(Identifier.withDefaultNamespace("core/screentriangle"))
                 .withFragmentShader(id("core/halo_thin_depth"))
                 .withBindGroupLayout(scene)
                 .withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
-                .withColorTargetState(0, new ColorTargetState(Optional.empty(), GpuFormat.RGBA16_FLOAT, ColorTargetState.WRITE_ALL))
-                .withColorTargetState(1, new ColorTargetState(Optional.empty(), GpuFormat.RGBA16_FLOAT, ColorTargetState.WRITE_ALL))
+                .withColorTargetState(0, new ColorTargetState(Optional.empty(), ColorTargetState.WRITE_ALL))
+                .withColorTargetState(1, new ColorTargetState(Optional.empty(), ColorTargetState.WRITE_ALL))
                 .withDepthStencilState(new DepthStencilState(CompareOp.ALWAYS_PASS, true))
                 .withCull(false)
-                .build());
+                .build();
         BindGroupLayout over = BindGroupLayout.builder()
                 .withUniform("Thin", UniformType.COMBINED_IMAGE_SAMPLER)
                 .withUniform("ThinGlow", UniformType.COMBINED_IMAGE_SAMPLER)
                 .withUniform("ThinDepth", UniformType.COMBINED_IMAGE_SAMPLER)
                 .withUniform("SceneDepth", UniformType.COMBINED_IMAGE_SAMPLER).build();
         Optional<BlendFunction> laid = Optional.of(new BlendFunction(BlendFactor.ONE, BlendFactor.SRC_ALPHA, BlendFactor.ZERO, BlendFactor.ONE));
-        thinOver = RenderPipelines.register(RenderPipeline.builder()
+        thinOver = RenderPipeline.builder()
                 .withLocation(id("pipeline/halo_thin"))
-                .withVertexShader(Identifier.withDefaultNamespace("core/screenquad"))
+                .withVertexShader(Identifier.withDefaultNamespace("core/screentriangle"))
                 .withFragmentShader(id("core/halo_thin"))
                 .withBindGroupLayout(BindGroupLayouts.PROJECTION)
                 .withBindGroupLayout(over)
                 .withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
-                .withColorTargetState(0, new ColorTargetState(laid, GpuFormat.RGBA8_UNORM, ColorTargetState.WRITE_COLOR))
-                .withColorTargetState(1, new ColorTargetState(laid, GpuFormat.RGBA16_FLOAT, ColorTargetState.WRITE_COLOR))
+                .withColorTargetState(0, new ColorTargetState(laid, ColorTargetState.WRITE_COLOR))
+                .withColorTargetState(1, new ColorTargetState(laid, ColorTargetState.WRITE_COLOR))
                 .withDepthStencilState(Optional.empty())
                 .withCull(false)
-                .build());
+                .build();
         BindGroupLayout lit = BindGroupLayout.builder().withUniform("HaloFrame", UniformType.UNIFORM_BUFFER)
                 .withUniform("HaloShadow", UniformType.UNIFORM_BUFFER).withUniform("ShadowNear", UniformType.COMBINED_IMAGE_SAMPLER)
                 .withUniform("ShadowWide", UniformType.COMBINED_IMAGE_SAMPLER)
                 .withUniform("Picture", UniformType.COMBINED_IMAGE_SAMPLER).withUniform("SceneDepth", UniformType.COMBINED_IMAGE_SAMPLER)
                 .withUniform("Gel", UniformType.COMBINED_IMAGE_SAMPLER).withUniform("Walls", UniformType.COMBINED_IMAGE_SAMPLER).build();
-        cast = RenderPipelines.register(RenderPipeline.builder()
+        cast = RenderPipeline.builder()
                 .withLocation(id("pipeline/halo_cast"))
-                .withVertexShader(Identifier.withDefaultNamespace("core/screenquad"))
+                .withVertexShader(Identifier.withDefaultNamespace("core/screentriangle"))
                 .withFragmentShader(id("core/halo_cast"))
                 .withBindGroupLayout(BindGroupLayouts.PROJECTION)
                 .withBindGroupLayout(lit)
                 .withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
-                .withColorTargetState(new ColorTargetState(Optional.empty(), GpuFormat.RGBA8_UNORM, ColorTargetState.WRITE_COLOR))
+                .withColorTargetState(new ColorTargetState(Optional.empty(), ColorTargetState.WRITE_COLOR))
                 .withDepthStencilState(Optional.empty())
                 .withCull(false)
-                .build());
+                .build();
         bend = screen(BindGroupLayout.builder().withUniform("Picture", UniformType.COMBINED_IMAGE_SAMPLER)
-                .withUniform("Bends", UniformType.COMBINED_IMAGE_SAMPLER).build(), "bend", "halo_bend", Optional.empty(), GpuFormat.RGBA8_UNORM);
+                .withUniform("Bends", UniformType.COMBINED_IMAGE_SAMPLER).build(), "bend", "halo_bend", Optional.empty());
         FxPicture.register();
     }
 
@@ -213,8 +211,9 @@ public final class FxRenderer {
         }
         var mc = Minecraft.getInstance();
         GpuTextureView walls = FxWalls.picture(encoder, mc.level, HaloLighting.lamps(mc.gameRenderer.mainCamera().position()));
-        try (RenderPass pass = encoder.createRenderPass(() -> "halo lamps", target.getColorTextureView(), Optional.<Vector4fc>empty())) {
-            pass.setPipeline(RenderSystem.getCompiledPipeline(cast));
+        GpuTextureView colorView = target.getColorTextureView();
+        try (RenderPass pass = encoder.createRenderPass(() -> "halo lamps", GpuPass.layout(colorView), colorView, Optional.<Vector4fc>empty())) {
+            GpuPass.use(pass, cast);
             RenderSystem.bindDefaultUniforms(pass);
             pass.setUniform("HaloFrame", light);
             pass.setUniform("HaloShadow", shadows);
@@ -250,18 +249,17 @@ public final class FxRenderer {
         return Identifier.fromNamespaceAndPath(Halo3Mod.MOD_ID, name);
     }
 
-    static RenderPipeline screen(BindGroupLayout layout, String name, String shader, Optional<BlendFunction> blend,
-                                         GpuFormat format) {
-        return RenderPipelines.register(RenderPipeline.builder()
+    static RenderPipeline screen(BindGroupLayout layout, String name, String shader, Optional<BlendFunction> blend) {
+        return RenderPipeline.builder()
                 .withLocation(id("pipeline/halo_" + name))
-                .withVertexShader(Identifier.withDefaultNamespace("core/screenquad"))
+                .withVertexShader(Identifier.withDefaultNamespace("core/screentriangle"))
                 .withFragmentShader(id("core/" + shader))
                 .withBindGroupLayout(layout)
                 .withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
-                .withColorTargetState(new ColorTargetState(blend, format, ColorTargetState.WRITE_COLOR))
+                .withColorTargetState(new ColorTargetState(blend, ColorTargetState.WRITE_COLOR))
                 .withDepthStencilState(Optional.empty())
                 .withCull(false)
-                .build());
+                .build();
     }
 
     private static BlendFunction function(Blend blend) {
@@ -305,11 +303,10 @@ public final class FxRenderer {
                 .withBindGroupLayout(BindGroupLayouts.SAMPLER2)
                 .withBindGroupLayout(layout)
                 .withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
-                .withColorTargetState(0, new ColorTargetState(mix, thin || bends ? GpuFormat.RGBA16_FLOAT : GpuFormat.RGBA8_UNORM,
-                        thin ? ColorTargetState.WRITE_ALL : ColorTargetState.WRITE_COLOR))
+                .withColorTargetState(0, new ColorTargetState(mix, thin ? ColorTargetState.WRITE_ALL : ColorTargetState.WRITE_COLOR))
                 .withCull(false);
         if (!bends) {
-            builder.withColorTargetState(1, new ColorTargetState(mix, GpuFormat.RGBA16_FLOAT, thin ? ColorTargetState.WRITE_ALL : ColorTargetState.WRITE_COLOR));
+            builder.withColorTargetState(1, new ColorTargetState(mix, thin ? ColorTargetState.WRITE_ALL : ColorTargetState.WRITE_COLOR));
         }
         boolean writes = blend == Blend.OPAQUE;
         if (bends) {
@@ -329,7 +326,7 @@ public final class FxRenderer {
         } else if (kind != Kind.FLAT) {
             builder.withVertexBinding(0, CORNER);
         }
-        return RenderPipelines.register(builder.build());
+        return builder.build();
     }
 
     // ------------------------------------------------------------------ frame
@@ -544,21 +541,21 @@ public final class FxRenderer {
                 encoder.copyTextureToTexture(below.getDepthTexture(), depth, 0, 0, 0, 0, 0, width, height);
             }
             thinned();
-            RenderPassDescriptor into = RenderPassDescriptor.builder(() -> "halo smoke")
-                    .withColorAttachment(thinView, Optional.of(new Vector4f(0.0f, 0.0f, 0.0f, 1.0f)))
-                    .withColorAttachment(thinGlowView, Optional.of(new Vector4f(0.0f, 0.0f, 0.0f, 1.0f)))
-                    .withDepthAttachment(thinDeepView, OptionalDouble.of(0.0)).build();
-            try (RenderPass pass = encoder.createRenderPass(into)) {
-                pass.setPipeline(RenderSystem.getCompiledPipeline(thinDepth));
+            RenderPassDescriptor.Builder into = RenderPassDescriptor.builder(() -> "halo smoke", GpuPass.layout(thinView, thinGlowView, thinDeepView));
+            into.withAttachment(thinView, new Vector4f(0.0f, 0.0f, 0.0f, 1.0f));
+            into.withAttachment(thinGlowView, new Vector4f(0.0f, 0.0f, 0.0f, 1.0f));
+            into.withAttachment(thinDeepView, 0.0f);
+            try (RenderPass pass = encoder.createRenderPass(into.build())) {
+                GpuPass.use(pass, thinDepth);
                 pass.setUniform("SceneDepth", depthView, exact());
                 pass.draw(3, 1, 0, 0);
                 paint(pass, paint, FxRenderer::thin, true);
             }
-            RenderPassDescriptor over = RenderPassDescriptor.builder(() -> "halo smoke over")
-                    .withColorAttachment(colour, Optional.<Vector4fc>empty())
-                    .withColorAttachment(glowViews[0], Optional.<Vector4fc>empty()).build();
-            try (RenderPass pass = encoder.createRenderPass(over)) {
-                pass.setPipeline(RenderSystem.getCompiledPipeline(thinOver));
+            RenderPassDescriptor.Builder over = RenderPassDescriptor.builder(() -> "halo smoke over", GpuPass.layout(colour, glowViews[0]));
+            over.withAttachment(colour);
+            over.withAttachment(glowViews[0]);
+            try (RenderPass pass = encoder.createRenderPass(over.build())) {
+                GpuPass.use(pass, thinOver);
                 RenderSystem.bindDefaultUniforms(pass);
                 pass.setUniform("Thin", thinView, exact());
                 pass.setUniform("ThinGlow", thinGlowView, exact());
@@ -584,12 +581,12 @@ public final class FxRenderer {
                     GpuFormat.RGBA16_FLOAT, (width + 1) / 2, (height + 1) / 2, 1, 1);
             bendsView = device.createTextureView(bends);
         }
-        try (RenderPass pass = encoder.createRenderPass(() -> "halo bends", bendsView, Optional.of(new Vector4f(0.0f)))) {
+        try (RenderPass pass = encoder.createRenderPass(() -> "halo bends", GpuPass.layout(bendsView), bendsView, Optional.of(new Vector4f(0.0f)))) {
             paint(pass, paint, b -> b.material.distorts, false);
         }
         GpuTextureView still = FxPicture.INSTANCE.still(below);
-        try (RenderPass pass = encoder.createRenderPass(() -> "halo bent", colour, Optional.<Vector4fc>empty())) {
-            pass.setPipeline(RenderSystem.getCompiledPipeline(bend));
+        try (RenderPass pass = encoder.createRenderPass(() -> "halo bent", GpuPass.layout(colour), colour, Optional.<Vector4fc>empty())) {
+            GpuPass.use(pass, bend);
             pass.setUniform("Picture", still, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
             pass.setUniform("Bends", bendsView, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
             pass.draw(3, 1, 0, 0);
@@ -601,8 +598,10 @@ public final class FxRenderer {
     }
 
     private static RenderPassDescriptor plainly(GpuTextureView colour, GpuTextureView depthTarget) {
-        return RenderPassDescriptor.builder(() -> "halo camouflage").withColorAttachment(colour, Optional.<Vector4fc>empty())
-                .withDepthAttachment(depthTarget, OptionalDouble.empty()).build();
+        RenderPassDescriptor.Builder b = RenderPassDescriptor.builder(() -> "halo camouflage", GpuPass.layout(colour, depthTarget));
+        b.withAttachment(colour);
+        b.withAttachment(depthTarget);
+        return b.build();
     }
 
     private void shimmer(CommandEncoder encoder, boolean hand, GpuTextureView colour, GpuTextureView depthTarget) {
@@ -613,11 +612,11 @@ public final class FxRenderer {
     }
 
     private RenderPassDescriptor onto(GpuTextureView colour, GpuTextureView depthTarget) {
-        return RenderPassDescriptor.builder(() -> "halo effects")
-                .withColorAttachment(colour, Optional.<Vector4fc>empty())
-                .withColorAttachment(glowViews[0], Optional.<Vector4fc>empty())
-                .withDepthAttachment(depthTarget, OptionalDouble.empty())
-                .build();
+        RenderPassDescriptor.Builder b = RenderPassDescriptor.builder(() -> "halo effects", GpuPass.layout(colour, glowViews[0], depthTarget));
+        b.withAttachment(colour);
+        b.withAttachment(glowViews[0]);
+        b.withAttachment(depthTarget);
+        return b.build();
     }
 
     private static boolean before(FxFrame.Batch b) {
@@ -685,7 +684,7 @@ public final class FxRenderer {
             }
             if (pipeline != current) {
                 current = pipeline;
-                pass.setPipeline(RenderSystem.getCompiledPipeline(pipeline));
+                GpuPass.use(pass, pipeline);
                 RenderSystem.bindDefaultUniforms(pass);
                 pass.setUniform("DynamicTransforms", paint.transforms);
                 pass.setUniform("Sampler2", lightmap, smooth);
@@ -914,8 +913,8 @@ public final class FxRenderer {
         } finally {
             MemoryUtil.memFree(block);
         }
-        try (RenderPass pass = encoder.createRenderPass(() -> "halo glow", to, Optional.<Vector4fc>empty())) {
-            pass.setPipeline(RenderSystem.getCompiledPipeline(pipeline));
+        try (RenderPass pass = encoder.createRenderPass(() -> "halo glow", GpuPass.layout(to), to, Optional.<Vector4fc>empty())) {
+            GpuPass.use(pass, pipeline);
             pass.setUniform("Picture", from, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
             pass.setUniform("HaloSpread", slice);
             pass.draw(3, 1, 0, 0);

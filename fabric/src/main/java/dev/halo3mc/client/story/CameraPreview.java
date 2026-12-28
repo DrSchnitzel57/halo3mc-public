@@ -93,7 +93,7 @@ public final class CameraPreview extends Screen implements LiveCamera {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor gui, int x, int y, float partial) {
+    public void extractBackground(GuiGraphicsExtractor gui) {
         // Leave the live camera view clear of menu blur and tint.
     }
 
@@ -121,7 +121,7 @@ public final class CameraPreview extends Screen implements LiveCamera {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor gui, int x, int y, float partial) {
+    public void extractRenderState(GuiGraphicsExtractor gui) {
         double time = elapsed();
         double fade = Math.clamp(Math.min(time, DURATION - time) / 0.55, 0, 1);
         int bar = (int) Math.round(height * 0.11 * fade);

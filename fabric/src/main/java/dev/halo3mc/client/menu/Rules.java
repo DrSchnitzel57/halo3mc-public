@@ -80,8 +80,8 @@ public final class Rules {
         }
 
         @Override
-        public void extractRenderState(GuiGraphicsExtractor gui, int x, int y, float part) {
-            super.extractRenderState(gui, x, y, part);
+        public void extractRenderState(GuiGraphicsExtractor gui) {
+            super.extractRenderState(gui);
             gui.centeredText(font, title, width / 2, height / 2 - 70, 0xFFFFFFFF);
             for (int i = 0; i < WORDS.length; i++) {
                 gui.centeredText(font, Component.literal(HaloFiles.present() && i == 2 ? "and what has been made of it is too old for this version." : WORDS[i]), width / 2, height / 2 - 40 + i * 12, 0xFFCCCCCC);

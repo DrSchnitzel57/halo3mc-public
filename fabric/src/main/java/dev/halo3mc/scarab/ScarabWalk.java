@@ -122,10 +122,10 @@ public final class ScarabWalk {
         double requested = halted ? 0.0 : Math.signum(forward);
         double lacks = above(requested) - y;
         if (lacks > 2.0) {
-            forward *= (float) Mth.clamp(1.0 - (lacks - 2.0) / 6.0, 0.0, 1.0);
+            forward *= (float) Math.clamp(1.0 - (lacks - 2.0) / 6.0, 0.0, 1.0);
         }
-        speed += Mth.clamp(forward - speed, -step, step);
-        spin += Mth.clamp(right - spin, -step * 1.5f, step * 1.5f);
+        speed += Math.clamp(forward - speed, -step, step);
+        spin += Math.clamp(right - spin, -step * 1.5f, step * 1.5f);
         if (halted) {
             speed *= 0.86f;
             spin *= 0.86f;
@@ -140,7 +140,7 @@ public final class ScarabWalk {
         }
         boolean stopping = halted;
         halted = false;
-        march += Mth.clamp((marching ? 1.0f : 0.0f) - march, -0.08f, 0.08f);
+        march += Math.clamp((marching ? 1.0f : 0.0f) - march, -0.08f, 0.08f);
         if (!marching) {
             settle(requested);
             return;
@@ -148,7 +148,7 @@ public final class ScarabWalk {
         // Below half speed the legs keep their slowest pace and take shorter steps instead.
         float wants = Math.max(SLOWEST, Math.min(1.0f, Math.max(Math.abs(speed), Math.abs(spin))));
         // So heavy a thing does not change its step from one moment to the next.
-        pace = pace <= 0.0f ? wants : pace + Mth.clamp(wants - pace, -EVEN, EVEN);
+        pace = pace <= 0.0f ? wants : pace + Math.clamp(wants - pace, -EVEN, EVEN);
         float frames = FRAMES_PER_TICK * pace;
         float perFrame = 1.0f / ScarabRig.CYCLE;
         double way = speed / pace * rig.stride * perFrame * frames;
@@ -181,7 +181,7 @@ public final class ScarabWalk {
             double on = way / frames * ahead;
             double goalX = x - Math.sin(mean) * on + ahead(rig.rest[i].x, rig.rest[i].z, laterYaw, true);
             double goalZ = z + Math.cos(mean) * on + ahead(rig.rest[i].x, rig.rest[i].z, laterYaw, false);
-            double goalY = Mth.clamp(ground.at(goalX, goalZ), y - REACH_DOWN, y + REACH_UP);
+            double goalY = Math.clamp(ground.at(goalX, goalZ), y - REACH_DOWN, y + REACH_UP);
             if (down) {
                 put(i, goalX, goalY, goalZ, laterYaw);
                 landed |= 1 << i;
@@ -243,8 +243,8 @@ public final class ScarabWalk {
         for (int i = 0; i < ScarabRig.LEGS; i++) {
             goal = up[i] ? goal : Math.min(goal, Math.max(clear, foot[i * 3 + 1] + REACH_DOWN));
         }
-        climb += Mth.clamp((goal - y) * 0.09 - climb, -0.012 * fast, 0.012 * fast);
-        climb = Mth.clamp(climb, -RISE * fast, RISE * fast);
+        climb += Math.clamp((goal - y) * 0.09 - climb, -0.012 * fast, 0.012 * fast);
+        climb = Math.clamp(climb, -RISE * fast, RISE * fast);
         y += climb;
     }
 
@@ -324,8 +324,8 @@ public final class ScarabWalk {
         out.yaw = yaw;
         out.phase = phase;
         out.march = march;
-        out.forward = Mth.clamp(speed, -1.0f, 1.0f);
-        out.turn = Mth.clamp(spin, -1.0f, 1.0f);
+        out.forward = Math.clamp(speed, -1.0f, 1.0f);
+        out.turn = Math.clamp(spin, -1.0f, 1.0f);
         for (int i = 0; i < ScarabRig.LEGS; i++) {
             out.feet[i * 3] = (float) (foot[i * 3] - x);
             out.feet[i * 3 + 1] = (float) (foot[i * 3 + 1] - y);

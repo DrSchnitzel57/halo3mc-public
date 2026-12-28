@@ -3,7 +3,9 @@ package dev.halo3mc.client.model;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.renderpearl.api.GpuFormat;
 import com.mojang.renderpearl.api.buffers.GpuBuffer;
 import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
@@ -14,15 +16,14 @@ import com.mojang.renderpearl.api.pipeline.ColorTargetState;
 import com.mojang.renderpearl.api.pipeline.DepthStencilState;
 import com.mojang.renderpearl.api.pipeline.IndexType;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import com.mojang.renderpearl.api.pipeline.UniformType;
 import com.mojang.renderpearl.api.textures.FilterMode;
 import com.mojang.renderpearl.api.textures.GpuSampler;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
-import com.mojang.renderpearl.api.vertex.VertexFormat;
 import dev.halo3mc.Halo3Mod;
 import dev.halo3mc.HaloFiles;
 import dev.halo3mc.arena.HaloBlock;
+import dev.halo3mc.client.GpuPass;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import java.io.IOException;
 import java.nio.ByteBuffer;
@@ -30,7 +31,6 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.renderer.BindGroupLayouts;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.Vec3;
 import org.joml.FrustumIntersection;
@@ -63,7 +63,7 @@ public final class BlockMaterials {
         for (String s : SAMPLERS) {
             look.withUniform(s, UniformType.COMBINED_IMAGE_SAMPLER);
         }
-        pipeline = RenderPipelines.register(RenderPipeline.builder()
+        pipeline = RenderPipeline.builder()
                 .withLocation(Identifier.fromNamespaceAndPath(Halo3Mod.MOD_ID, "pipeline/halo_block"))
                 .withVertexShader(Identifier.fromNamespaceAndPath(Halo3Mod.MOD_ID, "core/halo_block"))
                 .withFragmentShader(Identifier.fromNamespaceAndPath(Halo3Mod.MOD_ID, "core/halo_model"))
@@ -78,7 +78,7 @@ public final class BlockMaterials {
                 .withColorTargetState(ColorTargetState.DEFAULT)
                 .withDepthStencilState(DepthStencilState.DEFAULT)
                 .withCull(true)
-                .build());
+                .build();
     }
 
     /** Reads what the converter wrote about them; blocks without a material are not drawn. */
@@ -386,7 +386,7 @@ public final class BlockMaterials {
             if (shown.isEmpty()) {
                 return;
             }
-            pass.setPipeline(RenderSystem.getCompiledPipeline(pipeline));
+            GpuPass.use(pass, pipeline);
             RenderSystem.bindDefaultUniforms(pass);
             pass.setUniform("DynamicTransforms", transforms);
             pass.setUniform("Sampler2", lightmap, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));

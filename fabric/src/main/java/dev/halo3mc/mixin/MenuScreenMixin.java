@@ -56,12 +56,12 @@ abstract class MenuScreenMixin {
     }
 
     @Inject(method = "extractRenderStateWithTooltipAndSubtitles", at = @At("HEAD"))
-    private void halo3mc$drawing(GuiGraphicsExtractor gui, int mouseX, int mouseY, float part, CallbackInfo ci) {
+    private void halo3mc$drawing(GuiGraphicsExtractor gui, CallbackInfo ci) {
         halo3mc$change();
     }
 
     @Inject(method = "extractRenderStateWithTooltipAndSubtitles", at = @At("RETURN"))
-    private void halo3mc$drawn(GuiGraphicsExtractor gui, int mouseX, int mouseY, float part, CallbackInfo ci) {
+    private void halo3mc$drawn(GuiGraphicsExtractor gui, CallbackInfo ci) {
         halo3mc$back();
     }
 

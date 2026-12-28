@@ -3,7 +3,9 @@ package dev.halo3mc.client.model;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.renderpearl.api.GpuFormat;
 import com.mojang.renderpearl.api.buffers.GpuBuffer;
 import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
@@ -14,11 +16,10 @@ import com.mojang.renderpearl.api.pipeline.ColorTargetState;
 import com.mojang.renderpearl.api.pipeline.DepthStencilState;
 import com.mojang.renderpearl.api.pipeline.IndexType;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import com.mojang.renderpearl.api.pipeline.UniformType;
-import com.mojang.renderpearl.api.vertex.VertexFormat;
 import dev.halo3mc.Halo3Mod;
 import dev.halo3mc.HaloFiles;
+import dev.halo3mc.client.GpuPass;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.ByteBuffer;
@@ -28,7 +29,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.client.renderer.BindGroupLayouts;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import org.joml.FrustumIntersection;
 import org.lwjgl.system.MemoryUtil;
@@ -82,7 +82,7 @@ final class MapPlants implements AutoCloseable {
         BindGroupLayout look = BindGroupLayout.builder().withUniform("HaloMap", UniformType.UNIFORM_BUFFER).withUniform("HaloFrame", UniformType.UNIFORM_BUFFER)
                 .withUniform("HaloPlants", UniformType.UNIFORM_BUFFER).withUniform("Gone", UniformType.TEXEL_BUFFER, GpuFormat.R32_SINT)
                 .withUniform("Picture", UniformType.COMBINED_IMAGE_SAMPLER).build();
-        pipeline = RenderPipelines.register(RenderPipeline.builder()
+        pipeline = RenderPipeline.builder()
                 .withLocation(Identifier.fromNamespaceAndPath(Halo3Mod.MOD_ID, "pipeline/halo_map_plants"))
                 .withVertexShader(Identifier.fromNamespaceAndPath(Halo3Mod.MOD_ID, "core/halo_plants"))
                 .withFragmentShader(Identifier.fromNamespaceAndPath(Halo3Mod.MOD_ID, "core/halo_plants"))
@@ -95,7 +95,7 @@ final class MapPlants implements AutoCloseable {
                 .withColorTargetState(ColorTargetState.DEFAULT)
                 .withDepthStencilState(DepthStencilState.DEFAULT)
                 .withCull(false)
-                .build());
+                .build();
     }
 
     private static Read read(InputStream in) throws IOException {
@@ -183,7 +183,7 @@ final class MapPlants implements AutoCloseable {
         if (seen.isEmpty()) {
             return 0;
         }
-        pass.setPipeline(RenderSystem.getCompiledPipeline(pipeline));
+        GpuPass.use(pass, pipeline);
         RenderSystem.bindDefaultUniforms(pass);
         pass.setUniform("DynamicTransforms", transforms);
         pass.setUniform("HaloMap", map);

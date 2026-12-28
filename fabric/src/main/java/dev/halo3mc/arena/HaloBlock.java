@@ -22,7 +22,8 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.Rotation;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
@@ -97,16 +98,16 @@ public final class HaloBlock extends Block {
         }
     }
 
-    private static SoundType sound(String stuff) {
+    private static ResourceKey<BlockSoundSet> sound(String stuff) {
         return switch (stuff) {
-            case "metal" -> SoundType.METAL;
-            case "grate" -> SoundType.COPPER_GRATE;
-            case "wood" -> SoundType.WOOD;
-            case "grass" -> SoundType.GRASS;
-            case "sand" -> SoundType.SAND;
-            case "flesh" -> SoundType.SLIME_BLOCK;
-            case "concrete" -> SoundType.TUFF_BRICKS;
-            default -> SoundType.STONE;
+            case "metal" -> BlockSoundSets.METAL;
+            case "grate" -> BlockSoundSets.COPPER_GRATE;
+            case "wood" -> BlockSoundSets.WOOD;
+            case "grass" -> BlockSoundSets.GRASS;
+            case "sand" -> BlockSoundSets.SAND;
+            case "flesh" -> BlockSoundSets.SLIME_BLOCK;
+            case "concrete" -> BlockSoundSets.TUFF_BRICKS;
+            default -> BlockSoundSets.STONE;
         };
     }
 

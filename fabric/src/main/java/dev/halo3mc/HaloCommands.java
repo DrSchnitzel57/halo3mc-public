@@ -1,9 +1,9 @@
 package dev.halo3mc;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.FloatArgumentType;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.FloatArgument;
+import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import dev.halo3mc.combat.HaloWeapons;
@@ -11,9 +11,11 @@ import dev.halo3mc.entity.HaloEntities;
 import dev.halo3mc.entity.HaloFactions;
 import dev.halo3mc.entity.HaloMobEntity;
 import dev.halo3mc.vehicle.HaloVehicleEntity;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -58,23 +60,23 @@ public final class HaloCommands {
         // Bare /halo3 was an opaque "incomplete command" error; it now shows the help surface.
         root.executes(ctx -> sendHelp(ctx.getSource()));
 
-        root.then(mapCommands().requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)));
-        root.then(patrolCommands().requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)));
-        root.then(Commands.literal("forge").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).then(Commands.argument("what", StringArgumentType.greedyString())
-                .executes(ctx -> dev.halo3mc.forge.Forge.ask(ctx.getSource().getPlayerOrException(), StringArgumentType.getString(ctx, "what")) ? 1
+        root.then(mapCommands().requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS)));
+        root.then(patrolCommands().requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS)));
+        root.then(Commands.literal("forge").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS)).then(Commands.argument("what", StringArgument.greedyString())
+                .executes(ctx -> dev.halo3mc.forge.Forge.ask(ctx.getSource().getPlayerOrException(), StringArgument.getString(ctx, "what")) ? 1
                         : usage(ctx.getSource(), "There is no such thing, or no room for it here."))));
-        root.then(siteCommands().requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)));
-        root.then(arenaCommand().requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)));
-        root.then(spawnCommand().requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)));
-        root.then(vehicleCommand().requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)));
-        root.then(weaponCommand().requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)));
-        root.then(shieldCommand().requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)));
+        root.then(siteCommands().requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS)));
+        root.then(arenaCommand().requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS)));
+        root.then(spawnCommand().requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS)));
+        root.then(vehicleCommand().requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS)));
+        root.then(weaponCommand().requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS)));
+        root.then(shieldCommand().requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS)));
         root.then(spartanCommand());
-        root.then(settingsCommands().requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)));
+        root.then(settingsCommands().requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS)));
         root.then(matchCommands());
         root.then(scarabCommands());
-        root.then(dropshipCommand("phantom").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)));
-        root.then(dropshipCommand("pelican").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)));
+        root.then(dropshipCommand("phantom").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS)));
+        root.then(dropshipCommand("pelican").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS)));
         root.then(Commands.literal("campaign")
                 .executes(ctx -> {
                     ctx.getSource().sendSuccess(() -> Component.literal("[halo3mc] " + dev.halo3mc.story.Campaign.of(ctx.getSource().getServer()).status()), false);
@@ -89,7 +91,7 @@ public final class HaloCommands {
                     ctx.getSource().sendSuccess(() -> Component.literal("[halo3mc] " + msg), false);
                     return 1;
                 }))
-                .then(Commands.literal("advance").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).executes(ctx -> {
+                .then(Commands.literal("advance").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS)).executes(ctx -> {
                     String msg = dev.halo3mc.story.Campaign.of(ctx.getSource().getServer()).advance(ctx.getSource().getPlayerOrException());
                     ctx.getSource().sendSuccess(() -> Component.literal("[halo3mc] " + msg), false);
                     return 1;
@@ -99,12 +101,12 @@ public final class HaloCommands {
                     ctx.getSource().sendSuccess(() -> Component.literal("[halo3mc] " + msg), false);
                     return 1;
                 }))
-                .then(Commands.literal("cutscene").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
-                        .then(Commands.argument("id", StringArgumentType.word())
-                                .suggests((ctx, b) -> net.minecraft.commands.SharedSuggestionProvider.suggest(dev.halo3mc.story.CutsceneSpec.all().keySet(), b))
+                .then(Commands.literal("cutscene").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
+                        .then(Commands.argument("id", StringArgument.word())
+                                .suggests(suggest(() -> dev.halo3mc.story.CutsceneSpec.all().keySet()))
                                 .executes(ctx -> {
                                     var p = ctx.getSource().getPlayerOrException();
-                                    String id = StringArgumentType.getString(ctx, "id");
+                                    String id = StringArgument.getString(ctx, "id");
                                     if (dev.halo3mc.story.Cutscene.watching(p)) return 0;
                                     var staged = dev.halo3mc.story.CutsceneStage.stage(p.level(), p, id, p.position(), p.getYRot());
                                     boolean ok = dev.halo3mc.story.Cutscene.play(p, id, p.position(), p.getYRot(), staged.focusEntityId(), staged::cleanup);
@@ -117,22 +119,22 @@ public final class HaloCommands {
                     ctx.getSource().sendSuccess(() -> Component.literal("[halo3mc] Chief and Cortana begin again."), false);
                     return 1;
                 }))
-                .then(Commands.literal("ending").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).executes(ctx -> {
+                .then(Commands.literal("ending").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS)).executes(ctx -> {
                     boolean there = dev.halo3mc.story.Finale.here(ctx.getSource().getPlayerOrException());
                     ctx.getSource().sendSuccess(() -> Component.literal(there ? "[halo3mc] The way into the control room comes up somewhere near." : "[halo3mc] There is no control room here."), false);
                     return there ? 1 : 0;
                 }).then(Commands.literal("go").executes(ctx -> dev.halo3mc.story.Finale.go(ctx.getSource().getPlayerOrException()) ? 1 : 0)))
-                .then(Commands.literal("say").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
-                        .then(Commands.argument("scene", StringArgumentType.word()).suggests((ctx, b) -> net.minecraft.commands.SharedSuggestionProvider.suggest(dev.halo3mc.story.Script.scenes().keySet(), b))
-                                .executes(ctx -> dev.halo3mc.story.Story.show(ctx.getSource().getPlayerOrException(), StringArgumentType.getString(ctx, "scene"), 0) ? 1 : 0)
-                                .then(Commands.argument("talk", IntegerArgumentType.integer(1, 12)).executes(ctx ->
-                                        dev.halo3mc.story.Story.show(ctx.getSource().getPlayerOrException(), StringArgumentType.getString(ctx, "scene"), IntegerArgumentType.getInteger(ctx, "talk") - 1) ? 1 : 0)))));
+                .then(Commands.literal("say").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
+                        .then(Commands.argument("scene", StringArgument.word()).suggests(suggest(() -> dev.halo3mc.story.Script.scenes().keySet()))
+                                .executes(ctx -> dev.halo3mc.story.Story.show(ctx.getSource().getPlayerOrException(), StringArgument.getString(ctx, "scene"), 0) ? 1 : 0)
+                                .then(Commands.argument("talk", IntegerArgument.integer(1, 12)).executes(ctx ->
+                                        dev.halo3mc.story.Story.show(ctx.getSource().getPlayerOrException(), StringArgument.getString(ctx, "scene"), IntegerArgument.getInteger(ctx, "talk") - 1) ? 1 : 0)))));
         root.then(Commands.literal("manual").executes(ctx -> {
             dev.halo3mc.HaloStarterKit.printManual(ctx.getSource());
             return 1;
         }));
         root.then(Commands.literal("help").executes(ctx -> sendHelp(ctx.getSource())));
-        root.then(Commands.literal("legendary").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).executes(ctx -> {
+        root.then(Commands.literal("legendary").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS)).executes(ctx -> {
             boolean now = !HaloDifficulty.legendaryEnabled();
             HaloDifficulty.setLegendary(now);
             HaloDifficulty tier = HaloDifficulty.current(ctx.getSource().getLevel().getDifficulty());
@@ -151,7 +153,22 @@ public final class HaloCommands {
      * completion time, so suggestions ALWAYS read the same list the execute path accepts.
      */
     private static SuggestionProvider<CommandSourceStack> suggest(Supplier<Iterable<String>> values) {
-        return (ctx, builder) -> SharedSuggestionProvider.suggest(values.get(), builder);
+        return SuggestionProviders.serverOnly(new net.minecraft.commands.suggestions.ServerOnlyCustomSuggestion() {
+            @Override
+            public java.util.concurrent.CompletableFuture<com.mojang.brigadier.suggestion.Suggestions> generate(
+                    com.mojang.brigadier.context.CommandContext<? extends SuggestionContext> ctx,
+                    com.mojang.brigadier.suggestion.SuggestionsBuilder builder) {
+                return SuggestionContext.suggest(values.get(), builder);
+            }
+
+            @Override
+            public java.util.concurrent.CompletableFuture<com.mojang.brigadier.suggestion.Suggestions> generate(
+                    net.minecraft.server.MinecraftServer server,
+                    com.mojang.brigadier.context.CommandContext<? extends SuggestionContext> ctx,
+                    com.mojang.brigadier.suggestion.SuggestionsBuilder builder) {
+                return SuggestionContext.suggest(values.get(), builder);
+            }
+        });
     }
 
     private static String choices(List<String> names) {
@@ -176,8 +193,8 @@ public final class HaloCommands {
         LiteralArgumentBuilder<CommandSourceStack> place = Commands.literal("place");
         for (dev.halo3mc.frontier.Kind kind : dev.halo3mc.frontier.Kind.values()) {
             place.then(Commands.literal(kind.id()).executes(ctx -> site(ctx.getSource(), kind, null))
-                    .then(Commands.argument("camp", StringArgumentType.word()).suggests(suggest(() -> List.copyOf(dev.halo3mc.frontier.Camps.all().keySet())))
-                            .executes(ctx -> site(ctx.getSource(), kind, StringArgumentType.getString(ctx, "camp")))));
+                    .then(Commands.argument("camp", StringArgument.word()).suggests(suggest(() -> List.copyOf(dev.halo3mc.frontier.Camps.all().keySet())))
+                            .executes(ctx -> site(ctx.getSource(), kind, StringArgument.getString(ctx, "camp")))));
         }
         site.then(place);
         for (String what : List.of("capture", "attack", "scarab", "strengthen")) {
@@ -217,9 +234,9 @@ public final class HaloCommands {
         map.executes(ctx -> usage(ctx.getSource(),
                 "usage: /halo3 map visit <" + String.join(" | ", dev.halo3mc.arena.Arenas.all()) + "> | map leave | map reset"));
 
-        map.then(Commands.literal("visit").then(Commands.argument("name", StringArgumentType.word())
+        map.then(Commands.literal("visit").then(Commands.argument("name", StringArgument.word())
                 .suggests(suggest(dev.halo3mc.arena.Arenas::all))
-                .executes(ctx -> dev.halo3mc.match.Lobby.visit(ctx.getSource().getPlayerOrException(), StringArgumentType.getString(ctx, "name")) ? 1
+                .executes(ctx -> dev.halo3mc.match.Lobby.visit(ctx.getSource().getPlayerOrException(), StringArgument.getString(ctx, "name")) ? 1
                         : usage(ctx.getSource(), "There is no such map here."))));
         map.then(Commands.literal("leave").executes(ctx -> dev.halo3mc.match.Lobby.quit(ctx.getSource().getPlayerOrException()) ? 1
                 : usage(ctx.getSource(), "You are not in one of Halo's maps.")));
@@ -235,19 +252,19 @@ public final class HaloCommands {
         // What goes on in a level that is played along: how far it is, whether it goes on at all, and its marked places.
         map.then(Commands.literal("story").executes(ctx -> story(ctx.getSource(), m -> m.said()))
                 .then(Commands.literal("on").executes(ctx -> story(ctx.getSource(), m -> m.rest(false))))
-                .then(Commands.literal("begin").then(Commands.argument("point", IntegerArgumentType.integer(0, 2)).executes(ctx -> story(ctx.getSource(), m -> {
-                    int from = IntegerArgumentType.getInteger(ctx, "point");
+                .then(Commands.literal("begin").then(Commands.argument("point", IntegerArgument.integer(0, 2)).executes(ctx -> story(ctx.getSource(), m -> {
+                    int from = IntegerArgument.getInteger(ctx, "point");
                     m.again(from);
                     return "It begins again: " + dev.halo3mc.mission.Mission.POINTS.get(from);
                 }))))
-                .then(Commands.literal("tell").then(Commands.argument("script", StringArgumentType.word()).executes(ctx ->
-                        story(ctx.getSource(), m -> m.tell(StringArgumentType.getString(ctx, "script"))))))
+                .then(Commands.literal("tell").then(Commands.argument("script", StringArgument.word()).executes(ctx ->
+                        story(ctx.getSource(), m -> m.tell(StringArgument.getString(ctx, "script"))))))
                 .then(Commands.literal("off").executes(ctx -> story(ctx.getSource(), m -> m.rest(true))))
                 .then(Commands.literal("none").executes(ctx -> story(ctx.getSource(), m -> m.alone()))));
-        map.then(Commands.literal("go").then(Commands.argument("place", StringArgumentType.word()).suggests((ctx, builder) -> {
-            dev.halo3mc.mission.Mission m = dev.halo3mc.mission.Mission.of(ctx.getSource().getLevel());
-            return SharedSuggestionProvider.suggest(m == null ? List.of() : m.places(), builder);
-        }).executes(ctx -> story(ctx.getSource(), m -> m.go(ctx.getSource().getPlayer(), StringArgumentType.getString(ctx, "place"))))));
+        map.then(Commands.literal("go").then(Commands.argument("place", StringArgument.word()).suggests(SuggestionProviders.serverOnly((server, ctx, builder) -> {
+            dev.halo3mc.mission.Mission m = ctx.getSource().level() instanceof ServerLevel sl ? dev.halo3mc.mission.Mission.of(sl) : null;
+            return SuggestionContext.suggest(m == null ? List.of() : m.places(), builder);
+        })).executes(ctx -> story(ctx.getSource(), m -> m.go(ctx.getSource().getPlayer(), StringArgument.getString(ctx, "place"))))));
 
         return map;
     }
@@ -264,7 +281,7 @@ public final class HaloCommands {
 
     /** A floor with one of everybody on it. */
     private static LiteralArgumentBuilder<CommandSourceStack> arenaCommand() {
-        return Commands.literal("arena").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).executes(ctx -> {
+        return Commands.literal("arena").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS)).executes(ctx -> {
             CommandSourceStack src = ctx.getSource();
             ServerLevel level = src.getLevel();
             BlockPos origin = BlockPos.containing(src.getPosition()).below();
@@ -295,15 +312,15 @@ public final class HaloCommands {
         spawn.executes(ctx -> usage(ctx.getSource(),
                 "usage: /halo3 spawn <faction> [count 1-32] — the roster tab-completes; "
                         + "faction failure lists valid ids"));
-        return spawn.then(Commands.argument("faction", StringArgumentType.word())
+        return spawn.then(Commands.argument("faction", StringArgument.word())
                 // every roster id tab-completes, so the full Halo 3 roster is discoverable
-                .suggests((ctx, builder) -> SharedSuggestionProvider.suggest(HaloFactions.ids(), builder))
+                .suggests(suggest(HaloFactions::ids))
                 .executes(ctx -> spawnFaction(ctx.getSource(),
-                        StringArgumentType.getString(ctx, "faction"), 1))
-                .then(Commands.argument("count", IntegerArgumentType.integer(1, 32))
+                        StringArgument.getString(ctx, "faction"), 1))
+                .then(Commands.argument("count", IntegerArgument.integer(1, 32))
                         .executes(ctx -> spawnFaction(ctx.getSource(),
-                                StringArgumentType.getString(ctx, "faction"),
-                                IntegerArgumentType.getInteger(ctx, "count")))));
+                                StringArgument.getString(ctx, "faction"),
+                                IntegerArgument.getInteger(ctx, "count")))));
     }
 
     private static LiteralArgumentBuilder<CommandSourceStack> vehicleCommand() {
@@ -311,12 +328,12 @@ public final class HaloCommands {
         vehicle.executes(ctx -> usage(ctx.getSource(),
                 "usage: /halo3 vehicle <type> — valid: "
                         + choices(List.copyOf(HaloEntities.vehicles().keySet()))));
-        return vehicle.then(Commands.argument("type", StringArgumentType.word())
+        return vehicle.then(Commands.argument("type", StringArgument.word())
                 // the completion list IS the registration map the command looks up
                 .suggests(suggest(() -> HaloEntities.vehicles().keySet()))
                 .executes(ctx -> {
                     CommandSourceStack src = ctx.getSource();
-                    String type = StringArgumentType.getString(ctx, "type");
+                    String type = StringArgument.getString(ctx, "type");
                     EntityType<HaloVehicleEntity> entityType = HaloEntities.vehicles().get(type);
                     if (entityType == null) {
                         src.sendFailure(Component.literal("[halo3mc] Unknown vehicle " + type
@@ -340,12 +357,12 @@ public final class HaloCommands {
         LiteralArgumentBuilder<CommandSourceStack> weapon = Commands.literal("weapon");
         weapon.executes(ctx -> usage(ctx.getSource(),
                 "usage: /halo3 weapon <id> — ids tab-complete; unknown ids list them"));
-        return weapon.then(Commands.argument("id", StringArgumentType.word())
+        return weapon.then(Commands.argument("id", StringArgument.word())
                 // the completion list is the same id set weaponItem() resolves
                 .suggests(suggest(HaloWeapons::allWeaponIds))
                 .executes(ctx -> {
                     CommandSourceStack src = ctx.getSource();
-                    String id = StringArgumentType.getString(ctx, "id");
+                    String id = StringArgument.getString(ctx, "id");
                     var item = HaloWeapons.weaponItem(id);
                     if (item == null) {
                         src.sendFailure(Component.literal("[halo3mc] Unknown weapon " + id
@@ -396,10 +413,10 @@ public final class HaloCommands {
         // FloatArgumentType names its valid range (0..280) in the parse error.
         LiteralArgumentBuilder<CommandSourceStack> shield = Commands.literal("shield");
         shield.executes(ctx -> usage(ctx.getSource(), "usage: /halo3 shield <0..280>"));
-        return shield.then(Commands.argument("value", FloatArgumentType.floatArg(0f, 280f))
+        return shield.then(Commands.argument("value", FloatArgument.floatArg(0f, 280f))
                 .executes(ctx -> {
                     ServerPlayer player = ctx.getSource().getPlayerOrException();
-                    float val = FloatArgumentType.getFloat(ctx, "value");
+                    float val = FloatArgument.getFloat(ctx, "value");
                     HaloShields.over(player.getUUID(), val);
                     ctx.getSource().sendSuccess(() -> Component.literal("[halo3mc] Shield set to " + val), false);
                     return 1;
@@ -439,11 +456,11 @@ public final class HaloCommands {
                 .executes(ctx -> usage(ctx.getSource(),
                         "usage: /halo3 settings destruction <"
                                 + String.join("|", destructionModes()) + ">"))
-                .then(Commands.argument("mode", StringArgumentType.word())
+                .then(Commands.argument("mode", StringArgument.word())
                         .suggests(suggest(HaloCommands::destructionModes))
                         .executes(ctx -> {
                             HaloSettings.Mode mode = HaloSettings.Mode.parse(
-                                    StringArgumentType.getString(ctx, "mode"));
+                                    StringArgument.getString(ctx, "mode"));
                             HaloSettings.setDestruction(mode);
                             sync(ctx.getSource());
                             ctx.getSource().sendSuccess(() -> Component.literal(
@@ -494,7 +511,7 @@ public final class HaloCommands {
         com.mojang.brigadier.Command<CommandSourceStack> start = ctx -> {
             var usual = dev.halo3mc.match.Setup.USUAL;
             int variant = number(ctx, "variant", 1) - 1;
-            var setup = usual.on(StringArgumentType.getString(ctx, "map").replaceFirst("[.]", "/")).playing(StringArgumentType.getString(ctx, "game"), variant);
+            var setup = usual.on(StringArgument.getString(ctx, "map").replaceFirst("[.]", "/")).playing(StringArgument.getString(ctx, "game"), variant);
             var rules = dev.halo3mc.match.MatchFile.get() == null ? null : dev.halo3mc.match.MatchFile.get().variant(setup.kind(), variant);
             setup = rules == null ? setup : rules.suit(setup, List.of()); // as many people as it wants
             setup = setup.with(number(ctx, "players", setup.places()), number(ctx, "skill", usual.skill())).to(number(ctx, "score", 0), 0);
@@ -512,18 +529,18 @@ public final class HaloCommands {
                         : usage(ctx.getSource(), "Nobody is playing right now.")))
                 .then(Commands.literal("leave").executes(ctx -> dev.halo3mc.match.Lobby.quit(ctx.getSource().getPlayerOrException()) ? 1
                         : usage(ctx.getSource(), "You are not in a match.")))
-                .then(Commands.literal("stop").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).executes(ctx ->
+                .then(Commands.literal("stop").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS)).executes(ctx ->
                         dev.halo3mc.match.Matches.stop(ctx.getSource().getServer()) > 0 ? 1 : usage(ctx.getSource(), "Nobody is playing right now.")))
-                .then(Commands.literal("rotation").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                .then(Commands.literal("rotation").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                         .then(Commands.literal("on").executes(ctx -> rotation(ctx.getSource(), true)))
                         .then(Commands.literal("off").executes(ctx -> rotation(ctx.getSource(), false))))
-                .then(Commands.literal("start").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
-                        .then(Commands.argument("map", StringArgumentType.word()).suggests(suggest(HaloCommands::grounds))
-                                .then(Commands.argument("game", StringArgumentType.word()).suggests(games).executes(start)
-                                        .then(Commands.argument("variant", IntegerArgumentType.integer(1, 20)).executes(start)
-                                                .then(Commands.argument("players", IntegerArgumentType.integer(1, 100)).executes(start)
-                                                        .then(Commands.argument("skill", IntegerArgumentType.integer(0, 3)).executes(start)
-                                                                .then(Commands.argument("score", IntegerArgumentType.integer(0, 1000)).executes(start))))))));
+                .then(Commands.literal("start").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
+                        .then(Commands.argument("map", StringArgument.word()).suggests(suggest(HaloCommands::grounds))
+                                .then(Commands.argument("game", StringArgument.word()).suggests(games).executes(start)
+                                        .then(Commands.argument("variant", IntegerArgument.integer(1, 20)).executes(start)
+                                                .then(Commands.argument("players", IntegerArgument.integer(1, 100)).executes(start)
+                                                        .then(Commands.argument("skill", IntegerArgument.integer(0, 3)).executes(start)
+                                                                .then(Commands.argument("score", IntegerArgument.integer(0, 1000)).executes(start))))))));
     }
 
     /** Has the server play one match after the other, as config/halo3mc/matches.json says. */
@@ -535,7 +552,7 @@ public final class HaloCommands {
     }
 
     private static int number(com.mojang.brigadier.context.CommandContext<CommandSourceStack> ctx, String name, int otherwise) {
-        return ctx.getNodes().stream().anyMatch(n -> n.getNode().getName().equals(name)) ? IntegerArgumentType.getInteger(ctx, name) : otherwise;
+        return ctx.getNodes().stream().anyMatch(n -> n.getNode().getName().equals(name)) ? IntegerArgument.getInteger(ctx, name) : otherwise;
     }
 
     /** Calls in a dropship with one of the loads it is known to bring. */
@@ -543,9 +560,9 @@ public final class HaloCommands {
         var all = Commands.literal(id).executes(ctx -> dropship(ctx.getSource(), id, dev.halo3mc.dropship.Loads.names(id).getFirst(), Float.NaN));
         for (String load : dev.halo3mc.dropship.Loads.names(id)) {
             all.then(Commands.literal(load).executes(ctx -> dropship(ctx.getSource(), id, load, Float.NaN))
-                    .then(Commands.argument("bearing", com.mojang.brigadier.arguments.FloatArgumentType.floatArg(-180, 180))
+                    .then(Commands.argument("bearing", FloatArgument.floatArg(-180, 180))
                             .executes(ctx -> dropship(ctx.getSource(), id, load,
-                                    com.mojang.brigadier.arguments.FloatArgumentType.getFloat(ctx, "bearing")))));
+                                    FloatArgument.getFloat(ctx, "bearing")))));
         }
         return all;
     }
@@ -579,38 +596,38 @@ public final class HaloCommands {
                             dev.halo3mc.scarab.Scarabs.info(ctx.getSource().getLevel())), false);
                     return 1;
                 }))
-                .then(Commands.literal("stop").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).executes(ctx -> {
+                .then(Commands.literal("stop").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS)).executes(ctx -> {
                     int gone = dev.halo3mc.scarab.Scarabs.stop(ctx.getSource().getLevel());
                     if (gone == 0) {
                         ctx.getSource().sendFailure(Component.literal("[halo3mc] There is no Scarab here."));
                     }
                     return gone;
                 }))
-                .then(Commands.literal("lead").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
-                        .then(Commands.argument("forward", com.mojang.brigadier.arguments.FloatArgumentType.floatArg(-1, 1))
-                                .then(Commands.argument("right", com.mojang.brigadier.arguments.FloatArgumentType.floatArg(-1, 1))
+                .then(Commands.literal("lead").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
+                        .then(Commands.argument("forward", FloatArgument.floatArg(-1, 1))
+                                .then(Commands.argument("right", FloatArgument.floatArg(-1, 1))
                                         .executes(ctx -> {
                                             var all = dev.halo3mc.scarab.Scarabs.in(ctx.getSource().getLevel());
                                             for (var scarab : all) {
                                                 scarab.setQuiet(true);
-                                                scarab.lead(com.mojang.brigadier.arguments.FloatArgumentType.getFloat(ctx, "forward"),
-                                                        com.mojang.brigadier.arguments.FloatArgumentType.getFloat(ctx, "right"));
+                                                scarab.lead(FloatArgument.getFloat(ctx, "forward"),
+                                                        FloatArgument.getFloat(ctx, "right"));
                                             }
                                             return all.size();
                                         }))))
-                .then(Commands.literal("break").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
-                        .then(Commands.argument("part", StringArgumentType.word())
-                                .suggests((ctx, builder) -> SharedSuggestionProvider.suggest(
-                                        java.util.Arrays.stream(dev.halo3mc.scarab.HaloScarab.Section.values()).map(e -> e.name().toLowerCase(java.util.Locale.ROOT)), builder))
+                .then(Commands.literal("break").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
+                        .then(Commands.argument("part", StringArgument.word())
+                                .suggests(SuggestionProviders.serverOnly((server, ctx, builder) -> SuggestionContext.suggest(
+                                        java.util.Arrays.stream(dev.halo3mc.scarab.HaloScarab.Section.values()).map(e -> e.name().toLowerCase(java.util.Locale.ROOT)), builder)))
                                 .executes(ctx -> {
                                     // For whoever wants to see one kneel or go up without a rocket in his hands.
                                     int struck = 0;
                                     for (var scarab : dev.halo3mc.scarab.Scarabs.in(ctx.getSource().getLevel())) {
-                                        struck += scarab.ruin(ctx.getSource().getLevel(), StringArgumentType.getString(ctx, "part")) ? 1 : 0;
+                                        struck += scarab.ruin(ctx.getSource().getLevel(), StringArgument.getString(ctx, "part")) ? 1 : 0;
                                     }
                                     return struck;
                                 })))
-                .then(Commands.literal("wake").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).executes(ctx -> {
+                .then(Commands.literal("wake").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS)).executes(ctx -> {
                     // Gives those that stand about a crew and a mind of their own.
                     int woken = 0;
                     for (var scarab : dev.halo3mc.scarab.Scarabs.in(ctx.getSource().getLevel())) {
@@ -618,7 +635,7 @@ public final class HaloCommands {
                     }
                     return woken;
                 }))
-                .then(Commands.literal("stand").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).executes(ctx -> {
+                .then(Commands.literal("stand").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS)).executes(ctx -> {
                     // On its feet here at once and minding its own business: for building scenes and looking around.
                     var source = ctx.getSource();
                     var scarab = dev.halo3mc.scarab.Scarabs.stand(source.getLevel(), source.getPosition().x,
@@ -630,7 +647,7 @@ public final class HaloCommands {
                     scarab.setQuiet(true);
                     return 1;
                 }))
-                .then(Commands.literal("battle").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).executes(ctx -> {
+                .then(Commands.literal("battle").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS)).executes(ctx -> {
                     var source = ctx.getSource();
                     String err = dev.halo3mc.war.Wars.start(source.getLevel(), source.getPosition());
                     if (!err.isEmpty()) {
@@ -646,7 +663,7 @@ public final class HaloCommands {
                     dev.halo3mc.war.Wars.hurry(ctx.getSource().getLevel());
                     return 1;
                 })).then(Commands.literal("stop").executes(ctx -> dev.halo3mc.war.Wars.stop(ctx.getSource().getLevel()))))
-                .then(Commands.literal("start").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).executes(ctx -> {
+                .then(Commands.literal("start").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS)).executes(ctx -> {
                     ServerPlayer player = ctx.getSource().getPlayer();
                     if (player == null) {
                         ctx.getSource().sendFailure(Component.literal("[halo3mc] /halo3 scarab start requires a player"));

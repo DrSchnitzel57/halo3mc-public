@@ -122,6 +122,6 @@ final class Deck {
             walks = false;
             return;
         }
-        mob.getMoveControl().setWantedPosition(to.x, to.y, to.z, Mth.clamp(pace, 0.4f, 1.0f));
+        mob.getMoveControl().setWantedPosition(to.x, to.y, to.z, Math.clamp(pace, 0.4f, 1.0f));
     }
 }

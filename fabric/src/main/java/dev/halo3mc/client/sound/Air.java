@@ -150,15 +150,15 @@ public final class Air {
         Voice(Identifier name) {
             super(name, SoundSource.AMBIENT, SoundInstance.createUnseededRandom());
             sound = new Sound(name, ConstantFloat.of(1.0f), ConstantFloat.of(1.0f), 1, Sound.Type.FILE, true, false, 16);
-            soundEvent = new WeighedSoundEvents(name, null);
+            soundEvent = new WeighedSoundEvents(null);
             attenuation = Attenuation.NONE;
             relative = true;
             volume = 0.0f;
         }
 
         @Override
-        public WeighedSoundEvents getOrResolve(SoundManager manager) {
-            return soundEvent;
+        public boolean resolveAndSelectSound(SoundManager manager) {
+            return true;
         }
 
         @Override

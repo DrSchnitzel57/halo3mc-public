@@ -80,7 +80,7 @@ public final class Flight {
             fast = Math.min(fast, Math.min(Math.sqrt(2.0 * kind.loss * 0.25 * far), kind.top * far / kind.slows + 0.35 * far));
         }
         Vec3 want = far < 1.0e-3 ? Vec3.ZERO : way.scale(fast / far);
-        want = new Vec3(want.x, Mth.clamp(want.y, -kind.rise * 0.5, kind.rise * 0.5), want.z);
+        want = new Vec3(want.x, Math.clamp(want.y, -kind.rise * 0.5, kind.rise * 0.5), want.z);
         Vec3 need = want.subtract(speed).scale(1.0 / 0.35);
         double most = need.dot(speed) < 0.0 ? kind.loss : kind.gain;
         if (need.length() > most) {
@@ -95,7 +95,7 @@ public final class Flight {
         float off = look == null || Math.hypot(look.x, look.z) < 1.0 ? 0.0f
                 : Mth.wrapDegrees((float) Math.toDegrees(Math.atan2(-look.x, look.z)) - yaw);
         float turn = Math.min(kind.turn, (float) Math.sqrt(2.0 * kind.turnGain * 0.5 * Math.abs(off))) * Math.signum(off);
-        spin += Mth.clamp(turn - spin, -kind.turnGain * DT, kind.turnGain * DT);
+        spin += Math.clamp(turn - spin, -kind.turnGain * DT, kind.turnGain * DT);
         yaw = Mth.wrapDegrees(yaw + spin * DT);
 
         // It leans into what its engines do.
@@ -104,8 +104,8 @@ public final class Flight {
         double right = -Math.cos(a) * push.x - Math.sin(a) * push.z;
         age++;
         float idle = (float) Math.sin(age * 0.09);
-        float nose = (float) Mth.clamp(ahead * 0.55 + goes * 0.18, -14.0, 14.0);
-        float side = (float) Mth.clamp(right * 0.7 + spin * goes * 0.022, -24.0, 24.0) + idle * 0.5f;
+        float nose = (float) Math.clamp(ahead * 0.55 + goes * 0.18, -14.0, 14.0);
+        float side = (float) Math.clamp(right * 0.7 + spin * goes * 0.022, -24.0, 24.0) + idle * 0.5f;
         pitch += (nose - pitch) * 0.09f;
         roll += (side - roll) * 0.09f;
         at = at.add(0.0, Math.cos(age * 0.07) * 0.006, 0.0);

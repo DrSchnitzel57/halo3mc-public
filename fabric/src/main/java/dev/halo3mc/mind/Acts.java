@@ -905,7 +905,7 @@ public final class Acts {
                 double worth = 20.0;
                 worth -= off < range.low() ? (range.low() - off) * 2.0 : off > range.high() ? (off - range.high()) * 1.0 : 0.0;
                 worth -= p.distanceTo(here) * 0.25;
-                worth += Mth.clamp(p.y - foe.y, -4.0, 4.0) * 0.6; // high ground
+                worth += Math.clamp(p.y - foe.y, -4.0, 4.0) * 0.6; // high ground
                 for (HaloMobEntity f : friends) {
                     Vec3 to = f.brain().legs.to();
                     double d = Math.min(f.position().distanceTo(p), to == null ? 99.0 : to.distanceTo(p));
@@ -1473,7 +1473,7 @@ public final class Acts {
                 double flat = Math.max(0.1, Math.hypot(off.x, off.z));
                 double fast = 0.55;
                 double time = flat / fast;
-                double up = Mth.clamp(off.y / time + 0.04 * time, 0.2, 0.75);
+                double up = Math.clamp(off.y / time + 0.04 * time, 0.2, 0.75);
                 b.legs.halt();
                 mob.leap(new Vec3(off.x / flat * fast, up, off.z / flat * fast), null);
             }

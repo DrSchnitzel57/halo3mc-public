@@ -540,7 +540,7 @@ public final class HaloGear extends Entity implements Bodies.Framed, HullCarrier
         }
         Vec3 way = turning.turn(want, new Traverse.Motor(3.0f, 14.0f), 0.05f);
         setYRot((float) Math.toDegrees(Math.atan2(-way.x, way.z)));
-        setXRot((float) -Math.toDegrees(Math.asin(Mth.clamp(way.y, -1.0, 1.0))));
+        setXRot((float) -Math.toDegrees(Math.asin(Math.clamp(way.y, -1.0, 1.0))));
         burst = burst <= -10 ? 24 : burst - 1;
         boolean fire = prey != null && way.dot(want) > 0.995 && burst > 0;
         Entity who = whose();

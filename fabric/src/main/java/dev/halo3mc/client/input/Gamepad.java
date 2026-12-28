@@ -64,7 +64,7 @@ public final class Gamepad {
             float dyaw = look[0] * LOOK_SPEED_X * dt * assist / zoom;
             float dpitch = look[1] * LOOK_SPEED_Y * dt * assist / zoom;
             mc.player.setYRot(mc.player.getYRot() + dyaw);
-            mc.player.setXRot(Mth.clamp(mc.player.getXRot() + dpitch, -90.0f, 90.0f));
+            mc.player.setXRot(Math.clamp(mc.player.getXRot() + dpitch, -90.0f, 90.0f));
         }
     }
 

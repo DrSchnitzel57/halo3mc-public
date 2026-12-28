@@ -81,7 +81,7 @@ public class FrontierGameTest {
         long spent = 0;
         double farthest = 0;
         for (long seed : new long[] {1752201921921078088L, -5208813975773584311L, 42L}) {
-            var state = RandomState.create(all.lookupOrThrow(Registries.NOISE), seed, settings.value());
+            var state = RandomState.createForTesting(all.lookupOrThrow(Registries.NOISE), seed, settings.value());
             var climate = state.createClimateSampler(net.minecraft.world.level.levelgen.densityfunction.SamplerContext.EMPTY_UNCACHED);
             for (int i = 0; i < wide * wide; i++) {
                 ChunkPos chunk = spread.getPotentialStructureChunk(seed, (i % wide - wide / 2) * spread.spacing(), (i / wide - wide / 2) * spread.spacing());
@@ -94,8 +94,8 @@ public class FrontierGameTest {
                 long now = System.nanoTime();
                 for (var entry : set.structures()) {
                     var start = entry.structure().value().generate(entry.structure(), Level.OVERWORLD, all, ground, biomes, climate, state, helper.getLevel().getServer().getStructureTemplateManager(), seed,
-                            chunk, 0, high, entry.structure().value().biomes()::contains);
-                    if (start.isValid()) {
+                            chunk, high, entry.structure().value().biomes()::contains);
+                    if (start != null && !start.getPieces().isEmpty()) {
                         found++;
                         BlockPos middle = ((SitePiece) start.getPieces().getFirst()).middle;
                         farthest = Math.max(farthest, Math.max(Math.abs(middle.getX() - chunk.getMiddleBlockX()), Math.abs(middle.getZ() - chunk.getMiddleBlockZ())));

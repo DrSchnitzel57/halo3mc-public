@@ -193,7 +193,7 @@ public final class Flocks {
         double angle = Math.acos(Math.clamp(want.dot(n.way), -1.0, 1.0)), part = angle < 1.0e-3 ? 0.0 : Math.min(1.0, how[1] * dt / angle);
         Vec3 next = n.way.lerp(want, part).normalize();
         float turn = dt <= 0.0f ? 0.0f : (float) (n.way.x * next.z - n.way.z * next.x) / dt;
-        n.bank += (Mth.clamp(turn * 1.1f, -1.1f, 1.1f) - n.bank) * Math.min(1.0f, dt * 3.0f);
+        n.bank += (Math.clamp(turn * 1.1f, -1.1f, 1.1f) - n.bank) * Math.min(1.0f, dt * 3.0f);
         n.way = next;
         n.at = n.at.add(next.scale(how[0] * dt));
         return true;

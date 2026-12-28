@@ -12,6 +12,8 @@ import java.util.function.Consumer;
  */
 public final class Behind {
     private static Consumer<RenderPass> sky;
+    /** True when {@link #sky} is the procedural Overworld {@link HaloSky} (draws in {@code SkyRenderer.render} so 26.4 Improved Fog samples it). */
+    private static boolean inSkyPass;
 
     private Behind() {
     }
@@ -22,9 +24,39 @@ public final class Behind {
      */
     public static boolean ready(boolean open) {
         FrameLog.begin(FrameLog.Part.SKY);
-        sky = Maps.entering() ? Maps.sky() ? Maps::sky : null : open && HaloSky.ready() ? HaloSky::draw : null;
+        if (Maps.entering()) {
+            sky = Maps.sky() ? Maps::sky : null;
+            inSkyPass = false;
+        } else if (open && HaloSky.ready()) {
+            sky = HaloSky::draw;
+            inSkyPass = true;
+        } else {
+            sky = null;
+            inSkyPass = false;
+        }
         FrameLog.end(FrameLog.Part.SKY);
         return sky != null;
+    }
+
+    /** Whether Halo's sky was prepared for this frame and will replace vanilla's sky draw. */
+    public static boolean has() {
+        return sky != null;
+    }
+
+    /** Draws Overworld {@link HaloSky} inside {@code SkyRenderer.render} (color-only sky pass or classic main pass). */
+    public static void drawInSkyPass(RenderPass pass) {
+        if (sky == null || !inSkyPass) {
+            return;
+        }
+        draw(pass);
+    }
+
+    /** Draws Halo map 3D skyboxes after solid geometry inside {@code executeSolid} where depth is available. */
+    public static void drawAfterSolid(RenderPass pass) {
+        if (sky == null || inSkyPass) {
+            return;
+        }
+        draw(pass);
     }
 
     public static void draw(RenderPass pass) {
@@ -36,5 +68,6 @@ public final class Behind {
         RenderSystem.bindDefaultUniforms(pass);
         FrameLog.end(FrameLog.Part.SKY);
         sky = null;
+        inSkyPass = false;
     }
 }

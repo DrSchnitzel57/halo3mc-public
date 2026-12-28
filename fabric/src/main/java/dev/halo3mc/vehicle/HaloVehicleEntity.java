@@ -491,7 +491,7 @@ public class HaloVehicleEntity extends Entity implements HullCarrier, Bodies.Fra
         boolean rolls = left > 0.5 && body.mass() < 5000.0f && Math.abs(offX) + Math.abs(offZ) > 0.35;
         // Even a rocket underneath tosses a car a few blocks up, not over the trees.
         double away = push.horizontalDistance(), share = away > 4.5 ? 4.5 / away : 1.0;
-        double toss = Mth.clamp(push.y * 4.0 / 3.0, rolls ? 7.2 : 4.5, 9.5);
+        double toss = Math.clamp(push.y * 4.0 / 3.0, rolls ? 7.2 : 4.5, 9.5);
         body.kickAt(push.x * share, toss, push.z * share, offX, offY - 0.65, offZ);
         if (rolls) {
             // The side nearest the blast goes up, whichever way the car is facing; it comes down on the edge of its roof.

@@ -87,7 +87,7 @@ public final class MainMenu {
         }
 
         @Override
-        protected void extractContents(GuiGraphicsExtractor gui, int mouseX, int mouseY, float part) {
+        protected void extractContents(GuiGraphicsExtractor gui) {
             // The board shows it.
         }
 
@@ -163,7 +163,7 @@ public final class MainMenu {
             } else {
                 others.add(new Entry(label, label.getString().toUpperCase(Locale.ROOT), "", w, null, false));
             }
-            w.visible = false;
+            w.setVisible(false);
         }
         first.addAll(others);
         first.add(new Entry(Component.literal("Halo settings"), "HALO SETTINGS", "How Halo and Minecraft mix", null, () -> Rules.open(title), false));
@@ -337,7 +337,7 @@ public final class MainMenu {
 
     private static void choose(Minecraft mc) {
         Entry next = screen.getFocused() instanceof Entry e ? e : null;
-        int at = (int) mc.mouseHandler.xpos() * 31 + (int) mc.mouseHandler.ypos();
+        int at = (int) mc.mouseHandler.getScaledXPos(mc.getWindow()) * 31 + (int) mc.mouseHandler.getScaledYPos(mc.getWindow());
         if (at != mouse) {
             mouse = at;
             for (List<Entry> all : List.of(rows, small)) {

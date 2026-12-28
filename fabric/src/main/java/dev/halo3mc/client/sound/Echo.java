@@ -18,7 +18,9 @@ import net.minecraft.client.sounds.ChannelAccess;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.ClipContext;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FogType;
 import net.minecraft.world.phys.BlockHitResult;
@@ -207,24 +209,24 @@ public final class Echo {
     // ------------------------------------------------------------------ feeling out the room
 
     private static float softness(BlockState s) {
-        SoundType t = s.getSoundType();
-        if (t == SoundType.WOOL || t == SoundType.SNOW || t == SoundType.POWDER_SNOW || t == SoundType.MOSS || t == SoundType.MOSS_CARPET) {
+        ResourceKey<BlockSoundSet> t = s.getSounds().orElse(null);
+        if (t == BlockSoundSets.WOOL || t == BlockSoundSets.SNOW || t == BlockSoundSets.POWDER_SNOW || t == BlockSoundSets.MOSS || t == BlockSoundSets.MOSS_CARPET) {
             return 1.0f;
         }
-        if (t == SoundType.GRASS || t == SoundType.CHERRY_LEAVES || t == SoundType.AZALEA_LEAVES || t == SoundType.SAND || t == SoundType.GRAVEL
-                || t == SoundType.ROOTED_DIRT || t == SoundType.MUD || t == SoundType.SOUL_SAND || t == SoundType.HONEY_BLOCK || t == SoundType.SLIME_BLOCK) {
+        if (t == BlockSoundSets.GRASS || t == BlockSoundSets.CHERRY_LEAVES || t == BlockSoundSets.AZALEA_LEAVES || t == BlockSoundSets.SAND || t == BlockSoundSets.GRAVEL
+                || t == BlockSoundSets.ROOTED_DIRT || t == BlockSoundSets.MUD || t == BlockSoundSets.SOUL_SAND || t == BlockSoundSets.HONEY_BLOCK || t == BlockSoundSets.SLIME_BLOCK) {
             return 0.7f;
         }
-        return t == SoundType.WOOD || t == SoundType.BAMBOO_WOOD || t == SoundType.CHERRY_WOOD || t == SoundType.NETHER_WOOD || t == SoundType.NETHERRACK
-                || t == SoundType.CROP ? 0.35f : 0.0f;
+        return t == BlockSoundSets.WOOD || t == BlockSoundSets.BAMBOO_WOOD || t == BlockSoundSets.CHERRY_WOOD || t == BlockSoundSets.NETHER_WOOD || t == BlockSoundSets.NETHERRACK
+                || t == BlockSoundSets.CROP ? 0.35f : 0.0f;
     }
 
     /** Whether somebody has put it there: worked stone, metal, planks, glass. */
     private static boolean worked(BlockState s) {
-        SoundType t = s.getSoundType();
-        return t == SoundType.METAL || t == SoundType.COPPER || t == SoundType.GLASS || t == SoundType.WOOL || t == SoundType.WOOD || t == SoundType.NETHERITE_BLOCK
-                || t == SoundType.NETHER_BRICKS || t == SoundType.DEEPSLATE_BRICKS || t == SoundType.DEEPSLATE_TILES || t == SoundType.LANTERN
-                || t == SoundType.STONE && !s.is(net.minecraft.tags.BlockTags.BASE_STONE_OVERWORLD) && !s.is(net.minecraft.tags.BlockTags.STONE_ORE_REPLACEABLES);
+        ResourceKey<BlockSoundSet> t = s.getSounds().orElse(null);
+        return t == BlockSoundSets.METAL || t == BlockSoundSets.COPPER || t == BlockSoundSets.GLASS || t == BlockSoundSets.WOOL || t == BlockSoundSets.WOOD || t == BlockSoundSets.NETHERITE_BLOCK
+                || t == BlockSoundSets.NETHER_BRICKS || t == BlockSoundSets.DEEPSLATE_BRICKS || t == BlockSoundSets.DEEPSLATE_TILES || t == BlockSoundSets.LANTERN
+                || t == BlockSoundSets.STONE && !s.is(net.minecraft.tags.BlockTags.BASE_STONE_OVERWORLD) && !s.is(net.minecraft.tags.BlockTags.STONE_ORE_REPLACEABLES);
     }
 
     private static void feel(ClientLevel level, Vec3 ear) {
@@ -322,7 +324,7 @@ public final class Echo {
         Room want = Room.NONE;
         if (mc.level != null && mc.player != null && Air.has()) {
             var camera = mc.gameRenderer.mainCamera();
-            under = camera.getFluidInCamera() == FogType.WATER;
+            under = camera.getFogType() == FogType.WATER;
             if (!mc.isPaused()) {
                 feel(mc.level, camera.position());
             }

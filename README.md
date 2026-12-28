@@ -1,6 +1,6 @@
 # halo3mc
 
-A Fabric mod for Minecraft Java **26.3** that rebuilds Halo 3 inside ordinary Minecraft worlds — weapons, shields, movement, enemies, vehicles, Scarabs, 24 multiplayer maps, 9 campaign levels, an original 4-Act Halo 3.5 survival campaign with live in-world cutscenes, and CouchCraft controller / split-screen play — using Halo 3 files you already own.
+A Fabric mod for Minecraft Java **26.4.1** that rebuilds Halo 3 inside ordinary Minecraft worlds — weapons, shields, movement, enemies, vehicles, Scarabs, 24 multiplayer maps, 9 campaign levels, an original 4-Act Halo 3.5 survival campaign with live in-world cutscenes, and CouchCraft controller / split-screen play — using Halo 3 files you already own.
 
 > **Unofficial fan mod.** Not affiliated with Microsoft, Halo Studios, Bungie, or Mojang. Halo and Halo 3 are trademarks of Microsoft. No Microsoft/Halo assets are distributed here — the local setup tool converts them on your own PC from your Steam copy of Halo 3.
 
@@ -11,8 +11,8 @@ A Fabric mod for Minecraft Java **26.3** that rebuilds Halo 3 inside ordinary Mi
 Like Project Reclaimer, **halo3mc Setup** automatically finds your Steam Halo 3 files and builds the mod packs for you locally. You do **not** need Prism Launcher, Python, Java JDK, or a terminal.
 
 ### What You Need
-1. **Minecraft Java Edition 26.3** (using the official Minecraft Launcher, Modrinth App, Prism Launcher, or CurseForge).
-2. **Fabric Loader 0.19.5+** and **Fabric API** for Minecraft 26.3.
+1. **Minecraft Java Edition 26.4.1** (using the official Minecraft Launcher, Modrinth App, Prism Launcher, or CurseForge — Vulkan is now the default graphics backend).
+2. **Fabric Loader 0.20.1+** and **Fabric API** for Minecraft 26.4.1.
 3. **Halo: The Master Chief Collection (Halo 3)** and the free **Halo 3 Editing Kit (H3EK)** installed on Steam *(Steam → Library → search "Halo 3 Editing Kit" under Tools)*.
 
 ### 3-Step Install
@@ -22,8 +22,8 @@ Like Project Reclaimer, **halo3mc Setup** automatically finds your Steam Halo 3 
    - Pick which extra multiplayer maps and campaign levels you want (you can re-run anytime to add more later) and click **Convert & Install Selected Packs**.
    - A starter pack finishes in a few minutes; the full library uses parallel CPU workers.
 3. **Load with Fabric & Play:**
-   - **Official Minecraft Launcher:** Run the [Fabric Installer](https://fabricmc.net/use/installer/) for Minecraft **26.3**, drop **Fabric API** + all generated `halo3mc*.jar` files into `%APPDATA%\.minecraft\mods`, and launch the new Fabric 26.3 profile.
-   - **Prism Launcher / Modrinth App / CurseForge:** Create a Minecraft **26.3** Fabric instance, add **Fabric API**, and confirm the `halo3mc*.jar` files are in its `mods/` folder.
+   - **Official Minecraft Launcher:** Run the [Fabric Installer](https://fabricmc.net/use/installer/) for Minecraft **26.4.1**, drop **Fabric API** + all generated `halo3mc*.jar` files into `%APPDATA%\.minecraft\mods`, and launch the new Fabric 26.4.1 profile.
+   - **Prism Launcher / Modrinth App / CurseForge:** Create a Minecraft **26.4.1** Fabric instance, add **Fabric API**, and confirm the `halo3mc*.jar` files are in its `mods/` folder.
    - **Recommended JVM settings:** Allocate **8 GB RAM** and add `-XX:+UseZGC` in your launcher's Java arguments for smooth world generation and big fights.
 
 > **Pack layout:** Setup produces a small code jar (`halo3mc.jar`, ~24 MB) plus reusable asset jars (`halo3mc-core-assets.jar`, optional `halo3mc-maps.jar`, and individual `halo3mc-<level>.jar` packs). When updating the mod later, you only swap `halo3mc.jar` — you never need to re-convert your Halo 3 files.
@@ -36,7 +36,7 @@ Like Project Reclaimer, **halo3mc Setup** automatically finds your Steam Halo 3 
 - **Survival Overworld:** Patrols, dropships, Marines, Scarabs, and Flood encounters appear across newly generated chunks alongside bases, wrecks, and outposts. Holding any non-Halo item behaves like ordinary vanilla Minecraft.
 - **Custom Games & Battle Royale:** Launch from **Custom Games** on the Halo 3 main menu or `/halo3 match lobby`. Includes Slayer, CTF, Oddball, King of the Hill, Infection, Firefight, Assault, Territories, Juggernaut, VIP, and Battle Royale across 24 Halo 3 maps or generated Minecraft Wilds — with a **Classic Halo (2 guns)** vs. **Survival hotbar** inventory & HUD rule toggle.
 - **Halo 3 Campaign Levels:** Explore, build in, and fight through all 9 Halo 3 campaign levels from *Custom Games → Campaign* or `/halo3 map visit <level>`.
-- **Scarab piloting** — Start on the main cannon with automatic top-turret defense. Selecting the top turret gives you manual control until you switch back. Both weapons use the same over-the-shoulder zoom.
+- **Scarab piloting:** Start on the main Focus Cannon with automatic top-turret defense. Switch to the Top Plasma Turret with the scroll wheel or `R` for manual control. Both weapons toggle a **2.2× exterior optic scope** with Halo 3's targeting visor HUD and rangefinder.
 - **CouchCraft Controllers & Split-Screen:** Native SDL3 gamepad support (works even when a window is unfocused) and 2-player local split-screen via `tools/splitscreen.ps1`.
 
 ---

@@ -1,5 +1,6 @@
 package dev.halo3mc.client.fx;
 
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.GpuFormat;
@@ -8,11 +9,11 @@ import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import com.mojang.renderpearl.api.commands.CommandEncoder;
 import com.mojang.renderpearl.api.commands.RenderPass;
 import com.mojang.renderpearl.api.pipeline.BindGroupLayout;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import com.mojang.renderpearl.api.pipeline.UniformType;
 import com.mojang.renderpearl.api.textures.FilterMode;
 import com.mojang.renderpearl.api.textures.GpuTexture;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
+import dev.halo3mc.client.GpuPass;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.util.Optional;
@@ -47,8 +48,8 @@ public final class FxPicture {
                 .withUniform("Picture", UniformType.COMBINED_IMAGE_SAMPLER)
                 .withUniform("Glowing", UniformType.COMBINED_IMAGE_SAMPLER)
                 .withUniform("HaloGrade", UniformType.UNIFORM_BUFFER).build();
-        show = FxRenderer.screen(layout, "grade", "halo_grade", Optional.empty(), GpuFormat.RGBA8_UNORM);
-        pick = FxRenderer.screen(layout, "grade_glow", "halo_grade", Optional.empty(), GpuFormat.RGBA16_FLOAT);
+        show = FxRenderer.screen(layout, "grade", "halo_grade", Optional.empty());
+        pick = FxRenderer.screen(layout, "grade_glow", "halo_grade", Optional.empty());
     }
 
     private void resize(RenderTarget target) {
@@ -135,8 +136,8 @@ public final class FxPicture {
         var sampler = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR);
         // Its own source cannot be bound while it is drawn into.
         GpuTextureView glowing = source || bloom.strength <= 0.0f ? copyView : glowViews[1];
-        try (RenderPass pass = encoder.createRenderPass(() -> "halo picture", to, Optional.<Vector4fc>empty())) {
-            pass.setPipeline(RenderSystem.getCompiledPipeline(pipeline));
+        try (RenderPass pass = encoder.createRenderPass(() -> "halo picture", GpuPass.layout(to), to, Optional.<Vector4fc>empty())) {
+            GpuPass.use(pass, pipeline);
             pass.setUniform("Picture", copyView, sampler);
             pass.setUniform("Glowing", glowing, sampler);
             pass.setUniform("HaloGrade", slice);

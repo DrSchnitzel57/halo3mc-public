@@ -1,23 +1,39 @@
 package dev.halo3mc.gametest;
 
-import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.Suggestion;
+import com.mojang.brigadier.suggestion.Suggestions;
+import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.commands.CommandSource;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.commands.ParseContext;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.Registry;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.permissions.PermissionSet;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.flag.FeatureFlagSet;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
-import java.util.LinkedHashSet;
+import java.util.Collection;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
+import java.util.stream.Stream;
 
 /** {@code /halo3} on a running server: what is offered while typing, and what it says to a wrong name. */
 public class HaloCommandsGameTest {
@@ -60,13 +76,34 @@ public class HaloCommandsGameTest {
                 helper.getLevel().getServer(), null);
     }
 
-    private static List<String> completions(GameTestHelper helper, String input) {
-        CommandDispatcher<CommandSourceStack> dispatcher =
-                helper.getLevel().getServer().getCommands().getDispatcher();
+    private static SuggestionContext suggestionContext(GameTestHelper helper, PermissionSet permissions) {
+        MinecraftServer server = helper.getLevel().getServer();
+        Vec3 pos = helper.absoluteVec(new Vec3(0.5, 1.0, 0.5));
+        return new SuggestionContext() {
+            @Override public PermissionSet permissions() { return permissions; }
+            @Override public FeatureFlagSet enabledFeatures() { return helper.getLevel().enabledFeatures(); }
+            @Override public Collection<String> onlinePlayerNames() { return List.of(); }
+            @Override public Collection<String> allTeams() { return List.of(); }
+            @Override public Stream<Identifier> availableSounds() { return Stream.empty(); }
+            @Override public Stream<Identifier> availablePostEffects() { return Stream.empty(); }
+            @Override public MinecraftServer server() { return server; }
+            @Override public Level level() { return helper.getLevel(); }
+            @Override public Set<ResourceKey<Level>> levels() { return server.levelKeys(); }
+            @Override public Entity entity() { return null; }
+            @Override public Vec3 position() { return pos; }
+            @Override public HolderLookup.Provider holderLookups() { return server.registryAccess(); }
+            @Override public CompletableFuture<Suggestions> suggestObjectiveNames(CommandContext<?> c, SuggestionsBuilder b) { return Suggestions.empty(); }
+            @Override public CompletableFuture<Suggestions> customSuggestion(CommandContext<?> c) { return Suggestions.empty(); }
+            @Override public <E> CompletableFuture<Suggestions> suggestRegistryElements(CommandContext<?> c, ResourceKey<? extends Registry<? extends E>> k, ElementSuggestionType t, SuggestionsBuilder b, Predicate<E> p) { return Suggestions.empty(); }
+        };
+    }
+
+    private static List<String> completions(GameTestHelper helper, String input, PermissionSet permissions) {
+        var box = helper.getLevel().getServer().getCommands().suggestionBox();
         try {
             String stripped = input.startsWith("/") ? input.substring(1) : input;
-            var parse = dispatcher.parse(stripped, sourceAt(helper, new Recorder()));
-            return dispatcher.getCompletionSuggestions(parse, stripped.length())
+            var parse = box.parse(stripped, suggestionContext(helper, permissions));
+            return parse.computeSuggestions(stripped.length())
                     .get(5, TimeUnit.SECONDS).getList().stream()
                     .map(Suggestion::getText).toList();
         } catch (Exception e) {
@@ -74,13 +111,19 @@ public class HaloCommandsGameTest {
         }
     }
 
+    private static List<String> completions(GameTestHelper helper, String input) {
+        return completions(helper, input, PermissionSet.ALL_PERMISSIONS);
+    }
+
     private static List<String> runCaptured(GameTestHelper helper, String input) {
-        CommandDispatcher<CommandSourceStack> dispatcher =
-                helper.getLevel().getServer().getCommands().getDispatcher();
+        var commands = helper.getLevel().getServer().getCommands();
         Recorder recorder = new Recorder();
+        CommandSourceStack source = sourceAt(helper, recorder);
+        String stripped = input.startsWith("/") ? input.substring(1) : input;
         try {
-            dispatcher.execute(input.startsWith("/") ? input.substring(1) : input,
-                    sourceAt(helper, recorder));
+            var parsed = commands.parseBox().parse(stripped, ParseContext.of(source));
+            parsed.unpack();
+            Commands.performCommand(source, parsed, stripped);
         } catch (CommandSyntaxException e) {
             // The whole defect being fixed: bad values must ANSWER, never surface an exception.
             throw helper.assertionException(input + " answered with a raw exception: " + e.getMessage());
@@ -135,12 +178,14 @@ public class HaloCommandsGameTest {
 
     @GameTest(structure = EMPTY)
     public void nonOperatorCannotStartAMatch(GameTestHelper helper) {
-        CommandDispatcher<CommandSourceStack> dispatcher =
-                helper.getLevel().getServer().getCommands().getDispatcher();
+        var commands = helper.getLevel().getServer().getCommands();
         for (String cmd : List.of("halo3 match start valhalla slayer", "halo3 match stop")) {
             boolean rejected = false;
             try {
-                dispatcher.execute(cmd, nonOpSourceAt(helper, new Recorder()));
+                CommandSourceStack nonOp = nonOpSourceAt(helper, new Recorder());
+                var parsed = commands.parseBox().parse(cmd, ParseContext.of(nonOp));
+                parsed.unpack();
+                Commands.performCommand(nonOp, parsed, cmd);
             } catch (CommandSyntaxException expected) {
                 rejected = true;
             }
@@ -148,18 +193,10 @@ public class HaloCommandsGameTest {
                 throw helper.assertionException("non-operator was allowed to execute '/" + cmd + "'");
             }
         }
-        try {
-            String stripped = "halo3 match start ";
-            var parse = dispatcher.parse(stripped, nonOpSourceAt(helper, new Recorder()));
-            List<String> nonOpCompletions = dispatcher.getCompletionSuggestions(parse, stripped.length())
-                    .get(5, TimeUnit.SECONDS).getList().stream()
-                    .map(Suggestion::getText).toList();
-            if (!nonOpCompletions.isEmpty()) {
-                throw helper.assertionException("non-operator received match completions: "
-                        + nonOpCompletions);
-            }
-        } catch (Exception e) {
-            throw helper.assertionException("non-operator completion check failed: " + e);
+        List<String> nonOpCompletions = completions(helper, "/halo3 match start ", PermissionSet.NO_PERMISSIONS);
+        if (!nonOpCompletions.isEmpty()) {
+            throw helper.assertionException("non-operator received match completions: "
+                    + nonOpCompletions);
         }
         // Positive control: an operator still gets the maps.
         List<String> opCompletions = completions(helper, "/halo3 match start ");

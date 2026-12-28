@@ -3,7 +3,9 @@ package dev.halo3mc.client.sky;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.renderpearl.api.GpuFormat;
 import com.mojang.renderpearl.api.buffers.GpuBuffer;
 import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
@@ -14,13 +16,12 @@ import com.mojang.renderpearl.api.pipeline.ColorTargetState;
 import com.mojang.renderpearl.api.pipeline.CompareOp;
 import com.mojang.renderpearl.api.pipeline.DepthStencilState;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import com.mojang.renderpearl.api.pipeline.UniformType;
 import com.mojang.renderpearl.api.textures.GpuTexture;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
-import com.mojang.renderpearl.api.vertex.VertexFormat;
 import dev.halo3mc.HaloFiles;
 import dev.halo3mc.Halo3Mod;
+import dev.halo3mc.client.GpuPass;
 import dev.halo3mc.client.model.HaloTextures;
 import java.io.IOException;
 import java.nio.ByteBuffer;
@@ -32,7 +33,6 @@ import java.util.Optional;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.BindGroupLayouts;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.level.dimension.DimensionType;
@@ -59,6 +59,7 @@ public final class HaloSky {
     private static final int BYTES = 16 * 13;
 
     private static RenderPipeline pipeline;
+    private static RenderPipeline pipelineColorOnly;
     private static GpuBuffer box;
     private static GpuTexture airTexture;
     private static GpuTextureView airView;
@@ -81,7 +82,7 @@ public final class HaloSky {
             layout.withUniform(sampler, UniformType.COMBINED_IMAGE_SAMPLER);
         }
         Identifier shader = Identifier.fromNamespaceAndPath(Halo3Mod.MOD_ID, "core/halo_sky");
-        pipeline = RenderPipelines.register(RenderPipeline.builder()
+        RenderPipeline.Builder base = RenderPipeline.builder()
                 .withLocation(Identifier.fromNamespaceAndPath(Halo3Mod.MOD_ID, "pipeline/halo_sky"))
                 .withVertexShader(shader).withFragmentShader(shader)
                 .withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
@@ -89,10 +90,22 @@ public final class HaloSky {
                 .withBindGroupLayout(layout.build())
                 .withVertexBinding(0, VertexFormat.builder(0).addAttribute("Position", GpuFormat.RGB32_FLOAT).build())
                 .withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
-                .withColorTargetState(new ColorTargetState(Optional.empty(), GpuFormat.RGBA8_UNORM, ColorTargetState.WRITE_COLOR))
+                .withColorTargetState(new ColorTargetState(Optional.empty(), ColorTargetState.WRITE_COLOR))
                 .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false))
+                .withCull(false);
+        pipeline = base.build();
+        pipelineColorOnly = RenderPipeline.builder()
+                .withLocation(Identifier.fromNamespaceAndPath(Halo3Mod.MOD_ID, "pipeline/halo_sky_color"))
+                .withVertexShader(shader).withFragmentShader(shader)
+                .withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
+                .withBindGroupLayout(BindGroupLayouts.PROJECTION)
+                .withBindGroupLayout(layout.build())
+                .withVertexBinding(0, VertexFormat.builder(0).addAttribute("Position", GpuFormat.RGB32_FLOAT).build())
+                .withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
+                .withColorTargetState(new ColorTargetState(Optional.empty(), ColorTargetState.WRITE_COLOR))
+                .withDepthStencilState(Optional.empty())
                 .withCull(false)
-                .build());
+                .build();
     }
 
     // ------------------------------------------------------------------ light
@@ -367,9 +380,9 @@ public final class HaloSky {
         return true;
     }
 
-    /** Draws it wherever nothing stands before it. */
+    /** Draws it wherever nothing stands before it (or into Minecraft 26.4's color-only sky target for improved fog). */
     public static void draw(RenderPass pass) {
-        pass.setPipeline(RenderSystem.getCompiledPipeline(pipeline));
+        GpuPass.use(pass, pass.activeSubpass().depthStencilAttachment() >= 0 ? pipeline : pipelineColorOnly);
         RenderSystem.bindDefaultUniforms(pass);
         pass.setUniform("DynamicTransforms", transforms);
         pass.setUniform("HaloSky", uniforms);

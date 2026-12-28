@@ -11,9 +11,9 @@ import dev.halo3mc.client.fx.FxRenderer;
 import dev.halo3mc.client.hud.HaloVisor;
 import dev.halo3mc.client.fx.FxWorld;
 import dev.halo3mc.client.sound.HaloSound;
-import com.mojang.brigadier.arguments.FloatArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.FloatArgument;
+import net.minecraft.commands.arguments.StringArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import dev.halo3mc.combat.HaloWeapons;
 import dev.halo3mc.entity.HaloEntities;
 import net.fabricmc.api.ClientModInitializer;
@@ -120,7 +120,7 @@ public final class Halo3Client implements ClientModInitializer {
             Minecraft mc = Minecraft.getInstance();
             return mc.player == null || HaloInputHandler.mining(mc) || !HaloInputHandler.haloControlsActive(mc);
         });
-        LevelRenderEvents.END_MAIN.register(context -> {
+        LevelRenderEvents.AFTER_RENDER_PASS.register(context -> {
             FrameLog.begin(FrameLog.Part.EFFECTS);
             FxRenderer.INSTANCE.world();
             FrameLog.count(FrameLog.Part.EFFECTS, FxRenderer.INSTANCE.lastDraws);
@@ -136,9 +136,9 @@ public final class Halo3Client implements ClientModInitializer {
         // Halo owns the crosshair while a Halo weapon is held or a vehicle is ridden: vanilla's
         // white plus would double up with (and hide behind) the CHUD reticle.
         HudElementRegistry.replaceElement(VanillaHudElements.CROSSHAIR, vanilla ->
-                (gui, deltaTracker) -> {
+                gui -> {
                     if (!HaloVisor.ownsCrosshair()) {
-                        vanilla.extractRenderState(gui, deltaTracker);
+                        vanilla.extractRenderState(gui);
                     }
                 });
 
@@ -146,11 +146,11 @@ public final class Halo3Client implements ClientModInitializer {
         for (Identifier part : java.util.List.of(VanillaHudElements.HOTBAR, VanillaHudElements.HEALTH_BAR, VanillaHudElements.ARMOR_BAR,
                 VanillaHudElements.FOOD_BAR, VanillaHudElements.AIR_BAR, VanillaHudElements.INFO_BAR,
                 VanillaHudElements.EXPERIENCE_LEVEL, VanillaHudElements.HELD_ITEM_TOOLTIP, VanillaHudElements.MOB_EFFECTS)) {
-            HudElementRegistry.replaceElement(part, vanilla -> (gui, deltaTracker) -> {
+            HudElementRegistry.replaceElement(part, vanilla -> gui -> {
                 if (!HaloVisor.scoped()
                         && !(dev.halo3mc.client.match.MatchClient.plays() && !dev.halo3mc.client.match.MatchClient.survivalInventory())
                         && !dev.halo3mc.client.match.LobbyScreen.covers()) {
-                    vanilla.extractRenderState(gui, deltaTracker);
+                    vanilla.extractRenderState(gui);
                 }
             });
         }
@@ -158,9 +158,9 @@ public final class Halo3Client implements ClientModInitializer {
         // The lobby hides the world, and whatever is said in it.
         for (Identifier part : java.util.List.of(VanillaHudElements.CHAT, VanillaHudElements.SCOREBOARD, VanillaHudElements.BOSS_BAR, VanillaHudElements.OVERLAY_MESSAGE,
                 VanillaHudElements.TITLE_AND_SUBTITLE, VanillaHudElements.PLAYER_LIST)) {
-            HudElementRegistry.replaceElement(part, vanilla -> (gui, deltaTracker) -> {
+            HudElementRegistry.replaceElement(part, vanilla -> gui -> {
                 if (!dev.halo3mc.client.match.LobbyScreen.covers()) {
-                    vanilla.extractRenderState(gui, deltaTracker);
+                    vanilla.extractRenderState(gui);
                 }
             });
         }
@@ -350,13 +350,13 @@ public final class Halo3Client implements ClientModInitializer {
                         }))
                         // Plays any of Halo's effects where the player looks.
                         .then(ClientCommands.literal("fx")
-                                .then(ClientCommands.argument("effect", StringArgumentType.greedyString())
+                                .then(ClientCommands.argument("effect", StringArgument.greedyString())
                                         .executes(ctx -> {
                                             Minecraft minecraft = Minecraft.getInstance();
                                             var hit = minecraft.player.pick(64.0, 1.0f, false);
                                             var normal = hit instanceof net.minecraft.world.phys.BlockHitResult block
                                                     ? block.getDirection().getUnitVec3() : net.minecraft.world.phys.Vec3.ZERO;
-                                            FxWorld.INSTANCE.play(StringArgumentType.getString(ctx, "effect").trim(),
+                                            FxWorld.INSTANCE.play(StringArgument.getString(ctx, "effect").trim(),
                                                     new FxImpact(hit.getLocation(), normal, minecraft.player.getLookAngle(), 1.0f, 1.0f));
                                             return 1;
                                         })))
@@ -373,10 +373,10 @@ public final class Halo3Client implements ClientModInitializer {
                                     ctx.getSource().sendFeedback(Component.literal("Music: " + dev.halo3mc.client.sound.Score.now()));
                                     return 1;
                                 })
-                                .then(ClientCommands.argument("piece", StringArgumentType.word())
-                                        .suggests((ctx, builder) -> SharedSuggestionProvider.suggest(dev.halo3mc.client.sound.Score.names(), builder))
+                                .then(ClientCommands.argument("piece", StringArgument.word())
+                                        .suggests((ctx, builder) -> SuggestionContext.suggest(dev.halo3mc.client.sound.Score.names(), builder))
                                         .executes(ctx -> {
-                                            String name = StringArgumentType.getString(ctx, "piece");
+                                            String name = StringArgument.getString(ctx, "piece");
                                             if (!dev.halo3mc.client.sound.Score.ask(name)) {
                                                 ctx.getSource().sendError(Component.literal("There is no piece called " + name));
                                                 return 0;

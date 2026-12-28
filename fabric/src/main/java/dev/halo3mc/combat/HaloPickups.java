@@ -323,7 +323,7 @@ public final class HaloPickups {
             Category cat = categoryOf(structId.getPath());
             if (cat == null) continue;
             StructureStart start = entry.getValue();
-            if (!start.isValid()) continue;
+            if (start == null || start.getPieces().isEmpty()) continue;
             var bb = start.getBoundingBox();
             String prefix = "s:" + structId.getPath() + ":" + bb.minX() + ":" + bb.minY() + ":" + bb.minZ();
             // Each place has its own luck, so that one that finds no ground changes nothing for the others.

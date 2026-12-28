@@ -8,7 +8,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.biome.BiomeResolver;
+import net.minecraft.world.level.biome.NoiseBiomeResolver;
 import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -36,10 +36,10 @@ public final class Chart {
         Chart c = new Chart(x, z, reach, level.getSeaLevel());
         ChunkGenerator generator = level.getChunkSource().getGenerator();
         IntStream.range(0, SIZE).parallel().forEach(i -> {
-            BiomeResolver biomes = source.createCachingResolver(state); // it remembers where it was asked last, so everybody has his own
+            NoiseBiomeResolver biomes = source.createCachingResolver(state); // it remembers where it was asked last, so everybody has his own
             for (int k = 0; k < SIZE; k++) {
                 int px = Mth.floor(c.along(x, i)), pz = Mth.floor(c.along(z, k)), at = i * SIZE + k;
-                c.high[at] = (short) generator.getBaseHeight(px, pz, Heightmap.Types.OCEAN_FLOOR_WG, level, state);
+                c.high[at] = (short) generator.getFirstFreeHeight(px, pz, Heightmap.Types.OCEAN_FLOOR_WG, level, state);
                 c.kind[at] = (byte) (c.high[at] < c.sea ? WATER : kind(biomes.getNoiseBiome(px >> 2, Math.max(c.high[at], c.sea) >> 2, pz >> 2), c.high[at]));
             }
         });

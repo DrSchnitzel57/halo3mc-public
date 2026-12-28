@@ -57,7 +57,7 @@ public final class MapLevels {
                         access.lookupOrThrow(Registries.NOISE_SETTINGS).getOrThrow(NoiseGeneratorSettings.OVERWORLD));
                 ServerLevel level = new ServerLevel(server, (Executor) work.get(server), (LevelStorageSource.LevelStorageAccess) storage.get(server),
                         new DerivedLevelData(server.getWorldData(), server.getWorldData().overworldData()), key,
-                        new LevelStem(type, generator), false, 0L, List.of(), false);
+                        new LevelStem(type, generator), List.of(), false);
                 ((Map<ResourceKey<Level>, ServerLevel>) levels.get(server)).put(key, level);
             }
             return wild ? server.getLevel(key) : Arenas.level(server, map);

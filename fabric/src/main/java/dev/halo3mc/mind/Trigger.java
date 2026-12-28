@@ -205,7 +205,7 @@ public class Trigger {
     /** Where to point, ahead of somebody who runs, and up in the air for what falls on its way. */
     private Vec3 point(Vec3 from, Entity target, Vec3 point, HaloDifficulty tier) {
         float gone = length - burst;
-        Vec3 goal = burst > 0.0f ? began.lerp(point, Mth.clamp(now.targetTracking(), 0.0f, 1.0f)).add(off).add(drift.scale(gone)) : point;
+        Vec3 goal = burst > 0.0f ? began.lerp(point, Math.clamp(now.targetTracking(), 0.0f, 1.0f)).add(off).add(drift.scale(gone)) : point;
         if (habits != null && habits.is("aim_at_feet") && target instanceof LivingEntity one) {
             goal = goal.subtract(0.0, Math.max(0.0, Bodies.middle(one) - 0.2), 0.0);
         }

@@ -87,7 +87,7 @@ public final class HaloSound {
             this.owner = owner;
             this.bend = bend;
             sound = new Sound(name, ConstantFloat.of(1.0f), ConstantFloat.of(1.0f), 1, Sound.Type.FILE, false, false, 16);
-            soundEvent = new WeighedSoundEvents(name, null);
+            soundEvent = new WeighedSoundEvents(null);
             loud = noise.varied();
             attenuation = Attenuation.NONE;
             relative = near;
@@ -102,8 +102,8 @@ public final class HaloSound {
         }
 
         @Override
-        public WeighedSoundEvents getOrResolve(SoundManager manager) {
-            return soundEvent;
+        public boolean resolveAndSelectSound(SoundManager manager) {
+            return true;
         }
 
         private void follow() {

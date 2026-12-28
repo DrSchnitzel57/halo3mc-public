@@ -168,7 +168,7 @@ public final class ScarabPose {
     }
 
     private static float smooth(float t) {
-        t = Mth.clamp(t, 0.0f, 1.0f);
+        t = Math.clamp(t, 0.0f, 1.0f);
         return t * t * (3.0f - 2.0f * t);
     }
 
@@ -196,7 +196,7 @@ public final class ScarabPose {
         if (flatLen < 1.5f) {
             swing *= Math.max(0.0f, (flatLen - 0.25f) / 1.25f);
         }
-        swing = Mth.clamp(swing, -HIP, HIP);
+        swing = Math.clamp(swing, -HIP, HIP);
         if (Math.abs(swing) > 1.0e-4f) {
             scratch.translation(hip).rotate(swing, axis.x, axis.y, axis.z).translate(-hip.x, -hip.y, -hip.z);
             for (int bone : below[i]) {

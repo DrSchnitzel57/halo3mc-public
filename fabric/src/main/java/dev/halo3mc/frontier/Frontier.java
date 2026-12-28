@@ -276,7 +276,7 @@ public final class Frontier extends SavedData {
             return;
         }
         chunk.getAllStarts().forEach((structure, start) -> {
-            if (structure instanceof SiteStructure && start.isValid()) {
+            if (structure instanceof SiteStructure && start != null && !start.getPieces().isEmpty()) {
                 for (StructurePiece p : start.getPieces()) {
                     if (p instanceof SitePiece s) {
                         of(level).add(level, s.kind, s.camp, s.turn, s.middle).grown = true;

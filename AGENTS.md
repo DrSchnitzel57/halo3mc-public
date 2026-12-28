@@ -1,6 +1,6 @@
 # Working on halo3mc
 
-Fabric mod for Minecraft Java 26.3 that rebuilds Halo 3 inside ordinary Minecraft worlds from locally converted Halo 3 files the user owns. Read `README.md` first, then `docs/HANDOFF.md` and `docs/PLAN.md`.
+Fabric mod for Minecraft Java 26.4.1 that rebuilds Halo 3 inside ordinary Minecraft worlds from locally converted Halo 3 files the user owns. Read `README.md` first, then `docs/HANDOFF.md` and `docs/PLAN.md`.
 
 ## Goals
 

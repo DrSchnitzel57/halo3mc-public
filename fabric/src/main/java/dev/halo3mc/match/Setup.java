@@ -38,7 +38,7 @@ public record Setup(String map, String kind, int number, int score, int minutes,
             Codec.BOOL.optionalFieldOf("enemy_bases", true).forGetter(Setup::bases),
             Codec.BOOL.optionalFieldOf("survival_inventory", false).forGetter(Setup::survival)
     ).apply(i, Setup::new));
-    public static final StreamCodec<ByteBuf, Setup> STREAM = ByteBufCodecs.fromCodec(CODEC);
+    public static final StreamCodec<ByteBuf, Setup> STREAM = ByteBufCodecs.fromCodecTrusted(CODEC);
 
     /** What a level that is played along is, among the games. */
     public static final String CAMPAIGN = "campaign";

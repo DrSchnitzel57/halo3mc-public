@@ -35,7 +35,7 @@ final class Piece {
             this.comes = comes;
             share = comes <= 0.0f ? 1.0f : 0.0f;
             sound = new Sound(name, ConstantFloat.of(1.0f), ConstantFloat.of(1.0f), 1, Sound.Type.FILE, true, false, 16);
-            soundEvent = new WeighedSoundEvents(name, null);
+            soundEvent = new WeighedSoundEvents(null);
             attenuation = Attenuation.NONE;
             relative = true;
             looping = false;
@@ -43,8 +43,8 @@ final class Piece {
         }
 
         @Override
-        public WeighedSoundEvents getOrResolve(SoundManager manager) {
-            return soundEvent;
+        public boolean resolveAndSelectSound(SoundManager manager) {
+            return true;
         }
 
         @Override

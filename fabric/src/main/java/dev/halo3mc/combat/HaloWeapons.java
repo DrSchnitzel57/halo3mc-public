@@ -91,7 +91,7 @@ public final class HaloWeapons {
         for (String faction : HaloFactions.ids()) {
             EntityType<HaloMobEntity> type = HaloEntities.mobs().get(faction);
             ResourceKey<Item> eggKey = key(faction + "_spawn_egg");
-            Item egg = new SpawnEggItem(new Item.Properties().spawnEgg(type).setId(eggKey));
+            Item egg = new SpawnEggItem(new Item.Properties().spawns(type).setId(eggKey));
             Registry.register(BuiltInRegistries.ITEM, eggKey, egg);
             ITEMS.put(faction + "_spawn_egg", egg);
             SPAWN_EGGS.put(faction, egg);

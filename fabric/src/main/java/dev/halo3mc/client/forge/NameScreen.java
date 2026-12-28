@@ -44,8 +44,8 @@ final class NameScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor gui, int x, int y, float part) {
-        super.extractRenderState(gui, x, y, part);
+    public void extractRenderState(GuiGraphicsExtractor gui) {
+        super.extractRenderState(gui);
         gui.centeredText(font, title, width / 2, height / 2 - 30, 0xFFBFE4FF);
         gui.centeredText(font, Component.literal("Enter to keep it, Esc to leave it"), width / 2, height / 2 + 18, 0xFF8CA0B4);
     }

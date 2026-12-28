@@ -46,6 +46,8 @@ final class FxParticles extends FxActor {
     private final Emitter emitter;
     private final Look look;
     private final boolean local;
+    /** Ground-matched tint for the orbital Scarab impact snow plumes on non-snow biomes (null = unmodified). */
+    private final float[] groundTint;
     private double originX;
     private double originY;
     private double originZ;
@@ -65,6 +67,53 @@ final class FxParticles extends FxActor {
         originX = spot.now.x;
         originY = spot.now.y;
         originZ = spot.now.z;
+        groundTint = scarabImpactTint(def, originX, originY, originZ);
+    }
+
+    /**
+     * Halo 3's orbital Scarab drop effect comes from the snowy Covenant level. Keep white snow on snow/ice
+     * ground and re-tint its snow plumes to dirt, sand, terracotta, stone, or ash to match other biomes.
+     */
+    private static float[] scarabImpactTint(System def, double x, double y, double z) {
+        if (def.particle == null || !def.particle.path().startsWith("fx/cinematics/100pb_scarab_orbital/_particles/")
+                || !def.particle.path().contains("snow")) {
+            return null;
+        }
+        var level = Minecraft.getInstance().level;
+        if (level == null) {
+            return new float[] {0.48f, 0.38f, 0.28f};
+        }
+        BlockPos base = BlockPos.containing(x, y, z);
+        BlockState ground = null;
+        for (int dy = 1; dy >= -4; dy--) {
+            BlockState s = level.getBlockState(base.offset(0, dy, 0));
+            if (!s.isAir() && s.getFluidState().isEmpty()) {
+                ground = s;
+                break;
+            }
+        }
+        if (ground == null) {
+            return new float[] {0.48f, 0.38f, 0.28f};
+        }
+        if (ground.is(net.minecraft.tags.BlockTags.SNOW) || ground.is(net.minecraft.tags.BlockTags.ICE)) {
+            return null;
+        }
+        String id = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(ground.getBlock()).getPath();
+        if (id.contains("red_sand") || id.contains("terracotta")) {
+            return new float[] {0.72f, 0.42f, 0.28f};
+        }
+        if (ground.is(net.minecraft.tags.BlockTags.SAND) || id.contains("sandstone")) {
+            return new float[] {0.82f, 0.72f, 0.52f};
+        }
+        if (id.contains("netherrack") || id.contains("nylium") || id.contains("soul_") || id.contains("basalt") || id.contains("blackstone")) {
+            return new float[] {0.38f, 0.26f, 0.23f};
+        }
+        if (ground.is(net.minecraft.tags.BlockTags.BASE_STONE_OVERWORLD) || id.contains("stone") || id.contains("gravel")
+                || id.contains("deepslate") || id.contains("andesite") || id.contains("diorite") || id.contains("granite")
+                || id.contains("tuff") || id.contains("concrete")) {
+            return new float[] {0.52f, 0.50f, 0.48f};
+        }
+        return new float[] {0.48f, 0.38f, 0.28f};
     }
 
     @Override
@@ -500,6 +549,11 @@ final class FxParticles extends FxActor {
                     z += oz;
                 }
                 emitter.tint.colour(IN, TINT);
+                if (groundTint != null) {
+                    TINT[0] *= groundTint[0];
+                    TINT[1] *= groundTint[1];
+                    TINT[2] *= groundTint[2];
+                }
                 look.colour.colour(IN, COLOUR);
                 float aspect = look.aspect.at(IN);
                 float speed = V.length();

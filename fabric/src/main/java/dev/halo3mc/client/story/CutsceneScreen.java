@@ -189,7 +189,7 @@ public final class CutsceneScreen extends Screen implements LiveCamera {
         Vec3 aim = lookAt.subtract(targetPos);
         float yaw = (float) Math.toDegrees(Math.atan2(-aim.x, aim.z));
         float pitch = (float) Math.toDegrees(Math.atan2(-aim.y, Math.max(1e-4, aim.horizontalDistance())));
-        return new Pose(targetPos, yaw, Mth.clamp(pitch, -80.0f, 80.0f));
+        return new Pose(targetPos, yaw, Math.clamp(pitch, -80.0f, 80.0f));
     }
 
     @Override
@@ -208,7 +208,7 @@ public final class CutsceneScreen extends Screen implements LiveCamera {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor gui, int x, int y, float partial) {
+    public void extractBackground(GuiGraphicsExtractor gui) {
         // Keep the live Minecraft world completely clear behind the letterbox bars.
     }
 
@@ -279,7 +279,7 @@ public final class CutsceneScreen extends Screen implements LiveCamera {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor gui, int x, int y, float partial) {
+    public void extractRenderState(GuiGraphicsExtractor gui) {
         double time = elapsed();
         double edgeFade = Math.clamp(Math.min(time / Math.max(0.1, def.fadeIn()),
                 (totalDuration - time) / Math.max(0.1, def.fadeOut())), 0.0, 1.0);
