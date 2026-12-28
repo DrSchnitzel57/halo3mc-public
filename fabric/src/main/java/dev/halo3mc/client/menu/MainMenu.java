@@ -140,6 +140,12 @@ public final class MainMenu {
             first.add(new Entry(Component.literal("Resume " + id), said(board, "resume_campaign", "RESUME SOLO GAME"), id, null,
                     () -> mc.createWorldOpenFlows().openWorld(id, () -> mc.gui.setScreen(new TitleScreen())), false));
         }
+        if (!mc.isDemo()) {
+            Path camp = dev.halo3mc.client.story.CampaignWorld.latestCampaignWorld(mc);
+            first.add(new Entry(Component.literal("Survival Campaign"), "SURVIVAL CAMPAIGN",
+                    camp != null ? "Continue Halo 3.5 campaign" : "Start a new Halo 3.5 survival world", null,
+                    () -> dev.halo3mc.client.story.CampaignWorld.openOrCreate(title), false));
+        }
         for (AbstractWidget w : had) {
             if (w instanceof PlainTextButton) {
                 continue; // the notice in the corner stays as it is
@@ -149,7 +155,7 @@ public final class MainMenu {
             }
             Component label = w.getMessage();
             if (is(w, "menu.singleplayer")) {
-                first.add(new Entry(label, said(board, "campaign", "CAMPAIGN"), "Your worlds", w, null, false));
+                first.add(new Entry(label, "SINGLEPLAYER", "Ordinary Minecraft worlds", w, null, false));
             } else if (is(w, "menu.multiplayer")) {
                 first.add(new Entry(label, said(board, "matchmaking", "MATCHMAKING"), "Servers and friends", w, null, false));
                 first.add(new Entry(Component.literal("Custom games"), said(board, "multiplayer", "CUSTOM GAMES"), "Matches on Halo's own maps", null,

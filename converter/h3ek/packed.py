@@ -21,7 +21,7 @@ def rows(some: np.ndarray) -> bytes:
     some = np.ascontiguousarray(some)
     if not len(some):
         return NOTHING
-    data = zlib.compress(np.frombuffer(some.tobytes(), np.uint8).reshape(len(some), -1).T.tobytes(), 6)
+    data = zlib.compress(np.frombuffer(some.tobytes(), np.uint8).reshape(len(some), -1).T.tobytes(), 3)
     return struct.pack("<I", len(data)) + data
 
 

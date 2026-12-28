@@ -13,7 +13,7 @@ import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.Vec3;
 
 /** A short, player-relative location scout for staging scenes in generated terrain. */
-public final class CameraPreview extends Screen {
+public final class CameraPreview extends Screen implements LiveCamera {
     private static final double DURATION = 9.0;
     private static final double HOLD = 0.6;
     private static final Component SKIP = Component.literal("Hold Space or Esc to skip");
@@ -48,14 +48,9 @@ public final class CameraPreview extends Screen {
         return true;
     }
 
-    public record Pose(Vec3 position, float yaw, float pitch) { }
-
-    private double elapsed() {
-        return Pictures.clock() - start;
-    }
-
     /** Sweep over the player's sightline, then ease back to the exact starting view. */
-    public Pose camera() {
+    @Override
+    public LiveCamera.Pose camera() {
         double t = Math.clamp(elapsed() / DURATION, 0, 1);
         double rise = arc(t);
         double slide = Math.sin(2 * Math.PI * t) * rise;
@@ -69,7 +64,7 @@ public final class CameraPreview extends Screen {
         Vec3 position = origin.add(offset.scale(reach));
         Vec3 aim = origin.add(forward.scale(19)).subtract(position);
         float tilt = (float) Math.toDegrees(Math.atan2(-aim.y, aim.horizontalDistance()));
-        return new Pose(position, yaw + (float) Math.toDegrees(Math.atan2(-aim.dot(right), aim.dot(forward))),
+        return new LiveCamera.Pose(position, yaw + (float) Math.toDegrees(Math.atan2(-aim.dot(right), aim.dot(forward))),
                 (float) (pitch + (tilt - pitch) * rise));
     }
 
@@ -77,6 +72,11 @@ public final class CameraPreview extends Screen {
         return Math.pow(Math.sin(Math.PI * t), 2);
     }
 
+    private double elapsed() {
+        return Pictures.clock() - start;
+    }
+
+    @Override
     public float fovScale() {
         double t = Math.clamp(elapsed() / DURATION, 0, 1);
         return (float) (1 - 0.18 * arc(t));

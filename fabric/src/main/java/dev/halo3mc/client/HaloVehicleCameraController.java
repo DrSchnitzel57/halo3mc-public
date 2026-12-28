@@ -191,7 +191,8 @@ public final class HaloVehicleCameraController {
         float dt = cannonNanos == 0L ? 0.0f : Math.clamp((now - cannonNanos) / 1.0e9f, 0.0f, 0.1f);
         cannonNanos = now;
         boolean wantZoom = riding && mc.gui.screen() == null
-                && (Halo3Client.GRAPPLE_KEY.isDown() || mc.options.keyPickItem.isDown());
+                && (Halo3Client.GRAPPLE_KEY.isDown() || mc.options.keyPickItem.isDown()
+                || dev.halo3mc.client.input.Gamepad.cannonZoomHeld());
         // Smooth 0.25 s glide in and out of the front cannon view.
         cannonBlend = Math.clamp(cannonBlend + (wantZoom ? dt * 4.0f : -dt * 4.0f), 0.0f, 1.0f);
         float zoom = smoothstep(cannonBlend);

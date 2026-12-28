@@ -1,0 +1,161 @@
+{
+  "title": "Halo 3.5: Unfinished Ring",
+  "milestones": [
+    {
+      "id": "dawn_awakening",
+      "act": 1,
+      "title": "Forward Unto Dawn",
+      "objective": "Step outside the Dawn wreck and survey the ring",
+      "cutscene": "dawn_orbit",
+      "scene": "dawn_interior",
+      "landmark": "dawn_wreck",
+      "distance": 0,
+      "bearing": 0,
+      "trigger": "spawn"
+    },
+    {
+      "id": "first_contact",
+      "act": 1,
+      "title": "New Horizon",
+      "objective": "Clear the Brute scouts outside the Dawn and establish radio contact",
+      "cutscene": "dawn_hatch",
+      "scene": "radio",
+      "landmark": "dawn_perimeter",
+      "distance": 95,
+      "bearing": 25,
+      "trigger": "landmark"
+    },
+    {
+      "id": "fob_drop",
+      "act": 1,
+      "title": "First Foothold",
+      "objective": "Reach the landing zone for Commander Adeyemi's Pelican drop and grab the Grappleshot",
+      "cutscene": "fob_drop",
+      "scene": "dawn_war_table",
+      "landmark": "fob_alpha",
+      "distance": 180,
+      "bearing": 65,
+      "trigger": "landmark"
+    },
+    {
+      "id": "spire_meeting",
+      "act": 2,
+      "title": "16807 Humble Corner",
+      "objective": "Investigate the Forerunner Survey Spire",
+      "cutscene": "spire_meeting",
+      "scene": "spire_leads",
+      "landmark": "survey_spire",
+      "distance": 260,
+      "bearing": 115,
+      "trigger": "landmark"
+    },
+    {
+      "id": "gorvane_relay",
+      "act": 2,
+      "title": "Broken Static",
+      "objective": "Shut down Captain Gorvane's jamming relay to find the Arbiter",
+      "cutscene": "gorvane_relay",
+      "scene": "gorvane_relay",
+      "landmark": "gorvane_relay",
+      "distance": 320,
+      "bearing": 165,
+      "trigger": "landmark"
+    },
+    {
+      "id": "arbiter_rally",
+      "act": 2,
+      "title": "Old Allies",
+      "objective": "Rally with the Arbiter and his Sangheili squad at their downed Phantom",
+      "cutscene": "arbiter_rally",
+      "scene": "sangheili_ally",
+      "landmark": "phantom_crash",
+      "distance": 360,
+      "bearing": 215,
+      "trigger": "landmark"
+    },
+    {
+      "id": "scarab_yard",
+      "act": 2,
+      "title": "Heavy Metal",
+      "objective": "Assault the Brute Scarab Yard and hijack a Scarab (unlocks Scarab recall/repair)",
+      "cutscene": "scarab_yard",
+      "scene": "scarab_yard_claimed",
+      "landmark": "scarab_yard",
+      "distance": 420,
+      "bearing": 260,
+      "trigger": "landmark"
+    },
+    {
+      "id": "cartographer_secret",
+      "act": 3,
+      "title": "The Unveiling",
+      "objective": "Meet Humble Corner at the Cartographer Overlook",
+      "cutscene": "cartographer_secret",
+      "scene": "index_plan",
+      "landmark": "cartographer_overlook",
+      "distance": 460,
+      "bearing": 305,
+      "trigger": "landmark"
+    },
+    {
+      "id": "vault_breach",
+      "act": 3,
+      "title": "Open Seam",
+      "objective": "Reach the Index Vault before Gorvane's Brutes break through from the Nether",
+      "cutscene": "vault_breach",
+      "scene": "vault_breach",
+      "landmark": "index_vault",
+      "distance": 520,
+      "bearing": 345,
+      "trigger": "landmark"
+    },
+    {
+      "id": "nether_index_raid",
+      "act": 3,
+      "title": "Under the Floor",
+      "objective": "Enter the Nether through the breached portal and recover the Activation Index from the Flood",
+      "cutscene": "nether_raid_enter",
+      "scene": "nether_index_grab",
+      "landmark": "nether_vault",
+      "distance": 0,
+      "bearing": 0,
+      "trigger": "nether"
+    },
+    {
+      "id": "citadel_two_scarabs",
+      "act": 4,
+      "title": "Two Scarabs!",
+      "objective": "Bring your Scarab and allies to the Citadel — break Gorvane's two-Scarab defense",
+      "cutscene": "citadel_two_scarabs",
+      "scene": "citadel_gorvane_down",
+      "landmark": "citadel_approach",
+      "distance": 620,
+      "bearing": 15,
+      "trigger": "landmark"
+    },
+    {
+      "id": "control_room_finale",
+      "act": 4,
+      "title": "Installation 04C",
+      "objective": "Enter the Control Room and halt the ring's Unveiling",
+      "cutscene": "control_room_end",
+      "scene": "postgame_flood",
+      "landmark": "control_room",
+      "distance": 680,
+      "bearing": 20,
+      "trigger": "landmark"
+    },
+    {
+      "id": "draft_void",
+      "act": 5,
+      "title": "Side Op: The Draft Void",
+      "objective": "Optional — enter the pre-built End Slipspace Gate to inspect Humble Corner's unfinished draft void",
+      "cutscene": "draft_void_gate",
+      "scene": "draft_void_done",
+      "landmark": "draft_gate",
+      "distance": 740,
+      "bearing": 50,
+      "trigger": "end"
+    }
+  ]
+}

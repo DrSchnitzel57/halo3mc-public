@@ -86,6 +86,8 @@ def write(kit, ref, places: np.ndarray, shift: np.ndarray, low: np.ndarray, size
     count = min(len(pictures), len(places))
     places = places[:count]
     rows = -(-count // ACROSS)
+    # Decode each cubemap once and progressively box-filter across mip levels instead of decoding 3x.
+    decoded = [_sides(pictures[i]) for i in range(count)]
     sheets = []
     for level in range(LEVELS):
         tile, rim = TILE >> level, RIM >> level
@@ -94,10 +96,10 @@ def write(kit, ref, places: np.ndarray, shift: np.ndarray, low: np.ndarray, size
         way = unfold(np.stack([x, z], -1))
         sheet = np.zeros((rows * tile, ACROSS * tile, 3))
         for i in range(count):
-            sides = _sides(pictures[i])
-            for _ in range(level):
-                sides = (sides[:, ::2, ::2] + sides[:, 1::2, ::2] + sides[:, ::2, 1::2] + sides[:, 1::2, 1::2]) / 4
-            shown = seen(sides, way)
+            if level > 0:
+                s = decoded[i]
+                decoded[i] = (s[:, ::2, ::2] + s[:, 1::2, ::2] + s[:, ::2, 1::2] + s[:, 1::2, 1::2]) / 4
+            shown = seen(decoded[i], way)
             shown = (shown[::2, ::2] + shown[1::2, ::2] + shown[::2, 1::2] + shown[1::2, 1::2]) / 4
             r, c = divmod(i, ACROSS)
             sheet[r * tile:(r + 1) * tile, c * tile:(c + 1) * tile] = shown
@@ -106,12 +108,19 @@ def write(kit, ref, places: np.ndarray, shift: np.ndarray, low: np.ndarray, size
     y, z, x = np.meshgrid(*(np.arange(cells[a]) for a in (1, 2, 0)), indexing="ij")
     middle = np.stack([x, y, z], -1).reshape(-1, 3) * cell + cell / 2 + low
     nearest = np.zeros((len(middle), 4), np.uint8)
+    k = min(4, count)
     for i in range(0, len(middle), 65536):
         off = middle[i:i + 65536, None] - places[None]
         off[..., 1] *= TALL
-        order = np.argsort((off ** 2).sum(2), axis=1)[:, :4]
-        nearest[i:i + 65536, :order.shape[1]] = order
-        nearest[i:i + 65536, order.shape[1]:] = order[:, -1:]
+        dist = (off ** 2).sum(2)
+        if count > 4:
+            part = np.argpartition(dist, k - 1, axis=1)[:, :k]
+            row_idx = np.arange(len(dist))[:, None]
+            order = part[row_idx, np.argsort(dist[row_idx, part], axis=1)]
+        else:
+            order = np.argsort(dist, axis=1)[:, :k]
+        nearest[i:i + 65536, :k] = order
+        nearest[i:i + 65536, k:] = order[:, -1:]
     header = {"places": places.round(3).tolist(), "tile": TILE, "rim": RIM, "levels": LEVELS, "across": ACROSS, "rows": rows,
               "low": low.tolist(), "cells": cells.tolist(), "cell": cell, "tall": TALL}
     text = json.dumps(header, separators=(",", ":")).encode()

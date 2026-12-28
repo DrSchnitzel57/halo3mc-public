@@ -1,0 +1,191 @@
+{
+  "cutscenes": [
+    {
+      "id": "dawn_orbit",
+      "title": "FORWARD UNTO DAWN",
+      "scene": "dawn_orbit",
+      "duration": 14.0,
+      "fadeIn": 0.9,
+      "fadeOut": 0.8,
+      "shots": [
+        { "start": 0.0, "end": 7.0, "from": [0.0, 26.0, -20.0], "to": [4.0, 14.0, -10.0], "look": [0.0, 4.0, 12.0], "fov": 0.92 },
+        { "start": 7.0, "end": 14.0, "from": [4.0, 14.0, -10.0], "to": [1.5, 4.0, -4.0], "look": [0.0, 1.5, 4.0], "fov": 0.85 }
+      ]
+    },
+    {
+      "id": "dawn_interior",
+      "title": "AFT BAY",
+      "scene": "dawn_interior",
+      "duration": 11.0,
+      "fadeIn": 0.6,
+      "fadeOut": 0.6,
+      "shots": [
+        { "start": 0.0, "end": 5.5, "from": [-3.0, 2.2, 3.8], "to": [2.2, 2.0, 4.2], "look": [0.0, 1.5, 0.0], "fov": 0.88 },
+        { "start": 5.5, "end": 11.0, "from": [2.2, 2.0, 4.2], "to": [0.0, 1.8, -2.5], "look": [0.0, 1.6, 8.0], "fov": 0.94 }
+      ]
+    },
+    {
+      "id": "dawn_hatch",
+      "title": "NEW HORIZON",
+      "scene": "dawn_hatch",
+      "duration": 12.0,
+      "fadeIn": 0.5,
+      "fadeOut": 0.7,
+      "shots": [
+        { "start": 0.0, "end": 6.0, "from": [0.0, 2.0, -3.5], "to": [6.0, 7.0, 4.0], "look": [0.0, 3.0, 24.0], "fov": 0.90 },
+        { "start": 6.0, "end": 12.0, "from": [6.0, 7.0, 4.0], "to": [-5.0, 9.0, 6.0], "look": [0.0, 10.0, 32.0], "fov": 0.84 }
+      ]
+    },
+    {
+      "id": "fob_drop",
+      "title": "FIRST FOOTHOLD",
+      "scene": "dawn_war_table",
+      "duration": 11.0,
+      "fadeIn": 0.5,
+      "fadeOut": 0.6,
+      "shots": [
+        { "start": 0.0, "end": 5.5, "from": [-8.0, 10.0, -6.0], "to": [5.0, 6.0, -4.0], "look": [0.0, 8.0, 14.0], "fov": 0.88 },
+        { "start": 5.5, "end": 11.0, "from": [5.0, 6.0, -4.0], "to": [2.0, 2.6, 3.5], "look": [0.0, 1.4, 0.0], "fov": 0.84 }
+      ]
+    },
+    {
+      "id": "spire_meeting",
+      "title": "16807 HUMBLE CORNER",
+      "scene": "monitor",
+      "duration": 13.0,
+      "fadeIn": 0.5,
+      "fadeOut": 0.6,
+      "shots": [
+        { "start": 0.0, "end": 6.5, "from": [-5.0, 3.2, -3.0], "to": [4.5, 4.0, 2.5], "look": [0.0, 2.4, 5.0], "fov": 0.86 },
+        { "start": 6.5, "end": 13.0, "from": [4.5, 4.0, 2.5], "to": [-3.0, 6.5, -5.0], "look": [0.0, 3.0, 10.0], "fov": 0.90 }
+      ]
+    },
+    {
+      "id": "gorvane_relay",
+      "title": "BROKEN STATIC",
+      "scene": "gorvane_relay",
+      "duration": 10.0,
+      "fadeIn": 0.5,
+      "fadeOut": 0.6,
+      "shots": [
+        { "start": 0.0, "end": 10.0, "from": [-7.0, 8.0, -6.0], "to": [7.0, 5.0, 4.0], "look": [0.0, 3.0, 8.0], "fov": 0.88 }
+      ]
+    },
+    {
+      "id": "arbiter_rally",
+      "title": "OLD ALLIES",
+      "scene": "sangheili_ally",
+      "duration": 11.0,
+      "fadeIn": 0.5,
+      "fadeOut": 0.6,
+      "shots": [
+        { "start": 0.0, "end": 5.5, "from": [5.0, 2.8, 5.0], "to": [-4.5, 2.5, 4.5], "look": [0.0, 1.6, 2.0], "fov": 0.84 },
+        { "start": 5.5, "end": 11.0, "from": [-4.5, 2.5, 4.5], "to": [0.0, 5.0, -6.0], "look": [0.0, 2.0, 12.0], "fov": 0.90 }
+      ]
+    },
+    {
+      "id": "scarab_yard",
+      "title": "HEAVY METAL",
+      "scene": "scarab_yard_arrive",
+      "duration": 11.0,
+      "fadeIn": 0.5,
+      "fadeOut": 0.6,
+      "shots": [
+        { "start": 0.0, "end": 6.0, "from": [-12.0, 9.0, -8.0], "to": [10.0, 14.0, 6.0], "look": [0.0, 8.0, 22.0], "fov": 0.88 },
+        { "start": 6.0, "end": 11.0, "from": [10.0, 14.0, 6.0], "to": [2.0, 5.0, -5.0], "look": [0.0, 5.0, 18.0], "fov": 0.86 }
+      ]
+    },
+    {
+      "id": "nether_early_warn",
+      "title": "CONTAINMENT WARNING",
+      "scene": "nether_early_warn",
+      "duration": 9.0,
+      "fadeIn": 0.4,
+      "fadeOut": 0.5,
+      "shots": [
+        { "start": 0.0, "end": 9.0, "from": [-4.0, 2.6, -3.5], "to": [4.0, 3.2, -2.5], "look": [0.0, 2.2, 5.0], "fov": 0.85 }
+      ]
+    },
+    {
+      "id": "cartographer_secret",
+      "title": "THE UNVEILING",
+      "scene": "secret",
+      "duration": 13.0,
+      "fadeIn": 0.5,
+      "fadeOut": 0.6,
+      "shots": [
+        { "start": 0.0, "end": 6.5, "from": [-6.0, 6.0, -4.0], "to": [6.0, 10.0, 5.0], "look": [0.0, 3.0, 16.0], "fov": 0.86 },
+        { "start": 6.5, "end": 13.0, "from": [6.0, 10.0, 5.0], "to": [0.0, 15.0, -8.0], "look": [0.0, 12.0, 30.0], "fov": 0.90 }
+      ]
+    },
+    {
+      "id": "vault_breach",
+      "title": "OPEN SEAM",
+      "scene": "vault_breach",
+      "duration": 12.0,
+      "fadeIn": 0.5,
+      "fadeOut": 0.6,
+      "shots": [
+        { "start": 0.0, "end": 6.0, "from": [-7.0, 5.0, -5.0], "to": [5.0, 8.0, 4.0], "look": [0.0, 2.5, 10.0], "fov": 0.86 },
+        { "start": 6.0, "end": 12.0, "from": [5.0, 8.0, 4.0], "to": [-3.0, 3.5, -4.0], "look": [0.0, 2.0, 8.0], "fov": 0.84 }
+      ]
+    },
+    {
+      "id": "nether_raid_enter",
+      "title": "UNDER THE FLOOR",
+      "scene": "nether_raid_enter",
+      "duration": 10.0,
+      "fadeIn": 0.6,
+      "fadeOut": 0.6,
+      "shots": [
+        { "start": 0.0, "end": 10.0, "from": [-5.0, 4.0, -4.0], "to": [6.0, 6.5, 5.0], "look": [0.0, 3.0, 16.0], "fov": 0.88 }
+      ]
+    },
+    {
+      "id": "citadel_two_scarabs",
+      "title": "TWO SCARABS!",
+      "scene": "citadel_two_scarabs",
+      "duration": 12.0,
+      "fadeIn": 0.5,
+      "fadeOut": 0.6,
+      "shots": [
+        { "start": 0.0, "end": 6.0, "from": [-14.0, 12.0, -10.0], "to": [14.0, 18.0, 6.0], "look": [0.0, 14.0, 36.0], "fov": 0.90 },
+        { "start": 6.0, "end": 12.0, "from": [14.0, 18.0, 6.0], "to": [0.0, 7.0, -8.0], "look": [0.0, 5.0, 28.0], "fov": 0.84 }
+      ]
+    },
+    {
+      "id": "citadel_gorvane_down",
+      "title": "CHIEFTAIN FALLEN",
+      "scene": "citadel_gorvane_down",
+      "duration": 9.0,
+      "fadeIn": 0.4,
+      "fadeOut": 0.5,
+      "shots": [
+        { "start": 0.0, "end": 9.0, "from": [-5.0, 3.5, -4.0], "to": [5.0, 4.5, 3.0], "look": [0.0, 2.0, 8.0], "fov": 0.86 }
+      ]
+    },
+    {
+      "id": "control_room_end",
+      "title": "INSTALLATION 04C",
+      "scene": "end",
+      "duration": 14.0,
+      "fadeIn": 0.6,
+      "fadeOut": 0.8,
+      "shots": [
+        { "start": 0.0, "end": 7.0, "from": [-8.0, 4.0, -5.0], "to": [8.0, 6.0, 4.0], "look": [0.0, 3.0, 10.0], "fov": 0.86 },
+        { "start": 7.0, "end": 14.0, "from": [8.0, 6.0, 4.0], "to": [0.0, 10.0, -10.0], "look": [0.0, 6.0, 18.0], "fov": 0.92 }
+      ]
+    },
+    {
+      "id": "draft_void_gate",
+      "title": "THE DRAFT VOID",
+      "scene": "draft_void_gate",
+      "duration": 10.0,
+      "fadeIn": 0.5,
+      "fadeOut": 0.6,
+      "shots": [
+        { "start": 0.0, "end": 10.0, "from": [-6.0, 4.0, -5.0], "to": [6.0, 7.0, 4.0], "look": [0.0, 3.0, 12.0], "fov": 0.88 }
+      ]
+    }
+  ]
+}

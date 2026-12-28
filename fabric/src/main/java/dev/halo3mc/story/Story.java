@@ -83,6 +83,8 @@ public final class Story extends SavedData {
 
     public static void init() {
         PayloadTypeRegistry.clientboundPlay().register(Talk.TYPE, Talk.CODEC);
+        Cutscene.init();
+        Campaign.init();
         Moments.init();
         Finale.init();
     }
@@ -243,6 +245,10 @@ public final class Story extends SavedData {
     private boolean say(ServerPlayer p, String scene, int talk, Function<Script.Line, Integer> by, Rank rank, int after) {
         Ear ear = ears.computeIfAbsent(p.getUUID(), u -> new Ear());
         long now = p.level().getServer().getTickCount();
+        // Priority queue: main story beats clear stale low-priority ambient banter waiting in line.
+        if (rank == Rank.STORY) {
+            ear.queue.removeIf(d -> d.rank.compareTo(Rank.STORY) < 0);
+        }
         if (after == 0 && !busy(ear, rank, now)) {
             begin(p, ear, scene, talk, by, rank, now);
             return true;

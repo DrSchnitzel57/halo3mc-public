@@ -42,6 +42,7 @@ public final class Talks {
 
     public static void init() {
         ClientPlayNetworking.registerGlobalReceiver(Talk.TYPE, (talk, context) -> begins(talk));
+        CutsceneScreen.register();
         ClientTickEvents.END_CLIENT_TICK.register(Talks::tick);
     }
 
@@ -111,10 +112,11 @@ public final class Talks {
             switch (next.line.who()) {
                 case "chief", "cortana" -> HaloSound.play(path, HaloSound.at(0.0, 0.0, 0.0), 1.0f, true, 0);
                 case "adeyemi" -> HaloSound.play(Noises.RADIO + path, HaloSound.at(0.0, 0.0, 0.0), 1.0f, true, 0);
+                case "corner" -> HaloSound.play(Noises.MACHINE + path, HaloSound.at(0.0, 0.0, 0.0), 1.0f, true, 0);
+                case "arbiter", "gorvane" -> HaloSound.play(path, HaloSound.at(0.0, 0.0, 0.0), 1.0f, true, 0);
                 default -> {
-                    String sounds = next.line.who().equals("corner") ? Noises.MACHINE + path : path;
                     FxPlace place = from == null ? HaloSound.at(0.0, 0.0, 0.0) : HaloSound.at(from.getX(), from.getEyeY(), from.getZ());
-                    HaloSound.play(sounds, place, 1.0f, from == null, next.by);
+                    HaloSound.play(path, place, 1.0f, from == null, next.by);
                 }
             }
         }

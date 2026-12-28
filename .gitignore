@@ -16,6 +16,9 @@ resourcepacks/
 
 # Built, or left by a run
 build/
+dist/
+*.exe
+*.spec
 run/
 logs/
 .gradle/

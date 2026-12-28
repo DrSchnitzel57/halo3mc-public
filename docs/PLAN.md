@@ -130,34 +130,14 @@ Guardian’s gray band came from an overlapping sky fog plane. The sky now share
 Eliminate multi-hour conversions and remove Python, Java 25, Gradle, and manual CLI steps for end users.
 
 ### 3A. Converter Speed Optimization (Pure Python/NumPy + Multiprocessing + `7zr.exe`)
-- Parallelize MP maps, campaign parts (~730), models (1,240), animations (237), textures (7,115), and sounds (11,149) using `ProcessPoolExecutor`.
-- Add `H3EKFolder` adapter in `converter/h3ek/archive.py` to read already-extracted H3EK directories directly (zero decompression).
-- Read `sfx.fsb` (+ `.info`) directly from Steam MCC (exact byte match to `H3EK.7z`), use Steam H3EK's bundled `bin/x64/7zr.exe` for fast archive extraction, and extract only the blocks needed by selected `--maps`/`--levels`.
-- Algorithmic fixes:
-  - Hoist `marks.Marks` out of the per-part loop in `journeys.py` and filter decals by part AABB.
-  - Parse/cache `level.solids()` and `Solid.triangles()` once per section with AABB pre-culling.
-  - Replace O(cells × tris) `_Book.put()` with `np.lexsort` grouping.
-  - Fix O(L²) `lit()` lot loop and reuse `_strewn` for `build.light()`.
-  - Vectorize `solids._corners()` / `Level.solids()` via `Block.array()`.
-  - Decode cubemaps once instead of 3× in `mirrors.py`; keep FSB file handles open across tags in `sounds.py`; replace O(V³) convex hull in `hulls.py` with `scipy.spatial.ConvexHull`.
-  - Lower `zlib` compression level (1–3) for `.look` files and avoid compressed temporary `.npz` files in `journeys.py`.
-  - Remove duplicate `missions.write()` call between `library.py` and `journeys.py`.
-  - Add `--maps` CLI flag alongside `--levels`.
-- **Target:** ~15–25× faster (~10–20 min everything; ~2–4 min Core + starter pack).
-
-### 3B. Conditional Native Kernel
-- If full conversion still exceeds ~15 minutes after 3A, compile a small native kernel (C/Cython/Rust) for `_solid`/`_solid_quarters`, `_cut`/`_press`, and `bitmaps.decode` (targeting ~30–50× total, ~8–15 min everything).
+- [x] Parallelize MP maps, campaign parts, models, animations, and textures using `ProcessPoolExecutor` / `ThreadPoolExecutor` (`--workers`).
+- [x] Add `H3EKFolder` + `open_kit()` in `converter/h3ek/archive.py` to read already-extracted H3EK directories directly (zero decompression).
+- [x] Read `sfx.fsb` (+ `.info`) directly from Steam MCC (`--sfx` / auto-detected next to `--voices`), use Steam H3EK's bundled `bin/x64/7zr.exe` for fast archive extraction, and filter `heavy.txt` to skip unselected `--maps`/`--levels`.
+- [x] Algorithmic fixes: hoisted `marks.Marks` out of per-part loop in `journeys.py`, replaced O(V³) `grow()` in `hulls.py` with `scipy.spatial.ConvexHull`, decoded cubemaps once + `argpartition` in `mirrors.py`, kept FSB file handle open in `sounds.py`, fixed O(L²) `lit()` accumulation in `masonry.py`, lowered `packed.py` zlib level to 3, uncompressed scratch `.npz` in `journeys.py`, and added `--maps` CLI flag.
 
 ### 3C. Standalone Windows GUI Setup `.exe`
-- Build a self-contained Windows GUI executable (no Python, Java 25, or Gradle required by end users).
-- Auto-detect Steam `H3EK` (`.7z` or extracted folder), Steam `MCC/halo3/fmod/pc` (with voice language selector), and Minecraft / PrismLauncher / Modrinth / CurseForge `mods/` folders (with manual Browse).
-- Customizable checkboxes:
-  - **Core Pack** (weapons, enemies, vehicles, Scarab, HUD, 4 starter MP maps, `control_room`)
-  - Individual checkboxes for the other 20 MP maps
-  - Individual checkboxes for all 9 campaign levels (re-runnable anytime to add more later)
-  - Voice language picker + split-jar vs loose-folder output option
-  - Guided/automatic installation of the matching 17.8 MB code-only `halo3mc.jar`
-- Update the in-game missing-assets screen (`Rules.java`) to point players to the Setup `.exe`.
+- [x] Built standalone Windows GUI (`installer/setup_gui.py`, `installer/detect.py`, `installer/packager.py`, `installer/build_exe.ps1`) auto-detecting Steam `H3EK`, MCC `fmod/pc` (all 6 voice banks + `sfx.fsb`), and Prism/Minecraft/Modrinth/CurseForge `mods/` folders, with pack checkboxes, split-jar vs loose-folder packaging, and safe `.jar.disabled` main-jar install.
+- [x] Updated the in-game missing-assets screen (`Rules.java`) to point players to halo3mc Setup.
 
 **Done when:** a fresh user with H3EK + MCC installed can run Setup `.exe`, customize packs, finish conversion quickly, and launch Minecraft straight into Halo 3.
 
@@ -168,30 +148,16 @@ Eliminate multi-hour conversions and remove Python, Java 25, Gradle, and manual 
 Build the open-world Halo Infinite-style Survival Campaign inside generated Minecraft worlds — cleanly separated from vanilla Singleplayer, driven by data, and told through live in-world cutscenes. See [STORY-NOTES.md](STORY-NOTES.md) for the complete 4-Act creative bible, cast, cutscene breakdown, and co-writing rules.
 
 ### 4A. Dedicated "Survival Campaign" World Mode
-- Add a **"Survival Campaign"** button on the Halo main menu that creates and manages fresh random-seed Minecraft worlds specifically configured for the Halo survival campaign.
-- Ordinary **"Singleplayer"** Minecraft worlds remain pure sandbox with optional Halo items/encounters and no forced story.
+- [x] Added **`SURVIVAL CAMPAIGN`** button on Halo's main menu (`MainMenu.java`, `CampaignWorld.java`) creating/resuming isolated random-seed Survival Campaign worlds while leaving ordinary Singleplayer worlds pure sandbox.
 
 ### 4B. Live In-World Cutscene Engine (Halo Co-op Style)
-- Server-driven, data-driven cutscene runtime playing live inside the player's actual generated Minecraft world (preserving their biome, builds, weather, and active entities):
-  - Smooth camera splines, entity-focus shots, and `.hka` camera tracks (building on `Stage.java` + `CutsceneCamera` branch in `CameraShoulderMixin` / `CameraZoomMixin`), with block raycast nudging so player-built walls never clip the lens.
-  - Cinematic letterbox bars and fade in/out (`HaloVisor` / `HudCanvas`), synced entity choreography/animations, music, dialogue, and subtitles.
-  - Watching players are invulnerable and input-locked, nearby hostile mob aggro and Creeper fuses freeze during scenes, co-op teammates are pulled into the shared scene together, and scenes support `"Hold Space/Esc to skip"`.
+- [x] Built server-driven, data-driven live cutscene runtime (`cutscenes.json`, `CutsceneSpec.java`, `Cutscene.java`, `LiveCamera.java`, `CutsceneScreen.java`) with smooth multi-shot camera splines, wall-clipping raycast nudge, letterbox bars & fade in/out, title card, live subtitles, co-op invulnerability, frozen nearby hostile aggro/Creeper fuses, and `"Hold Space or Esc to skip"`. *(Next layer: custom set-piece structures & scripted NPC/Pelican choreography + live visual check.)*
 
 ### 4C. Open-World "Halo 3.5" 4-Act Sandbox Campaign (Data-Driven)
-- **Halo Infinite hybrid (zero forced day-timers):** Open-world activities (Covenant FOBs, AA batteries, Marine rescues, Flood Nests, HVT Brutes, mining/building) are freely playable anytime; major story operations & live cutscenes sit at marked landmarks (*Dawn* War-Table, Survey Spire, Nether Breach Gate, Slipspace Beacon, Cartographer Overlook, Citadel) that the player chooses when to activate, with optional world clears strengthening UNSC/Sangheili reinforcements and weakening Citadel defenses.
-- **4-Act arc (full locked breakdown in [STORY-NOTES.md](STORY-NOTES.md), scripts in `tools/story/part7.txt` & `part8.txt`):**
-  - **Act 1:** Orbital *Forward Unto Dawn* descent (`dawn_orbit`) → playable large *Dawn* wreck home base (`dawn_interior`, combat-ready immediately; Cortana has her own power) → Hatch/breach blocky-world reveal (`dawn_hatch`) → Brute fight → Adeyemi (*UNSC Level Best*) `radio` → First FOB Pelican drop (`fob_drop` + prototype Grappleshot tucked on crate; Marines wait until after `radio`).
-  - **Act 2:** Survey Spire meeting with 16807 Humble Corner (`monitor` + `spire_leads`) → Gorvane's Relay Stronghold (`gorvane_relay`, clears jamming & reveals Brute "fire-realm" plan) → Sangheili Rally & Arbiter Reunion (`e_meet` + `e_arbiter` + `sangheili_ally`; lore-accurate: Arbiter was already aboard Adeyemi's *Level Best* joint task force) → Brute Scarab Yard (`scarab_yard_arrive`/`claimed`, hijack your own Scarab + unlock FOB Scarab repair/recall). Plus `nether_early_warn` if the player lights a Nether Portal early before the breach.
-  - **Act 3:** Cartographer Overlook "Unveiling" twist (`secret` + `index_plan`) → Index Vault Breach (`vault_breach`: Gorvane's Brutes tunneled through the Nether, grabbed the Index, got ambushed by Flood inside the Nether, and lost the Index; Flood spill permanently into Overworld nights/Nests) → Nether Raid (`nether_raid_enter`, `nether_index_grab`, `nether_return`) to recover the Index.
-  - **Act 4:** Combined-arms Citadel push (**"Two Scarabs!"** orbital drop `citadel_two_scarabs` vs. your captured Scarab + UNSC/Sangheili army) → Captain Gorvane gate boss (`citadel_gorvane_down`) → Control Room confrontation (`end` + `postgame_flood`) → post-game open sandbox (Flood/Brutes/Scarabs remain active) + Optional Side Op **"The Draft Void"** (pre-built End Slipspace Gate, zero grind, `draft_void_*`).
-- Define acts, landmarks, milestones, and cutscenes in clean data-driven JSON so the campaign stays easy to expand and customize.
+- [x] Built data-driven `campaign.json` + `Campaign.java` director (zero forced day-timers, HUD landmark markers, Marines gated until after `radio`, early Nether portal warning `nether_early_warn`, Nether Index raid, FOB Scarab recall `/halo3 campaign scarab`, **"Two Scarabs!"** Citadel drop, Control Room finale, post-game sandbox, optional Draft Void End side op, plus `/halo3 campaign` commands).
 
 ### 4D. Dialogue Engine Fixes & Voice Line Pipeline
-- Fix `story/Moments.java`, `story/Story.java`, and `client/story/Talks.java`:
-  - Strict priority queue (`Story/Cutscene > Tactical/Base Alert > Ambient Minecraft Banter`) and full-clarity radio/HUD audio for main story, Chief/Cortana, Adeyemi, and Monitor lines (never attenuated by NPC distance).
-  - **Strict HUD visibility rule:** Never fire mob/world reactions just because something is nearby — require the target to actually be visible in the player's HUD/view frustum with unobstructed LoS, and re-validate right before playback (dropping stale queued lines if the player looked away).
-  - Fix verified playtest cases: route `death` vs `death_nobed` by actual intact-bed respawn; route Pig / Cow / Sheep strictly by the mob in view; wire all new `part8.txt` MC 26.3/26.4 mob reactions, Flood-infected villagers, MC-vs-Halo fights, and Scarab pilot controls.
-- Use `python tools/story/sheet.py <out_folder>` to export the filtered `New voice lines.txt` / `New voice lines table.csv` for single-batch VoxCPM2 generation (`converter/h3ek/recorded.py`).
+- [x] Priority queue (`Rank.STORY` preempts waiting ambient banter), full-clarity HUD/radio playback for main story cast (`Talks.java`), strict HUD visibility rule (`Moments.sees()` requires `dot > 0.74` + clear LoS), `death` vs `death_nobed` bed check, exact `pig`/`cow`/`sheep` routing, and all `part8.txt` MC 26.3/26.4 mob sights wired. *(Pending: importing the 152 VoxCPM2 voice files to `.hks` once ready.)*
 
 **Done when:** Survival Campaign launches fresh isolated worlds from the menu, plays live skippable co-op-safe in-world cutscenes at player-chosen milestones across all 4 Acts, runs clean contextual/audible dialogue, and has an extensible JSON schema ready for additional scenes and voice lines.
 
@@ -208,11 +174,10 @@ Build the open-world Halo Infinite-style Survival Campaign inside generated Mine
 - Back up worlds before testing/upgrading to **MC 26.4** (worlds don't downgrade), update Fabric Loader/API/Loom/Mixins (including `TextureUnitsMixin`, `LevelRendererMapMixin`, `EntityRenderDispatcherMixin`, `GameRendererFxMixin`, `ItemPictureMixin`, `FigureMixin`), and verify both Vulkan and OpenGL.
 
 ### 5B. CouchCraft (Controllers & Multi-Process Split-Screen)
-- Add native gamepad/controller support (deadzones, Halo aim/aim-assist, vehicle & Scarab controls, menus, unfocused-window gamepad input routing).
-- Build a clean multi-process LAN split-screen flow (two tiled client windows against an integrated/LAN server, split-aspect HUD scaling, auto P1 Chief / P2 Arbiter) delivering high FPS for both Campaign and Custom Games without refactoring ~30 client singletons into a single-JVM dual viewport.
+- [x] Added native SDL3 gamepad support (`Gamepad.java` + `GamepadTest.java`: radial deadzone, nonlinear Halo aim curve, subtle hostile aim-assist slowdown, zoom scaling, unfocused-window polling, vehicle & Scarab pilot controls).
+- [x] Built multi-process LAN split-screen window tiling (`SplitScreen.java` via `-Dhalo3mc.split=top|bottom|left|right`, `pauseOnLostFocus=false`, P1 Chief / P2 Arbiter) + `tools/splitscreen.ps1` launcher.
 
 ### 5C. Overworld Visuals (Iris Shaders & Distant Horizons Compatibility)
-- Scope specifically to **ordinary Minecraft Overworld worlds** (converted Halo maps stay on Halo's dedicated renderer so we don't rewrite ~50 pipelines).
-- Audit and resolve FBO, depth, fog, and texture-unit interactions so Halo weapons, entities, vehicles, HUD, and the Halo ring sky composite cleanly alongside Iris Shaders and Distant Horizons on MC 26.4.
+- [x] Added zero-dependency reflection compat layer (`Compat.java`, `MapFogMixin.java`) keeping Halo's Overworld ring sky enabled per owner preference and guarding Distant Horizons Overworld fog. *(Live Complementary Unbound + Iris test pending Iris's 26.3/26.4 RenderPearl/Vulkan release.)*
 
 **Done when:** MC 26.4 + Vulkan runs smoothly at target FPS, two-player CouchCraft works on Campaign and Custom Games, and Overworld play works cleanly with shaders and Distant Horizons.

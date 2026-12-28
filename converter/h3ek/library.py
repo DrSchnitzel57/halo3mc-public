@@ -28,15 +28,17 @@ from __future__ import annotations
 import argparse
 import collections
 import json
+import os
 import sys
 import time
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
 
 import numpy as np
 
 from converter.h3ek import air, animations, armory, bitmaps, bodies, camps, crews, dangles, effects, hud, hulls, journeys, levels, maps, matches, minds, missions, models, objects, screens, sky, solids, sounds, stage, tether, vehicles, waters
-from converter.h3ek.archive import H3EKArchive, NotInKit
+from converter.h3ek.archive import H3EKArchive, H3EKFolder, NotInKit, open_kit
 from converter.h3ek.materials import ShaderLibrary
 from converter.h3ek.tagfile import TagFile
 
@@ -176,8 +178,10 @@ def _halo3_armour(permutation: str) -> bool:
 
 
 class Library:
-    def __init__(self, kit: H3EKArchive, out: Path, force: bool = False, voices: Path | None = None) -> None:
-        self.kit, self.out, self.force, self.voices = kit, out, force, voices
+    def __init__(self, kit: H3EKArchive | H3EKFolder, out: Path, force: bool = False,
+                 voices: Path | None = None, sfx: Path | None = None, workers: int = 1) -> None:
+        self.kit, self.out, self.force, self.voices, self.sfx = kit, out, force, voices, sfx
+        self.workers = max(1, workers)
         self.shaders = ShaderLibrary(kit.read)
         self.problems: list[str] = []
         self.failed: list[str] = []
@@ -364,16 +368,26 @@ class Library:
         moves = {o["animation"] for o in table["objects"].values() if "animation" in o and "/cinematics/" not in o["animation"]}
         moves |= {p for o in table["objects"].values() for p in o.get("first_person_animation", {}).values()}
         moves |= set(EXTRA_ANIMATIONS)
-        for path in sorted(moves):
-            if time.monotonic() - start > budget:
-                return False
-            try:
-                self.animation(path)
-            except Exception as error:  # noqa: BLE001 - told at the end, the rest still builds
-                self._wrong(f"animation {path}", error)
+        todo_anim = [p for p in sorted(moves) if self.force or not (self.out / "animations" / f"{p}.hka").exists()]
+        if self.workers > 1 and len(todo_anim) >= 8:
+            self.kit.take([f"tags/{p}.model_animation_graph" for p in todo_anim], hands=self.workers)
+            with ProcessPoolExecutor(max_workers=self.workers, initializer=_worker_init,
+                                     initargs=(self.kit.path, self.kit.cache, self.out)) as pool:
+                for path, probs, err in pool.map(_worker_animation, todo_anim):
+                    self.problems += probs
+                    if err:
+                        self._wrong(f"animation {path}", err)
+        else:
+            for path in sorted(moves):
+                if time.monotonic() - start > budget:
+                    return False
+                try:
+                    self.animation(path)
+                except Exception as error:  # noqa: BLE001 - told at the end, the rest still builds
+                    self._wrong(f"animation {path}", error)
         effects.write(played, self.out)
         self.problems += played.problems
-        noise = sounds.Sounds(self.kit, self.out, self.force, self.voices)
+        noise = sounds.Sounds(self.kit, self.out, self.force, self.voices, self.sfx)
         for kind, path in played.sounds:
             noise.want(kind, path)
         for path in sorted(moves):
@@ -398,8 +412,11 @@ class Library:
             for path, *at in air.noises(self.kit, TagFile(self.kit.read(f"tags/{level}.scenario")).root, np.zeros(3)):
                 if own(at[:3]):
                     noise.want("sound_looping", path)
-        for _, level, _ in maps.LEVELS.values():
-            for kind, path in missions.sounds(missions.write(self.kit, TagFile(self.kit.read(f"tags/{level}.scenario")).root, np.zeros(3))):
+        for level_name, (_, level, _) in maps.LEVELS.items():
+            cached_mission = self.out / "maps" / level_name / "mission.json"
+            mission_data = (json.loads(cached_mission.read_text()) if cached_mission.exists() and not self.force
+                            else missions.write(self.kit, TagFile(self.kit.read(f"tags/{level}.scenario")).root, np.zeros(3)))
+            for kind, path in missions.sounds(mission_data):
                 if path.startswith("sound/dialog/"):
                     spoken.add(path)
                 else:
@@ -427,18 +444,35 @@ class Library:
         textures |= {row[f"shield_impact_noise_texture_{i}"].rsplit(".", 1)[0] for row in shimmers.values() for i in (1, 2)}
         textures |= maps.building(self.kit, self.out, self._material)
         needs: dict[str, set[str]] = collections.defaultdict(set)
-        for name in (*maps.MAPS, *maps.ROOMS):
-            if self.force or not all((self.out / "maps" / f"{name}.{end}").exists() for end in ("look", "ground", "light", "green", "mirror", "json")):
+        todo_maps = [name for name in (*maps.MAPS, *maps.ROOMS)
+                     if self.force or not all((self.out / "maps" / f"{name}.{end}").exists() for end in ("look", "ground", "light", "green", "mirror", "json"))]
+        if self.workers > 1 and len(todo_maps) > 1:
+            with ProcessPoolExecutor(max_workers=min(self.workers, len(todo_maps)), initializer=_worker_init,
+                                     initargs=(self.kit.path, self.kit.cache, self.out)) as pool:
+                for probs in pool.map(_worker_map, todo_maps):
+                    self.problems += probs
+        else:
+            for name in todo_maps:
                 if time.monotonic() - start > budget:
                     return False
                 maps.export(self.kit, self.out, name, self._material, shaders=self.shaders)
+        for name in (*maps.MAPS, *maps.ROOMS):
             needs[_pack(name)] |= maps.pictures(self.out, name)
         for name in maps.LEVELS:
             if self.force or journeys.pictures(self.out, name) is None:
-                journeys.export(self.kit, self.out, name, self._material, self.shaders, self.kit.cache.parent / "levels" / name)
+                journeys.export(self.kit, self.out, name, self._material, self.shaders,
+                                self.kit.cache.parent / "levels" / name, workers=self.workers)
             needs[_pack(name)] |= journeys.pictures(self.out, name)
         self.hulls({i[4:]: o for i, o in table["ids"].items() if i.startswith("map:")}, table["objects"])
         whose = self._whose(table)
+        todo_models = [p for p in sorted(wanted) if self.force or not (self.out / "models" / f"{p}.hkm").exists()]
+        if self.workers > 1 and len(todo_models) >= 16:
+            with ProcessPoolExecutor(max_workers=self.workers, initializer=_worker_init,
+                                     initargs=(self.kit.path, self.kit.cache, self.out)) as pool:
+                for path, probs, err in pool.map(_worker_model, todo_models):
+                    self.problems += probs
+                    if err:
+                        self._wrong(f"model {path}", err)
         for path in sorted(wanted):
             if time.monotonic() - start > budget:
                 return False
@@ -451,13 +485,23 @@ class Library:
         needs[""] |= textures
         (self.out / "packs.json").write_text(json.dumps(_packs(self.out, needs), separators=(",", ":")))
         textures = set().union(*needs.values())
-        for path in sorted(textures):
-            if time.monotonic() - start > budget:
-                return False
-            try:
-                self.texture(path)
-            except Exception as error:  # noqa: BLE001 - told at the end, the rest still builds
-                self._wrong(f"texture {path}", error)
+        todo_tex = [p for p in sorted(textures) if self.force or not (self.out / _texture(p)).exists()]
+        if self.workers > 1 and len(todo_tex) >= 32:
+            self.kit.take([f"tags/{p.removesuffix(maps.SHEET) if p.endswith(maps.SHEET) and f'tags/{p}.bitmap' not in self.kit.entries else p}.bitmap"
+                           for p in todo_tex], hands=self.workers)
+            with ProcessPoolExecutor(max_workers=self.workers, initializer=_worker_init,
+                                     initargs=(self.kit.path, self.kit.cache, self.out)) as pool:
+                for path, err in pool.map(_worker_texture, todo_tex):
+                    if err:
+                        self._wrong(f"texture {path}", err)
+        else:
+            for path in todo_tex:
+                if time.monotonic() - start > budget:
+                    return False
+                try:
+                    self.texture(path)
+                except Exception as error:  # noqa: BLE001 - told at the end, the rest still builds
+                    self._wrong(f"texture {path}", error)
         return True
 
 
@@ -485,23 +529,157 @@ def _packs(library: Path, needs: dict[str, set[str]]) -> dict[str, dict[str, lis
     return out
 
 
+_W_KIT: H3EKArchive | H3EKFolder | None = None
+_W_SHADERS: ShaderLibrary | None = None
+_W_OUT: Path | None = None
+
+
+def _worker_init(kit_path: Path, cache: Path, out: Path) -> None:
+    global _W_KIT, _W_SHADERS, _W_OUT
+    _W_KIT = open_kit(kit_path, cache)
+    _W_SHADERS = ShaderLibrary(_W_KIT.read)
+    _W_OUT = out
+
+
+def _worker_animation(path: str) -> tuple[str, list[str], Exception | None]:
+    try:
+        data, problems = animations.convert(_W_KIT.read(f"tags/{path}.model_animation_graph"))
+        target = _W_OUT / "animations" / f"{path}.hka"
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(data)
+        return path, [f"animation {path} {p}" for p in problems], None
+    except Exception as error:  # noqa: BLE001
+        return path, [], error
+
+
+def _worker_model(path: str) -> tuple[str, list[str], Exception | None]:
+    probs: list[str] = []
+
+    def mat(group: str, mpath: str):
+        try:
+            return _W_SHADERS.shader(group, mpath)
+        except KeyError as err:
+            probs.append(f"material {mpath}: {err}")
+            return None
+
+    try:
+        if path == tether.PATH:
+            data = tether.build(_W_KIT, _W_SHADERS)
+        elif path in stage.SHELLS.values():
+            data = levels.convert(_W_KIT.read(f"tags/{path}.scenario_structure_bsp"), mat, path)
+        else:
+            data = models.convert(_W_KIT.read(f"tags/{path}.render_model"), mat,
+                                  _halo3_armour if path.startswith(PLAYER_MODELS) else None)
+        target = _W_OUT / "models" / f"{path}.hkm"
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(data)
+        return path, probs, None
+    except Exception as error:  # noqa: BLE001
+        return path, probs, error
+
+
+def _worker_texture(path: str) -> tuple[str, Exception | None]:
+    try:
+        if path.endswith(maps.SHEET) and f"tags/{path}.bitmap" not in _W_KIT.entries:
+            data = waters.sheet(_W_KIT.read(f"tags/{path.removesuffix(maps.SHEET)}.bitmap"))
+        else:
+            data = bitmaps.convert(_W_KIT.read(f"tags/{path}.bitmap"))
+        target = _W_OUT / _texture(path)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(data)
+        return path, None
+    except Exception as error:  # noqa: BLE001
+        return path, error
+
+
+def _worker_map(name: str) -> list[str]:
+    probs: list[str] = []
+
+    def mat(group: str, mpath: str):
+        try:
+            return _W_SHADERS.shader(group, mpath)
+        except KeyError as err:
+            probs.append(f"material {mpath}: {err}")
+            return None
+
+    maps.export(_W_KIT, _W_OUT, name, mat, shaders=_W_SHADERS)
+    return probs
+
+
+def _filter_heavy(lines: list[str], selected_maps: set[str], selected_levels: set[str], have_external_sfx: bool) -> list[str]:
+    """Skip extracting heavy BSP/lightmap/sfx files that belong to unselected maps or levels."""
+    all_mp_dirs = {v[1].rsplit("/", 1)[0] + "/" for v in maps.MAPS.values()}
+    keep_mp_dirs = {maps.MAPS[n][1].rsplit("/", 1)[0] + "/" for n in selected_maps if n in maps.MAPS}
+    all_sp_dirs = {v[1].rsplit("/", 1)[0] + "/" for v in maps.LEVELS.values()}
+    keep_sp_dirs = {maps.LEVELS[n][1].rsplit("/", 1)[0] + "/" for n in selected_levels if n in maps.LEVELS}
+    out = []
+    for line in lines:
+        line = line.strip()
+        if not line:
+            continue
+        if have_external_sfx and line in ("fmod/pc/sfx.fsb", "fmod/pc/sfx.fsb.info"):
+            continue
+        rel = line.removeprefix("tags/")
+        if any(rel.startswith(d) for d in all_mp_dirs) and not any(rel.startswith(d) for d in keep_mp_dirs):
+            continue
+        if any(rel.startswith(d) for d in all_sp_dirs) and not any(rel.startswith(d) for d in keep_sp_dirs):
+            continue
+        out.append(line)
+    return out
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--kit", type=Path, required=True, help="H3EK.7z")
+    parser.add_argument("--kit", type=Path, required=True, help="H3EK.7z or already-extracted H3EK folder")
     parser.add_argument("--cache", type=Path, default=Path("data/h3ek/files"))
     parser.add_argument("--out", type=Path,
                         default=Path("fabric/run/resourcepacks/Halo3-Converted/assets/halo3mc/halo"))
-    parser.add_argument("--voices", type=Path, help="the game's own halo3/fmod/pc/english.fsb; the kit has no voices")
+    parser.add_argument("--voices", type=Path, help="the game's own halo3/fmod/pc/<language>.fsb; the kit has no voices")
+    parser.add_argument("--sfx", type=Path, help="optional direct halo3/fmod/pc/sfx.fsb from MCC (skips unpacking 724 MB from H3EK.7z)")
+    parser.add_argument("--maps", help="multiplayer maps (comma-separated, 'core', 'none', or 'all'; all by default)")
     parser.add_argument("--levels", help="which of the campaign's levels, with commas, such as the_covenant,halo; or none; all by default")
+    parser.add_argument("--workers", type=int, default=min(8, os.cpu_count() or 1), help="parallel worker count (default up to 8)")
     parser.add_argument("--force", action="store_true")
     parser.add_argument("--seconds", type=float, default=1e9, help="stop after this long; run again to continue")
     options = parser.parse_args(argv)
+    all_mp = dict(maps.MAPS)
+    all_sp = dict(maps.LEVELS)
+    if options.maps is not None:
+        raw = options.maps.strip().lower()
+        if raw == "none":
+            keep_maps: set[str] = set()
+        elif raw == "core":
+            keep_maps = set(HOME) & set(maps.MAPS)
+        elif raw == "all":
+            keep_maps = set(maps.MAPS)
+        else:
+            keep_maps = {m.strip() for m in raw.split(",") if m.strip()}
+        for name in [n for n in maps.MAPS if n not in keep_maps]:
+            del maps.MAPS[name]
     if options.levels is not None:
-        for name in [n for n in maps.LEVELS if n not in options.levels.split(",")]:
+        raw = options.levels.strip().lower()
+        keep_levels = set() if raw == "none" else set(maps.LEVELS) if raw == "all" else {l.strip() for l in raw.split(",") if l.strip()}
+        for name in [n for n in maps.LEVELS if n not in keep_levels]:
             del maps.LEVELS[name]
-    library = Library(H3EKArchive(options.kit, options.cache), options.out, options.force, options.voices)
+    sfx = options.sfx
+    if sfx is None and options.voices is not None:
+        sibling = options.voices.with_name("sfx.fsb")
+        if sibling.is_file() and sibling.with_name("sfx.fsb.info").is_file():
+            sfx = sibling
+    kit = open_kit(options.kit, options.cache)
+    library = Library(kit, options.out, options.force, options.voices, sfx=sfx, workers=options.workers)
+    # Restore full maps/levels temporarily for heavy.txt filtering against all known dirs.
+    saved_mp, saved_sp = dict(maps.MAPS), dict(maps.LEVELS)
+    maps.MAPS.update(all_mp)
+    maps.LEVELS.update(all_sp)
+    heavy = _filter_heavy(HEAVY.read_text(encoding="utf-8").splitlines(), set(saved_mp), set(saved_sp), sfx is not None)
+    maps.MAPS.clear()
+    maps.MAPS.update(saved_mp)
+    maps.LEVELS.clear()
+    maps.LEVELS.update(saved_sp)
     needed = [n for n in library.kit.entries if n.startswith("tags/") and n.rsplit(".", 1)[-1] not in HEAVY_KINDS]
-    taken = library.kit.take(needed + ["fmod/pc/sfx.fsb.info", *HEAVY.read_text(encoding="utf-8").split("\n")])
+    extra_sfx = [] if sfx is not None else ["fmod/pc/sfx.fsb.info"]
+    taken = library.kit.take(needed + extra_sfx + heavy, hands=options.workers)
     print(f"{taken} files taken out of the kit")
     done = library.build(options.seconds)
     for problem in library.problems:

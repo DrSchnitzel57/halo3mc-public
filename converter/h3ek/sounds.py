@@ -107,6 +107,7 @@ class Bank:
 
     def __init__(self, bank: Path, names: Path) -> None:
         self.file = bank
+        self._fh = None
         with bank.open("rb") as f:
             magic, version, count, headers, texts, data, mode = struct.unpack("<4s6I", f.read(28))
             if magic != b"FSB5" or version != 1 or mode != _VORBIS:
@@ -162,12 +163,29 @@ class Bank:
         same = self.names.get(name.lower(), ())
         return self.pieces[same[0]] if len(same) == 1 else None
 
+    def __enter__(self) -> Bank:
+        if self._fh is None:
+            self._fh = self.file.open("rb")
+        return self
+
+    def __exit__(self, *_exc) -> None:
+        self.close()
+
+    def close(self) -> None:
+        if self._fh is not None:
+            self._fh.close()
+            self._fh = None
+
     def packets(self, pieces: list[Piece]) -> list[bytes]:
         out = []
-        with self.file.open("rb") as f:
+        fh = self._fh
+        owned = fh is None
+        if owned:
+            fh = self.file.open("rb")
+        try:
             for p in pieces:
-                f.seek(p.offset)
-                data = f.read(p.size)
+                fh.seek(p.offset)
+                data = fh.read(p.size)
                 at = 0
                 while at + 2 <= len(data):  # the rest is padding
                     size, = struct.unpack_from("<H", data, at)
@@ -175,6 +193,9 @@ class Bank:
                         break
                     at += 2 + size
                 out.append(data[:at])
+        finally:
+            if owned:
+                fh.close()
         return out
 
 
@@ -280,8 +301,8 @@ def kept(path: str) -> str:
 class Sounds:
     """Writes every sound asked for, and those of :data:`FOLDERS`."""
 
-    def __init__(self, kit: H3EKArchive, out: Path, force: bool, voices: Path | None = None) -> None:
-        self.kit, self.out, self.force, self.voices = kit, out, force, voices
+    def __init__(self, kit: H3EKArchive, out: Path, force: bool, voices: Path | None = None, sfx: Path | None = None) -> None:
+        self.kit, self.out, self.force, self.voices, self.sfx = kit, out, force, voices, sfx
         self.problems: list[str] = []
         self.wanted: set[str] = set()
         self.loops: set[str] = set()
@@ -309,14 +330,15 @@ class Sounds:
 
     def _convert(self, todo: list[str], bank: Bank) -> None:
         files = self.kit.extract([f"tags/{p}.sound" for p in todo])
-        for path in todo:
-            data, problems = convert(files[f"tags/{path}.sound"].read_bytes(), path, bank)
-            self.problems += [f"sound {path}: {p}" for p in problems]
-            if data is None:
-                continue  # an empty file would keep the noise out for good
-            target = self.out / "sounds" / f"{kept(path)}.hks"
-            target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_bytes(data)
+        with bank:
+            for path in todo:
+                data, problems = convert(files[f"tags/{path}.sound"].read_bytes(), path, bank)
+                self.problems += [f"sound {path}: {p}" for p in problems]
+                if data is None:
+                    continue  # an empty file would keep the noise out for good
+                target = self.out / "sounds" / f"{kept(path)}.hks"
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(data)
 
     def write(self) -> None:
         folder = self.out / "sounds"
@@ -341,5 +363,9 @@ class Sounds:
                 todo.append(path)
         if not todo:
             return
-        bank_files = self.kit.extract([BANK, NAMES])
-        self._convert(todo, Bank(bank_files[BANK], bank_files[NAMES]))
+        sfx_info = self.sfx.with_name(self.sfx.name + ".info") if self.sfx is not None else None
+        if self.sfx is not None and self.sfx.is_file() and sfx_info is not None and sfx_info.is_file():
+            self._convert(todo, Bank(self.sfx, sfx_info))
+        else:
+            bank_files = self.kit.extract([BANK, NAMES])
+            self._convert(todo, Bank(bank_files[BANK], bank_files[NAMES]))

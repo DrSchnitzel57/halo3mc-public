@@ -1,6 +1,6 @@
 package dev.halo3mc.mixin;
 
-import dev.halo3mc.client.story.CameraPreview;
+import dev.halo3mc.client.story.LiveCamera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Hud;
 import net.minecraft.client.gui.components.toasts.ToastManager;
@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 abstract class PreviewHudMixin {
     @Inject(method = "extractRenderState", at = @At("HEAD"), cancellable = true)
     private void halo3mc$preview(CallbackInfo ci) {
-        if (Minecraft.getInstance().gui.screen() instanceof CameraPreview) {
+        if (Minecraft.getInstance().gui.screen() instanceof LiveCamera) {
             ci.cancel();
         }
     }

@@ -75,6 +75,40 @@ public final class HaloCommands {
         root.then(scarabCommands());
         root.then(dropshipCommand("phantom").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)));
         root.then(dropshipCommand("pelican").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)));
+        root.then(Commands.literal("campaign")
+                .executes(ctx -> {
+                    ctx.getSource().sendSuccess(() -> Component.literal("[halo3mc] " + dev.halo3mc.story.Campaign.of(ctx.getSource().getServer()).status()), false);
+                    return 1;
+                })
+                .then(Commands.literal("status").executes(ctx -> {
+                    ctx.getSource().sendSuccess(() -> Component.literal("[halo3mc] " + dev.halo3mc.story.Campaign.of(ctx.getSource().getServer()).status()), false);
+                    return 1;
+                }))
+                .then(Commands.literal("start").executes(ctx -> {
+                    String msg = dev.halo3mc.story.Campaign.of(ctx.getSource().getServer()).start(ctx.getSource().getPlayerOrException());
+                    ctx.getSource().sendSuccess(() -> Component.literal("[halo3mc] " + msg), false);
+                    return 1;
+                }))
+                .then(Commands.literal("advance").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).executes(ctx -> {
+                    String msg = dev.halo3mc.story.Campaign.of(ctx.getSource().getServer()).advance(ctx.getSource().getPlayerOrException());
+                    ctx.getSource().sendSuccess(() -> Component.literal("[halo3mc] " + msg), false);
+                    return 1;
+                }))
+                .then(Commands.literal("scarab").executes(ctx -> {
+                    String msg = dev.halo3mc.story.Campaign.of(ctx.getSource().getServer()).recallScarab(ctx.getSource().getPlayerOrException());
+                    ctx.getSource().sendSuccess(() -> Component.literal("[halo3mc] " + msg), false);
+                    return 1;
+                }))
+                .then(Commands.literal("cutscene").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                        .then(Commands.argument("id", StringArgumentType.word())
+                                .suggests((ctx, b) -> net.minecraft.commands.SharedSuggestionProvider.suggest(dev.halo3mc.story.CutsceneSpec.all().keySet(), b))
+                                .executes(ctx -> {
+                                    var p = ctx.getSource().getPlayerOrException();
+                                    String id = StringArgumentType.getString(ctx, "id");
+                                    boolean ok = dev.halo3mc.story.Cutscene.play(p, id, p.position(), p.getYRot(), -1, null);
+                                    ctx.getSource().sendSuccess(() -> Component.literal(ok ? "[halo3mc] Playing cutscene: " + id : "[halo3mc] Unknown cutscene: " + id), false);
+                                    return ok ? 1 : 0;
+                                }))));
         root.then(Commands.literal("story")
                 .then(Commands.literal("again").executes(ctx -> {
                     dev.halo3mc.story.Story.again(ctx.getSource().getPlayerOrException());

@@ -45,6 +45,14 @@ public final class HudFrontier {
         spoken = HaloVisor.now() + seconds + 0.6f;
     }
 
+    /** Active formatted subtitle line for live cutscenes, or empty when nobody is speaking. */
+    public static String activeSubtitle() {
+        if (speech.isEmpty() || HaloVisor.now() > spoken) {
+            return "";
+        }
+        return speaker.isEmpty() ? speech : speaker + ": " + speech;
+    }
+
     /** Whether there is something large to read, which everything else makes room for. */
     static boolean speaks() {
         float age = HaloVisor.now() - titled;

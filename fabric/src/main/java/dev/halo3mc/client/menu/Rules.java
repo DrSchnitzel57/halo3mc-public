@@ -66,7 +66,7 @@ public final class Rules {
     /** What there is to see while Halo's own files are missing. */
     private static final class Without extends Screen {
         private static final String[] WORDS = {"Halo 3 for Minecraft brings nothing of Halo's along.", "Every model, picture, sound and motion comes from your own copy of the game,",
-                "and none has been found yet.", "", "README.md, which came with this mod, says how to have them made.", "It takes about half an hour, once."};
+                "and none has been found yet.", "", "Run halo3mc Setup (or see README.md) to convert your Steam H3EK + MCC files.", "Choose just the maps and levels you want — takes a few minutes, once."};
         private final Screen before;
 
         private Without(Screen before) {

@@ -1,0 +1,370 @@
+package dev.halo3mc.story;
+
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import dev.halo3mc.Halo3Mod;
+import dev.halo3mc.combat.HaloWeapons;
+import dev.halo3mc.mark.Marks;
+import dev.halo3mc.scarab.HaloScarab;
+import dev.halo3mc.scarab.Scarabs;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.saveddata.SavedData;
+import net.minecraft.world.level.saveddata.SavedDataType;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * Data-driven "Halo 3.5" 4-Act Open-World Survival Campaign director.
+ *
+ * <p>Only activates in worlds created via the "SURVIVAL CAMPAIGN" menu button (or explicitly via
+ * {@code /halo3 campaign start}), keeping ordinary Minecraft Singleplayer worlds untouched.</p>
+ *
+ * <p>Zero forced day-timers: players freely explore, mine, build, and clear FOBs at their own pace,
+ * and trigger story milestones whenever they visit the marked landmark (or enter the Nether / End).</p>
+ */
+public final class Campaign extends SavedData {
+    public record Milestone(String id, int act, String title, String objective, String cutscene, String scene,
+                            String landmark, int distance, int bearing, String trigger) {
+    }
+
+    private static final String RESOURCE = "/halo3mc/campaign.json";
+    private static final String CAMPAIGN_WORLD_TITLE = "Halo 3.5 Campaign";
+    private static List<Milestone> spec;
+
+    private static final Codec<Campaign> CODEC = RecordCodecBuilder.create(i -> i.group(
+            Codec.BOOL.fieldOf("active").forGetter(c -> c.active),
+            Codec.STRING.listOf().fieldOf("completed").forGetter(c -> c.completed.stream().sorted().toList()),
+            BlockPos.CODEC.optionalFieldOf("origin").forGetter(c -> Optional.ofNullable(c.origin)),
+            Codec.BOOL.optionalFieldOf("early_nether_warned", false).forGetter(c -> c.earlyNetherWarned),
+            Codec.LONG.optionalFieldOf("last_scarab_recall", -100000L).forGetter(c -> c.lastScarabRecall)
+    ).apply(i, Campaign::new));
+
+    private static final SavedDataType<Campaign> TYPE = new SavedDataType<>(
+            Identifier.fromNamespaceAndPath(Halo3Mod.MOD_ID, "campaign"),
+            () -> new Campaign(false, List.of(), Optional.empty(), false, -100000L),
+            CODEC, null);
+
+    private boolean active;
+    private final Set<String> completed = new HashSet<>();
+    private BlockPos origin;
+    private boolean earlyNetherWarned;
+    private long lastScarabRecall;
+
+    private Campaign(boolean active, List<String> completed, Optional<BlockPos> origin,
+                     boolean earlyNetherWarned, long lastScarabRecall) {
+        this.active = active;
+        this.completed.addAll(completed);
+        this.origin = origin.orElse(null);
+        this.earlyNetherWarned = earlyNetherWarned;
+        this.lastScarabRecall = lastScarabRecall;
+    }
+
+    public static void init() {
+        ServerLifecycleEvents.SERVER_STARTED.register(server -> {
+            if (CAMPAIGN_WORLD_TITLE.equals(server.getWorldData().getLevelName())) {
+                Campaign c = of(server);
+                if (!c.active) {
+                    c.active = true;
+                    c.setDirty();
+                }
+            }
+        });
+        ServerTickEvents.END_SERVER_TICK.register(Campaign::tick);
+    }
+
+    public static Campaign of(MinecraftServer server) {
+        return server.overworld().getDataStorage().computeIfAbsent(TYPE);
+    }
+
+    public static boolean active(MinecraftServer server) {
+        return server != null && of(server).active;
+    }
+
+    /** In Survival Campaign, wild Marines wait until after Commander Adeyemi's radio contact. */
+    public static boolean marinesAllowed(MinecraftServer server) {
+        if (server == null) {
+            return true;
+        }
+        Campaign c = of(server);
+        if (!c.active) {
+            return true;
+        }
+        return c.done("first_contact") || Story.of(server).since("radio") >= 0;
+    }
+
+    public static List<Milestone> milestones() {
+        if (spec != null) {
+            return spec;
+        }
+        List<Milestone> list = new ArrayList<>();
+        try (InputStream in = Campaign.class.getResourceAsStream(RESOURCE)) {
+            if (in != null) {
+                JsonObject root = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
+                for (JsonElement el : root.getAsJsonArray("milestones")) {
+                    JsonObject o = el.getAsJsonObject();
+                    list.add(new Milestone(
+                            o.get("id").getAsString(),
+                            o.get("act").getAsInt(),
+                            o.get("title").getAsString(),
+                            o.get("objective").getAsString(),
+                            o.has("cutscene") ? o.get("cutscene").getAsString() : "",
+                            o.has("scene") ? o.get("scene").getAsString() : "",
+                            o.has("landmark") ? o.get("landmark").getAsString() : "",
+                            o.has("distance") ? o.get("distance").getAsInt() : 0,
+                            o.has("bearing") ? o.get("bearing").getAsInt() : 0,
+                            o.has("trigger") ? o.get("trigger").getAsString() : "landmark"
+                    ));
+                }
+            }
+        } catch (Exception ignored) {
+        }
+        spec = Collections.unmodifiableList(list);
+        return spec;
+    }
+
+    public boolean done(String id) {
+        return completed.contains(id);
+    }
+
+    public Milestone current() {
+        for (Milestone m : milestones()) {
+            if (!completed.contains(m.id())) {
+                return m;
+            }
+        }
+        return null;
+    }
+
+    public boolean scarabUnlocked() {
+        return done("scarab_yard");
+    }
+
+    public String start(ServerPlayer player) {
+        if (!active) {
+            active = true;
+            if (origin == null) {
+                origin = player.blockPosition().immutable();
+            }
+            setDirty();
+            trigger(player, milestones().getFirst());
+            return "Halo 3.5 Survival Campaign started: " + milestones().getFirst().title();
+        }
+        return status();
+    }
+
+    public String status() {
+        if (!active) {
+            return "Pure Sandbox mode (ordinary Singleplayer). Run '/halo3 campaign start' or use SURVIVAL CAMPAIGN on the title screen to play Halo 3.5.";
+        }
+        Milestone next = current();
+        if (next == null) {
+            return "Halo 3.5 Survival Campaign complete (" + completed.size() + "/" + milestones().size() + "). Open sandbox active; Scarab recall unlocked.";
+        }
+        return "Act " + next.act() + " — " + next.title() + ": " + next.objective()
+                + " (" + completed.size() + "/" + milestones().size() + " done)";
+    }
+
+    public Vec3 landmarkPos(ServerLevel overworld, Milestone m) {
+        BlockPos base = origin != null ? origin : overworld.getRespawnData().pos();
+        double rad = Math.toRadians(m.bearing());
+        int x = base.getX() + (int) Math.round(Math.sin(rad) * m.distance());
+        int z = base.getZ() + (int) Math.round(Math.cos(rad) * m.distance());
+        int y = overworld.isLoaded(new BlockPos(x, 64, z))
+                ? overworld.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z)
+                : base.getY();
+        return new Vec3(x + 0.5, Math.max(overworld.getSeaLevel() + 1, y) + 2.0, z + 0.5);
+    }
+
+    /** Manually advances the current milestone (useful for testing or skipping a stuck beat). */
+    public String advance(ServerPlayer player) {
+        if (!active) {
+            return start(player);
+        }
+        Milestone next = current();
+        if (next == null) {
+            return "All Halo 3.5 campaign milestones are already complete.";
+        }
+        trigger(player, next);
+        return "Triggered Act " + next.act() + " — " + next.title();
+    }
+
+    /** Recalls or repairs the player's captured Scarab once Scarab Yard is claimed. */
+    public String recallScarab(ServerPlayer player) {
+        if (!scarabUnlocked() && !player.isCreative()) {
+            return "Claim the Brute Scarab Yard in Act 2 first to unlock FOB Scarab recall.";
+        }
+        ServerLevel level = player.level();
+        long now = level.getGameTime();
+        if (!player.isCreative() && now - lastScarabRecall < 20L * 90L) {
+            long wait = (20L * 90L - (now - lastScarabRecall)) / 20L;
+            return "FOB Scarab recovery ready in " + wait + "s.";
+        }
+        // If the player already has a nearby taken Scarab, repair/restore it instead of duplicating.
+        for (HaloScarab existing : Scarabs.in(level)) {
+            if (existing.taken() && existing.distanceToSqr(player) < 250.0 * 250.0) {
+                existing.discard();
+            }
+        }
+        Vec3 forward = Vec3.directionFromRotation(0.0f, player.getYRot());
+        Vec3 spot = player.position().add(forward.scale(28.0));
+        int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(spot.x), (int) Math.floor(spot.z));
+        String err = Scarabs.drop(level, new Vec3(spot.x, top, spot.z), player.getYRot(), true);
+        if (!err.isEmpty()) {
+            return err;
+        }
+        lastScarabRecall = now;
+        setDirty();
+        return "Captured Scarab inbound from orbit ahead of your position.";
+    }
+
+    private void trigger(ServerPlayer player, Milestone m) {
+        if (!completed.add(m.id())) {
+            return;
+        }
+        setDirty();
+        ServerLevel level = player.level();
+        Story story = Story.of(level.getServer());
+        story.happened(player, m.id());
+        if (m.id().equals("first_contact")) {
+            story.happened(player, "radio");
+        }
+        Vec3 anchor = player.position();
+        Cutscene.play(player, m.cutscene(), anchor, player.getYRot(), -1, () -> {
+            if (!m.scene().isEmpty() && Script.scene(m.scene()) != null) {
+                story.once(player, m.scene(), Story.Rank.STORY);
+            }
+            onMilestoneComplete(player, m);
+        });
+    }
+
+    private void onMilestoneComplete(ServerPlayer player, Milestone m) {
+        ServerLevel level = player.level();
+        switch (m.id()) {
+            case "dawn_awakening" -> {
+                // Combat-ready immediately inside the Dawn wreck: AR + Magnum if empty-handed.
+                if (!Moments.carriesGun(player)) {
+                    dev.halo3mc.frontier.Bases.give(player, dev.halo3mc.combat.HaloGroundWeaponEntity.freshStack("assault_rifle"));
+                    dev.halo3mc.frontier.Bases.give(player, dev.halo3mc.combat.HaloGroundWeaponEntity.freshStack("magnum"));
+                }
+            }
+            case "fob_drop" -> {
+                player.sendSystemMessage(Component.literal("[Halo 3.5] First FOB established — Marines are now active across the ring."));
+            }
+            case "scarab_yard" -> {
+                player.sendSystemMessage(Component.literal("[Halo 3.5] Scarab Yard claimed! Use /halo3 campaign scarab anytime to recall or repair your captured Scarab."));
+            }
+            case "citadel_two_scarabs" -> {
+                // Iconic combined-arms "Two Scarabs!" encounter on the Citadel approach.
+                Vec3 ahead = Vec3.directionFromRotation(0.0f, player.getYRot());
+                Vec3 right = new Vec3(-ahead.z, 0.0, ahead.x);
+                for (double side : new double[] {-26.0, 26.0}) {
+                    Vec3 p = player.position().add(ahead.scale(72.0)).add(right.scale(side));
+                    int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(p.x), (int) Math.floor(p.z));
+                    Scarabs.drop(level, new Vec3(p.x, y, p.z), player.getYRot() + 180.0f, false);
+                }
+            }
+            default -> { }
+        }
+    }
+
+    private static void tick(MinecraftServer server) {
+        if (server.getTickCount() % 20 != 0) {
+            return;
+        }
+        Campaign campaign = of(server);
+        if (!campaign.active) {
+            return;
+        }
+        ServerLevel overworld = server.overworld();
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            if (!Story.hears(player) || Cutscene.watching(player)) {
+                continue;
+            }
+            if (campaign.origin == null && player.level().dimension() == Level.OVERWORLD) {
+                campaign.origin = player.blockPosition().immutable();
+                campaign.setDirty();
+            }
+
+            // Early Nether Portal warning: if the player lights/approaches a Nether Portal before vault_breach.
+            if (!campaign.earlyNetherWarned && !campaign.done("vault_breach")
+                    && player.level().dimension() == Level.OVERWORLD
+                    && nearBlock(player, Blocks.NETHER_PORTAL, 6)) {
+                campaign.earlyNetherWarned = true;
+                campaign.setDirty();
+                Cutscene.play(player, "nether_early_warn", player.position(), player.getYRot(), -1, null);
+                continue;
+            }
+
+            Milestone next = campaign.current();
+            if (next == null) {
+                continue;
+            }
+
+            switch (next.trigger()) {
+                case "spawn" -> {
+                    if (player.level().dimension() == Level.OVERWORLD && Story.isChief(player)) {
+                        campaign.trigger(player, next);
+                    }
+                }
+                case "nether" -> {
+                    if (player.level().dimension() == Level.NETHER) {
+                        campaign.trigger(player, next);
+                    } else if (player.level().dimension() == Level.OVERWORLD) {
+                        Vec3 mark = campaign.landmarkPos(overworld, milestones().stream()
+                                .filter(m -> m.id().equals("vault_breach")).findFirst().orElse(next));
+                        Marks.show(player, Marks.Mark.at("campaign", mark, Marks.Icon.PLACE, Marks.Tone.NORMAL, "ENTER NETHER: " + next.title()));
+                    }
+                }
+                case "end" -> {
+                    if (player.level().dimension() == Level.END) {
+                        campaign.trigger(player, next);
+                    } else if (player.level().dimension() == Level.OVERWORLD) {
+                        Vec3 mark = campaign.landmarkPos(overworld, next);
+                        Marks.show(player, Marks.Mark.at("campaign", mark, Marks.Icon.PLACE, Marks.Tone.NEUTRAL, next.title()));
+                    }
+                }
+                default -> {
+                    if (player.level().dimension() == Level.OVERWORLD) {
+                        Vec3 mark = campaign.landmarkPos(overworld, next);
+                        Marks.show(player, Marks.Mark.at("campaign", mark, Marks.Icon.PLACE, Marks.Tone.NORMAL, next.title()));
+                        if (player.position().distanceToSqr(mark) < 28.0 * 28.0 && Story.isChief(player)) {
+                            campaign.trigger(player, next);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private static boolean nearBlock(ServerPlayer player, net.minecraft.world.level.block.Block block, int radius) {
+        BlockPos center = player.blockPosition();
+        ServerLevel level = player.level();
+        for (BlockPos pos : BlockPos.betweenClosed(center.offset(-radius, -3, -radius), center.offset(radius, 4, radius))) {
+            if (level.getBlockState(pos).is(block)) {
+                return true;
+            }
+        }
+        return false;
+    }
+}

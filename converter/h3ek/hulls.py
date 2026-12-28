@@ -16,11 +16,11 @@ Each part therefore carries a ``zone``:
 from __future__ import annotations
 
 import json
-from itertools import combinations
 from pathlib import Path
 from typing import Any
 
 import numpy as np
+from scipy.spatial import ConvexHull, QhullError
 
 from converter.h3ek import space
 from converter.h3ek.archive import H3EKArchive
@@ -81,21 +81,17 @@ def grow(points: np.ndarray, radius: float) -> np.ndarray:
     """
     if radius <= 0 or len(points) < 4:
         return points
+    slack = max(1e-5, float(np.ptp(points, axis=0).max()) * 1e-4)
+    try:
+        hull = ConvexHull(points)
+    except QhullError:
+        return points
+    # hull.equations rows are [nx, ny, nz, -d] with outward unit normals where n @ x <= d.
     normals: list[np.ndarray] = []
     offsets: list[float] = []
-    slack = max(1e-5, float(np.ptp(points, axis=0).max()) * 1e-4)
-    for a, b, c in combinations(range(len(points)), 3):
-        n = np.cross(points[b] - points[a], points[c] - points[a])
-        length = np.linalg.norm(n)
-        if length < 1e-9:
-            continue
-        n = n / length
-        side = points @ n - points[a] @ n
-        if side.min() < -slack and side.max() > slack:
-            continue
-        if side.max() > slack:
-            n = -n
-        d = float((points @ n).max())
+    for eq in hull.equations:
+        n = eq[:3]
+        d = float(-eq[3])
         if not any(n @ m > 0.99999 and abs(d - e) < slack for m, e in zip(normals, offsets)):
             normals.append(n)
             offsets.append(d)
@@ -105,6 +101,9 @@ def grow(points: np.ndarray, radius: float) -> np.ndarray:
     out = []
     for p in points:
         touching = faces[np.abs(faces @ p - reach) < slack * 2]
+        if not len(touching):
+            out.append(p)
+            continue
         push = np.linalg.lstsq(touching, np.full(len(touching), radius), rcond=None)[0]
         length = np.linalg.norm(push)
         # A needle-sharp corner is rounded off rather than drawn out to a spike.

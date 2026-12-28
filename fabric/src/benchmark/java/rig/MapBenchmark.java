@@ -60,13 +60,17 @@ public final class MapBenchmark implements ClientModInitializer {
         if (++ticks > 2400) {
             throw new IllegalStateException("Rig timed out during " + phase + " for " + map);
         }
-        if ((phase == Phase.MEASURE || phase == Phase.MOVE) && ticks % 20 == 1) {
-            var tracker = mc.getFramerateLimitTracker();
-            String status = "active=" + mc.isWindowActive() + " limit=" + tracker.getFramerateLimit()
-                    + " reason=" + tracker.getThrottleReason() + " vsync=" + mc.options.enableVsync().get();
-            if (!status.equals(pacing)) {
-                System.out.println("[rig] " + status);
-                pacing = status;
+        if (phase == Phase.MEASURE || phase == Phase.MOVE) {
+            // Keep Minecraft's inactivity limiter from throttling the automated benchmark to 30 FPS.
+            mc.getFramerateLimitTracker().onInputReceived();
+            if (ticks % 20 == 1) {
+                var tracker = mc.getFramerateLimitTracker();
+                String status = "active=" + mc.isWindowActive() + " limit=" + tracker.getFramerateLimit()
+                        + " reason=" + tracker.getThrottleReason() + " vsync=" + mc.options.enableVsync().get();
+                if (!status.equals(pacing)) {
+                    System.out.println("[rig] " + status);
+                    pacing = status;
+                }
             }
         }
         switch (phase) {

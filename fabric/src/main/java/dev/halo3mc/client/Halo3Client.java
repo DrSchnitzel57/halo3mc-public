@@ -217,6 +217,8 @@ public final class Halo3Client implements ClientModInitializer {
         ClientPlayNetworking.registerGlobalReceiver(dev.halo3mc.mark.Marks.Payload.TYPE,
                 (payload, context) -> dev.halo3mc.client.hud.HudMarks.take(payload.marks()));
         dev.halo3mc.client.story.Talks.init();
+        dev.halo3mc.client.input.Gamepad.init();
+        dev.halo3mc.client.input.SplitScreen.init();
         ClientTickEvents.END_LEVEL_TICK.register(HaloHullView::endTick);
         ClientTickEvents.END_LEVEL_TICK.register(level -> FrameLog.watch("loose", dev.halo3mc.client.loose.Loose.INSTANCE::tick));
         ClientTickEvents.START_CLIENT_TICK.register(client -> FrameLog.watch("hands", Hands.INSTANCE::tick));

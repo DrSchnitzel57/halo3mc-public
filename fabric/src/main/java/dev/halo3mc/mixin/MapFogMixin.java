@@ -17,7 +17,8 @@ public class MapFogMixin {
     private void halo3mc$clear(CallbackInfoReturnable<FogData> info) {
         FogData fog = info.getReturnValue();
         var player = net.minecraft.client.Minecraft.getInstance().player;
-        if (player != null && player.getVehicle() instanceof dev.halo3mc.match.Pod) {
+        if (player != null && player.getVehicle() instanceof dev.halo3mc.match.Pod
+                && !dev.halo3mc.client.Compat.distantHorizonsLoaded()) {
             // Whoever falls out of the sky sees the land below him, however few chunks he has.
             float high = (float) player.getY() - 40.0f;
             fog.renderDistanceStart = Math.max(fog.renderDistanceStart, high);

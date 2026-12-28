@@ -344,15 +344,10 @@ public final class HudCanvas {
         if (!batches.isEmpty()) {
             sheet(encoder, main.width, main.height, layerView, pipeline);
         }
-        ByteBuffer block = MemoryUtil.memAlloc(16).order(ByteOrder.nativeOrder());
-        GpuBufferSlice slice;
-        try {
-            block.putFloat((tint >> 16 & 255) / 255.0f).putFloat((tint >> 8 & 255) / 255.0f).putFloat((tint & 255) / 255.0f)
-                    .putFloat((tint >>> 24) / 255.0f).flip();
-            slice = encoder.transientMemory().uploadGpu(block, 256, GpuBuffer.USAGE_UNIFORM);
-        } finally {
-            MemoryUtil.memFree(block);
-        }
+        ByteBuffer block = uniform.clear();
+        block.putFloat((tint >> 16 & 255) / 255.0f).putFloat((tint >> 8 & 255) / 255.0f).putFloat((tint & 255) / 255.0f)
+                .putFloat((tint >>> 24) / 255.0f).flip();
+        GpuBufferSlice slice = encoder.transientMemory().uploadGpu(block, 256, GpuBuffer.USAGE_UNIFORM);
         var exact = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST);
         try (RenderPass pass = encoder.createRenderPass(() -> "halo behind visor", behindView, Optional.<Vector4fc>empty())) {
             pass.setPipeline(RenderSystem.getCompiledPipeline(copy));
@@ -400,21 +395,18 @@ public final class HudCanvas {
         }
     }
 
+    private final ByteBuffer uniform = org.lwjgl.BufferUtils.createByteBuffer(48);
+
     private void sheet(CommandEncoder encoder, int width, int height, GpuTextureView onto, RenderPipeline pipeline) {
         GpuBufferSlice all = encoder.transientMemory().uploadGpu(corners.flip(), 16, GpuBuffer.USAGE_VERTEX);
-        ByteBuffer block = MemoryUtil.memAlloc(48).order(ByteOrder.nativeOrder());
-        GpuBufferSlice sheet;
-        try {
-            float tanX = (float) Math.tan(skin.fov * skin.aspect * 0.5);
-            float tanY = (float) Math.tan(skin.fov * 0.5);
-            float far = (float) Math.sqrt(tanX * tanX + tanY * tanY + 1.0);
-            block.putFloat(wide).putFloat(HudFile.HIGH).putFloat(skin.depth).putFloat(0.0001f);
-            block.putFloat(tanX).putFloat(tanY).putFloat((1.0f / far + skin.depth) * far / tanX).putFloat((1.0f / far + skin.depth) * far / tanY);
-            block.putFloat(width).putFloat(height).putFloat(0.0f).putFloat(0.0f).flip();
-            sheet = encoder.transientMemory().uploadGpu(block, 256, GpuBuffer.USAGE_UNIFORM);
-        } finally {
-            MemoryUtil.memFree(block);
-        }
+        ByteBuffer block = uniform.clear();
+        float tanX = (float) Math.tan(skin.fov * skin.aspect * 0.5);
+        float tanY = (float) Math.tan(skin.fov * 0.5);
+        float far = (float) Math.sqrt(tanX * tanX + tanY * tanY + 1.0);
+        block.putFloat(wide).putFloat(HudFile.HIGH).putFloat(skin.depth).putFloat(0.0001f);
+        block.putFloat(tanX).putFloat(tanY).putFloat((1.0f / far + skin.depth) * far / tanX).putFloat((1.0f / far + skin.depth) * far / tanY);
+        block.putFloat(width).putFloat(height).putFloat(0.0f).putFloat(0.0f).flip();
+        GpuBufferSlice sheet = encoder.transientMemory().uploadGpu(block, 256, GpuBuffer.USAGE_UNIFORM);
         int most = 0;
         for (Batch b : batches) {
             most = Math.max(most, b.count[0] / 4 * 6);

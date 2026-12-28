@@ -9,7 +9,10 @@ from __future__ import annotations
 
 import lzma
 import os
+import shutil
 import struct
+import subprocess
+import tempfile
 import zlib
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass
@@ -305,12 +308,25 @@ class H3EKArchive:
             entry = self.entries.get(name)
             if entry and not self._cached(entry):
                 todo.setdefault(entry.block, []).append(name)
+        if not todo:
+            return 0
+        total = sum(map(len, todo.values()))
+        # Use Steam H3EK's native 7zr.exe when available for large multi-block extractions (5-10x faster than Python lzma).
+        seven_zip = _find_7zr(self.path)
+        if seven_zip is not None and len(todo) >= 8:
+            flat = [n for group in todo.values() for n in group]
+            if _extract_with_7zr(seven_zip, self.path, self.cache, flat):
+                # Re-check if any entries were missed by 7zr and fall through only for remainders.
+                todo = {b: [n for n in group if not self._cached(self.entries[n])] for b, group in todo.items()}
+                todo = {b: g for b, g in todo.items() if g}
+                if not todo:
+                    return total
         # The longest first, so that nobody is left with one of them at the end.
         order = sorted(todo, key=lambda b: -max(self.entries[n].offset for n in todo[b]))
         with ProcessPoolExecutor(hands or min(8, os.cpu_count() or 1), initializer=_opened, initargs=(self,)) as pool:
             for _ in pool.map(_fetched, [todo[b] for b in order]):
                 pass
-        return sum(map(len, todo.values()))
+        return total
 
     def _read_block(self, f, index: int, wanted: list[Entry]) -> Iterator[tuple[Entry, bytes]]:
         queue = sorted(wanted, key=lambda e: e.offset)
@@ -335,6 +351,92 @@ class H3EKArchive:
 
     def read(self, name: str) -> bytes:
         return self.extract([name])[name].read_bytes()
+
+
+def _find_7zr(archive_path: Path) -> Path | None:
+    """Locate Steam H3EK's bundled 7zr.exe (or 7z on PATH) for fast native LZMA2 extraction."""
+    candidates = [
+        archive_path.parent / "bin" / "x64" / "7zr.exe",
+        archive_path.parent / "7zr.exe",
+        Path("C:/Program Files (x86)/Steam/steamapps/common/H3EK/bin/x64/7zr.exe"),
+    ]
+    for cand in candidates:
+        if cand.is_file():
+            return cand
+    found = shutil.which("7zr") or shutil.which("7z")
+    return Path(found) if found else None
+
+
+def _extract_with_7zr(exe: Path, archive: Path, cache: Path, names: list[str]) -> bool:
+    cache.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile("w", encoding="utf-8", suffix=".txt", delete=False) as tf:
+        tf.write("\n".join(names) + "\n")
+        list_path = Path(tf.name)
+    try:
+        res = subprocess.run(
+            [str(exe), "x", "-y", "-aos", f"-o{cache}", str(archive), f"@{list_path}"],
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False,
+        )
+        return res.returncode == 0
+    except OSError:
+        return False
+    finally:
+        list_path.unlink(missing_ok=True)
+
+
+class H3EKFolder:
+    """Reads an already-extracted H3EK directory directly with zero 7z decompression."""
+
+    def __init__(self, root: Path | str, cache: Path | str | None = None) -> None:
+        self.path = Path(root)
+        if not self.path.is_dir():
+            raise FileNotFoundError(f"H3EK folder not found: {self.path}")
+        self.cache = Path(cache) if cache is not None else self.path
+        self.blocks: list[_Block] = []
+        self.entries: dict[str, Entry] = {}
+        self._scan()
+
+    def _scan(self) -> None:
+        root_str = str(self.path)
+        prefix_len = len(root_str) + (0 if root_str.endswith(os.sep) else 1)
+        for dirpath, _, filenames in os.walk(self.path):
+            rel_dir = dirpath[prefix_len:].replace("\\", "/")
+            for fn in filenames:
+                if fn.endswith(".part"):
+                    continue
+                clean = f"{rel_dir}/{fn}" if rel_dir else fn
+                full = os.path.join(dirpath, fn)
+                try:
+                    size = os.path.getsize(full)
+                except OSError:
+                    continue
+                self.entries[clean] = Entry(clean, size, 0, 0, None)
+
+    def find(self, prefix: str = "", suffix: str = "") -> list[str]:
+        return [n for n in self.entries if n.startswith(prefix) and n.endswith(suffix)]
+
+    def extract(self, names: Iterable[str]) -> dict[str, Path]:
+        out: dict[str, Path] = {}
+        for name in dict.fromkeys(names):
+            if name not in self.entries:
+                raise NotInKit(f"not in the H3EK folder: {name}")
+            out[name] = self.path / name
+        return out
+
+    def take(self, names: Iterable[str], hands: int = 0) -> int:
+        return 0
+
+    def read(self, name: str) -> bytes:
+        if name not in self.entries:
+            raise NotInKit(f"not in the H3EK folder: {name}")
+        return (self.path / name).read_bytes()
+
+
+def open_kit(path: Path | str | None = None, cache: Path | str = DEFAULT_CACHE) -> H3EKArchive | H3EKFolder:
+    """Opens either an already-extracted H3EK directory or an H3EK.7z archive."""
+    if path is not None and Path(path).is_dir():
+        return H3EKFolder(path, cache)
+    return H3EKArchive(path, cache)
 
 
 _ours: H3EKArchive | None = None

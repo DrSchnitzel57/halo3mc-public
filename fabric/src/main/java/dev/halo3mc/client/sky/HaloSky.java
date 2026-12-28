@@ -246,6 +246,8 @@ public final class HaloSky {
         out.putFloat(x).putFloat(y).putFloat(z).putFloat(w);
     }
 
+    private static final ByteBuffer BLOCK_STAGING = org.lwjgl.BufferUtils.createByteBuffer(BYTES);
+
     private static ByteBuffer block(ClientLevel level) {
         var camera = Minecraft.getInstance().gameRenderer.mainCamera();
         var probe = camera.attributeProbe();
@@ -254,7 +256,7 @@ public final class HaloSky {
         float star = (float) Math.toRadians(probe.getValue(EnvironmentAttributes.STAR_ANGLE, partial));
         float rain = rain(level);
         float seconds = (float) (level.getGameTime() % 1728000L) / 20.0f + partial / 20.0f;
-        ByteBuffer out = MemoryUtil.memAlloc(BYTES).order(ByteOrder.nativeOrder());
+        ByteBuffer out = BLOCK_STAGING.clear();
         float rises = Math.clamp((SUN.y + 0.03f) / 0.05f, 0.0f, 1.0f);
         vector(out, SUN.x, SUN.y, SUN.z, rises);
         Vector3f giant = new Vector3f((float) -Math.sin(moon), (float) Math.cos(moon), 0.38f).normalize();
@@ -359,12 +361,7 @@ public final class HaloSky {
         work(level);
         CommandEncoder encoder = RenderSystem.getDevice().createCommandEncoder();
         colours(encoder);
-        ByteBuffer block = block(level);
-        try {
-            uniforms = encoder.transientMemory().uploadGpu(block, 256, GpuBuffer.USAGE_UNIFORM);
-        } finally {
-            MemoryUtil.memFree(block);
-        }
+        uniforms = encoder.transientMemory().uploadGpu(block(level), 256, GpuBuffer.USAGE_UNIFORM);
         transforms = RenderSystem.getDynamicUniforms().writeTransform(RenderSystem.getModelViewMatrixCopy(), new Vector4f(1.0f));
         shown = all;
         return true;

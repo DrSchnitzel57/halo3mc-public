@@ -1,36 +1,3 @@
 accessWidener	v2	official
-# F10 material renderer: submit custom geometry through a custom RenderPearl pipeline. The only
-# missing public entry is the RenderType factory that turns a RenderSetup (custom pipeline + bound
-# normal/specular samplers) into a RenderType. Widening it is the bounded integration step; the
-# baked-diffuse fallback (vanilla entity render types) stays in place throughout.
-accessible	method	net/minecraft/client/renderer/rendertype/RenderType	create	(Ljava/lang/String;Lnet/minecraft/client/renderer/rendertype/RenderSetup;)Lnet/minecraft/client/renderer/rendertype/RenderType;
-# F10: reuse the vanilla entity pipeline template (vertex format, matrices/fog/lightmap/overlay
-# uniforms, Sampler0/1/2) as the base for a custom material pipeline, then override the shaders and
-# add the normal/specular sampler bindings. Narrow access to the exact snippet needed.
-accessible	field	net/minecraft/client/renderer/RenderPipelines	ENTITY_SNIPPET	Lcom/mojang/renderpearl/api/pipeline/RenderPipeline$Snippet;
+# Register custom RenderPearl pipelines for Halo models, maps, HUD, sky, and effects.
 accessible	method	net/minecraft/client/renderer/RenderPipelines	register	(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;)Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;
-# E2 mip policy: decide whether a model3d texture id is ALREADY registered before uploading it,
-# without TextureManager.getTexture()'s lazy SimpleTexture path (which would decode and upload the
-# PNG once as a single-level texture and then be replaced a moment later). Read-only lookup.
-accessible	field	net/minecraft/client/renderer/texture/TextureManager	byPath	Ljava/util/Map;
-# Nav-probe purity (Sol review of f124123): in 26.3 the core PathNavigation#createPath writes the
-# private targetPos/reachRange unconditionally (javap: putfields at bytecode offsets 212/218 of the
-# core overload) and recomputePath() re-paths from them, so a side-effect-free reachability probe
-# must capture/restore them (HaloFactionAI$RepositionGoal.walkabilityProbe; receipt cell
-# HaloEliteRetreatGameTest.reachabilityProbeNeverSteersTheUnitsOwnNavigation). The probe never
-# touches the path field itself.
-accessible	field	net/minecraft/world/entity/ai/navigation/PathNavigation	targetPos	Lnet/minecraft/core/BlockPos;
-accessible	field	net/minecraft/world/entity/ai/navigation/PathNavigation	reachRange	I
-# A1 (Sol review of 8125014): createPath's tail also calls resetStuckTimeout() on a
-# non-empty result (javap offset 222; resetStuckTimeout zeroes timeoutCachedNode/
-# timeoutTimer/timeoutLimit and clears isStuck) - repeated probes would disarm the stuck
-# detector on the RETAINED path. The probe capture/restores these too; the receipt cell
-# holds sentinel stuck state across both probes.
-accessible	field	net/minecraft/world/entity/ai/navigation/PathNavigation	timeoutCachedNode	Lnet/minecraft/core/Vec3i;
-accessible	field	net/minecraft/world/entity/ai/navigation/PathNavigation	timeoutTimer	J
-accessible	field	net/minecraft/world/entity/ai/navigation/PathNavigation	timeoutLimit	D
-accessible	field	net/minecraft/world/entity/ai/navigation/PathNavigation	isStuck	Z
-# The receipt cell must force the engine's 20-t recompute gate OPEN to prove recomputePath
-# actually re-runs from targetPos (a pre-ground goal tick could otherwise close it and make
-# the assertion vacuous). Field is otherwise only written by recomputePath itself.
-accessible	field	net/minecraft/world/entity/ai/navigation/PathNavigation	timeLastRecompute	J

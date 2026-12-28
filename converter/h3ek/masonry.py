@@ -1174,13 +1174,19 @@ class Masonry:
             c = np.clip(cell - self.low + 2, 0, grid - 1)
             return ((c[:, 0] * grid[1] + c[:, 1]) * grid[2] + c[:, 2]) * 6 + way
 
-        known, weight, total = np.zeros(0, np.int64), np.zeros(0), np.zeros((0, 16))
+        lot_keys, lot_weights, lot_totals = [], [], []
         for spot, who, area, terms in self._strewn(pages):
             own, back = np.unique(key(np.floor(spot).astype(np.int64), side(self.normal[who])), return_inverse=True)
-            known, both = np.unique(np.concatenate([known, own]), return_inverse=True)
-            weight = np.bincount(both, np.concatenate([weight, np.bincount(back, area)]), len(known))
-            total = np.concatenate([total, np.stack([np.bincount(back, area * terms[:, k]) for k in range(16)], 1)])
-            total = np.stack([np.bincount(both, total[:, k], len(known)) for k in range(16)], 1)
+            lot_keys.append(own)
+            lot_weights.append(np.bincount(back, area))
+            lot_totals.append(np.stack([np.bincount(back, area * terms[:, k]) for k in range(16)], 1))
+        if lot_keys:
+            known, both = np.unique(np.concatenate(lot_keys), return_inverse=True)
+            weight = np.bincount(both, np.concatenate(lot_weights), len(known))
+            stacked = np.concatenate(lot_totals)
+            total = np.stack([np.bincount(both, stacked[:, k], len(known)) for k in range(16)], 1)
+        else:
+            known, weight, total = np.zeros(0, np.int64), np.zeros(0), np.zeros((0, 16))
         middle = total.sum(0) / max(weight.sum(), 1e-9)
 
         def at(points: np.ndarray, normal: np.ndarray) -> np.ndarray:

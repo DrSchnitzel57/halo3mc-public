@@ -591,7 +591,7 @@ public final class Frontier extends SavedData {
                 }
             }
         }
-        if (s.kind == Kind.WRECK && s.holder == Team.COVENANT) {
+        if (s.kind == Kind.WRECK && s.holder == Team.COVENANT && dev.halo3mc.story.Campaign.marinesAllowed(level.getServer())) {
             // Whoever crawled out of it holds on until help is there.
             for (int i = 0; i < 3; i++) {
                 double a = level.getRandom().nextDouble() * Math.PI * 2.0;

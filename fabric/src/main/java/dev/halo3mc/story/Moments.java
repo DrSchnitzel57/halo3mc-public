@@ -13,6 +13,7 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.function.Predicate;
@@ -65,13 +66,57 @@ public final class Moments {
     private record Deed(String scene, ToIntFunction<ServerPlayer> often, int times) {
     }
 
-    private static final List<Sight> SIGHTS = List.of(new Sight("pig", type(EntityTypes.PIG, EntityTypes.COW, EntityTypes.SHEEP), 9.0), new Sight("chicken", e -> e.getType() == EntityTypes.CHICKEN && !e.isVehicle(), 9.0),
-            new Sight("babyzombie", e -> e instanceof net.minecraft.world.entity.monster.zombie.Zombie z && z.isBaby(), 18.0), new Sight("zombie", type(EntityTypes.ZOMBIE), 18.0),
-            new Sight("skeleton", type(EntityTypes.SKELETON), SEES), new Sight("creeper", type(EntityTypes.CREEPER), 14.0), new Sight("enderman", type(EntityTypes.ENDERMAN), SEES),
-            new Sight("spider", type(EntityTypes.SPIDER, EntityTypes.CAVE_SPIDER), 14.0), new Sight("skyphantom", type(EntityTypes.PHANTOM), 40.0), new Sight("deepdark", type(EntityTypes.WARDEN), 40.0),
-            new Sight("villager", type(EntityTypes.VILLAGER), 10.0), new Sight("golem", type(EntityTypes.IRON_GOLEM), 14.0), new Sight("ghast", type(EntityTypes.GHAST), 60.0),
-            new Sight("piglin", type(EntityTypes.PIGLIN), 18.0), new Sight("dragon", type(EntityTypes.ENDER_DRAGON), 200.0),
-            new Sight("cavein", e -> e instanceof FallingBlockEntity, 3.5), new Sight("flood", e -> e instanceof HaloMobEntity m && m.team() == Team.FLOOD, 45.0));
+    private static final List<Sight> SIGHTS = List.of(
+            new Sight("pig", type(EntityTypes.PIG), 10.0),
+            new Sight("cow", type(EntityTypes.COW, EntityTypes.MOOSHROOM), 12.0),
+            new Sight("sheep", type(EntityTypes.SHEEP), 12.0),
+            new Sight("chicken", e -> e.getType() == EntityTypes.CHICKEN && !e.isVehicle(), 10.0),
+            new Sight("wolf", type(EntityTypes.WOLF), 14.0),
+            new Sight("fox", type(EntityTypes.FOX), 14.0),
+            new Sight("cat", type(EntityTypes.CAT, EntityTypes.OCELOT), 12.0),
+            new Sight("bee", type(EntityTypes.BEE), 10.0),
+            new Sight("horse", type(EntityTypes.HORSE, EntityTypes.DONKEY, EntityTypes.MULE), 16.0),
+            new Sight("camel", type(EntityTypes.CAMEL), 18.0),
+            new Sight("dolphin", type(EntityTypes.DOLPHIN), 20.0),
+            new Sight("axolotl", type(EntityTypes.AXOLOTL), 12.0),
+            new Sight("slime", type(EntityTypes.SLIME, EntityTypes.MAGMA_CUBE), 16.0),
+            new Sight("witch", type(EntityTypes.WITCH), 18.0),
+            new Sight("pillager", type(EntityTypes.PILLAGER, EntityTypes.VINDICATOR, EntityTypes.EVOKER), 22.0),
+            new Sight("ravager", type(EntityTypes.RAVAGER), 28.0),
+            new Sight("shulker", type(EntityTypes.SHULKER), 18.0),
+            new Sight("blaze", type(EntityTypes.BLAZE), 26.0),
+            new Sight("wither_skeleton", type(EntityTypes.WITHER_SKELETON), 22.0),
+            new Sight("hoglin", type(EntityTypes.HOGLIN, EntityTypes.ZOGLIN), 22.0),
+            new Sight("strider", type(EntityTypes.STRIDER), 20.0),
+            new Sight("breeze", type(EntityTypes.BREEZE), 22.0),
+            new Sight("bogged", type(EntityTypes.BOGGED), 20.0),
+            new Sight("creaking", type(EntityTypes.CREAKING), 24.0),
+            new Sight("armadillo", type(EntityTypes.ARMADILLO), 12.0),
+            new Sight("sniffer", type(EntityTypes.SNIFFER), 18.0),
+            new Sight("allay", type(EntityTypes.ALLAY), 14.0),
+            new Sight("frog", type(EntityTypes.FROG), 12.0),
+            new Sight("goat", type(EntityTypes.GOAT), 16.0),
+            new Sight("silverfish", type(EntityTypes.SILVERFISH), 10.0),
+            new Sight("wither", type(EntityTypes.WITHER), 64.0),
+            // Future 26.4 mobs matched by registry path so compilation stays portable across 26.3 and 26.4.
+            new Sight("copper_golem", namedType("copper_golem"), 14.0),
+            new Sight("nautilus", namedType("nautilus", "zombie_nautilus"), 18.0),
+            new Sight("parched", namedType("parched"), 20.0),
+            new Sight("babyzombie", e -> e instanceof net.minecraft.world.entity.monster.zombie.Zombie z && z.isBaby(), 18.0),
+            new Sight("zombie", type(EntityTypes.ZOMBIE), 18.0),
+            new Sight("skeleton", type(EntityTypes.SKELETON), SEES),
+            new Sight("creeper", type(EntityTypes.CREEPER), 14.0),
+            new Sight("enderman", type(EntityTypes.ENDERMAN), SEES),
+            new Sight("spider", type(EntityTypes.SPIDER, EntityTypes.CAVE_SPIDER), 14.0),
+            new Sight("skyphantom", type(EntityTypes.PHANTOM), 40.0),
+            new Sight("deepdark", type(EntityTypes.WARDEN), 40.0),
+            new Sight("villager", type(EntityTypes.VILLAGER), 10.0),
+            new Sight("golem", type(EntityTypes.IRON_GOLEM), 14.0),
+            new Sight("ghast", type(EntityTypes.GHAST), 60.0),
+            new Sight("piglin", type(EntityTypes.PIGLIN), 18.0),
+            new Sight("dragon", type(EntityTypes.ENDER_DRAGON), 200.0),
+            new Sight("cavein", e -> e instanceof FallingBlockEntity, 3.5),
+            new Sight("flood", e -> e instanceof HaloMobEntity m && m.team() == Team.FLOOD, 45.0));
 
     private static final List<Deed> DEEDS = List.of(new Deed("table", crafted(Items.CRAFTING_TABLE), 1), new Deed("diamond", p -> mined(p, Blocks.DIAMOND_ORE) + mined(p, Blocks.DEEPSLATE_DIAMOND_ORE), 1),
             new Deed("farm", p -> mined(p, Blocks.WHEAT), 3), new Deed("trade", custom(Stats.TRADED_WITH_VILLAGER), 1), new Deed("bed", custom(Stats.SLEEP_IN_BED), 1),
@@ -108,6 +153,11 @@ public final class Moments {
         return e -> all.contains(e.getType());
     }
 
+    private static Predicate<Entity> namedType(String... paths) {
+        Set<String> wanted = Set.of(paths);
+        return e -> wanted.contains(BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getPath());
+    }
+
     private static ToIntFunction<ServerPlayer> custom(net.minecraft.resources.Identifier what) {
         Stat<net.minecraft.resources.Identifier> stat = Stats.CUSTOM.get(what);
         return p -> p.getStats().getValue(stat);
@@ -136,7 +186,10 @@ public final class Moments {
         ServerPlayerEvents.AFTER_RESPAWN.register((old, now, alive) -> {
             EYES.remove(old.getUUID());
             if (!alive && Story.hears(now)) {
-                Story.of(now.level().getServer()).once(now, "death", Rank.FIRST);
+                String deathScene = now.getRespawnConfig() != null ? "death" : "death_nobed";
+                if (Script.scene(deathScene) != null) {
+                    Story.of(now.level().getServer()).once(now, deathScene, Rank.FIRST);
+                }
             }
         });
         ServerEntityCombatEvents.AFTER_KILLED_OTHER_ENTITY.register((level, killer, dead, source) -> {
@@ -201,7 +254,7 @@ public final class Moments {
         }
         List<Entity> around = level.getEntities(p, p.getBoundingBox().inflate(FIGHTS, 48.0, FIGHTS), e -> e.isAlive() || e instanceof HaloScarab);
         for (Sight s : SIGHTS) {
-            if (story.knows(p, s.scene)) {
+            if (story.knows(p, s.scene) || Script.scene(s.scene) == null) {
                 continue;
             }
             for (Entity e : around) {
@@ -229,7 +282,9 @@ public final class Moments {
             }
             eyes.fight = 0;
             passes(story, p, eyes, around, now);
-            Plot.next(story, p, eyes.fought, eyes.joined, now);
+            if (!Campaign.active(level.getServer())) {
+                Plot.next(story, p, eyes.fought, eyes.joined, now);
+            }
         }
     }
 
@@ -261,10 +316,15 @@ public final class Moments {
         }
     }
 
-    /** Whether he looks at it, and nothing is in between. */
+    /** Strict HUD visibility rule: target must be inside the player's view frustum with clear line of sight. */
     static boolean sees(ServerPlayer p, Entity e) {
-        Vec3 eye = p.getEyePosition(), to = e.getBoundingBox().getCenter().subtract(eye);
-        return to.lengthSqr() < 4.0 || to.normalize().dot(p.getLookAngle()) > 0.72 && p.hasLineOfSight(e);
+        Vec3 eye = p.getEyePosition(), center = e.getBoundingBox().getCenter();
+        Vec3 to = center.subtract(eye);
+        if (to.lengthSqr() < 1e-4) {
+            return false;
+        }
+        return to.normalize().dot(p.getLookAngle()) > 0.74
+                && (p.hasLineOfSight(e) || dev.halo3mc.arms.Paths.clearSight(p.level(), eye, center));
     }
 
     static boolean carriesGun(ServerPlayer p) {

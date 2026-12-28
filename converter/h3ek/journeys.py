@@ -15,10 +15,12 @@ from __future__ import annotations
 
 import base64
 import json
+import os
 import re
 import struct
 import time
 import zlib
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
 
@@ -141,11 +143,12 @@ class Journey:
         self.shift = settled(self.sections, np.array([0.0, 8 + BELOW - lowest, 0.0]))
         self.pictures: set[str] = set()
         self.sown = greenery.Sown(kit, self.path, self.scenario)
+        self.signs = marks.Marks(kit, shaders, self.scenario, self.shift)
         self.say("sections", len(self.sections), "shift", self.shift.tolist())
 
     # ------------------------------------------------------------------ one section
 
-    def section(self, own: Section, work: Path) -> None:
+    def section(self, own: Section, work: Path, workers: int = 1) -> None:
         """Writes what is seen of a section; what the ground needs of it goes to ``work``. What is there already stays."""
         started = time.monotonic()
         if (work / f"{own.name}.npz").exists():
@@ -162,26 +165,36 @@ class Journey:
         self._write(f"{own.name}.look", look)
         self.say(own.name, len(pieces), "pieces", len(boxes), "parts", round(time.monotonic() - started))
         pages = level.pages()
-        rows = []
-        for number, (low, high) in enumerate(boxes):
+        rows = [{"name": f"{own.name}_{n}", "low": low.tolist(), "size": (high - low).tolist()} for n, (low, high) in enumerate(boxes)]
+
+        def build_part(item: tuple[int, tuple[np.ndarray, np.ndarray]]) -> None:
+            number, (low, high) = item
             part = f"{own.name}_{number}"
-            rows.append({"name": part, "low": low.tolist(), "size": (high - low).tolist()})
             if (work / f"{part}.npz").exists():
-                continue
+                return
             rim = np.array([RIM, 0, RIM])
             build = masonry.Masonry(pieces, solids, shaders, opaque, own.walks, self.shift, low - rim, high + rim, built=built)
-            signs = marks.Marks(self.kit, self.shaders, self.scenario, self.shift)
-            look, wants = level.look(self.materials, build, pieces, pages, signs, (low, high))
-            self._write(f"{part}.look", look)
+            part_look, wants = level.look(self.materials, build, pieces, pages, self.signs, (low, high))
+            self._write(f"{part}.look", part_look)
             plants, more = greenery.write(self.sown, build, pages, (low, high))
             self._write(f"{part}.green", plants)
             self._write(f"{part}.light", _glow(build, pages))
             cells = build.cells(lambda i: level._stuff(names[i]) if names[i] else "")
             core = tuple(slice(int(a), int(b)) for a, b in zip(low - build.low, high - build.low))
             plain = build.plain[((build.plain[:, :3] + build.low >= low) & (build.plain[:, :3] + build.low < high)).all(1)]
-            np.savez_compressed(work / f"{part}.npz", low=low, cells=cells[core], kinds=grounds.known(build)[core], pictures=json.dumps(sorted(wants | more)),
-                                faces=np.column_stack([plain[:, :3] + build.low, plain[:, 4]]))
-            self.say(part, "box", (high - low).tolist(), "blocks", int((cells[core] > 0).sum()), "look", round(len(look) / 1e6), "MB", round(time.monotonic() - started))
+            np.savez(work / f"{part}.npz", low=low, cells=cells[core], kinds=grounds.known(build)[core], pictures=json.dumps(sorted(wants | more)),
+                     faces=np.column_stack([plain[:, :3] + build.low, plain[:, 4]]))
+            self.say(part, "box", (high - low).tolist(), "blocks", int((cells[core] > 0).sum()), "look", round(len(part_look) / 1e6), "MB", round(time.monotonic() - started))
+
+        todo = list(enumerate(boxes))
+        if workers > 1 and len(todo) > 1:
+            # NumPy, SciPy, and zlib release the GIL, so threading parallelizes parts without pickling BSP geometry.
+            with ThreadPoolExecutor(max_workers=min(workers, len(todo))) as pool:
+                for _ in pool.map(build_part, todo):
+                    pass
+        else:
+            for item in todo:
+                build_part(item)
         low, high = np.min([b[0] for b in boxes], 0), np.max([b[1] for b in boxes], 0)
         cubes = own.row["cubemap bitmap group reference"]
         taken = mirrors.write(self.kit, cubes, self._cubes(level, cubes), self.shift, low, high - low, CUBE) if cubes else None
@@ -189,7 +202,7 @@ class Journey:
             self._write(f"{own.name}.mirror", taken)
         corners, kinds, flags = self._faces(level, solids, built, boxes)
         text = {"name": own.name, "parts": rows, **maps.weather(self.kit, self.scenario, own.number, self.shift), "airs": air.places(self.scenario, root, self.shift, low, high - low, own.number, CUBE)}
-        np.savez_compressed(work / f"{own.name}.npz", corners=corners, kinds=np.array(kinds), flags=flags, text=json.dumps(text), pictures=json.dumps(sorted(pictures)))
+        np.savez(work / f"{own.name}.npz", corners=corners, kinds=np.array(kinds), flags=flags, text=json.dumps(text), pictures=json.dumps(sorted(pictures)))
         self.say(own.name, "done", round(time.monotonic() - started))
 
     def _write(self, name: str, data: bytes) -> None:
@@ -320,12 +333,12 @@ def _where(rooms, low: np.ndarray, high: np.ndarray, names: list[str]) -> dict[s
             "which": base64.b64encode(zlib.compress(whose.transpose(1, 2, 0).tobytes(), 9)).decode()}
 
 
-def export(kit: H3EKArchive, out: Path, name: str, materials, shaders, work: Path, say=lambda *_: None) -> None:
+def export(kit: H3EKArchive, out: Path, name: str, materials, shaders, work: Path, say=lambda *_: None, workers: int = 1) -> None:
     """Writes a whole level. What was done before in ``work`` stays, so that it can be stopped and gone on with."""
     work.mkdir(parents=True, exist_ok=True)
     journey = Journey(kit, out, name, materials, shaders, say)
     for section in journey.sections:
-        journey.section(section, work)
+        journey.section(section, work, workers=workers)
     journey.text(journey.ground(work))
     (out / "maps" / name / "pictures.json").write_text(json.dumps(sorted(journey.pictures)))
 
