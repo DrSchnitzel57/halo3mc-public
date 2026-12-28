@@ -305,6 +305,10 @@ public final class HaloModelFeature implements FeatureRenderer<HaloModelFeature.
                         continue;
                     }
                     HaloMaterial material = key.model().materials[part.material()];
+                    // A camera-centred fog card cuts through walls when drawn over the level.
+                    if (volumetricMist && material.name.equals("fog_plane")) {
+                        continue;
+                    }
                     if (individual && material.personal) {
                         for (int i = 0; i < bases.length; i++) {
                             draws.add(draw(key.model(), mesh, part, material, crowd.get(i), first + i * RECORD_TEXELS, 1,
@@ -447,6 +451,7 @@ public final class HaloModelFeature implements FeatureRenderer<HaloModelFeature.
     public GpuBufferSlice around;
     /** How much light falls on everything evenly from all around, as it does on skies: 1 shows pictures as they were painted. */
     public float even;
+    public boolean volumetricMist;
 
     /**
      * Draws models by themselves, such as the scene behind the main menu.

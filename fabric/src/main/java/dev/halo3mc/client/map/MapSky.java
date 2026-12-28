@@ -191,6 +191,7 @@ final class MapSky {
         through = lens.getBuffer(new Matrix4f().scaling(1.0f, 1.0f, BEHIND).mul(own));
         painter.around = air;
         painter.even = lit;
+        painter.volumetricMist = Maps.misty();
         painter.ready(all, turn);
         water = map;
         transforms = map == null ? null : RenderSystem.getDynamicUniforms().writeTransform(RenderSystem.getModelViewMatrixCopy());
