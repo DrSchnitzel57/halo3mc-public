@@ -62,7 +62,7 @@ tasks.processResources {
     }
 }
 
-// What the converter made of the player's own Halo files. -Phalo3mcLibrary names another place for it.
+// Local converted Halo 3 asset library. Override with -Phalo3mcLibrary=<path>.
 val library = file(providers.gradleProperty("halo3mcLibrary").orNull ?: "run/resourcepacks/Halo3-Converted/assets/halo3mc/halo")
 
 tasks.test {
@@ -71,12 +71,16 @@ tasks.test {
 }
 
 loom.runs.named("gameTest") {
-    vmArg("-Dhalo3mc.library=$library")
-    vmArg("-Dhalo3mc.vehiclesAlone=true")
-    vmArg("-Dhalo3mc.plainWeapons=true")
+    property("halo3mc.library", library.absolutePath)
+    property("halo3mc.vehiclesAlone", "true")
+    property("halo3mc.plainWeapons", "true")
 }
 
-/** Maps and levels beside the mod, by the jar they go into: the converter says what belongs to each. */
+loom.runs.named("client") {
+    property("halo3mc.library", library.absolutePath)
+}
+
+/** Asset pack grouping declared by the converter in packs.json. */
 class Pack(val maps: Set<String>, val files: Set<String>) {
     fun has(path: String) = path in files || path.startsWith("maps/") && path.substring(5).substringBefore('/').substringBefore('.') in maps
 }
@@ -86,24 +90,28 @@ val packs: Map<String, Pack> = File(library, "packs.json").takeIf { it.isFile }?
     (groovy.json.JsonSlurper().parse(file) as Map<String, Map<String, List<String>>>).mapValues { Pack(it.value["maps"].orEmpty().toSet(), it.value["files"].orEmpty().toSet()) }
 }.orEmpty()
 
-// The mod with the player's own converted files inside, for himself alone. The plain jar has none of them.
+// Bundle the mod with the local converted Halo library into one jar (excluded from the default jar task).
 tasks.register<Jar>("localAllInOneJar") {
     group = "build"
-    description = "The mod and your own converted Halo files in one jar. For yourself: never pass it on."
+    description = "Builds the mod bundled with your local converted Halo 3 assets."
     isZip64 = true
-    archiveClassifier.set(providers.gradleProperty("halo3mcPersonalClassifier").orElse("all-in-one"))
+    archiveClassifier.set(
+        providers.gradleProperty("halo3mcClassifier")
+            .orElse(providers.gradleProperty("halo3mcPersonalClassifier"))
+            .orElse("all-in-one")
+    )
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
     dependsOn(tasks.jar)
     doFirst {
         if (!File(library, "objects.json").isFile) {
-            throw GradleException("There are no converted Halo files in $library. README.md says how to make them.")
+            throw GradleException("No converted Halo assets found in $library. See README.md for conversion steps.")
         }
     }
     from(tasks.jar.map { zipTree(it.archiveFile) })
     from(library) {
         into("assets/halo3mc/halo")
         exclude("packs.json")
-        // What is said in a level goes with the level.
+        // Campaign level dialogue ships with its level jar.
         val spoken = Regex("sounds/sound/dialog/\\d.*")
         exclude { e -> !e.isDirectory && (packs.values.any { it.has(e.relativePath.pathString) } || spoken.matches(e.relativePath.pathString)) }
         includeEmptyDirs = false
@@ -113,7 +121,7 @@ tasks.register<Jar>("localAllInOneJar") {
 for ((name, pack) in packs) {
     tasks.register<Jar>("localPack-$name") {
         group = "build"
-        description = "Your own converted files of maps, to lie beside the mod. For yourself: never pass it on."
+        description = "Builds a local asset pack jar for '$name'."
         archiveBaseName.set("halo3mc-${name.replace('_', '-')}")
         isZip64 = true
         val about = File(temporaryDir, "fabric.mod.json")
@@ -132,6 +140,6 @@ for ((name, pack) in packs) {
 
 tasks.register("localPacks") {
     group = "build"
-    description = "All maps and campaign levels the converter has made that are not in the mod itself: a jar of maps, and one for each level."
+    description = "Builds all local map and campaign level pack jars."
     dependsOn(packs.keys.map { "localPack-$it" })
 }

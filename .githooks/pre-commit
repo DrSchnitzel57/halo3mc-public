@@ -1,3 +1,10 @@
 #!/bin/sh
-# Nothing of Halo's and nothing private gets into a commit.
-if command -v python3 >/dev/null 2>&1; then exec python3 tools/check.py; else exec python tools/check.py; fi
+# Check staged files for Halo assets, build artifacts, and private strings.
+if python3 --version >/dev/null 2>&1; then
+    exec python3 tools/check.py
+elif python --version >/dev/null 2>&1; then
+    exec python tools/check.py
+else
+    echo "pre-commit: Python not found" >&2
+    exit 1
+fi

@@ -1,9 +1,9 @@
-"""Looks through what is about to be committed for things that must never be public.
+"""Checks staged or tracked files for Halo assets, build artifacts, large files, and private strings.
 
-    python tools/check.py          what is staged
-    python tools/check.py --all    everything that git knows
+    python tools/check.py          check staged files
+    python tools/check.py --all    check all tracked files
 
-``private/words.txt`` holds words of your own that must not get out, one in a line; it is never committed itself.
+Optional gitignored ``private/words.txt`` lists local strings to block (one per line).
 """
 from __future__ import annotations
 
@@ -43,13 +43,13 @@ def faults(name: str, data: bytes, words: list[str]) -> list[str]:
     out = []
     if not OURS.match(name):
         if KINDS.search(name) or LIBRARY in f"/{name}":
-            out.append("is a file of Halo's, or a built one")
+            out.append("matches a blocked Halo asset or build artifact")
         if FOLDERS.search(name) and not name.startswith("fabric/src/"):
-            out.append("lies in a folder that stays private")
+            out.append("is in an ignored local/private path")
     if len(data) > MOST:
-        out.append(f"has {len(data) / 1e6:.0f} MB")
+        out.append(f"exceeds size limit ({len(data) / 1e6:.1f} MB)")
     text = f"{name}\n".encode().lower() + data.lower()
-    out += [f"has the word {w!r} in it" for w in words if w.lower().encode() in text]
+    out += [f"contains blocked private string {w!r}" for w in words if w.lower().encode() in text]
     return out
 
 
@@ -64,7 +64,7 @@ def main(argv: list[str]) -> int:
             print(f"{name} {fault}")
             bad += 1
     if bad:
-        print(f"{bad} things must not be public; nothing was committed" if "--all" not in argv else f"{bad} things must not be public")
+        print(f"{bad} blocked issue(s) found; commit aborted" if "--all" not in argv else f"{bad} blocked issue(s) found")
     return 1 if bad else 0
 
 
