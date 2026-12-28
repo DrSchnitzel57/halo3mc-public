@@ -4,9 +4,9 @@
 cortana | worried, then relieved | soft start, as if leaning over him | Chief? Chief, wake up. We're down, and I think we're in one piece.
 chief | groggy, calm | low, only just awake | Where are we?
 cortana | puzzled, reading data | brisk, slows down at the end | A Halo. Right size, right gravity, air you can breathe. But the ground is...
-cortana | baffled | very slow, choosing each word | Chief, I'm counting corners. There are a lot of corners.
-chief | flat | - | Show me.
-cortana | dry | can't believe she's saying it | Just look down.
+cortana | baffled | very slow, choosing each word | Chief, my terrain scan is showing nothing but ninety-degree angles. Everywhere.
+chief | calm, ready | flat | Let's see what we landed on.
+cortana | dry | can't believe she's saying it | Fair warning—you're not going to believe it until you step outside.
 -
 cortana | thinking aloud | quick and quiet | Something pulled us in. One moment we were drifting, the next this ring was right underneath us.
 chief | alert | already moving | Covenant?
@@ -38,7 +38,7 @@ chief | ready | - | On my way.
 ## firstbase: Moment 3. The first base is taken
 adeyemi | satisfied, warm under the discipline | - | That position is ours. Marines are inbound. It's good to have you back, Spartan.
 cortana | pleased | - | One down. She's already marked the next, you know.
-chief | content | nearly a smile, nearly | I saw.
+chief | calm, dry | steady | Let the Marines catch their breath. I'll head out ahead.
 -
 cortana | explaining, friendly | - | Stay close to that beacon and it's yours. Beds, ammunition, a place to come back to. They'll try to take it back, too.
 
@@ -81,15 +81,15 @@ cortana | hesitant | hears how it sounds | It turns the universe into cubes.
 adeyemi | deadpan | as if after a very long pause; I add the pause | I'm going to need that in writing.
 
 ## control: Moment 7. The control room is found, and somebody is parked in front of it
-adeyemi | grave, focused | - | We've found the control room. The Brutes found it first. They think it makes them gods, and they've put a Scarab on the doorstep.
-cortana | wry | - | One Scarab. They must be running low.
-chief | calm, ready | - | I'll knock.
+adeyemi | grave, focused | - | We've found the control room. Gorvane's Brutes fortified the whole ridge, and they're staging heavy armor on the doorstep.
+cortana | wry | - | Heavy armor. Let me guess—Scarabs.
+chief | calm, ready | flat | Good. Bring ours up behind me.
 adeyemi | sincere | drops the rank for a second | Spartan. Every one of us down here would like to stay round. Good luck.
 -
 cortana | tense | as it comes into view | There it is. And that one is not made of blocks, Chief.
 chief | almost pleased | - | Good.
 -
-cortana | exhilarated | catching her breath, if she had any | Scarab's down! The door's open. Go!
+cortana | exhilarated | catching her breath, if she had any | Both Scarabs are down! The Control Room door is open—go!
 
 ## end: Moment 8. In the control room, with Humble Corner
 corner | delighted, oblivious | echoing hall | You are standing on my floor in muddy boots. I have never been happier.

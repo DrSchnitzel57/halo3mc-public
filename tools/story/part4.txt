@@ -23,13 +23,13 @@ cortana | wistful | - | No war for ten whole minutes. I don't quite know what to
 cortana | scientific, baffled | - | I tried to work out the area of that lake. Easiest thing I've ever done.
 -
 cortana | teasing | - | You could take the helmet off, you know. Smell the flowers. They're very flat.
-chief | flat | - | I'm fine.
+chief | deadpan | calm | Helmet stays on.
 -
 chief | thoughtful | out of nowhere | They respawn. The pigs.
 cortana | gentle | - | Yes, Chief. They do.
 -
 cortana | quiet, sincere | - | I'm glad it's you I got stranded with.
-chief | sincere | - | Same.
+chief | quiet, genuine | warm underneath | Wouldn't want to do this with anyone else.
 
 ## idle_night: At night, somewhere safe
 cortana | hushed | - | Listen to them out there. Groaning at the door. You'd think they'd learn to knock.
@@ -43,7 +43,7 @@ cortana | calm | - | Get some rest. I'll watch the door. It's a very good door.
 cortana | uneasy | - | It's dark, it's quiet, and something just said "ssss." I vote we light another torch.
 -
 cortana | curious | - | We're sixty meters down. You dug all this with one pickaxe, and you haven't complained once.
-chief | flat | - | It's exercise.
+chief | dry, still swinging | flat | Beats waiting around in cryo.
 
 ## idle_build: He has been building for a long time
 cortana | encouraging | - | A little to the left. No. My left. Perfect.

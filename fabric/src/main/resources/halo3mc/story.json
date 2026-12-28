@@ -31,15 +31,15 @@
     },
     {
      "who": "cortana",
-     "says": "Chief, I'm counting corners. There are a lot of corners."
+     "says": "Chief, my terrain scan is showing nothing but ninety-degree angles. Everywhere."
     },
     {
      "who": "chief",
-     "says": "Show me."
+     "says": "Let's see what we landed on."
     },
     {
      "who": "cortana",
-     "says": "Just look down."
+     "says": "Fair warning—you're not going to believe it until you step outside."
     }
    ],
    [
@@ -147,7 +147,7 @@
     },
     {
      "who": "chief",
-     "says": "I saw."
+     "says": "Let the Marines catch their breath. I'll head out ahead."
     }
    ],
    [
@@ -295,15 +295,15 @@
    [
     {
      "who": "adeyemi",
-     "says": "We've found the control room. The Brutes found it first. They think it makes them gods, and they've put a Scarab on the doorstep."
+     "says": "We've found the control room. Gorvane's Brutes fortified the whole ridge, and they're staging heavy armor on the doorstep."
     },
     {
      "who": "cortana",
-     "says": "One Scarab. They must be running low."
+     "says": "Heavy armor. Let me guess—Scarabs."
     },
     {
      "who": "chief",
-     "says": "I'll knock."
+     "says": "Good. Bring ours up behind me."
     },
     {
      "who": "adeyemi",
@@ -323,7 +323,7 @@
    [
     {
      "who": "cortana",
-     "says": "Scarab's down! The door's open. Go!"
+     "says": "Both Scarabs are down! The Control Room door is open—go!"
     }
    ]
   ],
@@ -541,7 +541,7 @@
     },
     {
      "who": "chief",
-     "says": "Noted."
+     "says": "Shoot on sight."
     },
     {
      "who": "cortana",
@@ -745,7 +745,7 @@
     },
     {
      "who": "chief",
-     "says": "Agreed."
+     "says": "Agreed. Bigger than a Hunter."
     }
    ]
   ],
@@ -789,7 +789,7 @@
     },
     {
      "who": "chief",
-     "says": "No."
+     "says": "They can keep looking. They're not getting the visor."
     }
    ]
   ],
@@ -1215,7 +1215,7 @@
     },
     {
      "who": "chief",
-     "says": "No."
+     "says": "Never gets old."
     }
    ]
   ],
@@ -1285,7 +1285,7 @@
     },
     {
      "who": "chief",
-     "says": "It did."
+     "says": "Guess the math was wrong."
     }
    ]
   ],
@@ -1371,7 +1371,7 @@
     },
     {
      "who": "chief",
-     "says": "I know."
+     "says": "Make it count. We don't lose another."
     }
    ]
   ],
@@ -1475,7 +1475,7 @@
     },
     {
      "who": "chief",
-     "says": "I'm fine."
+     "says": "Helmet stays on."
     }
    ],
    [
@@ -1495,7 +1495,7 @@
     },
     {
      "who": "chief",
-     "says": "Same."
+     "says": "Wouldn't want to do this with anyone else."
     }
    ]
   ],
@@ -1537,7 +1537,7 @@
     },
     {
      "who": "chief",
-     "says": "It's exercise."
+     "says": "Beats waiting around in cryo."
     }
    ]
   ],
@@ -2436,6 +2436,772 @@
     {
      "who": "arbiter",
      "says": "When this is over I will go home, and I will tell them of this place. They will not believe me about the pigs."
+    }
+   ]
+  ],
+  "dawn_orbit": [
+   [
+    {
+     "who": "cortana",
+     "says": "Chief. Wake up. I need you."
+    },
+    {
+     "who": "chief",
+     "says": "Status?"
+    },
+    {
+     "who": "cortana",
+     "says": "Something grabbed us out of drift. Gravity well, no transponder, and we're already inside the atmosphere."
+    },
+    {
+     "who": "chief",
+     "says": "Another Halo."
+    },
+    {
+     "who": "cortana",
+     "says": "Looks just like the others. Hold on—we don't have engines, we don't have thrusters, and we definitely don't have landing gear."
+    },
+    {
+     "who": "chief",
+     "says": "I've walked away from worse landings."
+    }
+   ]
+  ],
+  "dawn_interior": [
+   [
+    {
+     "who": "chief",
+     "says": "Ship?"
+    },
+    {
+     "who": "cortana",
+     "says": "The back half is now several smaller halves. Reactor's stable enough to keep the lights on, though. Armory's right ahead—grab a rifle before we see who owns the neighborhood."
+    }
+   ],
+   [
+    {
+     "who": "cortana",
+     "says": "Sensors are acting weird outside the hull. Main hatch is jammed, or there's a breach on the port side. Whenever you're ready, Chief."
+    }
+   ]
+  ],
+  "dawn_hatch": [
+   [
+    {
+     "who": "cortana",
+     "says": "...Chief?"
+    },
+    {
+     "who": "chief",
+     "says": "Whole ring's like this. Looks like somebody built it out of crates."
+    },
+    {
+     "who": "cortana",
+     "says": "Atmosphere is breathable. Gravity is point-nine-eight G. Surface geometry is... ninety-degree angles. All of it. Every tree, every hill, every—"
+    },
+    {
+     "who": "chief",
+     "says": "Phantom."
+    },
+    {
+     "who": "cortana",
+     "says": "Right. Covenant. Brutes on the open band—and judging by the yelling, they're just as confused as we are."
+    },
+    {
+     "who": "chief",
+     "says": "Good."
+    }
+   ]
+  ],
+  "dawn_war_table": [
+   [
+    {
+     "who": "adeyemi",
+     "says": "Good work on that outpost, Chief. Now that we have a clean relay, I've linked your HUD and the Dawn's war table to our orbital scans."
+    },
+    {
+     "who": "adeyemi",
+     "says": "We've got a Forerunner spire pinging a few clicks out. Whenever you're done looking around, might be worth seeing who built this graph paper."
+    },
+    {
+     "who": "cortana",
+     "says": "No rush, Chief. Clear more bases if you want the Marines backing you up—or head straight for the spire. Your call."
+    }
+   ]
+  ],
+  "spire_leads": [
+   [
+    {
+     "who": "corner",
+     "says": "Oh—oh, dear. Excuse me one moment. Some very loud guests in armor are banging on my relay spires. No respect for right angles!"
+    },
+    {
+     "who": "gorvane",
+     "says": "Gorvane claims this forge! Tear the plinth open—the square gods hide their weapon beneath this stone!"
+    },
+    {
+     "who": "cortana",
+     "says": "Brute chieftain on the open band—sounds like he thinks those relay towers are a weapon, and he's jamming half the sector."
+    },
+    {
+     "who": "chief",
+     "says": "If he's jamming comms, we shut it down."
+    },
+    {
+     "who": "corner",
+     "says": "Break my relay?! It took me forty thousand years to get the drainage right! Reclaimer, please go tell the tall ones to stop hitting my towers with hammers!"
+    },
+    {
+     "who": "cortana",
+     "says": "Gorvane's relay stronghold is marked on your map, Chief. Hit it when you're ready—or take more outposts first if you want Adeyemi's Marines backing us up."
+    }
+   ]
+  ],
+  "gorvane_relay": [
+   [
+    {
+     "who": "cortana",
+     "says": "Relay's ours, and the jamming just dropped. Pulling Gorvane's last transmission before he pulled back..."
+    },
+    {
+     "who": "gorvane",
+     "says": "The little floating eye locked his vault doors from the front—fine! Bring the black stone and fire! We will tunnel under his walls through the fire-realm!"
+    },
+    {
+     "who": "cortana",
+     "says": "\"Tunnel through the fire-realm\"? That doesn't sound like Forerunner tech."
+    },
+    {
+     "who": "adeyemi",
+     "says": "Relay's clean—Chief, I finally have a lock on our Sangheili escort. Their Phantom went down on the far ridge when we came in, and Gorvane's packs have them pinned."
+    },
+    {
+     "who": "chief",
+     "says": "Marking their transponder. We're moving."
+    }
+   ]
+  ],
+  "sangheili_ally": [
+   [
+    {
+     "who": "orna",
+     "says": "The Brutes gather beneath a fortress to the east. When you march on it, Spartan, our blades march beside you."
+    },
+    {
+     "who": "arbiter",
+     "says": "One more ring, then. Just like old times."
+    },
+    {
+     "who": "chief",
+     "says": "Let's finish it."
+    }
+   ]
+  ],
+  "nether_early_warn": [
+   [
+    {
+     "who": "corner",
+     "says": "Whoa—whoa, whoa, whoa! Step back from the purple rectangle, Reclaimer! You definitely cannot go in there!"
+    },
+    {
+     "who": "chief",
+     "says": "Why?"
+    },
+    {
+     "who": "corner",
+     "says": "That is my unfinished utility sub-level! The railings are not installed, the ambient heat is appalling, and I have some very sensitive... biological specimens in deep storage down there!"
+    },
+    {
+     "who": "cortana",
+     "says": "\"Biological specimens.\" You mean Flood."
+    },
+    {
+     "who": "corner",
+     "says": "Perfectly sealed! Behind obsidian! Nobody goes in, nothing comes out—now please go look at a nice hill instead!"
+    }
+   ]
+  ],
+  "scarab_yard_arrive": [
+   [
+    {
+     "who": "adeyemi",
+     "says": "Chief, we've got a live Scarab walking patrol around Gorvane's forward depot. You could blow its core... or if you clear the deck crew, my techs say we can spoof its helm and keep it."
+    },
+    {
+     "who": "cortana",
+     "says": "A stolen Scarab parked outside the Dawn? Adeyemi, I'm starting to think you're a bad influence."
+    },
+    {
+     "who": "chief",
+     "says": "I'll take the deck."
+    }
+   ]
+  ],
+  "scarab_yard_claimed": [
+   [
+    {
+     "who": "adeyemi",
+     "says": "Well, I'll be damned. Logging its transponder under UNSC assets, Chief. If it takes a beating—or you leave it parked in a ravine—any cleared FOB can repair it or bring you a fresh drop."
+    },
+    {
+     "who": "corner",
+     "says": "Excuse me! You are NOT driving that giant metal spider across my lawns! Do you have any idea what those legs do to the turf?!"
+    },
+    {
+     "who": "chief",
+     "says": "I'll stay off the grass."
+    }
+   ]
+  ],
+  "index_plan": [
+   [
+    {
+     "who": "cortana",
+     "says": "If Humble Corner won't shut down the ring, we pull the Activation Index from his vault and lock the Control Room ourselves. I got the vault coordinates while he was bragging."
+    },
+    {
+     "who": "chief",
+     "says": "Marking it."
+    }
+   ]
+  ],
+  "vault_breach": [
+   [
+    {
+     "who": "cortana",
+     "says": "The Index is gone. Front doors weren't even touched—wait. Look at the back wall."
+    },
+    {
+     "who": "gorvane",
+     "says": "Ha! The little floating eye locked the front gate, so we tunneled through the fire-realm! Grab the key and—wait—what is on the ceiling?! Parasites! Hold the portal—!"
+    },
+    {
+     "who": "cortana",
+     "says": "Gorvane's Brutes used the Nether as a backdoor into the vault, grabbed the Index... and got ambushed by the Flood on the way back through."
+    },
+    {
+     "who": "corner",
+     "says": "They broke into the basement?! Through my good masonry?! And the parasites dragged my Index back inside the fire-level?!"
+    },
+    {
+     "who": "chief",
+     "says": "Your Sentinels can't get it?"
+    },
+    {
+     "who": "corner",
+     "says": "My Sentinels do not care for lava, Reclaimer! It voids the finish! You have to go in there and get it back—if you break that portal, the Index stays lost in the magma forever!"
+    },
+    {
+     "who": "cortana",
+     "says": "Well. So much for \"nobody goes in, nothing comes out.\" Ready, Chief?"
+    },
+    {
+     "who": "chief",
+     "says": "They took the key. We're going in to take it back."
+    }
+   ]
+  ],
+  "nether_raid_enter": [
+   [
+    {
+     "who": "cortana",
+     "says": "Brutes really did try to march a raiding party through Hell. I'm tracking the Index's Forerunner transponder—straight ahead, deep in the Flood nest."
+    },
+    {
+     "who": "corner",
+     "says": "Reclaimer! Dreadful reception down there! Please don't drop the Index in the lava! It does not float!"
+    }
+   ]
+  ],
+  "nether_index_grab": [
+   [
+    {
+     "who": "cortana",
+     "says": "Got the Index! Whole hive just woke up—back to the portal, Chief!"
+    },
+    {
+     "who": "chief",
+     "says": "On my way."
+    }
+   ]
+  ],
+  "nether_return": [
+   [
+    {
+     "who": "cortana",
+     "says": "Index is secure. Adeyemi's got a lock on the Citadel—and Gorvane's Brutes are digging in on the doorstep."
+    },
+    {
+     "who": "adeyemi",
+     "says": "Good timing, Chief. Our Marines and the Sangheili are loaded up. Whenever you're ready to knock on that Control Room door, give the word."
+    }
+   ]
+  ],
+  "citadel_two_scarabs": [
+   [
+    {
+     "who": "gorvane",
+     "says": "The Demon brings our Index to the very gate?! Drop EVERYTHING! Both walkers—burn the ridge!"
+    },
+    {
+     "who": "adeyemi",
+     "says": "Two Scarabs! I repeat, TWO Scarabs on the doorstep—plus armor! Chief, I hope you brought yours!"
+    },
+    {
+     "who": "cortana",
+     "says": "Two Scarabs and a Brute army. Now it feels like a proper fight."
+    },
+    {
+     "who": "arbiter",
+     "says": "Our blades and your steel, Spartan. Let them break against us!"
+    },
+    {
+     "who": "orna",
+     "says": "Sangheili! Advance with the Demon's walker! Leave nothing standing!"
+    }
+   ]
+  ],
+  "citadel_gorvane_down": [
+   [
+    {
+     "who": "gorvane",
+     "says": "No... the Great Journey... cannot end in... cubes..."
+    },
+    {
+     "who": "cortana",
+     "says": "Gorvane's down and the Index fits the Control Room lock. Let's go have a word with Humble Corner, Chief."
+    }
+   ]
+  ],
+  "postgame_flood": [
+   [
+    {
+     "who": "adeyemi",
+     "says": "Ring's safe, Chief, though we've still got scattered Brute packs and Flood pockets out in the wild. Level Best is staying on station—call us whenever you need a drop."
+    },
+    {
+     "who": "corner",
+     "says": "Oh! And if you ever wish to see where I kept my... earliest drafts... I left a little slipspace door unlocked for you. Purely optional! Watch your step—there is no floor!"
+    },
+    {
+     "who": "cortana",
+     "says": "\"No floor.\" Definitely adding that to the map."
+    }
+   ]
+  ],
+  "draft_void_gate": [
+   [
+    {
+     "who": "corner",
+     "says": "Ah—you found my prototype sector! Before I settled on grass and nice sensible oceans, I threw all my rough sketches in here. Very experimental!"
+    },
+    {
+     "who": "cortana",
+     "says": "Rough sketches? Chief, there's barely any mass on the other side—just floating islands in empty space... and one massive biological signature circling them."
+    },
+    {
+     "who": "corner",
+     "says": "Look, my fine tools were ALREADY failing when I tried to sculpt a Banshee! It got a little... leathery! And tall! And it breathes purple! Just don't stare at the tall thin ones—they're very self-conscious about the arms."
+    },
+    {
+     "who": "chief",
+     "says": "A Banshee."
+    },
+    {
+     "who": "corner",
+     "says": "In spirit, Reclaimer! In spirit!"
+    }
+   ]
+  ],
+  "draft_void_enter": [
+   [
+    {
+     "who": "cortana",
+     "says": "Right. That is definitely not a Banshee. Those obsidian towers are feeding energy straight into it—shoot the crystals on top first, Chief!"
+    }
+   ]
+  ],
+  "draft_void_done": [
+   [
+    {
+     "who": "corner",
+     "says": "Oh, magnificent! You actually retired Prototype Seven! I'm unlocking my personal Forerunner reserve locker for you, Reclaimer—and please keep the egg, I have no idea where it came from!"
+    },
+    {
+     "who": "cortana",
+     "says": "Somehow I don't think ONI has a form for \"dragon egg.\""
+    }
+   ]
+  ],
+  "death_nobed": [
+   [
+    {
+     "who": "cortana",
+     "says": "You went down... and then your transponder lit up right back where we started. I don't know if it's the ring or the suit, Chief, and I don't want to test it twice."
+    },
+    {
+     "who": "chief",
+     "says": "Wasn't planning on dying twice."
+    }
+   ]
+  ],
+  "sheep": [
+   [
+    {
+     "who": "cortana",
+     "says": "Fluffy cube on four sticks. Apparently if you shear it, it still stays square underneath."
+    },
+    {
+     "who": "chief",
+     "says": "Not everything on this ring has to shoot back."
+    }
+   ]
+  ],
+  "blaze": [
+   [
+    {
+     "who": "cortana",
+     "says": "Floating yellow rods orbiting a burning head, throwing fireballs. Even by Forerunner standards, that violates several treaties."
+    },
+    {
+     "who": "chief",
+     "says": "Shoot the head."
+    }
+   ]
+  ],
+  "witch": [
+   [
+    {
+     "who": "cortana",
+     "says": "Tall hat, throwing glass bottles of what my suit sensors are calling \"bad news.\" Take her out before she drinks another one, Chief!"
+    }
+   ]
+  ],
+  "slime": [
+   [
+    {
+     "who": "cortana",
+     "says": "It's a giant green cube of jelly. And when you shoot it, it becomes smaller cubes of jelly."
+    },
+    {
+     "who": "chief",
+     "says": "Still dies."
+    }
+   ]
+  ],
+  "magma_cube": [
+   [
+    {
+     "who": "cortana",
+     "says": "Great. Same bouncing jelly—except this one is made of lava."
+    }
+   ]
+  ],
+  "pillager": [
+   [
+    {
+     "who": "cortana",
+     "says": "Grey skin, crossbows, bad attitudes—they look like the villagers' mean cousins. Definitely not friendly."
+    },
+    {
+     "who": "chief",
+     "says": "Crossbows against MJOLNIR."
+    },
+    {
+     "who": "cortana",
+     "says": "Try not to laugh while they're reloading."
+    }
+   ]
+  ],
+  "ravager": [
+   [
+    {
+     "who": "cortana",
+     "says": "Contact! Giant armored bull—built like a Brute, twice as ugly, and it's charging! Watch the horns, Chief!"
+    }
+   ]
+  ],
+  "raid": [
+   [
+    {
+     "who": "cortana",
+     "says": "That horn wasn't Covenant—an Illager raid is hitting this village! The villagers don't have weapons, Chief."
+    },
+    {
+     "who": "chief",
+     "says": "We do."
+    }
+   ]
+  ],
+  "wither_skeleton": [
+   [
+    {
+     "who": "cortana",
+     "says": "Taller skeleton, black bone, stone sword—and whatever it swings with drains right through shields. Keep your distance!"
+    }
+   ]
+  ],
+  "wither": [
+   [
+    {
+     "who": "cortana",
+     "says": "You stacked three charred skulls on screaming sand and it turned into a three-headed flying artillery platform?! Chief, WHY did you build that?!"
+    },
+    {
+     "who": "chief",
+     "says": "Thought I'd see what three skulls did. Now I know."
+    }
+   ]
+  ],
+  "wither_dead": [
+   [
+    {
+     "who": "cortana",
+     "says": "It dropped a literal star. A tiny, glowing star. I'm logging this under \"things the UNSC will never believe.\""
+    }
+   ]
+  ],
+  "ocean_guardian": [
+   [
+    {
+     "who": "cortana",
+     "says": "Huge spiked fish with one giant eye—and it's locking a laser right onto your visor! Feels uncomfortably familiar, Chief!"
+    }
+   ]
+  ],
+  "shulker": [
+   [
+    {
+     "who": "cortana",
+     "says": "It hides in a purple box, shoots glowing bullets, and—Chief, why are you floating?! That's not how gravity works!"
+    },
+    {
+     "who": "chief",
+     "says": "Saves me climbing the tower."
+    }
+   ]
+  ],
+  "hoglin": [
+   [
+    {
+     "who": "cortana",
+     "says": "Giant angry Nether boar. Built like a truck, hates everything, and apparently terrified of blue mushrooms. Don't ask."
+    }
+   ]
+  ],
+  "strider": [
+   [
+    {
+     "who": "cortana",
+     "says": "Look at that little guy—just walking right across open lava like it's a puddle. Shivers when it gets cold, too."
+    }
+   ]
+  ],
+  "bee": [
+   [
+    {
+     "who": "cortana",
+     "says": "Chief, that bee is the size of your boot."
+    },
+    {
+     "who": "chief",
+     "says": "Leave them alone and they leave us alone. Mostly."
+    }
+   ]
+  ],
+  "axolotl": [
+   [
+    {
+     "who": "cortana",
+     "says": "Okay, I take back half my complaints about this ring. That tiny pink salamander is adorable."
+    }
+   ]
+  ],
+  "wandering_trader": [
+   [
+    {
+     "who": "cortana",
+     "says": "Guy in a blue robe just materialized out of nowhere with two spitting llamas, trying to sell us dirt and seaweed. I respect the hustle."
+    }
+   ]
+  ],
+  "breeze": [
+   [
+    {
+     "who": "cortana",
+     "says": "Spinning wind elemental in a brass vault—and your bullets are bouncing right off its wind jacket! Get in close or hit it with melee, Chief!"
+    }
+   ]
+  ],
+  "creaking": [
+   [
+    {
+     "who": "cortana",
+     "says": "Chief... that tree has glowing orange eyes. It stops moving whenever you look at it—and your shots aren't scratching it. Find whatever's powering it inside the wood!"
+    },
+    {
+     "who": "chief",
+     "says": "Keep it in front of us. Find the heart and burn it."
+    }
+   ]
+  ],
+  "bogged": [
+   [
+    {
+     "who": "cortana",
+     "says": "Mossy skeleton with poisoned arrows—worse aim than a Jackal, nastier sting. Drop it quick."
+    }
+   ]
+  ],
+  "happy_ghast": [
+   [
+    {
+     "who": "cortana",
+     "says": "Wait—you hydrated a dried-out Ghast from the lava basement, put goggles on it, and now you're flying it like a Pelican?!"
+    },
+    {
+     "who": "chief",
+     "says": "Handles better than a Banshee."
+    },
+    {
+     "who": "corner",
+     "says": "See?! I TOLD you the basement wildlife had potential! Look at its little smile!"
+    }
+   ]
+  ],
+  "copper_golem": [
+   [
+    {
+     "who": "cortana",
+     "says": "Little copper automaton sorting your chests by hand. Don't let Humble Corner see it, he'll get jealous of the hands."
+    }
+   ]
+  ],
+  "nautilus": [
+   [
+    {
+     "who": "cortana",
+     "says": "Giant armored cephalopod out of the deep—and apparently willing to give a half-ton Spartan a lift underwater. This ring never runs out of surprises."
+    }
+   ]
+  ],
+  "mace": [
+   [
+    {
+     "who": "cortana",
+     "says": "A heavy smash hammer that hits harder the higher you fall? Combine that with the grappling hook and the Brutes don't stand a chance."
+    }
+   ]
+  ],
+  "flood_villager": [
+   [
+    {
+     "who": "cortana",
+     "says": "Chief—an infection form just got one of the villagers! Same spores, square body—drop it before it turns the whole town!"
+    },
+    {
+     "who": "chief",
+     "says": "Keep the others behind me."
+    }
+   ],
+   [
+    {
+     "who": "corner",
+     "says": "Not the villagers!! They were my favorite part! They trade! They say \"hmm\"! That parasite has zero respect for local commerce!"
+    }
+   ]
+  ],
+  "m_flood_villager": [
+   [
+    {
+     "who": "dunn",
+     "says": "Sergeant—one of the squid-things got the blacksmith! He's still wearing his apron!"
+    },
+    {
+     "who": "vance",
+     "says": "Aim for the chest, Dunn, not the apron!"
+    }
+   ]
+  ],
+  "mc_vs_halo": [
+   [
+    {
+     "who": "cortana",
+     "says": "Chief, look—a green creeper just wandered straight into a Brute patrol. I don't think they know what it's about to do."
+    },
+    {
+     "who": "chief",
+     "says": "Give it a second. Save the ammo."
+    }
+   ],
+   [
+    {
+     "who": "ruiz",
+     "says": "Did you just see an iron golem launch a Jackal over the treeline?! Somebody get that big guy a rifle!"
+    },
+    {
+     "who": "vance",
+     "says": "Shut up and shoot, Ruiz. He's doing our job for us."
+    }
+   ],
+   [
+    {
+     "who": "yaptik",
+     "says": "The clicking bone-man shoots better than the Jackals! Why is it shooting US?! We don't even HAVE meat!"
+    },
+    {
+     "who": "flup",
+     "says": "Stupid blocky ghosts. Brutes never told us the dirt fights back."
+    }
+   ],
+   [
+    {
+     "who": "kesh",
+     "says": "The pale archers fire upon our flank! They have no flesh, no shields, and no fear!"
+    },
+    {
+     "who": "orna",
+     "says": "Then shoot them in the ribs, Kesh. There is plenty of room."
+    }
+   ]
+  ],
+  "m_raid": [
+   [
+    {
+     "who": "ruiz",
+     "says": "Grey guys with crossbows riding a giant bull? Finally something we outgun!"
+    }
+   ]
+  ],
+  "scarab_zoom": [
+   [
+    {
+     "who": "cortana",
+     "says": "Linked your visor straight to the main cannon's nose optics. Tap it again whenever you want the wide view back."
+    },
+    {
+     "who": "chief",
+     "says": "Makes it harder to miss."
+    }
+   ]
+  ],
+  "scarab_autoturret": [
+   [
+    {
+     "who": "cortana",
+     "says": "Top turret's running point-defense on its own now—it'll track anything foolish enough to get close. Pull the trigger yourself and it hands control right back."
+    },
+    {
+     "who": "chief",
+     "says": "Good. Keeps my hands on the big gun."
+    }
+   ]
+  ],
+  "h_nether_visit": [
+   [
+    {
+     "who": "corner",
+     "says": "You went back down into the utility sub-level again, didn't you? Please wipe your boots before stepping back onto my grass."
     }
    ]
   ]

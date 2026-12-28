@@ -41,7 +41,7 @@ cortana | concerned | - | It's hissing, Chief. Why is it hissing?
 
 ## creeperbang: The first creeper that goes off near him
 cortana | shocked | just after the bang | It blew up! It walked over, said hello, and blew up!
-chief | dust settling | dry cough allowed | Noted.
+chief | dust settling | dry cough allowed | Shoot on sight.
 cortana | outraged | - | It took the wall with it! That was a perfectly good wall!
 
 ## enderman: The first enderman
@@ -109,7 +109,7 @@ cortana | indignant | - | He wants twenty bundles of wheat for one green stone, 
 
 ## golem: The first iron golem
 cortana | wary, then charmed | - | Three meters of solid iron, and it's holding a flower. Let's stay on its good side.
-chief | respectful | - | Agreed.
+chief | respectful, watching it pass | dry | Agreed. Bigger than a Hunter.
 
 ## portal: He lights a Nether portal
 cortana | suspicious | - | You built a door frame, set it on fire, and now it goes somewhere. I'd like it noted that I said wait.
@@ -124,7 +124,7 @@ cortana | horrified | - | It's enormous, it's crying, and it's spitting fire at 
 
 ## piglin: The first piglins
 cortana | intrigued | - | They're ignoring us. They keep looking at your visor. Chief, I think they want the gold.
-chief | flat | - | No.
+chief | dead serious, tapping helmet | flat | They can keep looking. They're not getting the visor.
 
 ## dragon: The first sight of the Ender Dragon
 cortana | awed and afraid | - | That's a dragon. An actual dragon. Humble Corner, you have a lot to answer for.

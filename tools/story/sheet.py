@@ -16,6 +16,7 @@ from pathlib import Path
 
 HERE = Path(__file__).parent
 GAME = HERE.parents[1] / "fabric" / "src" / "main" / "resources" / "halo3mc" / "story.json"
+SOUNDS = HERE.parents[1] / "fabric" / "src" / "main" / "resources" / "assets" / "halo3mc" / "halo" / "sounds" / "story"
 TOP = """LINES FOR THE BLOCKY HALO
 {count} lines, {voices} voices
 
@@ -63,7 +64,7 @@ def main(out: Path) -> None:
             text += ["", f"--- {when} ---", ""]
             for t, talk in enumerate(talks):
                 if len(talks) > 1:
-                    text += [f"  Version {t + 1}" if title.startswith(("PART 3", "PART 4", "PART 7", "PART 9")) else "  Then" if t else "  First", ""]
+                    text += [f"  Version {t + 1}" if title.startswith(("PART 3", "PART 4", "PART 7", "PART 9", "PART 11")) else "  Then" if t else "  First", ""]
                 for n, (who, mood, how, says) in enumerate(talk):
                     if who not in {k[0] for k in known}:
                         raise SystemExit(f"nobody is called {who}")
@@ -85,10 +86,36 @@ def main(out: Path) -> None:
         writer = csv.writer(file)
         writer.writerow(["file", "voice", "line", "emotion", "how to say it", "when it plays", "part"])
         writer.writerows(rows)
+    prev_lines: dict[str, str] = {}
+    if GAME.is_file():
+        old = json.loads(GAME.read_text(encoding="utf-8")).get("scenes", {})
+        for slug, talks in old.items():
+            for t, talk in enumerate(talks):
+                for n, line in enumerate(talk):
+                    prev_lines[f"{line['who']}_{slug}_{chr(97 + t)}{n + 1}"] = line["says"]
+    recorded = {p.stem for p in SOUNDS.glob("*.hks")} if SOUNDS.is_dir() else set()
+    batch = []
+    for r in rows:
+        stem = Path(r[0]).stem
+        if stem not in recorded:
+            batch.append(("new", *r))
+        elif prev_lines.get(stem) != r[2]:
+            batch.append(("updated", *r))
+    with open(out / "Batch to record.csv", "w", encoding="utf-8-sig", newline="") as file:
+        writer = csv.writer(file)
+        writer.writerow(["status", "file", "voice", "line", "emotion", "how to say it", "when it plays", "part"])
+        writer.writerows(batch)
+    batch_text = [
+        f"BATCH TO RECORD: {len(batch)} lines ({sum(1 for b in batch if b[0] == 'new')} new, {sum(1 for b in batch if b[0] == 'updated')} refreshed; {len(recorded)} existing .hks in sounds/story/)",
+        "",
+    ]
+    for status, file_, who, says, mood, how, when, part in batch:
+        batch_text += [f"[{status.upper()} | {part}] {when}", f"  FILE:     {file_}", f"  VOICE:    {who}", f"  EMOTION:  {mood}"] + ([f"  HOW:      {how}"] if how else []) + [f"  LINE:     {says}", ""]
+    (out / "Batch to record.txt").write_text("\n".join(batch_text) + "\n", encoding="utf-8-sig", newline="\r\n")
     names_ = {key: name.split(",")[0] for key, name, _ in known}
     GAME.parent.mkdir(parents=True, exist_ok=True)
     GAME.write_text(json.dumps({"names": names_, "scenes": game}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-    print(len(rows), "lines", dict(many), "words", sum(len(r[2].split()) for r in rows), "longest", max(len(r[2]) for r in rows))
+    print(len(rows), "total lines,", len(batch), "in batch (", sum(1 for b in batch if b[0] == "new"), "new,", sum(1 for b in batch if b[0] == "updated"), "refreshed),", dict(Counter(b[2] for b in batch)), "by voice")
 
 
 if __name__ == "__main__":

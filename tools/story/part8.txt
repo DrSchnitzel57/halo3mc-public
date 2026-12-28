@@ -1,0 +1,129 @@
+= PART 11: NEW MINECRAFT MOBS, CROSS-MOD CHAOS AND INTERACTIONS. Only trigger when the player actually sees the mob or event in their HUD/view, never merely nearby.
+
+## death_nobed: First death when the player has NO intact bed (replaces bed reference in 'death')
+cortana | shaken, hiding it badly | quiet, steadying herself | You went down... and then your transponder lit up right back where we started. I don't know if it's the ring or the suit, Chief, and I don't want to test it twice.
+chief | calm, checking his rifle | flat, steady | Wasn't planning on dying twice.
+
+## sheep: First Sheep seen directly in HUD (splits Pig / Cow / Sheep cleanly)
+cortana | dry, squinting | scientific | Fluffy cube on four sticks. Apparently if you shear it, it still stays square underneath.
+chief | calm, dry | flat | Not everything on this ring has to shoot back.
+
+## blaze: First Blaze seen directly in HUD
+cortana | incredulous | brisk | Floating yellow rods orbiting a burning head, throwing fireballs. Even by Forerunner standards, that violates several treaties.
+chief | raising rifle | flat | Shoot the head.
+
+## witch: First Witch seen directly in HUD
+cortana | alarmed, then dry | quick | Tall hat, throwing glass bottles of what my suit sensors are calling "bad news." Take her out before she drinks another one, Chief!
+
+## slime: First Slime seen directly in HUD
+cortana | amused, mildly disgusted | light | It's a giant green cube of jelly. And when you shoot it, it becomes smaller cubes of jelly.
+chief | flat | - | Still dies.
+
+## magma_cube: First Magma Cube seen directly in HUD
+cortana | dry | brisk | Great. Same bouncing jelly—except this one is made of lava.
+
+## pillager: First Pillagers or Illagers seen directly in HUD
+cortana | puzzled, scanning | brisk | Grey skin, crossbows, bad attitudes—they look like the villagers' mean cousins. Definitely not friendly.
+chief | dry | flat | Crossbows against MJOLNIR.
+cortana | wry | - | Try not to laugh while they're reloading.
+
+## ravager: First Ravager seen directly in HUD
+cortana | startled | fast | Contact! Giant armored bull—built like a Brute, twice as ugly, and it's charging! Watch the horns, Chief!
+
+## raid: Pillager Raid starts on a village
+cortana | alert, hearing the raid horn | brisk | That horn wasn't Covenant—an Illager raid is hitting this village! The villagers don't have weapons, Chief.
+chief | chambering a round | flat | We do.
+
+## wither_skeleton: First Wither Skeleton seen directly in HUD
+cortana | sharp | brisk | Taller skeleton, black bone, stone sword—and whatever it swings with drains right through shields. Keep your distance!
+
+## wither: Summoning the Wither
+cortana | horrified | voice rising fast | You stacked three charred skulls on screaming sand and it turned into a three-headed flying artillery platform?! Chief, WHY did you build that?!
+chief | bracing, aiming up | flat, deadpan | Thought I'd see what three skulls did. Now I know.
+
+## wither_dead: The Wither falls
+cortana | exhaling, stunned | quiet | It dropped a literal star. A tiny, glowing star. I'm logging this under "things the UNSC will never believe."
+
+## ocean_guardian: First Ocean Monument Guardian or Elder Guardian seen directly in HUD
+cortana | startled, underwater | fast | Huge spiked fish with one giant eye—and it's locking a laser right onto your visor! Feels uncomfortably familiar, Chief!
+
+## shulker: First Shulker seen directly in HUD
+cortana | baffled, watching Chief float | amused | It hides in a purple box, shoots glowing bullets, and—Chief, why are you floating?! That's not how gravity works!
+chief | drifting upward, still shooting | flat | Saves me climbing the tower.
+
+## hoglin: First Hoglin seen directly in HUD
+cortana | dry | brisk | Giant angry Nether boar. Built like a truck, hates everything, and apparently terrified of blue mushrooms. Don't ask.
+
+## strider: First Strider seen directly in HUD
+cortana | genuinely charmed | light | Look at that little guy—just walking right across open lava like it's a puddle. Shivers when it gets cold, too.
+
+## bee: First Bee seen directly in HUD
+cortana | bewildered | slow | Chief, that bee is the size of your boot.
+chief | calm, dry | flat | Leave them alone and they leave us alone. Mostly.
+
+## axolotl: First Axolotl seen directly in HUD
+cortana | unexpectedly delighted | warm | Okay, I take back half my complaints about this ring. That tiny pink salamander is adorable.
+
+## wandering_trader: First Wandering Trader seen directly in HUD
+cortana | suspicious, amused | dry | Guy in a blue robe just materialized out of nowhere with two spitting llamas, trying to sell us dirt and seaweed. I respect the hustle.
+
+## breeze: First Breeze seen directly in HUD (Trial Chambers)
+cortana | alert, squinting | fast | Spinning wind elemental in a brass vault—and your bullets are bouncing right off its wind jacket! Get in close or hit it with melee, Chief!
+
+## creaking: First Creaking seen directly in HUD (Pale Garden)
+cortana | tense, eerie | hushed | Chief... that tree has glowing orange eyes. It stops moving whenever you look at it—and your shots aren't scratching it. Find whatever's powering it inside the wood!
+chief | keeping eyes locked on it | calm, steady | Keep it in front of us. Find the heart and burn it.
+
+## bogged: First Bogged seen directly in HUD (swamp/trial poison skeleton)
+cortana | brisk | sharp | Mossy skeleton with poisoned arrows—worse aim than a Jackal, nastier sting. Drop it quick.
+
+## happy_ghast: First time riding a Happy Ghast
+cortana | utterly speechless | slow, then laughing | Wait—you hydrated a dried-out Ghast from the lava basement, put goggles on it, and now you're flying it like a Pelican?!
+chief | steering calmly | flat, dry | Handles better than a Banshee.
+corner | delighted, over comms | bursting in | See?! I TOLD you the basement wildlife had potential! Look at its little smile!
+
+## copper_golem: First Copper Golem seen directly in HUD
+cortana | fond, dry | light | Little copper automaton sorting your chests by hand. Don't let Humble Corner see it, he'll get jealous of the hands.
+
+## nautilus: First Nautilus seen directly in HUD
+cortana | intrigued | light | Giant armored cephalopod out of the deep—and apparently willing to give a half-ton Spartan a lift underwater. This ring never runs out of surprises.
+
+## mace: First Mace heavy smash attack
+cortana | impressed, wincing | quick | A heavy smash hammer that hits harder the higher you fall? Combine that with the grappling hook and the Brutes don't stand a chance.
+
+## flood_villager: Flood infects a villager in view
+cortana | alarmed, grim | crisp | Chief—an infection form just got one of the villagers! Same spores, square body—drop it before it turns the whole town!
+chief | raising weapon | calm, grave | Keep the others behind me.
+-
+corner | deeply upset, squeaking over comms | bursting in | Not the villagers!! They were my favorite part! They trade! They say "hmm"! That parasite has zero respect for local commerce!
+
+## m_flood_villager: Marines see a Flood-infected villager
+dunn | horrified, voice cracking | frantic | Sergeant—one of the squid-things got the blacksmith! He's still wearing his apron!
+vance | barking | crisp | Aim for the chest, Dunn, not the apron!
+
+## mc_vs_halo: Minecraft monsters picking fights with Covenant or UNSC soldiers in view
+cortana | bewildered, half-amused | watching a fight break out | Chief, look—a green creeper just wandered straight into a Brute patrol. I don't think they know what it's about to do.
+chief | dry, holding fire | calm | Give it a second. Save the ammo.
+-
+ruiz | laughing, breathless | over radio | Did you just see an iron golem launch a Jackal over the treeline?! Somebody get that big guy a rifle!
+vance | deadpan | gruff | Shut up and shoot, Ruiz. He's doing our job for us.
+-
+yaptik | shrill, panicking | screaming | The clicking bone-man shoots better than the Jackals! Why is it shooting US?! We don't even HAVE meat!
+flup | whining, ducking | sulky | Stupid blocky ghosts. Brutes never told us the dirt fights back.
+-
+kesh | furious, then grudgingly impressed | loud | The pale archers fire upon our flank! They have no flesh, no shields, and no fear!
+orna | dry | calm | Then shoot them in the ribs, Kesh. There is plenty of room.
+
+## m_raid: Marines see a Pillager Raid
+ruiz | hyped | grinning | Grey guys with crossbows riding a giant bull? Finally something we outgun!
+
+## scarab_zoom: First time toggling front-cannon zoom while piloting a Scarab
+cortana | pleased, adjusting optics | crisp | Linked your visor straight to the main cannon's nose optics. Tap it again whenever you want the wide view back.
+chief | dry, lining up a shot | calm | Makes it harder to miss.
+
+## scarab_autoturret: First time toggling the Scarab auto top-turret on
+cortana | brisk, pleased | light | Top turret's running point-defense on its own now—it'll track anything foolish enough to get close. Pull the trigger yourself and it hands control right back.
+chief | satisfied | steady | Good. Keeps my hands on the big gun.
+
+## h_nether_visit: Humble Corner catches you revisiting the Nether later
+corner | fretful over comms | fussy | You went back down into the utility sub-level again, didn't you? Please wipe your boots before stepping back onto my grass.
