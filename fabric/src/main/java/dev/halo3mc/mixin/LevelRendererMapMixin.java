@@ -41,6 +41,9 @@ abstract class LevelRendererMapMixin {
 
     @ModifyReturnValue(method = "shouldRenderClouds", at = @At("RETURN"))
     private boolean halo3mc$skipVanillaClouds(boolean original) {
+        if (dev.halo3mc.client.Compat.irisShaderPackActive() && !Maps.entering()) {
+            return original;
+        }
         return original && !Maps.entering() && !HaloSky.over(Minecraft.getInstance().level);
     }
 

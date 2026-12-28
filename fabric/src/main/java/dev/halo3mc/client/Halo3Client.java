@@ -121,6 +121,9 @@ public final class Halo3Client implements ClientModInitializer {
             return mc.player == null || HaloInputHandler.mining(mc) || !HaloInputHandler.haloControlsActive(mc);
         });
         LevelRenderEvents.AFTER_RENDER_PASS.register(context -> {
+            if (dev.halo3mc.client.Compat.irisShaderPackActive()) {
+                return;
+            }
             FrameLog.begin(FrameLog.Part.EFFECTS);
             FxRenderer.INSTANCE.world();
             FrameLog.count(FrameLog.Part.EFFECTS, FxRenderer.INSTANCE.lastDraws);

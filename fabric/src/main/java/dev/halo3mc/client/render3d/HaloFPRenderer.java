@@ -306,6 +306,34 @@ public final class HaloFPRenderer {
         return itemTaken;
     }
 
+    /**
+     * Suppresses vanilla hand/item submission inside Iris's early HandRenderer pass without advancing
+     * animations or submitting Halo 3D models into Iris's G-buffer; Halo's FP rig draws natively right
+     * after Iris finalizes the shaded frame in {@code GameRenderer.renderItemInHand}.
+     */
+    public static boolean suppressVanillaForIris(Minecraft mc, FirstPersonHandsAndItemsRenderState state) {
+        LocalPlayer player = mc.player;
+        if (mc.level == null || player == null || !HaloSpartanMode.isOn(player)) {
+            armsTaken = false;
+            itemTaken = false;
+            return false;
+        }
+        ItemStack stack = state == null ? player.getMainHandItem() : state.mainHandItem;
+        if (stack.getItem() instanceof dev.halo3mc.combat.HaloWeaponItem) {
+            boolean elite = HaloSpartanMode.isElite(player);
+            if (Halo3Models.firstPersonArms() != null
+                    && Halo3Models.inHand(stack, elite) != null
+                    && Halo3Models.firstPersonMotions(stack, elite) != null) {
+                armsTaken = true;
+                itemTaken = true;
+                return true;
+            }
+        }
+        armsTaken = true;
+        itemTaken = HaloGrip.holds(stack) || HaloGrip.grips(player, stack);
+        return false;
+    }
+
     /** Hands with nothing or something small of Halo's in them; and the same fist around ordinary tools. */
     public static void renderGrip(Minecraft mc, PoseStack poseStack, SubmitNodeCollector collector, float partialTick,
                                   PlayerRenderState playerState, FirstPersonHandsAndItemsRenderState state) {

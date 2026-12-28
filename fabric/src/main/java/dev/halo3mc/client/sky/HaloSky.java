@@ -60,6 +60,7 @@ public final class HaloSky {
 
     private static RenderPipeline pipeline;
     private static RenderPipeline pipelineColorOnly;
+    private static RenderPipeline pipelineRingOverlay;
     private static GpuBuffer box;
     private static GpuTexture airTexture;
     private static GpuTextureView airView;
@@ -104,6 +105,19 @@ public final class HaloSky {
                 .withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
                 .withColorTargetState(new ColorTargetState(Optional.empty(), ColorTargetState.WRITE_COLOR))
                 .withDepthStencilState(Optional.empty())
+                .withCull(false)
+                .build();
+        pipelineRingOverlay = RenderPipeline.builder()
+                .withLocation(Identifier.fromNamespaceAndPath(Halo3Mod.MOD_ID, "pipeline/halo_sky_ring"))
+                .withVertexShader(shader).withFragmentShader(shader)
+                .withShaderDefine("HALO_RING_OVERLAY")
+                .withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
+                .withBindGroupLayout(BindGroupLayouts.PROJECTION)
+                .withBindGroupLayout(layout.build())
+                .withVertexBinding(0, VertexFormat.builder(0).addAttribute("Position", GpuFormat.RGB32_FLOAT).build())
+                .withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
+                .withColorTargetState(new ColorTargetState(com.mojang.renderpearl.api.pipeline.BlendFunction.TRANSLUCENT))
+                .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false))
                 .withCull(false)
                 .build();
     }
@@ -382,7 +396,28 @@ public final class HaloSky {
 
     /** Draws it wherever nothing stands before it (or into Minecraft 26.4's color-only sky target for improved fog). */
     public static void draw(RenderPass pass) {
-        GpuPass.use(pass, pass.activeSubpass().depthStencilAttachment() >= 0 ? pipeline : pipelineColorOnly);
+        drawWith(pass, pass.activeSubpass().depthStencilAttachment() >= 0 ? pipeline : pipelineColorOnly);
+    }
+
+    /**
+     * Composites only Halo's ring and gas giant onto an Iris-shaded sky at depth 0, so shader clouds,
+     * sunlight, and horizon haze remain intact while mountains and trees naturally occlude the ring.
+     */
+    public static void drawRingOverlay(com.mojang.blaze3d.pipeline.RenderTarget target) {
+        if (!ready() || pipelineRingOverlay == null) {
+            return;
+        }
+        GpuTextureView colorView = target.getColorTextureView();
+        GpuTextureView depthView = target.getDepthTextureView();
+        try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(
+                () -> "halo ring over shaders", GpuPass.layout(colorView, depthView),
+                colorView, Optional.empty(), depthView, java.util.OptionalDouble.empty())) {
+            drawWith(pass, pipelineRingOverlay);
+        }
+    }
+
+    private static void drawWith(RenderPass pass, RenderPipeline active) {
+        GpuPass.use(pass, active);
         RenderSystem.bindDefaultUniforms(pass);
         pass.setUniform("DynamicTransforms", transforms);
         pass.setUniform("HaloSky", uniforms);

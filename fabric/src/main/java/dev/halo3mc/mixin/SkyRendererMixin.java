@@ -16,6 +16,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public final class SkyRendererMixin {
     @Inject(method = "prepare", at = @At("HEAD"), cancellable = true)
     private void halo3mc$prepareSky(SkyRenderState state, CallbackInfo ci) {
+        if (dev.halo3mc.client.Compat.irisShaderPackActive() && !dev.halo3mc.client.map.Maps.entering()) {
+            return;
+        }
         if (Behind.ready(state.skybox == DimensionType.Skybox.OVERWORLD)) {
             ci.cancel();
         }
@@ -23,6 +26,9 @@ public final class SkyRendererMixin {
 
     @Inject(method = "render", at = @At("HEAD"), cancellable = true)
     private void halo3mc$sky(SkyRenderState state, RenderPass pass, Vector4f fogColor, CallbackInfo ci) {
+        if (dev.halo3mc.client.Compat.irisShaderPackActive() && !dev.halo3mc.client.map.Maps.entering()) {
+            return;
+        }
         if (Behind.has()) {
             Behind.drawInSkyPass(pass);
             ci.cancel();

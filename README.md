@@ -37,6 +37,7 @@ Like Project Reclaimer, **halo3mc Setup** automatically finds your Steam Halo 3 
 - **Custom Games & Battle Royale:** Launch from **Custom Games** on the Halo 3 main menu or `/halo3 match lobby`. Includes Slayer, CTF, Oddball, King of the Hill, Infection, Firefight, Assault, Territories, Juggernaut, VIP, and Battle Royale across 24 Halo 3 maps or generated Minecraft Wilds — with a **Classic Halo (2 guns)** vs. **Survival hotbar** inventory & HUD rule toggle.
 - **Halo 3 Campaign Levels:** Explore, build in, and fight through all 9 Halo 3 campaign levels from *Custom Games → Campaign* or `/halo3 map visit <level>`.
 - **Scarab piloting:** Start on the main Focus Cannon with automatic top-turret defense. Switch to the Top Plasma Turret with the scroll wheel or `R` for manual control. Both weapons toggle a **2.2× exterior optic scope** with Halo 3's targeting visor HUD and rangefinder.
+- **Shaders on Vulkan (Optional):** Compatible out of the box with **Sodium (`0.9.4+mc26.4`) + Iris (`1.12.5+mc26.4.1`) + Complementary Unbound (`r5.10.1`)** in ordinary Minecraft worlds — Halo PBR models, dynamic shadows/FX, first-person weapons, and the Halo ring composite seamlessly over shader skies while Halo 3 maps automatically suspend shaders in-memory for pure Halo 3 rendering.
 - **CouchCraft Controllers & Split-Screen:** Native SDL3 gamepad support (works even when a window is unfocused) and 2-player local split-screen via `tools/splitscreen.ps1`.
 
 ---

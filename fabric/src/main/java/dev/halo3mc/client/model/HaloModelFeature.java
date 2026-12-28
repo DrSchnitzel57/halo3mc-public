@@ -180,6 +180,10 @@ public final class HaloModelFeature implements FeatureRenderer<HaloModelFeature.
     public static int lastDraws;
     public static int lastModels;
 
+    /** World feature instance deferred past Iris's G-buffer pass so Halo models composite onto the shaded frame. */
+    private static HaloModelFeature deferredWorld;
+    private static GpuTextureView deferredLightmap;
+
     public static void register() {
         RenderPipeline.Snippet shared = RenderPipeline.builder()
                 .withVertexShader(SHADER)
@@ -255,6 +259,10 @@ public final class HaloModelFeature implements FeatureRenderer<HaloModelFeature.
 
     @Override
     public void beginPrepare(FeatureFrameContext context) {
+        if (deferredWorld == this) {
+            deferredWorld = null;
+            deferredLightmap = null;
+        }
         scene.clear();
         blocks.clear();
         groups.clear();
@@ -500,10 +508,51 @@ public final class HaloModelFeature implements FeatureRenderer<HaloModelFeature.
     public void executeGroup(FeatureFrameContext context, OitStage stage, RenderPass pass, int group,
                              List<Submit> submits, boolean translucent) {
         if (stage == null) {
+            if (dev.halo3mc.client.Compat.irisOverridingPass()) {
+                if (!dev.halo3mc.client.Compat.irisRenderingShadowPass() && !groups.get(group).isEmpty()) {
+                    deferredWorld = this;
+                    deferredLightmap = context.lightmap();
+                }
+                return;
+            }
             FrameLog.begin(FrameLog.Part.MODELS);
             draw(pass, group, context.lightmap());
             FrameLog.count(FrameLog.Part.MODELS, groups.get(group).size());
             FrameLog.end(FrameLog.Part.MODELS);
+        }
+    }
+
+    /**
+     * Composites deferred Halo world models onto {@code target} after Iris finishes its final shader pass,
+     * preserving full Halo 3 PBR shading and pixel-exact reverse-Z depth testing against the shaded world.
+     */
+    public static void flushDeferredWorld(com.mojang.blaze3d.pipeline.RenderTarget target) {
+        HaloModelFeature self = deferredWorld;
+        GpuTextureView lightmap = deferredLightmap;
+        deferredWorld = null;
+        deferredLightmap = null;
+        if (self == null) {
+            return;
+        }
+        try {
+            if (self.transforms != null && !self.groups.isEmpty() && self.groups.stream().anyMatch(g -> !g.isEmpty())) {
+                FrameLog.begin(FrameLog.Part.MODELS);
+                GpuTextureView colorView = target.getColorTextureView();
+                GpuTextureView depthView = target.getDepthTextureView();
+                int drawn = 0;
+                try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(
+                        () -> "halo models over shaders", GpuPass.layout(colorView, depthView),
+                        colorView, java.util.Optional.empty(), depthView, java.util.OptionalDouble.empty())) {
+                    for (int i = 0; i < self.groups.size(); i++) {
+                        self.draw(pass, i, lightmap);
+                        drawn += self.groups.get(i).size();
+                    }
+                }
+                FrameLog.count(FrameLog.Part.MODELS, drawn);
+                FrameLog.end(FrameLog.Part.MODELS);
+            }
+        } finally {
+            self.finishExecute(null);
         }
     }
 
@@ -561,6 +610,9 @@ public final class HaloModelFeature implements FeatureRenderer<HaloModelFeature.
 
     @Override
     public void finishExecute(FeatureFrameContext context) {
+        if (deferredWorld == this) {
+            return;
+        }
         groups.clear();
         transforms = null;
         frameSlice = null;

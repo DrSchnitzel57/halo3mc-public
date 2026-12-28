@@ -41,6 +41,12 @@ public abstract class FirstPersonHandsMixin {
             ci.cancel();
             return;
         }
+        if (dev.halo3mc.client.Compat.irisOverridingPass()) {
+            if (HaloFPRenderer.suppressVanillaForIris(minecraft, state)) {
+                ci.cancel();
+            }
+            return;
+        }
         if (HaloFPRenderer.render(minecraft, poseStack, collector, partialTick, playerState, state)) {
             ci.cancel();
             return;

@@ -166,18 +166,13 @@ Build the open-world Halo Infinite-style Survival Campaign inside generated Mine
 ## Milestone 5: Vulkan & MC 26.4, CouchCraft Split-Screen & Overworld Visuals (Shaders / Distant Horizons)
 
 ### 5A. Vulkan & Minecraft 26.4 Upgrade
-- Fix Vulkan compatibility across the Halo renderer:
-  - Flip Y-axis handling for Vulkan top-down viewport/frag coordinates in `halo_cast.fsh`, `halo_camo.fsh`, `halo_mist.{vsh,fsh}`, `halo_beyond.fsh`, `halo_hud.{vsh,fsh}`, `halo_effect.fsh`, and `MapSky.java:178-179`.
-  - Wire `Runs.java` to `multiDrawDirectInterleaved` (`VK_EXT_multi_draw`) instead of falling back to per-part `drawIndexed`.
-  - Resolve `early_fragment_tests` + `discard` in `halo_ground.fsh` / `halo_model.fsh` and the `Normal.w` unnormalized-short trick in `halo_map.vsh:61`.
-  - Migrate `FrameLog` GPU timestamps to RenderPearl `GpuQueryPool` so dynamic FX throttling works on Vulkan, and reduce `TEXEL_BUFFER` `VkBufferView` churn.
-- Back up worlds before testing/upgrading to **MC 26.4** (worlds don't downgrade), update Fabric Loader/API/Loom/Mixins (including `TextureUnitsMixin`, `LevelRendererMapMixin`, `EntityRenderDispatcherMixin`, `GameRendererFxMixin`, `ItemPictureMixin`, `FigureMixin`), and verify both Vulkan and OpenGL.
+- [x] Ported to **Minecraft 26.4.1** (native Vulkan default, Fabric Loader `0.20.1`, Fabric API `0.170.1+26.4.1`, Gradle `9.9.4`, Loom `1.20.2`), added dynamic `GpuPass` layout/pipeline helper, fixed `Shadows.java` Vulkan mip hazard via shared scratch chain, wired `HaloSky` directly into 26.4.1's `targets.sky` / Improved Fog pipeline, and verified 265 unit tests, 161 GameTests, and live TITAN X Vulkan captures (Floodgate `60.01 FPS`, Guardian `60.00 FPS`, Overworld opening cutscenes, and Scarab scopes).
 
 ### 5B. CouchCraft (Controllers & Multi-Process Split-Screen)
 - [x] Added native SDL3 gamepad support (`Gamepad.java` + `GamepadTest.java`: radial deadzone, nonlinear Halo aim curve, subtle hostile aim-assist slowdown, zoom scaling, unfocused-window polling, vehicle & Scarab pilot controls).
 - [x] Built multi-process LAN split-screen window tiling (`SplitScreen.java` via `-Dhalo3mc.split=top|bottom|left|right`, `pauseOnLostFocus=false`, P1 Chief / P2 Arbiter) + `tools/splitscreen.ps1` launcher.
 
 ### 5C. Overworld Visuals (Iris Shaders & Distant Horizons Compatibility)
-- [x] Added zero-dependency reflection compat layer (`Compat.java`, `MapFogMixin.java`) keeping Halo's Overworld ring sky enabled per owner preference and guarding Distant Horizons Overworld fog. *(Live Complementary Unbound + Iris test pending Iris's 26.3/26.4 RenderPearl/Vulkan release.)*
+- [x] Added zero-dependency reflection compat layer (`Compat.java`, `HaloModelFeature.java`, `HaloSky.java`, `halo_sky.fsh`, `GameRendererFxMixin.java`, `FirstPersonHandsMixin.java`, `MapFogMixin.java`) and live-verified **Sodium `0.9.4+mc26.4` + Iris `1.12.5+mc26.4.1` + Complementary Unbound `r5.10.1`** on MC 26.4.1 Vulkan: Halo PBR models, dynamic shadows/FX, first-person weapons, and atmospheric Halo Ring composite cleanly onto shaded Overworld worlds while Halo 3 maps auto-suspend Iris in-memory without touching `iris.properties`.
 
 **Done when:** MC 26.4 + Vulkan runs smoothly at target FPS, two-player CouchCraft works on Campaign and Custom Games, and Overworld play works cleanly with shaders and Distant Horizons.

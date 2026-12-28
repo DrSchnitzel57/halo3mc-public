@@ -246,6 +246,22 @@ vec3 clouds(vec3 way, vec3 behind, vec3 overhead, vec3 horizon) {
 
 void main() {
     vec3 way = normalize(vWay);
+#ifdef HALO_RING_OVERLAY
+    vec4 planet = giant(way);
+    vec4 band = ring(way);
+    float cover = 1.0 - band.a * planet.a;
+    // Fade gently into Complementary's horizon haze and overcast rain; daytime sky scatters in front of the ring.
+    float vis = smoothstep(0.04, 0.26, way.y) * (1.0 - Weather.y * 0.92);
+    float alpha = clamp(cover * vis * mix(0.62, 0.96, Sunlight.w), 0.0, 1.0);
+    if (alpha < 0.002) {
+        discard;
+    }
+    vec3 out_ = (planet.rgb * 0.55 * band.a + band.rgb) * clear(way.y);
+    // Subtle daytime atmospheric veil keeps the sunlit ring feeling far behind the clouds rather than pasted on top.
+    vec3 veil = air(way) * 0.55 * (1.0 - Sunlight.w);
+    vec3 shown = pow(1.0 - exp(-(out_ + veil) * Eye.w * 1.15), vec3(1.0 / 2.2));
+    fragColor = vec4(shown, alpha);
+#else
     vec3 up = air(way);
     vec3 overhead = air(vec3(0.0, 1.0, 0.0)) + Dark.rgb * 1.4;
     vec3 flatWay = normalize(vec3(way.x, 0.035, way.z));
@@ -281,4 +297,5 @@ void main() {
     shown = mix(shown, Haze.rgb, 1.0 - smoothstep(-0.004, Haze.w, way.y));
     float grain = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) - 0.5;
     fragColor = vec4(shown + grain / 255.0, 1.0);
+#endif
 }
