@@ -1,6 +1,7 @@
 package dev.halo3mc.client;
 
 import com.mojang.blaze3d.platform.Window;
+import com.mojang.blaze3d.systems.RenderSystem;
 import java.io.IOException;
 import java.lang.management.GarbageCollectorMXBean;
 import java.lang.management.ManagementFactory;
@@ -257,7 +258,8 @@ public final class FrameLog {
             Window window = mc.getWindow();
             String head;
             try {
-                head = GL15.glGetString(GL15.GL_RENDERER);
+                var info = RenderSystem.getDevice().getDeviceInfo();
+                head = info.name() + " (" + info.backendName() + ")";
             } catch (RuntimeException | LinkageError error) {
                 head = "?";
             }
@@ -286,7 +288,8 @@ public final class FrameLog {
         }
         try {
             if (stamps == null) {
-                if (GL.getCapabilities().glQueryCounter == 0L) {
+                if (!"OpenGL".equalsIgnoreCase(RenderSystem.getDevice().getDeviceInfo().backendName())
+                        || GL.getCapabilities().glQueryCounter == 0L) {
                     card = false;
                     return;
                 }
