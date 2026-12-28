@@ -1,5 +1,5 @@
 """
-Makes two things of part1.txt to part6.txt: the sheet of lines for whoever speaks them (a text to read and a table for
+Makes two things of part*.txt: the sheet of lines for whoever speaks them (a text to read and a table for
 programs), and what the game reads. ``converter/h3ek/recorded.py`` takes what was recorded.
 
 A sound is called after its line's place in its scene, and the sheet is out to be recorded: no line may move any more.
@@ -10,6 +10,7 @@ New ones go behind the last line of a scene, or into a scene of their own.
 import csv
 import json
 import re
+import subprocess
 import sys
 from collections import Counter
 from pathlib import Path
@@ -55,7 +56,7 @@ def parts():
                 sections[-1][2][-1].append((who, mood, "" if how == "-" else how, says))
 
 
-def main(out: Path) -> None:
+def main(out: Path, base_ref: str | None = None) -> None:
     known = [tuple(x.strip() for x in l.split("|", 2)) for l in (HERE / "voices.txt").read_text(encoding="utf-8").splitlines() if l.strip()]
     rows, text, game = [], [], {}
     for title, sections in list(parts()):
@@ -87,36 +88,55 @@ def main(out: Path) -> None:
         writer.writerow(["file", "voice", "line", "emotion", "how to say it", "when it plays", "part"])
         writer.writerows(rows)
     prev_lines: dict[str, str] = {}
-    if GAME.is_file():
-        old = json.loads(GAME.read_text(encoding="utf-8")).get("scenes", {})
-        for slug, talks in old.items():
+    old_data = None
+    if base_ref:
+        rel = GAME.relative_to(HERE.parents[1]).as_posix()
+        raw = subprocess.check_output(["git", "show", f"{base_ref}:{rel}"], cwd=HERE.parents[1])
+        old_data = json.loads(raw.decode("utf-8"))
+    elif GAME.is_file():
+        old_data = json.loads(GAME.read_text(encoding="utf-8"))
+    if old_data:
+        for slug, talks in old_data.get("scenes", {}).items():
             for t, talk in enumerate(talks):
                 for n, line in enumerate(talk):
                     prev_lines[f"{line['who']}_{slug}_{chr(97 + t)}{n + 1}"] = line["says"]
     recorded = {p.stem for p in SOUNDS.glob("*.hks")} if SOUNDS.is_dir() else set()
     batch = []
+    new_count = updated_count = 0
     for r in rows:
         stem = Path(r[0]).stem
         if stem not in recorded:
-            batch.append(("new", *r))
+            batch.append(r)
+            new_count += 1
         elif prev_lines.get(stem) != r[2]:
-            batch.append(("updated", *r))
+            batch.append(r)
+            updated_count += 1
     with open(out / "Batch to record.csv", "w", encoding="utf-8-sig", newline="") as file:
         writer = csv.writer(file)
-        writer.writerow(["status", "file", "voice", "line", "emotion", "how to say it", "when it plays", "part"])
+        writer.writerow(["file", "voice", "line", "emotion", "how to say it", "when it plays", "part"])
         writer.writerows(batch)
     batch_text = [
-        f"BATCH TO RECORD: {len(batch)} lines ({sum(1 for b in batch if b[0] == 'new')} new, {sum(1 for b in batch if b[0] == 'updated')} refreshed; {len(recorded)} existing .hks in sounds/story/)",
+        f"BATCH TO RECORD: {len(batch)} lines ({new_count} new, {updated_count} refreshed; {len(recorded)} existing .hks in sounds/story/)",
         "",
     ]
-    for status, file_, who, says, mood, how, when, part in batch:
-        batch_text += [f"[{status.upper()} | {part}] {when}", f"  FILE:     {file_}", f"  VOICE:    {who}", f"  EMOTION:  {mood}"] + ([f"  HOW:      {how}"] if how else []) + [f"  LINE:     {says}", ""]
+    last_when = None
+    for file_, who, says, mood, how, when, part in batch:
+        if when != last_when:
+            batch_text += [f"--- {when} ---", ""]
+            last_when = when
+        batch_text += [f"  FILE:     {file_}", f"  VOICE:    {who}", f"  EMOTION:  {mood}"] + ([f"  HOW:      {how}"] if how else []) + [f"  LINE:     {says}", ""]
     (out / "Batch to record.txt").write_text("\n".join(batch_text) + "\n", encoding="utf-8-sig", newline="\r\n")
     names_ = {key: name.split(",")[0] for key, name, _ in known}
     GAME.parent.mkdir(parents=True, exist_ok=True)
     GAME.write_text(json.dumps({"names": names_, "scenes": game}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-    print(len(rows), "total lines,", len(batch), "in batch (", sum(1 for b in batch if b[0] == "new"), "new,", sum(1 for b in batch if b[0] == "updated"), "refreshed),", dict(Counter(b[2] for b in batch)), "by voice")
+    print(len(rows), "total lines,", len(batch), "in batch (", new_count, "new,", updated_count, "refreshed),", dict(Counter(r[1] for r in batch)), "by voice")
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]))
+    args = sys.argv[1:]
+    base = None
+    if "--base" in args:
+        idx = args.index("--base")
+        base = args[idx + 1]
+        args = args[:idx] + args[idx + 2:]
+    main(Path(args[0]), base)

@@ -90,7 +90,7 @@ cortana | urgent | on deck, close to the core | The core's behind that panel. On
 
 ## scarab_dead: The Scarab blows up
 cortana | exhilarated | - | I never get tired of that.
-chief | calm, watching the smoke rise | quiet satisfaction | Never gets old.
+chief | content | - | Never gets old.
 
 ## shields: His shields are gone
 cortana | alarmed | - | Shields are down! Cover!
@@ -114,7 +114,7 @@ chief | honest | - | They're busy.
 
 ## longshot: A kill from very far away
 cortana | impressed | low whistle allowed | I did the math on that shot. It didn't want to work.
-chief | deadpan | flat | Guess the math was wrong.
+chief | dry | - | Guess the math was wrong.
 
 ## stick: A plasma grenade sticks to somebody
 cortana | wincing | - | Ooh. He's going to notice that in a second.
@@ -143,7 +143,7 @@ cortana | knowing | - | You're not going to wait.
 
 ## ally_down: A Marine beside him dies
 cortana | quiet | - | We lost one.
-chief | low, heavy | grim | Make it count. We don't lose another.
+chief | heavy | low | Make it count. We don't lose another.
 
 ## calm: A big fight is over
 cortana | relaxed | - | Clear. I'd say take a breath, but I know you won't.
