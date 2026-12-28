@@ -319,7 +319,9 @@ public final class HaloModelFeature implements FeatureRenderer<HaloModelFeature.
         }
         // What is solid goes by what it is made of; what is seen through as Bungie laid it over each other.
         draws.sort(Comparator.comparingInt((Draw d) -> d.material().blend == HaloMaterial.Blend.OPAQUE ? 0 : 1)
-                .thenComparingInt(d -> d.material().blend == HaloMaterial.Blend.OPAQUE ? System.identityHashCode(d.material()) : 0));
+                .thenComparingInt(d -> d.material().blend == HaloMaterial.Blend.OPAQUE ? System.identityHashCode(d.pipeline()) : 0)
+                .thenComparingInt(d -> d.material().blend == HaloMaterial.Blend.OPAQUE ? System.identityHashCode(d.model()) : 0)
+                .thenComparingInt(d -> d.material().blend == HaloMaterial.Blend.OPAQUE ? d.part().material() : 0));
         lastDraws += draws.size();
     }
 
@@ -427,13 +429,11 @@ public final class HaloModelFeature implements FeatureRenderer<HaloModelFeature.
         encoder.writeToBuffer(sceneBuffer.slice(0, scene.remaining()), scene);
         blocks.flip();
         blockSlice = blocks.hasRemaining() ? encoder.transientMemory().uploadGpu(blocks, stride, GpuBuffer.USAGE_UNIFORM) : null;
-        ByteBuffer frame = MemoryUtil.memAlloc(HaloLighting.BYTES);
-        try {
+        try (var stack = org.lwjgl.system.MemoryStack.stackPush()) {
+            ByteBuffer frame = stack.malloc(HaloLighting.BYTES);
             HaloLighting.write(frame);
             frame.flip();
             frameSlice = encoder.transientMemory().uploadGpu(frame, stride, GpuBuffer.USAGE_UNIFORM);
-        } finally {
-            MemoryUtil.memFree(frame);
         }
         transforms = RenderSystem.getDynamicUniforms().writeTransform(seenFrom != null ? seenFrom : RenderSystem.getModelViewMatrixCopy());
     }
@@ -563,6 +563,12 @@ public final class HaloModelFeature implements FeatureRenderer<HaloModelFeature.
 
     @Override
     public void close() {
+        if (scene != null) {
+            MemoryUtil.memFree(scene);
+            MemoryUtil.memFree(blocks);
+            scene = null;
+            blocks = null;
+        }
         sceneBuffers.close();
     }
 }

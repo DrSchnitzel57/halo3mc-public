@@ -184,9 +184,11 @@ final class MapSky {
         Matrix4f seen = camera.getViewRotationProjectionMatrix(new Matrix4f());
         Matrix4f turn = new Matrix4f().rotation(new org.joml.Quaternionf(camera.rotation()).conjugate());
         Matrix4f own = seen.mul(new Matrix4f(turn).invert(), new Matrix4f());
-        float x = own.m00(), y = own.m11();
-        Matrix4f far = new Matrix4f().setPerspective((float) (2.0 * Math.atan(1.0 / Math.abs(y))), Math.abs(y / x), FAR, NEAR, true);
-        through = lens.getBuffer(new Matrix4f().scaling(1.0f, 1.0f, BEHIND).mul(far));
+        // Keep the live projection's bob and hurt transforms. Only remap reverse-Z depth.
+        float depth = NEAR / (FAR - NEAR);
+        own.m02(-depth * own.m03()).m12(-depth * own.m13()).m22(-depth * own.m23())
+                .m32(FAR * depth - depth * own.m33());
+        through = lens.getBuffer(new Matrix4f().scaling(1.0f, 1.0f, BEHIND).mul(own));
         painter.around = air;
         painter.even = lit;
         painter.ready(all, turn);

@@ -49,7 +49,21 @@ def known(name: str, recipe: str, thing: str) -> None:
         "requirements": [["has_the_recipe", "has_it"]], "rewards": {"recipes": [recipe]}})
 
 
+def block_models() -> None:
+    for b in BLOCKS:
+        name, stuff = b["name"], b["stuff"]
+        path = RES / f"assets/halo3mc/blockstates/{name}.json"
+        state = {"variants": {"": {"model": f"halo3mc:block/halo_{stuff}"}}}
+        path.write_text(json.dumps(state), encoding="utf-8")
+    particles = PLAIN | {"concrete": "smooth_stone", "grass": "dirt", "grate": "copper_grate"}
+    for stuff in {b["stuff"] for b in BLOCKS}:
+        path = RES / f"assets/halo3mc/models/block/halo_{stuff}.json"
+        model = {"textures": {"particle": "minecraft:block/" + particles[stuff]}}
+        path.write_text(json.dumps(model), encoding="utf-8")
+
+
 def main() -> None:
+    block_models()
     lang = json.loads((RES / "assets/halo3mc/lang/en_us.json").read_text(encoding="utf-8"))
     tags: dict[str, list[str]] = {}
     for b in BLOCKS:

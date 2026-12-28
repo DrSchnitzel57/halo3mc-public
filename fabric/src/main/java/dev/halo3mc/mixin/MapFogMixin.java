@@ -2,6 +2,8 @@ package dev.halo3mc.mixin;
 
 import dev.halo3mc.client.map.Maps;
 import net.minecraft.client.renderer.fog.FogData;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.level.material.FogType;
 import net.minecraft.client.renderer.fog.FogRenderer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -24,7 +26,11 @@ public class MapFogMixin {
         if (!Maps.entering()) {
             return;
         }
-        if (fog.environmentalEnd > 96.0f) {
+        var camera = net.minecraft.client.Minecraft.getInstance().gameRenderer.mainCamera();
+        if (camera.getFluidInCamera() == FogType.NONE && player != null
+                && !player.hasEffect(MobEffects.BLINDNESS) && !player.hasEffect(MobEffects.DARKNESS)) {
+            fog.skyEnd = 1.1e6f;
+            fog.cloudEnd = 1.1e6f;
             fog.environmentalStart = 1.0e6f;
             fog.environmentalEnd = 1.1e6f;
         }

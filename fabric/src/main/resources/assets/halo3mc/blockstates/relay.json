@@ -1,6 +1,0 @@
-{
-  "variants": {
-    "powered=true": { "model": "minecraft:block/lantern" },
-    "powered=false": { "model": "minecraft:block/soul_lantern" }
-  }
-}

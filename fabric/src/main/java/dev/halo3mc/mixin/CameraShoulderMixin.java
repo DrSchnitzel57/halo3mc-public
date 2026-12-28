@@ -49,6 +49,12 @@ public abstract class CameraShoulderMixin {
     /** Shots, blows and blasts shake the view; where the player aims stays as it is. */
     @Inject(method = "alignWithEntity", at = @At("RETURN"), order = 1100)
     private void halo3mc$jolts(float partialTick, CallbackInfo ci) {
+        if (Minecraft.getInstance().gui.screen() instanceof dev.halo3mc.client.story.CameraPreview preview) {
+            var pose = preview.camera();
+            setRotation(pose.yaw(), pose.pitch());
+            setPosition(pose.position());
+            return;
+        }
         Camera self = (Camera) (Object) this;
         if (Jolts.yaw() != 0.0f || Jolts.pitch() != 0.0f) {
             setRotation(self.yRot() + Jolts.yaw(), self.xRot() + Jolts.pitch());

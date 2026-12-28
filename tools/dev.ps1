@@ -15,7 +15,7 @@
 [CmdletBinding()]
 param(
     [Parameter(Position = 0)]
-    [ValidateSet('check', 'test-converter', 'test', 'gametest', 'test-all', 'client', 'build-core-assets', 'build', 'install', 'logs')]
+    [ValidateSet('check', 'test-converter', 'test', 'gametest', 'test-all', 'client', 'rigClient', 'build-core-assets', 'build', 'install', 'logs')]
     [string]$Action = 'check',
 
     [string]$Classifier = 'all-in-one',
@@ -306,6 +306,7 @@ switch ($Action) {
         Invoke-Gradle @('test')
         Invoke-Gradle @('runGameTest')
     }
+    'rigClient'      { Invoke-Gradle @('rigClient', '-PrigMaps') }
     'client'         { Invoke-Gradle @('runClient') }
     'build-core-assets' {
         Invoke-Gradle @('localCoreAssetsJar')

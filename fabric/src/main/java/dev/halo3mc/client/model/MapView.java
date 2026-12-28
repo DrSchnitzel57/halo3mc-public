@@ -18,7 +18,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.FrustumIntersection;
 import org.joml.Matrix4f;
-import org.lwjgl.system.MemoryUtil;
+import org.lwjgl.system.MemoryStack;
 
 /**
  * All that is seen of one of Halo's levels. A map is there as a whole; a level that is played along is there around the
@@ -197,9 +197,9 @@ public final class MapView implements AutoCloseable {
         int stride = Math.max(RenderSystem.getDevice().getDeviceInfo().limits().minUniformOffsetAlignment(), 16);
         CommandEncoder encoder = RenderSystem.getDevice().createCommandEncoder();
         materials.upload(encoder, stride);
-        ByteBuffer light = MemoryUtil.memAlloc(HaloLighting.BYTES);
-        ByteBuffer out = MemoryUtil.memCalloc(BLOCK);
-        try {
+        try (MemoryStack stack = MemoryStack.stackPush()) {
+            ByteBuffer light = stack.malloc(HaloLighting.BYTES);
+            ByteBuffer out = stack.calloc(BLOCK);
             HaloLighting.write(light);
             light.flip();
             frame = encoder.transientMemory().uploadGpu(light, stride, GpuBuffer.USAGE_UNIFORM);
@@ -213,9 +213,6 @@ public final class MapView implements AutoCloseable {
             for (Drawn d : now) {
                 d.look.hand(out, ground, encoder, stride);
             }
-        } finally {
-            MemoryUtil.memFree(light);
-            MemoryUtil.memFree(out);
         }
         transforms = RenderSystem.getDynamicUniforms().writeTransform(RenderSystem.getModelViewMatrixCopy());
     }
@@ -289,6 +286,7 @@ public final class MapView implements AutoCloseable {
             }
             h.far.close();
         }
+        materials.close();
         held.clear();
         now.clear();
         here = null;

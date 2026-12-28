@@ -75,6 +75,9 @@ tasks.test {
 }
 
 loom.runs.named("gameTest") {
+    // The destruction tests permanently blast test terrain. Give each invocation fresh chunks.
+    programArgs("--world", "world-" + System.currentTimeMillis())
+    providers.systemProperty("fabric-api.gametest.filter").orNull?.let { property("fabric-api.gametest.filter", it) }
     property("halo3mc.library", library.absolutePath)
     property("halo3mc.vehiclesAlone", "true")
     property("halo3mc.plainWeapons", "true")
@@ -82,6 +85,34 @@ loom.runs.named("gameTest") {
 
 loom.runs.named("client") {
     property("halo3mc.library", library.absolutePath)
+}
+
+// Only the separate driver run sees the rig mod and its mixins.
+val rig = sourceSets.create("rig") {
+    if (!project.hasProperty("rigMaps") && file("../tools/rig/driver/src/rig/RigDriver.java").isFile) {
+        java.srcDir("../tools/rig/driver/src")
+        resources.srcDir("../tools/rig/driver/res")
+    } else {
+        java.srcDir("src/benchmark/java")
+        resources.srcDir("src/benchmark/resources")
+    }
+    compileClasspath += sourceSets.main.get().output + sourceSets.main.get().compileClasspath
+    runtimeClasspath += sourceSets.main.get().runtimeClasspath
+}
+
+loom.runs.create("rigClient") {
+    client()
+    source(rig)
+    runDir("run/rig")
+    vmArg("-Xmx4G")
+    property("halo3mc.library", library.absolutePath)
+    providers.systemProperty("rig.shots").orNull?.let { property("rig.shots", it) }
+    programArgs("--width", "1280", "--height", "720")
+}
+
+tasks.register("rigClient") {
+    group = "fabric"
+    dependsOn("runRigClient")
 }
 
 /** Asset pack grouping declared by the converter in packs.json. */

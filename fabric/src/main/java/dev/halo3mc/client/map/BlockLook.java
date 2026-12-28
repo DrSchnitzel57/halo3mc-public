@@ -50,15 +50,36 @@ public final class BlockLook {
 
     /** A block is another. That is seen to before what has only come into view. */
     void stale(int x, int y, int z) {
-        for (int i = 0; i < 27; i++) {
-            long key = SectionPos.asLong(x + i % 3 - 1 >> 4, y + i / 3 % 3 - 1 >> 4, z + i / 9 - 1 >> 4);
-            changed.add(key);
-            stale.addAndMoveToFirst(key);
+        boolean converted = Terrain.mapOf(level) != null;
+        for (int sx = (x - 1) >> 4; sx <= (x + 1) >> 4; sx++) {
+            for (int sz = (z - 1) >> 4; sz <= (z + 1) >> 4; sz++) {
+                for (int sy = (y - 1) >> 4; sy <= (y + 1) >> 4; sy++) {
+                    long key = SectionPos.asLong(sx, sy, sz);
+                    if (converted) {
+                        changed.add(key);
+                    } else if (!needsMesh(key, sx, sy, sz)) {
+                        continue;
+                    }
+                    stale.addAndMoveToFirst(key);
+                }
+            }
         }
     }
 
+    private boolean needsMesh(long key, int x, int y, int z) {
+        // Queue existing meshes even after their last Halo block was removed.
+        if (sections.containsKey(key)) return true;
+        LevelChunk chunk = level.getChunkSource().getChunkNow(x, z);
+        if (chunk == null) return false;
+        int row = chunk.getSectionIndexFromSectionY(y);
+        return row >= 0 && row < chunk.getSectionsCount() && chunk.getSection(row).maybeHas(b -> b.getBlock() instanceof HaloBlock);
+    }
+
     void staleSection(int x, int y, int z) {
-        stale.add(SectionPos.asLong(x, y, z));
+        long key = SectionPos.asLong(x, y, z);
+        if (Terrain.mapOf(level) != null || needsMesh(key, x, y, z)) {
+            stale.add(key);
+        }
     }
 
     void loaded(LevelChunk chunk) {
@@ -78,6 +99,7 @@ public final class BlockLook {
 
     private void drop(long key) {
         stale.remove(key);
+        changed.remove(key);
         BlockMaterials.Section old = sections.remove(key);
         if (old != null) {
             old.close();

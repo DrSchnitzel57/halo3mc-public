@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "halo3mc_benchmark",
+  "version": "1",
+  "environment": "client",
+  "entrypoints": { "client": ["rig.MapBenchmark"] },
+  "mixins": ["benchmark.mixins.json"],
+  "depends": { "halo3mc": "*" }
+}

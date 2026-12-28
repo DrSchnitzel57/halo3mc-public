@@ -193,21 +193,16 @@ final class MapPlants implements AutoCloseable {
         pass.setIndexBuffer(indices, IndexType.INT);
         int worn = -1;
         int draws = 0;
-        for (int i = 0; i < seen.size(); i++) {
-            Part p = seen.get(i);
+        for (Part p : seen) {
             if (worn != p.kind) {
+                draws += Runs.draw(pass);
                 worn = p.kind;
                 pass.setUniform("HaloPlants", blocks.slice(worn * stride, BLOCK));
                 pass.setUniform("Picture", kinds.get(worn).picture.view(0), HaloTextures.sampler(false, false));
             }
-            // What follows on one another in the file goes at once.
-            int count = p.count;
-            while (i + 1 < seen.size() && seen.get(i + 1).kind == p.kind && seen.get(i + 1).start == p.start + count) {
-                count += seen.get(++i).count;
-            }
-            pass.drawIndexed(count, 1, p.start, 0, 0);
-            draws++;
+            Runs.add(pass, p.start, p.count);
         }
+        draws += Runs.draw(pass);
         return draws;
     }
 

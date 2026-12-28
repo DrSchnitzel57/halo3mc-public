@@ -68,9 +68,18 @@ public final class MapStock {
             Thing t = things.things.get(i);
             if (stands(t) || things.hung.containsKey(i)) {
                 spots.put(i, new Spot(i, t));
-                if (t.called() != null && t.called().waits()) {
-                    away.add(i);
-                }
+            }
+        }
+        resetScript();
+    }
+
+    /** Restore the initial script visibility before replaying a mission. */
+    public void resetScript() {
+        away.clear();
+        for (Spot spot : spots.values()) {
+            var call = spot.thing.called();
+            if (call != null && call.waits()) {
+                away.add(spot.number);
             }
         }
     }

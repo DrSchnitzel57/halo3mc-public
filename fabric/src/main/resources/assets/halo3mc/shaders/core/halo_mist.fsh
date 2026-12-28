@@ -35,7 +35,7 @@ float patches(vec3 p, vec2 dx, vec2 dy) {
 void main() {
     vec4 there = texture(Behind, texCoord);
     float depth = texture(SceneDepth, texCoord).r;
-    float scene = depth <= 5.0e-7 ? 1.0e6 : ProjMat[3][2] / (depth + ProjMat[2][2]);
+    float scene = depth <= 1.0e-6 ? 1.0e6 : ProjMat[3][2] / (depth + ProjMat[2][2]);
     vec3 eye = -Origin.xyz;
     vec3 ahead = normalize(vWay);
     float apart = Sheets.y;

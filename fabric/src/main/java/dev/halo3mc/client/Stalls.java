@@ -16,6 +16,7 @@ import jdk.jfr.consumer.RecordingStream;
  * and only of what took long, so that listening costs next to nothing. {@link FrameLog} writes it down.
  */
 final class Stalls {
+    private static final boolean ENABLED = Boolean.getBoolean("halo3mc.stalls");
     private static final Duration LONG = Duration.ofMillis(8);
     /** All of these stop everybody. */
     private static final String[] EVERYBODY = {"jdk.SafepointStateSynchronization", "jdk.ExecuteVMOperation", "jdk.GCPhasePause"};
@@ -46,6 +47,7 @@ final class Stalls {
     }
 
     static void listen() {
+        if (!ENABLED) return;
         Thread.ofPlatform().daemon().name("Halo3MC stalls").start(() -> {
             try (RecordingStream stream = new RecordingStream()) {
                 stream.setMaxAge(Duration.ofSeconds(20));
@@ -94,6 +96,7 @@ final class Stalls {
 
     /** A picture came late that ends now. */
     static void late(long milliseconds) {
+        if (!ENABLED) return;
         long now = System.currentTimeMillis();
         if (late.size() < 40) {
             late.add(new Late(now - milliseconds, now));
@@ -171,6 +174,7 @@ final class Stalls {
 
     /** How busy the whole machine is and how much of it is the game, of a hundred. */
     static String busy() {
+        if (!ENABLED) return "JFR off";
         return String.format(Locale.ROOT, "processor %.0f, of it the game %.0f", machine * 100.0f, game * 100.0f);
     }
 }

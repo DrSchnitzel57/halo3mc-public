@@ -401,7 +401,8 @@ public final class HaloJoltChunkBridge {
             if (chunk == null || bx >> 4 != cx || bz >> 4 != cz) {
                 cx = bx >> 4;
                 cz = bz >> 4;
-                chunk = level.getChunk(cx, cz);
+                chunk = level.getChunkSource().getChunkNow(cx, cz);
+                if (chunk == null) return 0.0f;
             }
             var section = chunk.getSection(chunk.getSectionIndex(by));
             if (section.hasOnlyAir()) return 0.0f;

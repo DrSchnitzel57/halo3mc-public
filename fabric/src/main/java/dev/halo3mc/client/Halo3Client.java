@@ -326,6 +326,13 @@ public final class Halo3Client implements ClientModInitializer {
         // command (/halo3 tower, /halo3 scarab, /halo3 match, /halo3 phantom, etc.).
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) ->
                 dispatcher.register(ClientCommands.literal("halo3c")
+                        .then(ClientCommands.literal("preview").executes(ctx -> {
+                            if (dev.halo3mc.client.story.CameraPreview.start(Minecraft.getInstance())) {
+                                return 1;
+                            }
+                            ctx.getSource().sendError(Component.literal("Use first person on foot in a local Creative world."));
+                            return 0;
+                        }))
                         .then(ClientCommands.literal("settings").executes(ctx -> {
                             dev.halo3mc.client.menu.Rules.open(null);
                             return 1;

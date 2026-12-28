@@ -12,8 +12,8 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import org.lwjgl.system.MemoryUtil;
 
-/** What the looks of a level are made of. The graphics card is told of each once a picture, however many of them wear it. */
-final class MapMaterials {
+/** What the looks of a level are made of. Static uniforms are shared for the life of the map. */
+final class MapMaterials implements AutoCloseable {
     /** The slot of a water's picture of all that is around it. */
     private static final int CUBE = 5;
 
@@ -28,6 +28,8 @@ final class MapMaterials {
         /** The picture it was asked for last, and where it is told of then; below zero while it cannot be drawn. */
         private long asked = -1;
         private int block = -1;
+        private GpuBufferSlice fixed;
+        private int gamma;
 
         private Worn(JsonObject o) {
             String group = o.get("group").getAsString();
@@ -66,7 +68,7 @@ final class MapMaterials {
                     pictures[s] = slots[s] == null ? s == CUBE ? null : HaloTextures.standIn(HaloMaterial.MASK) : HaloTextures.get(slots[s]);
                     all &= pictures[s] != null && pictures[s].ready();
                 } else {
-                    pictures[s] = picture(slots[s], soil != null ? like(s) : s, soil != null ? HaloMaterial.Blend.OPAQUE : thing.blend);
+                    pictures[s] = picture(slots[s], soil != null ? soil.like(s) : s, soil != null ? HaloMaterial.Blend.OPAQUE : thing.blend);
                 }
             }
             return all;
@@ -78,6 +80,10 @@ final class MapMaterials {
     private final float[] scratch = new float[HaloMaterial.VECTORS * 4];
     private long picture;
     private GpuBufferSlice blocks;
+    private ByteBuffer staging;
+    private static final int PAGE = 256;
+    private final List<GpuBuffer> pages = new ArrayList<>();
+    private int used;
 
     /** The same for everything that is made of the same. */
     Worn of(JsonObject o) {
@@ -99,47 +105,69 @@ final class MapMaterials {
 
     void upload(CommandEncoder encoder, int stride) {
         int each = (Math.max(WaterMaterial.BYTES, Math.max(HaloMaterial.BLOCK_BYTES, GroundMaterial.BYTES)) + stride - 1) / stride * stride;
-        ByteBuffer out = MemoryUtil.memAlloc(each * Math.max(now.size(), 1));
-        double seconds = System.nanoTime() / 1.0e9 % 86400.0;
-        try {
-            int next = 0;
-            for (Worn w : now) {
-                if (!w.gather()) {
-                    w.block = -1;
-                    continue;
-                }
-                int gamma = 0;
-                for (int s = 0; s < w.pictures.length; s++) {
-                    gamma |= w.pictures[s].gamma ? 1 << s : 0;
-                }
-                w.block = next++ * each;
-                out.position(w.block);
-                if (w.soil != null) {
-                    w.soil.write(out, gamma);
-                } else if (w.water != null) {
-                    w.water.write(out, gamma, seconds);
-                } else {
-                    w.thing.write(out, 0, 0, gamma, null, HaloInputs.REST, seconds, w.frames, scratch);
-                }
-            }
-            out.position(0).limit(each * Math.max(next, 1));
-            blocks = encoder.transientMemory().uploadGpu(out, stride, GpuBuffer.USAGE_UNIFORM);
-        } finally {
-            MemoryUtil.memFree(out);
+        int capacity = each * Math.max(now.size(), 1);
+        if (staging == null || staging.capacity() < capacity) {
+            ByteBuffer grown = MemoryUtil.memAlloc(Math.max(capacity, staging == null ? 0 : staging.capacity() * 2));
+            MemoryUtil.memFree(staging);
+            staging = grown;
         }
+        ByteBuffer out = staging.clear();
+        double seconds = System.nanoTime() / 1.0e9 % 86400.0;
+        int next = 0;
+        for (Worn w : now) {
+            if (!w.gather()) {
+                w.block = -1;
+                continue;
+            }
+            int gamma = 0;
+            for (int s = 0; s < w.pictures.length; s++) {
+                gamma |= w.pictures[s].gamma ? 1 << s : 0;
+            }
+            // Placeholder textures may change the gamma mask as streaming finishes.
+            if (w.fixed != null && w.gamma == gamma) {
+                continue;
+            }
+            out.position(next);
+            if (w.soil != null) {
+                w.soil.write(out, gamma);
+            } else if (w.water != null) {
+                w.water.write(out, gamma, seconds);
+            } else {
+                w.thing.write(out, 0, 0, gamma, null, HaloInputs.REST, seconds, w.frames, scratch);
+            }
+            if (w.water != null || w.thing != null && w.thing.moves()) {
+                w.block = next;
+                next += each;
+                continue;
+            }
+            if (w.fixed == null) {
+                if (used % PAGE == 0) {
+                    pages.add(RenderSystem.getDevice().createBuffer(() -> "halo static map materials",
+                            GpuBuffer.USAGE_UNIFORM | GpuBuffer.USAGE_COPY_DST, (long) each * PAGE));
+                }
+                w.fixed = pages.getLast().slice((used++ % PAGE) * each, w.bytes());
+            }
+            encoder.writeToBuffer(w.fixed, out.slice(next, w.bytes()));
+            w.gamma = gamma;
+        }
+        blocks = next == 0 ? null : encoder.transientMemory().uploadGpu(out.position(0).limit(next), stride, GpuBuffer.USAGE_UNIFORM);
     }
 
-    /** What is told of it this picture, or null when it cannot be drawn yet. */
     GpuBufferSlice block(Worn w) {
-        return w.asked != picture || w.block < 0 ? null : blocks.slice(w.block, w.bytes());
+        if (w.asked != picture) return null;
+        if (w.fixed != null) return w.fixed;
+        return w.block < 0 ? null : blocks.slice(w.block, w.bytes());
     }
 
-    private static int like(int slot) {
-        return slot == 0 ? HaloMaterial.BASE : switch ((slot - 1) % 4) {
-            case 0 -> HaloMaterial.BASE;
-            case 1 -> HaloMaterial.DETAIL;
-            default -> HaloMaterial.BUMP;
-        };
+    @Override
+    public void close() {
+        pages.forEach(GpuBuffer::close);
+        pages.clear();
+        all.clear();
+        now.clear();
+        MemoryUtil.memFree(staging);
+        staging = null;
+        used = 0;
     }
 
     private static HaloTextures.Entry picture(HaloMaterial.Slot wanted, int like, HaloMaterial.Blend how) {

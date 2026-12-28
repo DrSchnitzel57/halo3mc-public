@@ -279,6 +279,8 @@ public final class Mission {
      * @param from one of {@link #POINTS}
      */
     public void again(int from) {
+        stock.resetScript();
+        stock.restock();
         free = false;
         this.from = Math.clamp(from, 0, POINTS.size() - 1);
         for (Member m : List.copyOf(members.values())) {

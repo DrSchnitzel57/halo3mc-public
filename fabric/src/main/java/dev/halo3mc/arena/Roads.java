@@ -612,7 +612,7 @@ public final class Roads {
 
     private void lifts(MapThings things) {
         for (MapThings.Thing t : things.things) {
-            if (t.kind().equals("weapons") || t.kind().equals("vehicles")) {
+            if (t.kind().equals("weapons") || t.kind().equals("vehicles") || t.kind().equals("areas")) {
                 continue;
             }
             HullSpec spec = HullLibrary.get("map:" + t.what());

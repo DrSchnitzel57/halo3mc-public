@@ -71,7 +71,8 @@ public final class MapLook implements AutoCloseable {
      *
      * @param of the part of a level whose blocks stand for it once they are there, or -1
      */
-    private record Part(MapMaterials.Worn worn, int start, int count, boolean mapped, boolean clear, boolean mark, int of, float[] box) {
+    private record Part(MapMaterials.Worn worn, int index, int material, boolean early, RenderPipeline pipeline,
+                        int start, int count, boolean mapped, boolean clear, boolean mark, int of, float[] box) {
     }
 
     /** @param again whether how far off it is has been drawn before */
@@ -372,7 +373,17 @@ public final class MapLook implements AutoCloseable {
             JsonObject p = e.getAsJsonObject();
             MapMaterials.Worn w = worn[p.get("material").getAsInt()];
             if (w != null) {
-                out.add(new Part(w, p.get("start").getAsInt(), p.get("count").getAsInt(), water || p.has("map"), water || p.has("clear"), p.has("mark"),
+                boolean mapped = water || p.has("map");
+                boolean clear = water || p.has("clear");
+                boolean mark = p.has("mark");
+                boolean soil = w.soil != null;
+                boolean premultiplied = w.blend() == HaloMaterial.Blend.CLEAR
+                        && (w.thing.flags() & HaloMaterial.FLAG_PREMULTIPLIED) != 0;
+                boolean early = w.water == null && (soil || !mark && w.blend() == HaloMaterial.Blend.OPAQUE
+                        && (w.thing.flags() & HaloMaterial.FLAG_ALPHA_TEST) == 0);
+                RenderPipeline pipeline = PIPELINES.get(new Key(soil, mapped, w.blend(), premultiplied, early && (!clear || mark)));
+                out.add(new Part(w, out.size(), p.get("material").getAsInt(), early, pipeline,
+                        p.get("start").getAsInt(), p.get("count").getAsInt(), mapped, clear, mark,
                         p.has("part") ? p.get("part").getAsInt() : -1, HaloFunction.floats(p.getAsJsonArray("box"))));
             }
         }
@@ -431,13 +442,13 @@ public final class MapLook implements AutoCloseable {
                 return false;
             }
             parts = new ArrayList<>(r.parts);
-            // What is made of the same lies together, and is drawn with one call.
-            parts.sort(Comparator.comparing((Part p) -> p.worn.soil != null).thenComparing(p -> p.mapped).thenComparing(p -> p.worn.water != null || p.worn.soil != null ? HaloMaterial.Blend.OPAQUE : p.worn.blend())
-                    .thenComparing(p -> p.worn.water == null && first(p))
-                    .thenComparingInt(p -> r.worn.indexOf(p.worn)).thenComparingInt(p -> p.start));
-            // Whatever is made of the same stuff goes one after the other.
-            parts.sort(Comparator.comparing((Part p) -> p.clear).thenComparing(p -> p.worn.soil != null).thenComparing(p -> p.mapped)
-                    .thenComparingInt(p -> r.worn.indexOf(p.worn)));
+            // Preserve pipeline grouping. Keep the depth pass in index order for merging adjacent runs.
+            depthOrder = parts.stream().filter(Part::early)
+                    .sorted(Comparator.comparingInt(Part::start)).toList();
+            parts.sort(Comparator.comparing(Part::clear).thenComparing(p -> p.worn.soil != null)
+                    .thenComparing(Part::mapped).thenComparing(p -> p.worn.blend())
+                    .thenComparing(Part::early)
+                    .thenComparingInt(Part::material).thenComparingInt(Part::start));
             worn = r.worn;
             fixtures = r.fixtures;
             box = r.box;
@@ -528,7 +539,8 @@ public final class MapLook implements AutoCloseable {
     /** Signs, cracks and stains: they lie on what is solid. */
     private final List<Part> marks = new ArrayList<>();
     /** For {@link #depth}. */
-    private final List<Part> near = new ArrayList<>();
+    private List<Part> depthOrder = List.of();
+    private final java.util.BitSet visibleDepth = new java.util.BitSet();
     private final List<Part> through = new ArrayList<>();
     private final List<Part> wet = new ArrayList<>();
     private GpuBufferSlice mapSlice;
@@ -685,11 +697,6 @@ public final class MapLook implements AutoCloseable {
         }
     }
 
-    /** Whether how far off a part is gets drawn before how it looks: not where it has holes or lies on something. */
-    private static boolean first(Part p) {
-        return p.worn.soil != null || !p.mark && p.worn.blend() == HaloMaterial.Blend.OPAQUE && (p.worn.thing.flags() & HaloMaterial.FLAG_ALPHA_TEST) == 0;
-    }
-
     /** Draws how far off what is solid of it is, so that how it looks is worked out once for every spot of the picture. */
     void depth(RenderPass pass, MapMaterials materials, GpuBufferSlice transforms) {
         if (mapSlice == null || solid.isEmpty()) {
@@ -704,16 +711,14 @@ public final class MapLook implements AutoCloseable {
         }
         pass.setVertexBuffer(0, vertices.slice());
         pass.setIndexBuffer(indices, IndexType.INT);
-        near.clear();
+        visibleDepth.clear();
         for (Part p : solid) {
-            if (p.worn.water == null && first(p) && materials.block(p.worn) != null) {
-                near.add(p);
-            }
+            visibleDepth.set(p.index);
         }
-        // Those that lie one after the other in the file go together.
-        near.sort(Comparator.comparingInt(p -> p.start));
-        for (Part p : near) {
-            Runs.add(pass, p.start, p.count);
+        for (Part p : depthOrder) {
+            if (visibleDepth.get(p.index) && materials.block(p.worn) != null) {
+                Runs.add(pass, p.start, p.count);
+            }
         }
         lastDraws += Runs.draw(pass);
     }
@@ -746,9 +751,7 @@ public final class MapLook implements AutoCloseable {
                 continue;
             }
             boolean soil = p.worn.soil != null;
-            HaloMaterial.Blend blend = p.worn.blend();
-            RenderPipeline pipeline = PIPELINES.get(new Key(soil, p.mapped, blend, !soil && blend == HaloMaterial.Blend.CLEAR
-                    && (p.worn.thing.flags() & HaloMaterial.FLAG_PREMULTIPLIED) != 0, !clear && first(p)));
+            RenderPipeline pipeline = p.pipeline;
             if (pipeline != current || worn != p.worn) {
                 lastDraws += Runs.draw(pass);
             }

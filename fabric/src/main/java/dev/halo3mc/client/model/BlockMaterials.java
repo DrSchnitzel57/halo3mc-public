@@ -306,6 +306,8 @@ public final class BlockMaterials {
         private final float[] scratch = new float[HaloMaterial.VECTORS * 4];
         private GpuBufferSlice blockSlice;
         private GpuBufferSlice frameSlice;
+        private ByteBuffer uniforms = org.lwjgl.BufferUtils.createByteBuffer(0);
+        private ByteBuffer positions = org.lwjgl.BufferUtils.createByteBuffer(0);
         private GpuBufferSlice origins;
         private GpuBufferSlice transforms;
         public int lastDraws;
@@ -332,11 +334,17 @@ public final class BlockMaterials {
             int each = (HaloMaterial.BLOCK_BYTES + stride - 1) / stride * stride;
             CommandEncoder encoder = RenderSystem.getDevice().createCommandEncoder();
             java.util.Arrays.fill(blockOf, -1);
-            ByteBuffer blocks = MemoryUtil.memAlloc(each * blockOf.length);
-            ByteBuffer frame = MemoryUtil.memAlloc(HaloLighting.BYTES);
-            ByteBuffer places = MemoryUtil.memCalloc(stride * shown.size());
+            if (uniforms.capacity() < each * blockOf.length) {
+                uniforms = org.lwjgl.BufferUtils.createByteBuffer(each * blockOf.length);
+            }
+            if (positions.capacity() < stride * shown.size()) {
+                positions = org.lwjgl.BufferUtils.createByteBuffer(stride * (shown.size() + 32));
+            }
+            ByteBuffer blocks = uniforms.clear();
+            ByteBuffer places = positions.clear().limit(stride * shown.size());
             double seconds = System.nanoTime() / 1.0e9 % 86400.0;
-            try {
+            try (var stack = org.lwjgl.system.MemoryStack.stackPush()) {
+                ByteBuffer frame = stack.malloc(HaloLighting.BYTES);
                 int next = 0;
                 for (int i = 0; i < shown.size(); i++) {
                     Section s = shown.get(i);
@@ -350,8 +358,10 @@ public final class BlockMaterials {
                         }
                         blockOf[r.block] = next * each;
                         blocks.position(next++ * each);
-                        pictures[r.block] = new HaloTextures.Entry[m.slots.length];
-                        frames[r.block] = new int[m.slots.length];
+                        if (pictures[r.block] == null || pictures[r.block].length != m.slots.length) {
+                            pictures[r.block] = new HaloTextures.Entry[m.slots.length];
+                            frames[r.block] = new int[m.slots.length];
+                        }
                         int gamma = 0;
                         for (int k = 0; k < m.slots.length; k++) {
                             HaloTextures.Entry e = m.slots[k] == null ? HaloTextures.standIn(k) : HaloTextures.get(m.slots[k]);
@@ -367,10 +377,6 @@ public final class BlockMaterials {
                 HaloLighting.write(frame);
                 frameSlice = encoder.transientMemory().uploadGpu(frame.flip(), stride, GpuBuffer.USAGE_UNIFORM);
                 origins = encoder.transientMemory().uploadGpu(places, stride, GpuBuffer.USAGE_UNIFORM);
-            } finally {
-                MemoryUtil.memFree(blocks);
-                MemoryUtil.memFree(frame);
-                MemoryUtil.memFree(places);
             }
             transforms = RenderSystem.getDynamicUniforms().writeTransform(RenderSystem.getModelViewMatrixCopy());
         }

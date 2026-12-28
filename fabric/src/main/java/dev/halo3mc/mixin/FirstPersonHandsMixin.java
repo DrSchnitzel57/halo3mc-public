@@ -37,6 +37,10 @@ public abstract class FirstPersonHandsMixin {
                                        FirstPersonHandsAndItemsRenderState state,
                                        CallbackInfo ci) {
         Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.gui.screen() instanceof dev.halo3mc.client.story.CameraPreview) {
+            ci.cancel();
+            return;
+        }
         if (HaloFPRenderer.render(minecraft, poseStack, collector, partialTick, playerState, state)) {
             ci.cancel();
             return;

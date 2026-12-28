@@ -4,7 +4,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.commands.RenderPass;
 import java.nio.IntBuffer;
 import org.lwjgl.PointerBuffer;
-import org.lwjgl.system.MemoryUtil;
+import org.lwjgl.BufferUtils;
 
 /**
  * Many stretches of one buffer that look alike, drawn with one call. Every call costs the drawing thread the same, whether it
@@ -12,10 +12,11 @@ import org.lwjgl.system.MemoryUtil;
  */
 final class Runs {
     private static final int MOST = 4096;
-    private static final PointerBuffer FROM = MemoryUtil.memAllocPointer(MOST);
-    private static final IntBuffer COUNT = MemoryUtil.memAllocInt(MOST), BASE = MemoryUtil.memCallocInt(MOST);
+    private static final PointerBuffer FROM = BufferUtils.createPointerBuffer(MOST);
+    private static final IntBuffer COUNT = BufferUtils.createIntBuffer(MOST), BASE = BufferUtils.createIntBuffer(MOST);
     private static int start = -1, end = -1;
     private static Boolean many;
+    private static int calls;
 
     private Runs() {
     }
@@ -39,6 +40,7 @@ final class Runs {
             many = RenderSystem.getDevice().getDeviceInfo().features().multiDrawDirectSeparate();
         }
         if (!many) {
+            calls++;
             pass.drawIndexed(end - start, 1, start, 0, 0);
         } else {
             FROM.put(start * 4L);
@@ -55,6 +57,7 @@ final class Runs {
         if (n > 0) {
             FROM.flip();
             COUNT.flip();
+            calls++;
             pass.multiDrawIndexed(FROM, COUNT, BASE, n);
         }
         FROM.clear();
@@ -64,8 +67,9 @@ final class Runs {
     /** Draws all of them. @return how many calls it took */
     static int draw(RenderPass pass) {
         close(pass);
-        int n = COUNT.position();
         send(pass);
-        return n > 0 ? 1 : 0;
+        int draws = calls;
+        calls = 0;
+        return draws;
     }
 }

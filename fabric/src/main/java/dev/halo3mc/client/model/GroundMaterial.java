@@ -87,6 +87,17 @@ final class GroundMaterial {
         return new HaloMaterial.Slot(m.get("tex").getAsString(), normal, x, y);
     }
 
+    int like(int slot) {
+        if (four && (slot == 4 || slot == 8)) {
+            return slot == 4 ? HaloMaterial.BASE : HaloMaterial.DETAIL;
+        }
+        return slot == 0 ? HaloMaterial.BASE : switch ((slot - 1) % 4) {
+            case 0 -> HaloMaterial.BASE;
+            case 1 -> HaloMaterial.DETAIL;
+            default -> HaloMaterial.BUMP;
+        };
+    }
+
     /** @param gamma a bit for each picture that is stored for the eye */
     void write(ByteBuffer out, int gamma) {
         int start = out.position();

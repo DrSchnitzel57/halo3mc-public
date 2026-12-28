@@ -37,7 +37,19 @@ See [PLAN.md](PLAN.md) for the full 5-milestone roadmap (dev loop & split jars â
   - `.\tools\dev.ps1 install` (verifies game is closed, checks zip entry count, renames old main jar to `.jar.disabled`, copies new jar to `mods/`).
 - Map and campaign pack jars only need rebuilding when their own converted files change.
 
+## Repeating the GPU benchmark
+
+With the game closed, run `.\tools\dev.ps1 rigClient`. This creates a fresh flat world in `fabric/run/rig`, visits Floodgate and Guardian at 1280Ã—720, takes spawn screenshots into `shots/` and exits. Read `[rig]` in `logs/latest.log` in that same directory for FPS and p50/p95/p99/worst frame intervals over thirty seconds per map. Compare matching resolutions, camera positions and display settings. The measurements cover map spawn views, with no scripted battle.
+
+From `fabric`, `.\gradlew.bat rigClient -PrigMaps "-Drig.shots=C:\path\to\shots"` redirects captures. Omitting `-PrigMaps` selects the optional local interactive driver if installed.
+
+## Camera preview
+
+In a local Creative world, stand on foot in first person, face a landmark, and run `/halo3c preview`. The camera sweeps up and across the sightline for nine seconds, then returns. Hold Space or Esc for 0.6 seconds to skip. This is a silent scouting tool for reviewing locations before authoring campaign shots.
+
 ## Reading Performance Logs
+
+Use `-Dhalo3mc.stalls=true` to include Java Flight Recorder samples in the frame log when investigating stalls. Basic frame summaries run by default.
 
 `.\tools\dev.ps1 logs` prints backend/GPU info, WARN/ERROR counts, and recent frame summaries from `logs/latest.log` and `logs/halo3mc-frames.log`. `halo3mc-frames-before.log` holds the previous run.
 
