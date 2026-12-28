@@ -5,6 +5,7 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.halo3mc.Halo3Mod;
 import dev.halo3mc.HaloSettings;
+import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -70,9 +71,11 @@ public final class SiteStructure extends Structure {
         int turn = c.random().nextInt(4), first = c.random().nextInt(8);
         String camp = kind.camp(c.random());
         // Each kind is asked about the same spot in turn, until one takes it.
-        Ground ground = LAST.get();
+        var previous = LAST.get();
+        Ground ground = previous == null ? null : previous.get();
         if (ground == null || ground.state != c.randomState() || !ground.chunk.equals(c.chunkPos())) {
-            LAST.set(ground = new Ground(c));
+            ground = new Ground(c);
+            LAST.set(new WeakReference<>(ground));
         }
         List<ChunkPos> villages = villages(c);
         BlockPos best = null;
@@ -100,11 +103,12 @@ public final class SiteStructure extends Structure {
         if (best == null) {
             return Optional.empty();
         }
+        LAST.remove();
         BlockPos middle = best;
         return Optional.of(new GenerationStub(middle, b -> b.addPiece(new SitePiece(kind, camp, turn, middle))));
     }
 
-    private static final ThreadLocal<Ground> LAST = new ThreadLocal<>();
+    private static final ThreadLocal<WeakReference<Ground>> LAST = new ThreadLocal<>();
 
     /** How high the ground is around there, each spot looked at once. */
     private static final class Ground {
@@ -114,6 +118,7 @@ public final class SiteStructure extends Structure {
         private final ChunkGenerator from;
         private final LevelHeightAccessor all;
         private final int[] high = new int[WIDE * WIDE];
+        private final int[] sample = new int[25];
         private final boolean[] known = new boolean[WIDE * WIDE];
 
         Ground(GenerationContext c) {
@@ -133,31 +138,33 @@ public final class SiteStructure extends Structure {
             return high[i];
         }
 
-        /** How much it goes up and down in one spot, or {@code most} when it is wet or goes up and down more than that. */
+        /** A spot drops its highest and lowest points. The remaining spread can only grow. */
         int uneven(int gx, int gz, int most) {
-            int[] all = new int[25];
+            int low = Integer.MAX_VALUE, secondLow = Integer.MAX_VALUE;
+            int high = Integer.MIN_VALUE, secondHigh = Integer.MIN_VALUE;
             int n = 0;
             for (int i : ORDER) {
                 int h = at(gx + i % 5 - 2, gz + i / 5 - 2);
                 if (h == WET) {
                     return most;
                 }
-                all[n++] = h;
-                if (n == 5 && Arrays.stream(all, 0, 5).max().orElseThrow() - Arrays.stream(all, 0, 5).min().orElseThrow() > most * 2) {
+                sample[n++] = h;
+                secondLow = Math.min(secondLow, Math.max(low, h));
+                secondHigh = Math.max(secondHigh, Math.min(high, h));
+                low = Math.min(low, h);
+                high = Math.max(high, h);
+                // Preserve the original five-point steepness check for existing seeds.
+                if ((n == 5 && high - low > most * 2) || (n >= 4 && secondHigh - secondLow >= most)) {
                     return most;
                 }
             }
-            Arrays.sort(all);
-            return Math.min(most, all[23] - all[1]);
+            return secondHigh - secondLow;
         }
 
+        /** Only candidates that beat the current slope need the median of the last sample. */
         BlockPos middle(int gx, int gz) {
-            int[] all = new int[25];
-            for (int i = 0; i < 25; i++) {
-                all[i] = at(gx + i % 5 - 2, gz + i / 5 - 2);
-            }
-            Arrays.sort(all);
-            return new BlockPos(chunk.getMiddleBlockX() + gx * STEP, all[12] + 1, chunk.getMiddleBlockZ() + gz * STEP);
+            Arrays.sort(sample);
+            return new BlockPos(chunk.getMiddleBlockX() + gx * STEP, sample[12] + 1, chunk.getMiddleBlockZ() + gz * STEP);
         }
 
         /** The middle and the corners first: they tell most about it. */

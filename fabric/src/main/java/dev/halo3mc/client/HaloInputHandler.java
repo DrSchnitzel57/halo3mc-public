@@ -316,11 +316,6 @@ public final class HaloInputHandler {
         return isHaloHand(mc.player.getMainHandItem()) ? HaloClientState.zoomFactor : 1.0f;
     }
 
-    /** True when the local player's view must stay dead steady (Halo 3 has no view bob). */
-    public static boolean suppressViewBob(Minecraft mc) {
-        return mc.player != null && isHaloHand(mc.player.getMainHandItem());
-    }
-
     /** The vehicle the local player is riding, or null. */
     public static HaloVehicleEntity riddenVehicle(Minecraft mc) {
         if (mc.player != null && mc.player.getVehicle() instanceof HaloVehicleEntity vehicle) {

@@ -330,6 +330,12 @@ public final class Maps {
         clear = out;
     }
 
+    private static final Matrix4f LEVEL_PROJECTION = new Matrix4f();
+
+    public static void levelProjection(Matrix4f projection) {
+        LEVEL_PROJECTION.set(projection);
+    }
+
     /** Draws the sky of the map the player is in; false when it has none. */
     public static boolean sky() {
         over = null;
@@ -337,7 +343,7 @@ public final class Maps {
             return false;
         }
         MapSky sky = SKIES.computeIfAbsent(here.sky, id -> new MapSky(id, things));
-        if (!sky.ready(clear, look.domeBlock(), things != null && things.places.size() > 1 ? look.block() : null, overhead())) {
+        if (!sky.ready(LEVEL_PROJECTION, clear, look.domeBlock(), things != null && things.places.size() > 1 ? look.block() : null, overhead())) {
             return false;
         }
         over = sky;

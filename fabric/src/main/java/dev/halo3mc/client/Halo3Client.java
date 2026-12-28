@@ -102,7 +102,6 @@ public final class Halo3Client implements ClientModInitializer {
                 (payload, context) -> FxShots.INSTANCE.receive(payload, Hands.INSTANCE::felt));
         FrameLog.register();
         dev.halo3mc.client.menu.PauseButtons.register();
-        net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents.CLIENT_STARTED.register(mc -> Threads.begin());
         LevelRenderEvents.COLLECT_SUBMITS.register(context -> {
             FrameLog.begin(FrameLog.Part.GATHER);
             dev.halo3mc.client.map.Maps.prepare();

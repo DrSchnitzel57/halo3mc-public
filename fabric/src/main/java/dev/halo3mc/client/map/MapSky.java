@@ -145,7 +145,7 @@ final class MapSky {
      * @param map the same for the level itself, when it lies in open water; else null
      * @param lit how much light it stands in
      */
-    boolean ready(java.util.Set<Integer> clear, GpuBufferSlice air, GpuBufferSlice map, float lit) {
+    boolean ready(Matrix4f projection, java.util.Set<Integer> clear, GpuBufferSlice air, GpuBufferSlice map, float lit) {
         if (dome == null && !missing) {
             dome = HaloAssembly.of(id);
             missing = dome == null;
@@ -180,11 +180,9 @@ final class MapSky {
             }
         }
         var camera = Minecraft.getInstance().gameRenderer.mainCamera();
-        // The same eye as the world's, only that it sees further.
-        Matrix4f seen = camera.getViewRotationProjectionMatrix(new Matrix4f());
-        Matrix4f turn = new Matrix4f().rotation(new org.joml.Quaternionf(camera.rotation()).conjugate());
-        Matrix4f own = seen.mul(new Matrix4f(turn).invert(), new Matrix4f());
-        // Keep the live projection's bob and hurt transforms. Only remap reverse-Z depth.
+        Matrix4f turn = camera.getViewRotationMatrix(new Matrix4f());
+        // Share the terrain's final screen coordinates and extend only the sky's depth range.
+        Matrix4f own = new Matrix4f(projection);
         float depth = NEAR / (FAR - NEAR);
         own.m02(-depth * own.m03()).m12(-depth * own.m13()).m22(-depth * own.m23())
                 .m32(FAR * depth - depth * own.m33());
