@@ -21,7 +21,7 @@ import net.minecraft.world.phys.Vec3;
  * @param where  what the place he is at is called, on a map somebody built; empty for nothing
  */
 public record MatchView(String map, String kind, String title, int stage, int left, int goal, int round, int rounds, int teams, int[] points,
-                        List<Chair> chairs, List<Sign> signs, int me, int back, int killer, int corpse, boolean carries, float tracker, String note, String where) {
+                        List<Chair> chairs, List<Sign> signs, int me, int back, int killer, int corpse, boolean carries, float tracker, String note, String where, boolean survival) {
     public record Chair(UUID id, String name, boolean bot, int team, int colour, int score, int kills, int deaths, int assists, int best,
                         boolean here, boolean alive, boolean zombie, boolean crowned, int entity, int medals) {
     }
@@ -98,6 +98,7 @@ public record MatchView(String map, String kind, String title, int stage, int le
         b.writeFloat(tracker);
         b.writeUtf(note);
         b.writeUtf(where);
+        b.writeBoolean(survival);
     }
 
     static MatchView read(FriendlyByteBuf b) {
@@ -123,6 +124,6 @@ public record MatchView(String map, String kind, String title, int stage, int le
                     : new Sign(what, at, team, seat, share, number, 0, 0, 0, 0, 0, 0));
         }
         return new MatchView(map, kind, title, stage, left, goal, round, rounds, teams, points, chairs, signs, b.readByte(), b.readVarInt() - 1,
-                b.readByte(), b.readVarInt() - 1, b.readBoolean(), b.readFloat(), b.readUtf(), b.readUtf());
+                b.readByte(), b.readVarInt() - 1, b.readBoolean(), b.readFloat(), b.readUtf(), b.readUtf(), b.readBoolean());
     }
 }

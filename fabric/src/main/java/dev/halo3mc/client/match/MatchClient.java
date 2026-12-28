@@ -175,6 +175,11 @@ public final class MatchClient {
         return view != null && view.me() >= 0;
     }
 
+    /** Whether the current match uses full Survival hotbar &amp; HUD instead of Halo's 2-gun cap. */
+    public static boolean survivalInventory() {
+        return view != null && view.me() >= 0 && view.survival();
+    }
+
     public static Lobby.View lobby() {
         return lobby;
     }
@@ -239,7 +244,7 @@ public final class MatchClient {
         dev.halo3mc.client.sound.PodWind.tick(mc);
         DeathCamera.hold(mc);
         LocalPlayer p = mc.player;
-        if (p == null || view == null || view.mine() == null || !view.mine().alive() || p.isSpectator()) {
+        if (p == null || view == null || view.mine() == null || !view.mine().alive() || p.isSpectator() || view.survival()) {
             return;
         }
         // Only the first places of the bar are in use: whoever turns the wheel goes from gun to gun.

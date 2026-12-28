@@ -16,20 +16,33 @@ See [PLAN.md](PLAN.md) for the full 5-milestone roadmap (dev loop & split jars �
 | Converted asset library (unpacked from active jars) | `fabric/run/resourcepacks/Halo3-Converted` (26,805 files, 13.02 GB, gitignored) |
 | Local workflow config & blocklist (gitignored) | `private/local.json`, `private/words.txt` |
 
-## Latest handoff (Full 553/553 voice cast, real Halo 3 ship/prop cutscenes & Create New World integration on MC 26.3)
+## Latest handoff (Survival Hotbar match toggle, non-technical Setup/README, 553/553 voices & real Halo 3 cutscenes on MC 26.3)
 
+- **Custom Games & Battle Royale Inventory/HUD toggle (`Setup.java`, `MatchView.java`, `MatchNet.java`, `Matches.java`, `Pack.java`, `MatchClient.java`, `Halo3Client.java`, `LobbyScreen.java`).**
+  - Added `Inventory & HUD: Classic Halo (2 guns) / Survival hotbar` rule to both **Battle Royale** and all **Custom Games** in `LobbyScreen` (defaults to Classic 2-gun Halo).
+  - When **Survival hotbar** is selected: removes the 2-gun / 2-grenade cap (`Pack.touchSurvival`), lets `E` swap fill any open hotbar slot (0–8) or swap the active slot, stops `MatchClient.tick` from clamping scroll wheel to slots 0–1, and keeps the full Minecraft 9-slot hotbar + Survival HUD visible (`Halo3Client`).
+- **Non-technical player install flow (`README.md`, `installer/setup_gui.py`, `installer/detect.py`, `installer/packager.py`).**
+  - Rewrote `README.md` with a player-first 3-step Quick Start modeled after Project Reclaimer (no Prism/Python/JDK/terminal required once `halo3mc-setup.exe` is built), covering Official Minecraft Launcher (Fabric Installer), Prism Launcher, Modrinth App, and CurseForge.
+  - Updated `installer/setup_gui.py` to always offer a fallback export folder (`Desktop\halo3mc-mods`) if no launcher is detected yet, auto-copy `halo3mc.jar` from next to the exe/cwd/build dir, and show clear post-install Fabric instructions.
 - **All 553/553 voice lines imported (`fabric/src/main/resources/assets/halo3mc/halo/sounds/story/*.hks`, `converter/h3ek/recorded.py`).**
   - Converted all 152 new/refreshed VoxCPM2 WAVs from `blocky-halo-wavs.zip` via `converter/h3ek/recorded.py` (`152 lines taken, 0 not, 0 of 553 still to come`), and added automatic `imageio-ffmpeg` fallback to `recorded.py` when system `ffmpeg` is not on PATH.
 - **Classic clean Halo 3 main menu + normal Create New World toggles (`MainMenu.java`, `PauseButtons.java`, `HaloSettings.java`, `Campaign.java`, `Story.java`).**
-  - Restored Halo 3's classic main menu (`CAMPAIGN` → normal Minecraft Select World / Create New World; removed extra `SURVIVAL CAMPAIGN` button and obsolete `CampaignScreen`/`CampaignWorld`).
-  - Added **`Halo Campaign: ON/OFF`** and **`Cutscenes: ON/OFF`** toggles directly on Minecraft's normal **Create New World** screen (both default **ON** for Survival AND Creative worlds!) and added `Rule.CAMPAIGN` & `Rule.CUTSCENES` to `HaloSettings` + a Pause-menu `Halo settings` button so existing/imported worlds can toggle campaign and cutscenes anytime.
+  - Restored Halo 3's classic main menu (`CAMPAIGN` → normal Minecraft Select World / Create New World).
+  - Added **`Halo Campaign: ON/OFF`** and **`Cutscenes: ON/OFF`** toggles directly on Minecraft's normal **Create New World** screen (both default **ON** for Survival AND Creative worlds!) plus `Rule.CAMPAIGN` & `Rule.CUTSCENES` in `HaloSettings` and a Pause-menu `Halo settings` button so existing/imported worlds can toggle campaign and cutscenes anytime.
 - **Authentic Halo 3 ships & props in all 16 live cutscenes (`CutsceneStage.java`, `HaloProp.java`, `HaloPropRenderer.java`, `CutsceneScreen.java`, `cutscenes.json`).**
   - Replaced blocky UNSC & Covenant structures with real Halo 3 `.hkm` models via `HaloProp`: the full-scale 490-block UNSC Frigate *Forward Unto Dawn* (`frigate_scenery_070.scenery`), crashed Halo 3 Pelican (`pelican_crashed_h3.scenery`), UNSC drop pods & antenna mast, damaged Halo 3 Phantom (`phantom_damaged.scenery`), Covenant Watchtower + glowing Comm Relay (`antennae_comm.crate`) + Holo Generator + barriers, 49-block Forerunner Grand Door (`forerunner_door_grand.device_machine`), Forerunner Terminal monoliths, Holo Floor Switch, and Control Room Hologram (`halo_control_room_holo.scenery`), while keeping Humble Corner's unfinished ring stonework blocky per lore.
-  - Extended `HaloProp` render distance and `HaloPropRenderer` frustum culling bounds for giant ship props, fixed `CutsceneScreen` exterior hillside clearance, and visually verified `dawn_orbit` (real *Forward Unto Dawn* Frigate + crashed Pelican), `gorvane_relay` (real Covenant Watchtower + glowing Comm Relay), `arbiter_rally` (real damaged Phantom + Arbiter & Orna), `vault_breach` (real Forerunner Terminal monoliths + glowing lit Nether Portal + Humble Corner + Flood), and `citadel_two_scarabs` (real Forerunner Grand Door + TWO Scarabs) live on the TITAN X GPU.
-- **Still pending external / user-gated steps:**
-  1. Physical controller feel test & 2-window `tools/splitscreen.ps1` playtest.
-  2. Optional Battle Royale / Custom Games "Survival Hotbar & HUD vs. Classic 2-Gun Halo" match toggle (pending owner decision).
-  3. Minecraft **26.4** upgrade commit once the owner is ready to move Prism from 26.3 → 26.4.
+  - Live GPU verified on TITAN X: `dawn_orbit`, `fob_drop`, `spire_meeting`, `gorvane_relay`, `arbiter_rally`, `vault_breach`, `citadel_two_scarabs` (note: `dawn_orbit` frigate altitude was raised from `+56` to `+118` after capture so its silhouette sits higher in the sky — quick visual re-check recommended next session).
+
+### Next Agent Checklist (What Still Needs Testing & What's Next)
+1. **Quick live verification items (not yet live-tested):**
+   - Visual re-check of `dawn_orbit` after raising the *Forward Unto Dawn* frigate to `+118` Y (`gradlew rigClient -PrigMaps "-Drig.cutscene=dawn_orbit"`), plus quick visual check of the other 9 cutscenes (`dawn_interior`, `dawn_hatch`, `scarab_yard`, `nether_early_warn`, `cartographer_secret`, `nether_raid_enter`, `citadel_gorvane_down`, `control_room_end`, `draft_void_gate`).
+   - Live playtest of **Create New World** toggles (`Halo Campaign: ON/OFF`, `Cutscenes: ON/OFF`) in both Survival & Creative worlds, and **Custom Games / Battle Royale → Rules → Inventory & HUD: Survival hotbar**.
+   - Live playtest with real **553/553 voice audio** enabled (the automated `rigClient` run had OpenAL unavailable in background session, so subtitles & timing were verified visually but audio playback/volume needs an in-Prism listen).
+   - Physical USB/Bluetooth **controller feel test** (`Gamepad.java` per-frame look, aim-assist, RS zoom, Scarab controls) & 2-window `tools/splitscreen.ps1` CouchCraft test.
+   - Build & smoke-test the standalone Windows **`halo3mc-setup.exe`** via `.\installer\build_exe.ps1` (PyInstaller).
+2. **Minecraft 26.4 + Vulkan upgrade (Milestone 5):**
+   - Owner confirmed no 26.3 worlds need to be preserved — safe to upgrade `fabric/gradle.properties` (`minecraft_version`, `fabric_loader_version`, `fabric_api_version`, Loom) from MC **26.3 → 26.4** as a dedicated isolated commit/branch once Prism is updated to 26.4.
+   - Verify OpenGL + Vulkan rendering on Guardian, Valhalla, and Floodgate (`MapBenchmark` with `-Drig.walk=true`), keeping `HaloSky` ON in Overworld worlds per owner preference.
 
 ## Previous handoff (Release-ready audit + initial live GPU cutscene verification on MC 26.3)
 

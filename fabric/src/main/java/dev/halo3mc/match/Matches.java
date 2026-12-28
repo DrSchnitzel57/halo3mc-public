@@ -309,7 +309,11 @@ public final class Matches {
             return m != null;
         }
         if (s.alive() && s.traits.mayTake && !m.mode.keeps(e) && !m.mode.carries(s)) {
-            Pack.touch(p, e);
+            if (m.setup.survival()) {
+                Pack.touchSurvival(p, e);
+            } else {
+                Pack.touch(p, e);
+            }
         }
         return true;
     }

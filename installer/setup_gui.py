@@ -81,7 +81,7 @@ class SetupApp(tk.Tk):
         self.voice_combo = ttk.Combobox(paths, textvariable=self.voice_var, state="readonly", width=36)
         self.voice_combo.grid(row=2, column=1, sticky=tk.W, padx=6, pady=3)
 
-        ttk.Label(paths, text="Minecraft mods/ folder:").grid(row=3, column=0, sticky=tk.W, pady=3)
+        ttk.Label(paths, text="Output / Minecraft mods/ folder:").grid(row=3, column=0, sticky=tk.W, pady=3)
         self.mods_combo = ttk.Combobox(paths, textvariable=self.mods_var)
         self.mods_combo.grid(row=3, column=1, sticky=tk.EW, padx=6, pady=3)
         ttk.Button(paths, text="Browse...", command=self._browse_mods).grid(row=3, column=2, pady=3)
@@ -173,10 +173,14 @@ class SetupApp(tk.Tk):
             self._refresh_voices(fmod)
             self._log(f"Detected MCC Halo 3 audio: {fmod}")
         mods_dirs = detect.find_minecraft_mods()
+        export_fallback = Path.home() / "Desktop" / "halo3mc-mods"
+        choices = [str(p) for p in mods_dirs] + [str(export_fallback)]
+        self.mods_combo["values"] = choices
+        self.mods_var.set(choices[0])
         if mods_dirs:
-            self.mods_combo["values"] = [str(p) for p in mods_dirs]
-            self.mods_var.set(str(mods_dirs[0]))
             self._log(f"Detected {len(mods_dirs)} Minecraft mods folder(s); defaulted to {mods_dirs[0]}")
+        else:
+            self._log(f"No Minecraft mods/ folder detected yet; defaulted to export folder {export_fallback}")
 
     def _refresh_voices(self, fmod_dir: Path) -> None:
         self.voices = detect.list_voices(fmod_dir)
@@ -275,11 +279,22 @@ class SetupApp(tk.Tk):
                 packager.package_split_jars(out_halo, mods_dir, log=self._log)
             else:
                 packager.install_loose_assets(out_halo, mods_dir, log=self._log)
-            bundled_jar = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent)) / "halo3mc.jar"
-            if bundled_jar.is_file():
-                packager.install_main_jar(bundled_jar, mods_dir, log=self._log)
-            self._log("All done! Launch Minecraft to play Halo 3.")
-            self.after(0, lambda: messagebox.showinfo("Setup Complete", "Halo 3 assets are installed and ready in Minecraft!"))
+            for cand in (
+                Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent)) / "halo3mc.jar",
+                Path(sys.executable).resolve().parent / "halo3mc.jar",
+                Path.cwd() / "halo3mc.jar",
+                Path(__file__).resolve().parents[1] / "fabric" / "build" / "libs" / "halo3mc.jar",
+            ):
+                if cand.is_file():
+                    packager.install_main_jar(cand, mods_dir, log=self._log)
+                    break
+            self._log(f"All done! Mod files are ready in: {mods_dir}")
+            self.after(0, lambda: messagebox.showinfo(
+                "Setup Complete",
+                f"Halo 3 mod packs are ready in:\n{mods_dir}\n\n"
+                "Make sure you launch Minecraft Java 26.3 with Fabric Loader (0.19.5+) and Fabric API installed.\n"
+                "If you exported to a separate folder, copy all .jar files there into your launcher's mods/ folder.",
+            ))
         except Exception as exc:  # noqa: BLE001
             self._log(f"ERROR: {exc}")
             self.after(0, lambda: messagebox.showerror("Setup Failed", str(exc)))

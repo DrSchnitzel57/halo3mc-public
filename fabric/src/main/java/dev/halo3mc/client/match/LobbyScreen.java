@@ -303,6 +303,9 @@ public final class LobbyScreen extends Screen {
                     each(new int[] {1, 0}, n -> n == 1 ? "On" : "Off", s.hurts() ? 1 : 0, n -> change(s.sides(s.teams(), n == 1, s.breaks()))), null));
             out.add(new Choice("Land: " + (s.breaks() ? "Can be broken" : "Unbreakable"), "Whether blasts tear holes into it.", -1, false,
                     each(new int[] {0, 1}, n -> n == 1 ? "Can be broken" : "Unbreakable", s.breaks() ? 1 : 0, n -> change(s.sides(s.teams(), s.hurts(), n == 1))), null));
+            out.add(new Choice("Inventory & HUD: " + (s.survival() ? "Survival hotbar" : "Classic Halo (2 guns)"),
+                    "Classic Halo limits you to two guns and hides the Minecraft hotbar. Survival hotbar uses all 9 hotbar slots and full inventory.", -1, false,
+                    each(new int[] {0, 1}, n -> n == 1 ? "Survival hotbar" : "Classic Halo (2 guns)", s.survival() ? 1 : 0, n -> change(s.inventory(n == 1))), null));
             return out;
         }
         out.add(new Choice("Score to win: " + (s.score() == 0 ? usual == 0 ? "None" : Integer.toString(usual) : Integer.toString(s.score())), "What it takes to win a round.", -1, false,
@@ -316,6 +319,9 @@ public final class LobbyScreen extends Screen {
                 each(new int[] {1, 0}, n -> n == 1 ? "On" : "Off", s.hurts() ? 1 : 0, n -> change(s.sides(s.teams(), n == 1, s.breaks()))), null));
         out.add(new Choice("Map: " + (s.breaks() ? "Can be broken" : "Unbreakable"), "Whether blasts tear holes into the map. Everything is put back after the match.", -1, false,
                 each(new int[] {0, 1}, n -> n == 1 ? "Can be broken" : "Unbreakable", s.breaks() ? 1 : 0, n -> change(s.sides(s.teams(), s.hurts(), n == 1))), null));
+        out.add(new Choice("Inventory & HUD: " + (s.survival() ? "Survival hotbar" : "Classic Halo (2 guns)"),
+                "Classic Halo limits you to two guns and hides the Minecraft hotbar. Survival hotbar uses all 9 hotbar slots and full inventory.", -1, false,
+                each(new int[] {0, 1}, n -> n == 1 ? "Survival hotbar" : "Classic Halo (2 guns)", s.survival() ? 1 : 0, n -> change(s.inventory(n == 1))), null));
         return out;
     }
 

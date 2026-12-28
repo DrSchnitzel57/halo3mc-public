@@ -144,6 +144,45 @@ public final class Pack {
         }
     }
 
+    /** Full Survival-style pickup for matches with Survival hotbar &amp; inventory enabled (no 2-gun cap). */
+    static void touchSurvival(ServerPlayer p, HaloGroundWeaponEntity e) {
+        ItemStack s = e.getItem();
+        if (e.hasPickUpDelay() || s.isEmpty()) {
+            return;
+        }
+        if (s.getItem() instanceof HaloWeaponItem w && burden(w.weaponId())) {
+            return;
+        }
+        Inventory bag = p.getInventory();
+        if (s.getItem() instanceof HaloWeaponItem) {
+            // Top up matching weapon first, just like Survival.
+            for (int i = 0; i < bag.getContainerSize(); i++) {
+                ItemStack in = bag.getItem(i);
+                if (in.is(s.getItem())) {
+                    if (rounds(in, s)) {
+                        took(p, e, s.getItem(), 0);
+                        e.discard();
+                    }
+                    return;
+                }
+            }
+            for (int i = 0; i < 36; i++) {
+                if (bag.getItem(i).isEmpty()) {
+                    bag.setItem(i, s.copy());
+                    took(p, e, s.getItem(), 1);
+                    e.discard();
+                    return;
+                }
+            }
+            return;
+        }
+        // Grenades, equipment, or any other lootable item: stack or fill any open slot in the full 36-slot bag.
+        if (bag.add(s.copy())) {
+            took(p, e, s.getItem(), s.getCount());
+            e.discard();
+        }
+    }
+
     private static void less(HaloGroundWeaponEntity e) {
         e.getItem().shrink(1);
         if (e.getItem().isEmpty()) {
@@ -231,13 +270,29 @@ public final class Pack {
         }
         ItemStack s = e.getItem();
         String id = ((HaloWeaponItem) s.getItem()).weaponId();
-        if (burden(id) || p.getInventory().getItem(0).is(s.getItem()) || p.getInventory().getItem(1).is(s.getItem())) {
+        boolean survival = match.setup.survival();
+        if (burden(id)) {
+            return;
+        }
+        if (!survival && (p.getInventory().getItem(0).is(s.getItem()) || p.getInventory().getItem(1).is(s.getItem()))) {
             return;
         }
         letGoLeft(match, p);
-        int slot = Math.min(1, p.getInventory().getSelectedSlot());
-        for (int i = 0; i < 2; i++) {
-            slot = p.getInventory().getItem(i).isEmpty() ? i : slot;
+        int slot;
+        if (survival) {
+            int free = -1;
+            for (int i = 0; i < 9; i++) {
+                if (p.getInventory().getItem(i).isEmpty()) {
+                    free = i;
+                    break;
+                }
+            }
+            slot = free >= 0 ? free : Math.clamp(p.getInventory().getSelectedSlot(), 0, 8);
+        } else {
+            slot = Math.min(1, p.getInventory().getSelectedSlot());
+            for (int i = 0; i < 2; i++) {
+                slot = p.getInventory().getItem(i).isEmpty() ? i : slot;
+            }
         }
         ItemStack old = p.getInventory().getItem(slot);
         p.getInventory().setItem(slot, s.copy());

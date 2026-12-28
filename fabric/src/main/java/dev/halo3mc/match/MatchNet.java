@@ -191,7 +191,7 @@ public final class MatchNet {
             int back = s.alive() || s.away ? 0 : s.back == Long.MAX_VALUE || s.back == 0 ? -1 : (int) Math.max(1, s.back - m.now());
             send(p, new State(Optional.of(new MatchView(m.map, m.rules.kind, m.rules.title, m.stage.ordinal(), left, m.goal(), m.round,
                     Math.max(1, m.rules.whole("miscellaneous_options/number_of_rounds", 1)), m.teams, points, chairs, signs, i, back,
-                    m.seats.indexOf(s.killer), s.corpse, m.mode.carries(s), s.traits.tracker, m.mode.note(), m.where(s)))));
+                    m.seats.indexOf(s.killer), s.corpse, m.mode.carries(s), s.traits.tracker, m.mode.note(), m.where(s), m.setup.survival()))));
         }
     }
 }

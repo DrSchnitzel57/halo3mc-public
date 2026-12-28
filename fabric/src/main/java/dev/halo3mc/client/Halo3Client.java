@@ -147,7 +147,9 @@ public final class Halo3Client implements ClientModInitializer {
                 VanillaHudElements.FOOD_BAR, VanillaHudElements.AIR_BAR, VanillaHudElements.INFO_BAR,
                 VanillaHudElements.EXPERIENCE_LEVEL, VanillaHudElements.HELD_ITEM_TOOLTIP, VanillaHudElements.MOB_EFFECTS)) {
             HudElementRegistry.replaceElement(part, vanilla -> (gui, deltaTracker) -> {
-                if (!HaloVisor.scoped() && !dev.halo3mc.client.match.MatchClient.plays() && !dev.halo3mc.client.match.LobbyScreen.covers()) {
+                if (!HaloVisor.scoped()
+                        && !(dev.halo3mc.client.match.MatchClient.plays() && !dev.halo3mc.client.match.MatchClient.survivalInventory())
+                        && !dev.halo3mc.client.match.LobbyScreen.covers()) {
                     vanilla.extractRenderState(gui, deltaTracker);
                 }
             });
