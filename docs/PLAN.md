@@ -1,0 +1,193 @@
+# halo3mc Roadmap & Engineering Plan
+
+Agreed December 28, 2026, based on a full codebase audit across rendering, gameplay/AI, Scarab, campaign/story, converter/packaging, and split-screen tooling.
+
+## Guiding Principles
+
+- **Quality first, then performance:** Target 60+ FPS in heavy fights on an i9-9900 + TITAN X (Pascal) without sacrificing Halo 3 fidelity.
+- **Keep vanilla Minecraft intact:** Ordinary Singleplayer worlds stay pure Minecraft sandbox unless the user opts into Halo items/encounters or launches a dedicated Halo mode.
+- **Halo 3 tag fidelity:** Derive stats, behavior, and assets from Halo 3 tag data wherever available; document any feel-tuned overrides.
+- **Single-repo workflow:** Code and docs live in `halo3mc-public` (`main`). Run `python tools/check.py --all` before every push. Only `private/` stays local.
+
+---
+
+## Milestone 1: Dev Loop, Split Standalone Jars & Automated GPU Verification
+
+Make local builds, desktop→laptop playtesting, and automated visual/FPS checks fast and reliable before diving into fixes.
+
+### 1A. Universal Asset Loader (Code-Only 17.8 MB Jar)
+- Route the 8 client call sites bypassing `HaloFiles` through `HaloFiles.read()` / `HaloFiles.open()`:
+  - `client/model/HaloModels.java` (`:40-53`, `:60`, `:127`)
+  - `client/model/HaloTextures.java` (`:146`)
+  - `client/hud/HudFile.java` (`:409`)
+  - `client/hud/HudFont.java` (`:66`)
+  - `client/menu/Stage.java` (`:202`)
+  - `client/model/Shimmer.java` (`:73`)
+  - `client/sky/HaloSky.java` (`:120`)
+- Result: the 17.8 MB code-only jar loads seamlessly from split asset jars in `mods/`, `<gameDir>/halo3mc/assets/`, `resourcepacks/Halo3-Converted`, or `-Dhalo3mc.library` (no `pack.mcmeta` required, lock-free reads when loose).
+- Clear `MapGround`, `MapThings`, and `Arenas.HAS` inside `Halo3MeshReloadListener.java` so newly added maps load on reload without restarting.
+
+### 1B. Split Standalone Jars (Desktop & Laptop Friendly)
+- Add `localCoreAssetsJar` in `fabric/build.gradle.kts` to build a one-time standalone `halo3mc-core-assets.jar` alongside `halo3mc-maps.jar` and the 9 campaign level pack jars.
+- Updating mod code on desktop or copying to a laptop becomes swapping a single **17.8 MB `halo3mc.jar`** in ~2 seconds instead of re-zipping/copying 2.2 GB every build.
+- Keep `localAllInOneJar` (`-AllInOne`) optional on demand when a single combined jar is wanted.
+- Update `tools/dev.ps1`: add `build-core-assets`, make `install` install the 17.8 MB code jar cleanly (with `-AllInOne` flag option), and keep `.jar.disabled` rollback backups.
+
+### 1C. Native Windows GPU Visual & FPS Test Harness (`rigClient`)
+- Wire `tools/rig/driver/src/rig/RigDriver.java` (already MC 26.3 / Java 25 ready) into a dev-only Gradle `rigClient` run (`1280x720` windowed on the local GPU, excluded from release/mod jars).
+- Fix `RigDriver.java`:
+  - Replace hardcoded `/tmp/shots/` (`:84`) and `/tmp/ground.txt` (`:346`) with `mc.gameDirectory`-relative paths (or `-Drig.shots=...`).
+  - Fix `case "only"` token bug (`:282`).
+  - Disable `pauseOnLostFocus` in `onInitializeClient()`.
+  - Add a `bench <seconds>` step logging FPS + p50/p95/p99/worst frametimes.
+
+**Done when:** code-only jar + split asset jars boot cleanly in Prism, `dev.ps1` installs in seconds, and `rigClient` captures automated screenshots + Floodgate/map FPS baselines on the TITAN X Pascal.
+
+---
+
+## Milestone 2: Performance, Visual Fixes & Core Gameplay Polish (MC 26.3)
+
+Fix the audited root causes slowing down maps, causing hitches/glitches, leaking inventories, hiding base markers, freezing enemies, and stalling the Scarab.
+
+### 2A. Converted Map Performance (Floodgate & Heavy Campaign Levels → 60+ FPS)
+- **Tier 1 (high-impact batching & upload fixes):**
+  - Fix `client/model/MapLook.java:388-395` double-sort bug that overwrites `(blend, first(p))` pipeline grouping (stops opaque/cutout interleaving and 10–13 sampler rebinds on every switch).
+  - Stop re-evaluating and re-uploading static `MapMaterials` UBOs every frame (`MapMaterials.java:92-122`).
+  - Remove per-frame `new Key(...)` allocations (`MapLook.java:751`) and per-frame `MemoryUtil.memAlloc`/`memFree` churn across `HaloModelFeature`, `MapView`, `BlockMaterials`, `FxRenderer`, `HudCanvas`, and `HaloSky`.
+  - Fix off-heap native buffer leaks (`memFree` in `close()`) in `HaloModelFeature.java:175-176` and `Runs.java:16-17`.
+  - Fix `HaloModelFeature.java:272` prop instancing break (`HaloPropRenderer` per-instance inputs) and sort opaque draws by `(pipeline, model, material)` instead of `System.identityHashCode(material)`.
+  - Batch `MapPlants` draws instead of issuing per-run `drawIndexed` calls; remove `MapLook.depth()` per-frame re-sorting; reduce `MapLook.mask()` render-thread rebuild churn.
+- **Tier 2 (if Floodgate heavy spots remain below target after Tier 1):**
+  - Consolidate streamed `near` `MapLook` chunk buffers into shared megabuffer / indirect multi-draw batches instead of per-`MapLook` `depth()`/`green()`/`draw()` loops.
+
+### 2B. Overworld Hitches, Log Warnings & Tech Debt
+- Add missing `flood_flesh.json` and `flood_growth.json` blockstates plus `halo_flesh.json` block model (generate blockstates/models in `tools/block_resources.py`; remove orphan `relay.json`), clearing 2,700+ startup WARN lines.
+- Change `HaloJoltChunkBridge.java:365` (`LevelBlocks.both()`) from blocking `level.getChunk()` to non-blocking `getChunkNow()` and eliminate per-rebuild array/buffer allocation churn.
+- In ordinary worlds, only queue `BlockLook` dirty sections that actually contain `HaloBlock`s; prune `BlockLook.changed` on chunk unload; avoid permanently attaching Jolt `HullWorld` collision checks to every non-Halo Overworld entity far from Flood Nests.
+- Optimize `frontier/SiteStructure.java:66-107` heightmap spiral search (currently up to 289 queries per candidate chunk) and clear stale `ThreadLocal<Ground>` references.
+- Make the continuous 100 Hz JFR `RecordingStream` in `client/Stalls.java` opt-in rather than always-on.
+- Review `client/Threads.java` priority pinning (`MAX_PRIORITY` render vs priority-3 workers) so background chunk/server workers don't starve on Windows; skip client thread tweaks on dedicated servers.
+- Clean dead entries in `fabric/src/main/resources/halo3mc.accesswidener` (9 of 10 unused), unforce chunks in `FrontierGameTest` and `HaloScarabGameTest` cleanup, and migrate deprecated APIs (`makeMockServerPlayerInLevel`, Fabric `resource-loader-v0` → `v1`).
+
+### 2C. Visual Bugs on Converted Maps
+- **Fog popping:** Fix `mixin/MapFogMixin.java:27-30` to check `FogType` instead of `environmentalEnd > 96.0f` (MC 26.3 rain/boss-bar fog clamps to exact `96.0f`, snapping thick `#c0d8ff` rain fog on/off between open sky and cover). Also handle `skyEnd`/`cloudEnd`, smoothly interpolate air/mist/fog across BSP zones in `client/map/Maps.java`, and fix `halo_mist.fsh:37` depth cutoff against `MapSky` reverse-Z.
+- **Still sky while walking:** Fix `client/map/MapSky.java:173-185` to preserve MC's bobbed `ProjMat` (instead of stripping to un-bobbed scalar `m00`/`m11`) so the sky moves naturally with `bobView` and `bobHurt`.
+- **Glitching clouds:** Fix `mixin/CloudRendererMixin.java` to suppress vanilla clouds on converted Halo maps (`Arenas.mapOf(level) != null`).
+- **Bland/white textures & exposure washout:** Fix the 4-layer terrain (`rmtr`) slot-type bug in `MapMaterials.like`, tighten `MapEye` / `Maps.open()` exposure caps and `halo_shown.glsl` highlight rolloff so bright surfaces don't desaturate to flat white, log missing textures clearly instead of silently falling back to solid white, and improve unbaked `HaloBlock` shading contrast.
+
+### 2D. Mode & Inventory Isolation
+- Isolate every `"Look around"` and Campaign map visit with `Kept.take()` / `Kept.give()` across `Lobby.start()`, `Lobby.home()`, `Lobby.quit()`, `Arenas.visit()`, `Arenas.leave()`, `LobbyWorld`, and `ArrivalMixin`:
+  - Leaving any map restores the player's saved Survival inventory cleanly.
+  - `"Look around"` always starts fresh/empty in Creative-friendly sandbox.
+  - Campaign maps always start fresh with only the mission's starting loadout (and `LobbyWorld` stops injecting the Survival starter kit or leaking playerdata across visits).
+- Fix `Mission.again()` (`mission/Mission.java:270-291`) to call `stock.restock()` and reset `stock.away()` back to initial `waits()`.
+
+### 2E. Overworld Bases, Enemy Alertness & Scarab Upgrades
+- **Overworld bases & markers (`frontier/Frontier.java`):**
+  - Keep bases/sites continuously marked until actually cleared or looted — eliminate the 80-block no-LoS `"lead"` removal blackout (`FIND = 80`), the 150-block abandoned-Firebase blackout (`MAN = 150`), and Supply Drops marking themselves `done` at 150 blocks before arrival.
+  - Avoid permanently caching rejected chunks in `rumour()`.
+- **Enemy alertness (`mind/Brain.java`, `mind/Field.java`, `mind/Acts.java`, `mind/Habits.java`, `entity/HaloMobEntity.java`):**
+  - Add natural idle scanning/look-around for stationed guards (`holdsPost`) so they don't stay locked on a static spawn yaw.
+  - Emit sprint/footstep/vehicle noise to `Field.Noise` (crouching/sneaking stays stealthy).
+  - Wake sleeping Grunts on close approach / footsteps.
+  - Remove or widen the hardcoded 48-block `overrunSite` aggro ignore on Flood defenders so ranged/sniped squads react.
+  - Treat leaves as semi-transparent for sightlines and prevent nearby passive mobs/villagers from crowding players out of the 6-stranger perception cap.
+  - Keep Halo 3 tag damage/shield numbers as-is until playtested with the smarter AI.
+- **Scarab traversal & pilot controls (`scarab/`, `vehicle/Battery.java`, `client/HaloVehicleCameraController.java`, `client/HaloInputHandler.java`):**
+  - Fix `ScarabWalk.java` climb-height deadlock (`settle()` checks requested `forward`, not decayed `speed`).
+  - Stop `Math.abs(rise)` in `HaloScarab.driven()` / `ScarabMind.steer()` from blocking downhill slopes/ravines like sheer uphill walls, and refine the 28-block corridor probe so a single pillar doesn't halt the whole Scarab.
+  - Fix `ScarabGround.java` overhangs snapping sky-down heightmaps, add giant mushrooms, snow/ice blocks, melons/pumpkins, and fences/walls to `crumples()` with reliable walking crush, and fix lily pads/ice over water skipping the `WADES` wading clamp.
+  - **Auto top-turret (default OFF):** toggle with **`R`** while piloting (with HUD status toast). When enabled and pilot isn't holding LMB (with a short release grace window), the top turret autonomously engages nearby hostiles via `Battery.tick()`; holding LMB immediately takes manual control back.
+  - **Front-cannon zoom camera (toggle):** press **`Ctrl`** while piloting to smoothly glide the camera to a brow vantage near `"primary_trigger"` with zoomed FOV and scaled mouse sensitivity (plus HUD arc warning past ±60° `HEAD_TURN`); press `Ctrl` again to glide smoothly back to full piloting view.
+
+**Done when:** all unit tests + GameTests pass, `rigClient` screenshots confirm fog/sky/clouds/textures/Scarab fixes, Floodgate FPS meets target, and the build installs cleanly in Prism for playtesting.
+
+---
+
+## Milestone 3: Fast Converter (15–50× Speedup) & Public One-Click Windows Setup `.exe`
+
+Eliminate multi-hour conversions and remove Python, Java 25, Gradle, and manual CLI steps for end users.
+
+### 3A. Converter Speed Optimization (Pure Python/NumPy + Multiprocessing + `7zr.exe`)
+- Parallelize MP maps, campaign parts (~730), models (1,240), animations (237), textures (7,115), and sounds (11,149) using `ProcessPoolExecutor`.
+- Add `H3EKFolder` adapter in `converter/h3ek/archive.py` to read already-extracted H3EK directories directly (zero decompression).
+- Read `sfx.fsb` (+ `.info`) directly from Steam MCC (exact byte match to `H3EK.7z`), use Steam H3EK's bundled `bin/x64/7zr.exe` for fast archive extraction, and extract only the blocks needed by selected `--maps`/`--levels`.
+- Algorithmic fixes:
+  - Hoist `marks.Marks` out of the per-part loop in `journeys.py` and filter decals by part AABB.
+  - Parse/cache `level.solids()` and `Solid.triangles()` once per section with AABB pre-culling.
+  - Replace O(cells × tris) `_Book.put()` with `np.lexsort` grouping.
+  - Fix O(L²) `lit()` lot loop and reuse `_strewn` for `build.light()`.
+  - Vectorize `solids._corners()` / `Level.solids()` via `Block.array()`.
+  - Decode cubemaps once instead of 3× in `mirrors.py`; keep FSB file handles open across tags in `sounds.py`; replace O(V³) convex hull in `hulls.py` with `scipy.spatial.ConvexHull`.
+  - Lower `zlib` compression level (1–3) for `.look` files and avoid compressed temporary `.npz` files in `journeys.py`.
+  - Remove duplicate `missions.write()` call between `library.py` and `journeys.py`.
+  - Add `--maps` CLI flag alongside `--levels`.
+- **Target:** ~15–25× faster (~10–20 min everything; ~2–4 min Core + starter pack).
+
+### 3B. Conditional Native Kernel
+- If full conversion still exceeds ~15 minutes after 3A, compile a small native kernel (C/Cython/Rust) for `_solid`/`_solid_quarters`, `_cut`/`_press`, and `bitmaps.decode` (targeting ~30–50× total, ~8–15 min everything).
+
+### 3C. Standalone Windows GUI Setup `.exe`
+- Build a self-contained Windows GUI executable (no Python, Java 25, or Gradle required by end users).
+- Auto-detect Steam `H3EK` (`.7z` or extracted folder), Steam `MCC/halo3/fmod/pc` (with voice language selector), and Minecraft / PrismLauncher / Modrinth / CurseForge `mods/` folders (with manual Browse).
+- Customizable checkboxes:
+  - **Core Pack** (weapons, enemies, vehicles, Scarab, HUD, 4 starter MP maps, `control_room`)
+  - Individual checkboxes for the other 20 MP maps
+  - Individual checkboxes for all 9 campaign levels (re-runnable anytime to add more later)
+  - Voice language picker + split-jar vs loose-folder output option
+  - Guided/automatic installation of the matching 17.8 MB code-only `halo3mc.jar`
+- Update the in-game missing-assets screen (`Rules.java`) to point players to the Setup `.exe`.
+
+**Done when:** a fresh user with H3EK + MCC installed can run Setup `.exe`, customize packs, finish conversion quickly, and launch Minecraft straight into Halo 3.
+
+---
+
+## Milestone 4: "Halo 3.5" Open-World Survival Campaign, Live Cutscene Engine & Dialogue Overhaul
+
+Build the open-world Halo Infinite-style Survival Campaign inside generated Minecraft worlds — cleanly separated from vanilla Singleplayer, driven by data, and told through live in-world cutscenes.
+
+### 4A. Dedicated "Survival Campaign" World Mode
+- Add a **"Survival Campaign"** button on the Halo main menu that creates and manages fresh random-seed Minecraft worlds specifically configured for the Halo survival campaign.
+- Ordinary **"Singleplayer"** Minecraft worlds remain pure sandbox with optional Halo items/encounters and no forced story.
+
+### 4B. Live In-World Cutscene Engine
+- Server-driven, data-driven cutscene runtime playing live inside the player's actual generated Minecraft world (preserving their biome, builds, weather, and active entities):
+  - Smooth camera splines, entity-focus shots, and `.hka` camera tracks (building on `Stage.java` + `CutsceneCamera` branch in `CameraShoulderMixin` / `CameraZoomMixin`).
+  - Cinematic letterbox bars and fade in/out (`HaloVisor` / `HudCanvas`).
+  - Synced entity choreography/animations, music, dialogue, and subtitles (`MissionNet` / `Talks` cues).
+  - Player input-lock + invulnerability during cutscenes, plus a clean skip button.
+
+### 4C. Open-World "Halo 3.5" Sandbox Story Foundation
+- **Open-world structure (Halo Infinite style, not a linear railroad):** players freely explore, build, clear Covenant bases, purge Flood nests, rescue squads, and tackle suggested next goals whenever they choose — triggering live in-world cutscenes that explain and advance the story when the player chooses to progress.
+- **Creative premise ("Halo 3.5", slightly humorous):** picking up from the sliced-in-half *Forward Unto Dawn* after Halo 3 getting pulled into this blocky universe — figuring out why everything is blocks and how to stop an eccentric Monitor from turning the rest of the universe into blocks.
+- **Data-driven architecture:** define story acts, optional objectives, triggers, milestones, and cutscene definitions in clean JSON files so the story and pacing remain easy to expand, reorder, and customize.
+
+### 4D. Dialogue Engine Fixes & Voice Line Pipeline
+- Fix `story/Moments.java`, `story/Story.java`, and `client/story/Talks.java`:
+  - Ensure contextual reactions accurately match what just happened (freshness/relevance checks, better priority and cooldowns, preventing stale or nonsensical quips).
+  - Ensure Chief/Cortana/radio/Monitor story lines always play clearly as full-volume radio/HUD audio without dropping out or attenuating when moving away from speakers/entities.
+- Update `tools/story/sheet.py` and `converter/h3ek/recorded.py` to generate a refreshed script sheet for new VoxCPM2 voice lines (with clean subtitle + cue fallback until audio files are recorded).
+
+**Done when:** Survival Campaign launches fresh isolated worlds from the menu, plays live skippable in-world cutscenes at player-chosen milestones, runs clean contextual/audible dialogue, and has an extensible JSON schema ready for additional acts and voice lines.
+
+---
+
+## Milestone 5: Vulkan & MC 26.4, CouchCraft Split-Screen & Overworld Visuals (Shaders / Distant Horizons)
+
+### 5A. Vulkan & Minecraft 26.4 Upgrade
+- Fix Vulkan compatibility across the Halo renderer:
+  - Flip Y-axis handling for Vulkan top-down viewport/frag coordinates in `halo_cast.fsh`, `halo_camo.fsh`, `halo_mist.{vsh,fsh}`, `halo_beyond.fsh`, `halo_hud.{vsh,fsh}`, `halo_effect.fsh`, and `MapSky.java:178-179`.
+  - Wire `Runs.java` to `multiDrawDirectInterleaved` (`VK_EXT_multi_draw`) instead of falling back to per-part `drawIndexed`.
+  - Resolve `early_fragment_tests` + `discard` in `halo_ground.fsh` / `halo_model.fsh` and the `Normal.w` unnormalized-short trick in `halo_map.vsh:61`.
+  - Migrate `FrameLog` GPU timestamps to RenderPearl `GpuQueryPool` so dynamic FX throttling works on Vulkan, and reduce `TEXEL_BUFFER` `VkBufferView` churn.
+- Back up worlds before testing/upgrading to **MC 26.4** (worlds don't downgrade), update Fabric Loader/API/Loom/Mixins (including `TextureUnitsMixin`, `LevelRendererMapMixin`, `EntityRenderDispatcherMixin`, `GameRendererFxMixin`, `ItemPictureMixin`, `FigureMixin`), and verify both Vulkan and OpenGL.
+
+### 5B. CouchCraft (Controllers & Multi-Process Split-Screen)
+- Add native gamepad/controller support (deadzones, Halo aim/aim-assist, vehicle & Scarab controls, menus, unfocused-window gamepad input routing).
+- Build a clean multi-process LAN split-screen flow (two tiled client windows against an integrated/LAN server, split-aspect HUD scaling, auto P1 Chief / P2 Arbiter) delivering high FPS for both Campaign and Custom Games without refactoring ~30 client singletons into a single-JVM dual viewport.
+
+### 5C. Overworld Visuals (Iris Shaders & Distant Horizons Compatibility)
+- Scope specifically to **ordinary Minecraft Overworld worlds** (converted Halo maps stay on Halo's dedicated renderer so we don't rewrite ~50 pipelines).
+- Audit and resolve FBO, depth, fog, and texture-unit interactions so Halo weapons, entities, vehicles, HUD, and the Halo ring sky composite cleanly alongside Iris Shaders and Distant Horizons on MC 26.4.
+
+**Done when:** MC 26.4 + Vulkan runs smoothly at target FPS, two-player CouchCraft works on Campaign and Custom Games, and Overworld play works cleanly with shaders and Distant Horizons.

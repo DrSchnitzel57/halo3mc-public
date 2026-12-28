@@ -2,6 +2,8 @@
 
 December 28, 2026. The active jar is **remaster21** (built from `halo3mc-public` `main`).
 
+See [PLAN.md](PLAN.md) for the full 5-milestone roadmap (dev loop & split jars → perf/visual/AI/Scarab polish → fast converter & Setup `.exe` → Halo 3.5 open-world Survival Campaign & live cutscenes → Vulkan/26.4, CouchCraft, & Overworld shaders/DH).
+
 ## Local Setup (Windows, i9-9900, TITAN X Pascal, 4K + 1080p)
 
 | What | Where |
@@ -24,6 +26,7 @@ December 28, 2026. The active jar is **remaster21** (built from `halo3mc-public`
 - Gated `VehicleSimTest.java` on `Library.open()` (matching `HaloHullTest`) so CI passes cleanly without Halo assets.
 - Added `tools/dev.ps1` + local `private/local.json` for checks, tests, `runClient`, jar builds, safe installs, and log summaries.
 - Switched to a single-repo setup (`halo3mc-public` tracks `AGENTS.md` and `docs/`; only `private/` stays local).
+- Completed full codebase audit and committed the agreed 5-milestone roadmap in `docs/PLAN.md`.
 - Removed old disabled `remaster17`, `remaster18`, and `remaster19` jars from `mods/` (kept `remaster20.jar.disabled` as rollback beside active `remaster21.jar`, `maps`, and all 9 campaign level jars).
 
 ## Converting / Rebuilding Jars
