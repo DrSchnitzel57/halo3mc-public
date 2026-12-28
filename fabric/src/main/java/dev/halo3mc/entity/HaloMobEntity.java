@@ -243,7 +243,7 @@ public class HaloMobEntity extends Monster implements Bodies.Wounded {
     }
 
     private boolean outside(Entity entity) {
-        return overrunSite != null && !overrunSite.closerToCenterThan(entity.position(), 48.0);
+        return overrunSite != null && !overrunSite.closerToCenterThan(entity.position(), 96.0);
     }
 
     public static boolean hardExcludesPlayer(Player player) {

@@ -64,12 +64,11 @@ public final class Frontier extends SavedData {
     private static final SavedDataType<Frontier> TYPE = new SavedDataType<>(Identifier.fromNamespaceAndPath(Halo3Mod.MOD_ID, "frontier"), Frontier::new, CODEC, null);
 
     private final Long2ObjectMap<Site> sites = new Long2ObjectLinkedOpenHashMap<>();
-    /** Those there is something going on at just now. */
-    private final List<Site> hot = new ArrayList<>();
     /** Where the nearest place is that each of them has not been to. */
     private final Map<UUID, Vec3> leads = new HashMap<>();
-    /** By region: where something is going to stand once somebody gets there, or null where nothing will. */
+    /** Confirmed structure starts, keyed by placement region. Negative results expire separately. */
     private final Map<Long, Vec3> rumours = new HashMap<>();
+    private final Map<Long, Long> retryAfter = new HashMap<>();
     /** When the last Scarab came, and how many places have ever been taken. */
     long scarab;
     int taken;
@@ -380,10 +379,13 @@ public final class Frontier extends SavedData {
                 Marks.show(p, Marks.Mark.at("lead", lead, Marks.Icon.PLACE, Marks.Tone.NEUTRAL, ""));
             }
         }
-        for (Site s : hot) {
+        for (Site s : sites.values()) {
+            if (!s.fighting() && (s.done || s.ours())) {
+                continue;
+            }
             for (ServerPlayer p : level.players()) {
                 double far = s.far(p.position());
-                if (s.known.contains(p.getUUID()) && far > 14.0 && far < (s.fighting() ? 1200.0 : MAN)) {
+                if (s.known.contains(p.getUUID()) && far < (s.fighting() ? 1200.0 : HEAR)) {
                     Marks.show(p, Marks.Mark.at("site" + s.key, s.at().add(0.0, 6.0, 0.0), s.fighting() ? Marks.Icon.DEFEND : Marks.Icon.PLACE,
                             s.fighting() ? Marks.Tone.NORMAL : Marks.Tone.ENEMY, s.fighting() ? s.name() : ""));
                 }
@@ -408,7 +410,6 @@ public final class Frontier extends SavedData {
         if (all.isEmpty()) {
             return;
         }
-        hot.clear();
         for (Site s : List.copyOf(sites.values())) {
             double far = Double.MAX_VALUE;
             for (ServerPlayer p : all) {
@@ -419,13 +420,11 @@ public final class Frontier extends SavedData {
             } else if (s.assault != null) {
                 s.assault.alone(level);
             }
-            if (s.fighting() || (s.kind.base || s.kind == Kind.NEST) && s.manned && !s.done && !s.ours() && s.foes.size() < 4 && far < MAN) {
-                hot.add(s);
-            }
         }
         leads.clear();
         for (ServerPlayer p : all) {
-            if (hot.stream().noneMatch(h -> h.far(p.position()) < MAN)) {
+            if (sites.values().stream().noneMatch(h -> h.known.contains(p.getUUID())
+                    && (h.fighting() || !h.done && !h.ours()) && h.far(p.position()) < HEAR)) {
                 Site s = nearest(p.position(), HEAR, x -> !x.done && !x.known.contains(p.getUUID()));
                 Vec3 lead = s != null ? s.at().add(0.0, 8.0, 0.0) : rumour(level, p.position());
                 if (lead != null) {
@@ -450,6 +449,9 @@ public final class Frontier extends SavedData {
         }
         int wide = spread.spacing() * 16, cx = Math.floorDiv((int) at.x, wide), cz = Math.floorDiv((int) at.z, wide);
         Vec3 best = null;
+        if (retryAfter.size() > 256) {
+            retryAfter.entrySet().removeIf(entry -> entry.getValue() <= level.getGameTime());
+        }
         boolean asked = false;
         for (int ring = 0; ring <= 2 && !asked; ring++) {
             for (int i = 0; i < (ring * 2 + 1) * (ring * 2 + 1); i++) {
@@ -458,6 +460,9 @@ public final class Frontier extends SavedData {
                     continue;
                 }
                 long key = net.minecraft.world.level.ChunkPos.pack(cx + dx, cz + dz);
+                if (retryAfter.getOrDefault(key, 0L) > level.getGameTime()) {
+                    continue;
+                }
                 if (!rumours.containsKey(key)) {
                     if (asked) {
                         continue;
@@ -466,7 +471,14 @@ public final class Frontier extends SavedData {
                     var chunk = spread.getPotentialStructureChunk(level.getSeed(), (cx + dx) * spread.spacing(), (cz + dz) * spread.spacing());
                     boolean there = set.get().value().structures().stream().anyMatch(e -> level.structureManager().checkStructurePresence(chunk, e.structure().value(), spread, false)
                             != StructureCheckResult.START_NOT_PRESENT);
-                    rumours.put(key, there ? new Vec3(chunk.getMiddleBlockX(), level.getSeaLevel() + 24.0, chunk.getMiddleBlockZ()) : null);
+                    if (there) {
+                        rumours.put(key, new Vec3(chunk.getMiddleBlockX(), level.getSeaLevel() + 24.0, chunk.getMiddleBlockZ()));
+                        retryAfter.remove(key);
+                    } else {
+                        // World generation may still be in progress. Keep scanning other regions meanwhile.
+                        retryAfter.put(key, level.getGameTime() + 1200L);
+                        continue;
+                    }
                 }
                 Vec3 r = rumours.get(key);
                 // What has been seen already is a place like any other.
@@ -631,6 +643,10 @@ public final class Frontier extends SavedData {
             return;
         }
         if (!s.kind.base) {
+            if (s.kind == Kind.DROP && all.stream().noneMatch(p -> s.far(p.position()) < TAKE
+                    && Math.abs(p.getY() - s.middle.getY()) < 12.0)) {
+                return;
+            }
             finish(level, s, all);
             return;
         }

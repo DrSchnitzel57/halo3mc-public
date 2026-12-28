@@ -108,9 +108,16 @@ public final class HaloInputHandler {
         return haloActionKeyContext(mc) && (mc.player.getMainHandItem().getItem() instanceof HaloWeaponItem || tears(mc));
     }
 
-    /** True when Halo will reload on this click (same gate as the melee: a Halo weapon is held). */
+    /** True when Halo will reload on this click (Halo weapon held, or piloting a Scarab to toggle auto top-turret). */
     public static boolean wantsReload(Minecraft mc) {
-        return haloActionKeyContext(mc) && mc.player.getMainHandItem().getItem() instanceof HaloWeaponItem;
+        return haloActionKeyContext(mc)
+                && (mc.player.getMainHandItem().getItem() instanceof HaloWeaponItem || pilotingScarab(mc));
+    }
+
+    /** True while the local player is sitting at a Scarab's helm with no screen open. */
+    public static boolean pilotingScarab(Minecraft mc) {
+        HaloVehicleEntity v = riddenVehicle(mc);
+        return v != null && mc.gui.screen() == null && dev.halo3mc.vehicle.Machines.isHelm(v.vehicleId());
     }
 
     /**
@@ -159,6 +166,11 @@ public final class HaloInputHandler {
         drainFor(mc, Halo3Client.MELEE_KEY, wantsMelee(mc));
         drainFor(mc, Halo3Client.GRENADE_KEY, wantsGrenade(mc));
         drainFor(mc, Halo3Client.RELOAD_KEY, wantsReload(mc));
+        if (pilotingScarab(mc)) {
+            while (mc.options.keyPickItem.consumeClick()) {
+                // Held middle-click drives Scarab front-cannon zoom; don't also pick-block in Creative.
+            }
+        }
     }
 
     private static void drainFor(Minecraft mc, KeyMapping haloKey, boolean haloActs) {
@@ -310,7 +322,14 @@ public final class HaloInputHandler {
     /** Zoom magnification the FOV and mouse mixins should apply right now. */
     public static float activeZoom(Minecraft mc) {
         HaloClientState.updateZoomEase();
-        if (mc.player == null || !HaloClientState.isZoomed()) {
+        if (mc.player == null) {
+            return 1.0f;
+        }
+        float cannon = HaloVehicleCameraController.cannonZoom();
+        if (cannon > 0.01f && pilotingScarab(mc)) {
+            return net.minecraft.util.Mth.lerp(cannon, 1.0f, 1.55f);
+        }
+        if (!HaloClientState.isZoomed()) {
             return 1.0f;
         }
         return isHaloHand(mc.player.getMainHandItem()) ? HaloClientState.zoomFactor : 1.0f;

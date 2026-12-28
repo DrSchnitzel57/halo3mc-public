@@ -390,7 +390,7 @@ public final class HaloModelFeature implements FeatureRenderer<HaloModelFeature.
             } else {
                 entry = HaloTextures.get(wanted);
                 if (!entry.ready()) {
-                    entry = entry.failed ? HaloTextures.standIn(slot) : HaloTextures.loading(material.holds(slot), material.blend);
+                    entry = entry.failed ? HaloTextures.missing(material.holds(slot), material.blend) : HaloTextures.loading(material.holds(slot), material.blend);
                 }
             }
             textures[slot] = entry;

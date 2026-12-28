@@ -5,6 +5,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
@@ -29,7 +30,22 @@ final class ScarabGround {
             return solid;
         }
         int top = level.getHeight(Heightmap.Types.WORLD_SURFACE, bx, bz) - 1;
-        return top - WADES > solid && !level.getFluidState(new BlockPos(bx, top, bz)).isEmpty() ? top + 1 - WADES : solid;
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos(bx, top, bz);
+        if (top + 1 - WADES <= solid) {
+            return solid;
+        }
+        // Plants and thin ice can sit above the water surface. Stop at the first load-bearing floor.
+        while (pos.getY() + 1 - WADES > solid) {
+            BlockState state = level.getBlockState(pos);
+            if (!state.getFluidState().isEmpty() || state.is(BlockTags.ICE)) {
+                return pos.getY() + 1 - WADES;
+            }
+            if (!crumples(state)) {
+                break;
+            }
+            pos.move(0, -1, 0);
+        }
+        return solid;
     }
 
     private static double solid(ServerLevel level, double x, double z) {
@@ -65,10 +81,14 @@ final class ScarabGround {
     }
 
     private static boolean crumples(BlockState state) {
-        return state.is(BlockTags.LEAVES) || state.is(BlockTags.LOGS) || state.canBeReplaced()
-                || state.is(BlockTags.WOOL) || state.is(net.minecraft.world.level.block.Blocks.BAMBOO)
-                || state.is(net.minecraft.world.level.block.Blocks.MANGROVE_ROOTS)
-                || state.is(net.minecraft.world.level.block.Blocks.CACTUS);
+        return state.is(BlockTags.SMALL_FLOWERS) || state.is(BlockTags.FENCES) || state.is(BlockTags.WALLS)
+                || state.is(BlockTags.ICE) || state.is(Blocks.SNOW) || state.is(Blocks.SNOW_BLOCK)
+                || state.is(Blocks.MELON) || state.is(Blocks.PUMPKIN) || state.is(Blocks.CARVED_PUMPKIN)
+                || state.is(Blocks.LILY_PAD) || state.is(Blocks.RED_MUSHROOM_BLOCK) || state.is(Blocks.BROWN_MUSHROOM_BLOCK)
+                || state.is(Blocks.MUSHROOM_STEM) || state.is(BlockTags.LEAVES) || state.is(BlockTags.LOGS) || state.canBeReplaced()
+                || state.is(BlockTags.WOOL) || state.is(Blocks.BAMBOO)
+                || state.is(Blocks.MANGROVE_ROOTS)
+                || state.is(Blocks.CACTUS);
     }
 
     /** Breaks whatever cannot carry a Scarab inside a box; {@code most} bounds the work of one tick. */
@@ -129,7 +149,7 @@ final class ScarabGround {
                         continue;
                     }
                     if (level.setBlock(at, y < centre.y && !state.getFluidState().isEmpty()
-                            ? state.getFluidState().createLegacyBlock() : net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), QUIET)) {
+                            ? state.getFluidState().createLegacyBlock() : Blocks.AIR.defaultBlockState(), QUIET)) {
                         gone++;
                     }
                 }

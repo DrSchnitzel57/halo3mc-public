@@ -425,6 +425,9 @@ public final class Brain {
             }
             Known k = known.get(e.getId());
             double far = e.distanceTo(mob);
+            if (asleep && mob.foe(e) && far < (e.isShiftKeyDown() ? 1.2 : 2.2) && !hides(e, far)) {
+                hear(e.position());
+            }
             if (k != null) {
                 if (mob.foe(e)) {
                     watch(p, eye, look, k, far, far < p.maxVisionDistance() * 1.5 && !hides(e, far)
@@ -452,10 +455,14 @@ public final class Brain {
             }
         }
         if (strangers != null && !asleep) {
-            // Looks at those who are near first, and at one or two of the others, another time at others again.
-            strangers.sort(java.util.Comparator.comparingDouble(mob::distanceToSqr));
+            // Reserve the nearest checks for players before scanning other potential targets.
+            strangers.sort(java.util.Comparator.comparingInt((LivingEntity e) -> e instanceof Player ? 0 : 1)
+                    .thenComparingDouble(mob::distanceToSqr));
             for (int i = 0; i < Math.min(6, strangers.size()); i++) {
-                LivingEntity e = strangers.get(i < 4 ? i : random.nextInt(strangers.size()));
+                if (i >= 4) {
+                    java.util.Collections.swap(strangers, i, i + random.nextInt(strangers.size() - i));
+                }
+                LivingEntity e = strangers.get(i);
                 double far = e.distanceTo(mob);
                 if (!known.containsKey(e.getId()) && !hides(e, far) && clear(level, eye, e)) {
                     Known k = new Known(e, eye);
@@ -543,7 +550,7 @@ public final class Brain {
     }
 
     private static boolean clear(ServerLevel level, Vec3 eye, LivingEntity e) {
-        return Paths.clear(level, eye, e.getEyePosition()) || Paths.clear(level, eye, e.position().add(0.0, Bodies.middle(e), 0.0));
+        return Paths.clearSight(level, eye, e.getEyePosition()) || Paths.clearSight(level, eye, e.position().add(0.0, Bodies.middle(e), 0.0));
     }
 
     /** Whether he can hurt anything he cannot walk up to. */

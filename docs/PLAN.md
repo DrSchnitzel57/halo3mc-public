@@ -96,29 +96,30 @@ Guardian’s gray band came from an overlapping sky fog plane. The sky now share
 - **Bland/white textures & exposure washout:** Fix the 4-layer terrain (`rmtr`) slot-type bug in `MapMaterials.like`, tighten `MapEye` / `Maps.open()` exposure caps and `halo_shown.glsl` highlight rolloff so bright surfaces don't desaturate to flat white, log missing textures clearly instead of silently falling back to solid white, and improve unbaked `HaloBlock` shading contrast.
 
 ### 2D. Mode & Inventory Isolation
-- Isolate every `"Look around"` and Campaign map visit with `Kept.take()` / `Kept.give()` across `Lobby.start()`, `Lobby.home()`, `Lobby.quit()`, `Arenas.visit()`, `Arenas.leave()`, `LobbyWorld`, and `ArrivalMixin`:
-  - Leaving any map restores the player's saved Survival inventory cleanly.
-  - `"Look around"` always starts fresh/empty in Creative-friendly sandbox.
-  - Campaign maps always start fresh with only the mission's starting loadout (and `LobbyWorld` stops injecting the Survival starter kit or leaking playerdata across visits).
-- Fix `Mission.again()` (`mission/Mission.java:270-291`) to call `stock.restock()` and reset `stock.away()` back to initial `waits()`.
+- [x] Isolate every `"Look around"` (MP maps and campaign levels) and Campaign start with `Kept.take()` / `Kept.give()` across `Lobby.visit()`, `Lobby.start()`, `Lobby.home()`, `Lobby.quit()`, `Kept.java`, and `Matches.java` (verified by live `LobbyGameTest.visitsKeepTheHomeInventory` on `isolation` and `floodgate`):
+  - Leaving any map restores the player's saved Survival inventory, slot, health, XP, game mode, and position cleanly.
+  - `"Look around"` always starts fresh/empty in Creative.
+  - Storied Campaign starts fresh in Survival so `Mission.fit()` issues only the mission's starting loadout.
+- [x] Fix `Mission.again()` (`mission/Mission.java`) to call `stock.restock()` and `stock.resetScript()`.
 
 ### 2E. Overworld Bases, Enemy Alertness & Scarab Upgrades
 - **Overworld bases & markers (`frontier/Frontier.java`):**
-  - Keep bases/sites continuously marked until actually cleared or looted — eliminate the 80-block no-LoS `"lead"` removal blackout (`FIND = 80`), the 150-block abandoned-Firebase blackout (`MAN = 150`), and Supply Drops marking themselves `done` at 150 blocks before arrival.
-  - Avoid permanently caching rejected chunks in `rumour()`.
-- **Enemy alertness (`mind/Brain.java`, `mind/Field.java`, `mind/Acts.java`, `mind/Habits.java`, `entity/HaloMobEntity.java`):**
-  - Add natural idle scanning/look-around for stationed guards (`holdsPost`) so they don't stay locked on a static spawn yaw.
-  - Emit sprint/footstep/vehicle noise to `Field.Noise` (crouching/sneaking stays stealthy).
-  - Wake sleeping Grunts on close approach / footsteps.
-  - Remove or widen the hardcoded 48-block `overrunSite` aggro ignore on Flood defenders so ranged/sniped squads react.
-  - Treat leaves as semi-transparent for sightlines and prevent nearby passive mobs/villagers from crowding players out of the 6-stranger perception cap.
+  - [x] Keep discovered bases/nests continuously marked out to `HEAR` until cleared, and require arrival (`TAKE` + 12 vertical blocks) before Supply Drops mark themselves `done`.
+  - [x] Expire failed `rumour()` chunk checks (`retryAfter`, 60 s) instead of caching them permanently.
+- **Enemy alertness (`mind/Brain.java`, `mind/Field.java`, `mind/Acts.java`, `mind/Habits.java`, `arms/Paths.java`, `entity/HaloMobEntity.java`):**
+  - [x] Add natural idle scanning/look-around (±55°) for stationed guards (`holdsPost`).
+  - [x] Emit walking/sprinting footsteps (not crouching) and moving vehicle noise to `Field.Noise`.
+  - [x] Wake sleeping Grunts on footsteps and close approach/touch.
+  - [x] Widen `overrunSite` aggro radius from 48 to 96 blocks so ranged/sniped Flood defenders react.
+  - [x] Treat leaves as semi-transparent (`Paths.clearSight()`, up to 2 leaf blocks) and prioritize players ahead of passive mobs/villagers in the 6-stranger perception cap.
   - Keep Halo 3 tag damage/shield numbers as-is until playtested with the smarter AI.
-- **Scarab traversal & pilot controls (`scarab/`, `vehicle/Battery.java`, `client/HaloVehicleCameraController.java`, `client/HaloInputHandler.java`):**
-  - Fix `ScarabWalk.java` climb-height deadlock (`settle()` checks requested `forward`, not decayed `speed`).
-  - Stop `Math.abs(rise)` in `HaloScarab.driven()` / `ScarabMind.steer()` from blocking downhill slopes/ravines like sheer uphill walls, and refine the 28-block corridor probe so a single pillar doesn't halt the whole Scarab.
-  - Fix `ScarabGround.java` overhangs snapping sky-down heightmaps, add giant mushrooms, snow/ice blocks, melons/pumpkins, and fences/walls to `crumples()` with reliable walking crush, and fix lily pads/ice over water skipping the `WADES` wading clamp.
-  - **Auto top-turret (default OFF):** toggle with **`R`** while piloting (with HUD status toast). When enabled and pilot isn't holding LMB (with a short release grace window), the top turret autonomously engages nearby hostiles via `Battery.tick()`; holding LMB immediately takes manual control back.
-  - **Front-cannon zoom camera (toggle):** press **`Ctrl`** while piloting to smoothly glide the camera to a brow vantage near `"primary_trigger"` with zoomed FOV and scaled mouse sensitivity (plus HUD arc warning past ±60° `HEAD_TURN`); press `Ctrl` again to glide smoothly back to full piloting view.
+- **Scarab traversal, IK fix & pilot controls (`motion/HaloLimb.java`, `scarab/`, `vehicle/HaloVehicleEntity.java`, `client/HaloVehicleCameraController.java`, `client/HaloInputHandler.java`, `client/Halo3Client.java`):**
+  - [x] Fix 180° leg knee-joint flip on steep climbs (`HaloLimb` bends around rest mechanical hinge axis `hinge × way`; `ScarabPose` stabilizes near-zero hip swing and clamps over-reach ankle tilt to 40°; verified by `ScarabPoseTest`).
+  - [x] Fix `ScarabWalk.java` climb-height deadlock (`settle()` checks requested `forward`, not decayed `speed`).
+  - [x] Replace `Math.abs(rise)` with 3-lane median `uphill()` probe (`RouteTest`) so downhill slopes and single pillars don't halt the Scarab.
+  - [x] Expand `ScarabGround.crumples()` (flowers, fences, walls, snow, ice, pumpkins/melons, lily pads, giant mushrooms) and fix wading height under plants/ice over water.
+  - [x] **Auto top-turret (default OFF):** toggle with **`R`** while piloting (synced HUD toast). When enabled and pilot isn't holding LMB (1.25 s release grace), top turret autonomously engages nearby hostiles via `Battery.tick()`; holding LMB immediately takes manual control back.
+  - [x] **Momentary front-cannon zoom:** hold **`C`** (or Middle Click) while piloting to smoothly glide the camera onto `"primary_trigger"` with 1.55× FOV zoom and scaled mouse sensitivity; releasing glides smoothly back to full piloting view.
 
 **Done when:** all unit tests + GameTests pass, `rigClient` screenshots confirm fog/sky/clouds/textures/Scarab fixes, Floodgate FPS meets target, and the build installs cleanly in Prism for playtesting.
 

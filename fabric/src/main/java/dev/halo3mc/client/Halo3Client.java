@@ -235,6 +235,8 @@ public final class Halo3Client implements ClientModInitializer {
             while (RELOAD_KEY.consumeClick()) {
                 if (client.player != null && client.gui.screen() == null && client.player.getMainHandItem().getItem() instanceof dev.halo3mc.arena.HaloBlockItem) {
                     ClientPlayNetworking.send(new dev.halo3mc.arena.ShapeMessage(client.player.isShiftKeyDown()));
+                } else if (HaloInputHandler.pilotingScarab(client)) {
+                    HaloInputHandler.send(new HaloNetworking.VehicleActionPayload("scarab_auto_turret", HaloInputHandler.riddenVehicle(client).getId()));
                 } else if (HaloInputHandler.wantsReload(client)) {
                     Hands.INSTANCE.reload();
                 }
@@ -272,7 +274,9 @@ public final class Halo3Client implements ClientModInitializer {
                 }
             }
             while (GRAPPLE_KEY.consumeClick()) {
-                dev.halo3mc.client.grapple.Tether.press();
+                if (!HaloInputHandler.pilotingScarab(client)) {
+                    dev.halo3mc.client.grapple.Tether.press();
+                }
             }
             FrameLog.watch("hook", dev.halo3mc.client.grapple.Tether::tick);
             while (FORGE_KEY.consumeClick()) {

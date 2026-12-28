@@ -315,6 +315,13 @@ public class HaloVehicleEntity extends Entity implements HullCarrier, Bodies.Fra
                     his.pull(0, 1);
                 }
             }
+            case "scarab_auto_turret" -> {
+                if (his != null && Machines.isHelm(his.vehicleId)
+                        && his.carrier() instanceof dev.halo3mc.scarab.HaloScarab scarab
+                        && scarab.driver() == player) {
+                    scarab.toggleAutoTurret();
+                }
+            }
             case "strike" -> {
                 if (his != null) {
                     his.crew.strike(player, "");

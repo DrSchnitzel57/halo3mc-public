@@ -14,14 +14,14 @@ class Check(unittest.TestCase):
         spec.loader.exec_module(self.check)
 
     def test_stops(self):
-        for name in ("a.map", "x/english.fsb", "fabric/build/libs/mod.jar", "data/notes.txt", "docs/a.md",
+        for name in ("a.map", "x/english.fsb", "fabric/build/libs/mod.jar", "data/notes.txt", "private/a.md",
                      "fabric/src/main/resources/assets/halo3mc/halo/objects.json", "fabric/src/main/resources/assets/halo3mc/halo/sounds/sound/a.hks"):
             self.assertTrue(self.check.faults(name, b"", []), name)
         self.assertTrue(self.check.faults("a.txt", b"By Somebody", ["somebody"]))
         self.assertTrue(self.check.faults("a.png", b"0" * 3_000_000, []))
 
     def test_lets_through(self):
-        for name in ("README.md", "fabric/gradle/wrapper/gradle-wrapper.jar", "fabric/src/main/java/dev/halo3mc/client/map/Maps.java",
+        for name in ("README.md", "docs/PLAN.md", "fabric/gradle/wrapper/gradle-wrapper.jar", "fabric/src/main/java/dev/halo3mc/client/map/Maps.java",
                      "fabric/src/main/resources/data/halo3mc/recipe/battle_rifle.json",
                      "fabric/src/main/resources/assets/halo3mc/halo/sounds/story/chief_wake_a2.hks"):
             self.assertEqual([], self.check.faults(name, b"", ["somebody"]), name)

@@ -90,6 +90,7 @@ final class Kept extends SavedData {
             return false;
         }
         ValueInput in = TagValueInput.create(ProblemReporter.DISCARDING, player.registryAccess(), tag);
+        player.closeContainer();
         player.stopRiding();
         player.setGameMode(GameType.byName(in.getStringOr("Mode", "survival")));
         player.getInventory().clearContent();

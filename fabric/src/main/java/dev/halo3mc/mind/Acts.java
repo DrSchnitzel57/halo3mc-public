@@ -1364,6 +1364,8 @@ public final class Acts {
     /** Nothing goes on: he stands about, walks his round, or sleeps through the night. */
     static final class Idle extends Act {
         private int next;
+        private int scan;
+        private float bearing;
         private int pose;
 
         Idle(Brain b) {
@@ -1384,6 +1386,15 @@ public final class Acts {
 
         @Override
         void think() {
+            if (mob.holdsPost() && !mob.isPassenger() && !b.asleep && b.heard() == null && b.legs.to() == null && b.now() >= scan) {
+                // Keep the sweep centred on the original post direction.
+                if (scan == 0) {
+                    bearing = mob.getYRot();
+                }
+                scan = b.now() + 45 + random.nextInt(65);
+                Vec3 toward = mob.getEyePosition().add(Vec3.directionFromRotation(0, bearing + random.nextFloat() * 110.0f - 55.0f).scale(10));
+                b.attend(() -> toward, 35);
+            }
             if (b.now() >= pose) {
                 pose = b.now() + 200 + random.nextInt(200);
                 if (b.legs.to() == null) {

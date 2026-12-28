@@ -89,6 +89,8 @@ public final class HaloScarab extends Entity implements HullCarrier, Bodies.Fram
     private static final EntityDataAccessor<Boolean> TAKEN = SynchedEntityData.defineId(HaloScarab.class, EntityDataSerializers.BOOLEAN);
     /** How many of its crew are still alive aboard. */
     private static final EntityDataAccessor<Integer> CREWED = SynchedEntityData.defineId(HaloScarab.class, EntityDataSerializers.INT);
+    /** Whether the top plasma turret autonomously engages hostiles while piloted (default OFF). */
+    private static final EntityDataAccessor<Boolean> AUTO_TURRET = SynchedEntityData.defineId(HaloScarab.class, EntityDataSerializers.BOOLEAN);
 
     private static final float FRAMES_PER_TICK = 1.5f;
     /** The drop is shown from here on, still far up in the sky, and handed to the walk once it stands. */
@@ -177,6 +179,7 @@ public final class HaloScarab extends Entity implements HullCarrier, Bodies.Fram
         builder.define(BROKEN_INSIDE, "");
         builder.define(TAKEN, false);
         builder.define(CREWED, 0);
+        builder.define(AUTO_TURRET, false);
     }
 
     public Stage stage() {
@@ -541,6 +544,18 @@ public final class HaloScarab extends Entity implements HullCarrier, Bodies.Fram
         }
     }
 
+    /** Whether the top turret fires autonomously while piloted (when the pilot isn't holding LMB). */
+    public boolean autoTurret() {
+        return entityData.get(AUTO_TURRET);
+    }
+
+    /** Flips the pilot's automatic top-turret mode and reports the new state. */
+    public boolean toggleAutoTurret() {
+        boolean next = !autoTurret();
+        entityData.set(AUTO_TURRET, next);
+        return next;
+    }
+
     /** Whoever drives it now, or null. */
     public ServerPlayer driver() {
         return helm != null && helm.crew().working(0) instanceof ServerPlayer p ? p : null;
@@ -586,13 +601,7 @@ public final class HaloScarab extends Entity implements HullCarrier, Bodies.Fram
         boolean held = who != null && asked != null && tickCount - askedAt < 25; // a slow line is no reason to let go
         float forward = held ? asked.gas() : 0.0f, right = held ? asked.turn() : 0.0f;
         if (forward != 0.0f) {
-            double most = 0.0, way = Math.signum(forward);
-            for (double ahead : new double[] {26.0, 34.0}) {
-                for (double side : new double[] {-14.0, 0.0, 14.0}) {
-                    double rise = walk().grade(ahead * way, side);
-                    most = Math.max(most, Double.isNaN(rise) ? 99.0 : Math.abs(rise) / ahead * 34.0);
-                }
-            }
+            double most = walk().uphill(Math.signum(forward), 34);
             forward *= most > STEEP ? 0.0f : (float) Mth.clamp(1.6 - most / HILLY, 0.4, 1.0);
         }
         if (held && asked.brake() != asked.boost()) {

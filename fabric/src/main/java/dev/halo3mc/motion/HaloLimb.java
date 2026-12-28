@@ -104,7 +104,7 @@ public final class HaloLimb {
         if (upper < 1e-4f || lower < 1e-4f) {
             return;
         }
-        // Bend at the joint, in the plane it is already bent in.
+        // Bend about the limb's mechanical hinge axis so raising the target past the rest upper bone never flips 180 deg.
         goal.sub(shoulder, way);
         float reach = way.length();
         float far = (upper + lower) * 0.9995f;
@@ -115,10 +115,23 @@ public final class HaloLimb {
         way.div(reach);
         reach = Math.clamp(reach, near, far);
         goal.set(way).mul(reach).add(shoulder);
-        elbow.sub(shoulder, bend);
-        bend.sub(from.set(way).mul(bend.dot(way)));
+        grip.sub(shoulder, from);
+        elbow.sub(shoulder, to);
+        // hinge = (grip - shoulder) x (elbow - shoulder) is perpendicular to the rest bend plane;
+        // hinge x way keeps the knee/elbow on the same side of the chord for every elevation angle.
+        from.cross(to, bend);
+        if (bend.lengthSquared() > 1e-8f) {
+            bend.normalize().cross(way);
+        }
+        if (bend.lengthSquared() < 1e-6f) {
+            elbow.sub(shoulder, bend);
+            bend.sub(from.set(way).mul(bend.dot(way)));
+        }
         if (bend.lengthSquared() < 1e-8f) {
-            bend.set(0.0f, -1.0f, 0.0f).sub(from.set(way).mul(-way.y));
+            bend.set(0.0f, 1.0f, 0.0f).sub(from.set(way).mul(way.y));
+            if (bend.lengthSquared() < 1e-8f) {
+                bend.set(1.0f, 0.0f, 0.0f).sub(from.set(way).mul(way.x));
+            }
         }
         bend.normalize();
         float along = (reach * reach + upper * upper - lower * lower) / (2.0f * reach);

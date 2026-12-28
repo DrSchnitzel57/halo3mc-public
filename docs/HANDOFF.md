@@ -16,6 +16,17 @@ See [PLAN.md](PLAN.md) for the full 5-milestone roadmap (dev loop & split jars �
 | Converted asset library (unpacked from active jars) | `fabric/run/resourcepacks/Halo3-Converted` (26,805 files, 13.02 GB, gitignored) |
 | Local workflow config & blocklist (gitignored) | `private/local.json`, `private/words.txt` |
 
+## Latest handoff (Milestone 2D/2E & Scarab IK)
+
+- **Mode & Inventory isolation (`Lobby.java`, `Kept.java`, `LobbyGameTest.java`).** Both multiplayer maps (`Arenas.MAPS`) and campaign levels (`Arenas.LEVELS`) now close open containers, snapshot Survival state via `Kept.take()`, clear inventory, set Creative on Look Around (or Survival + fresh mission kit on storied campaign), and restore home inventory/slot/mode cleanly on leave or rejoin. Verified by live GameTest `visitsKeepTheHomeInventory` across both `isolation` and `floodgate`.
+- **Overworld markers & AI alertness (`Frontier.java`, `Acts.java`, `Brain.java`, `Field.java`, `Paths.java`, `HaloMobEntity.java`).** Discovered bases/nests stay marked out to `HEAR` until cleared; Supply Drops require arrival (`TAKE` + 12 vertical blocks) before completing; failed `rumour()` chunk checks expire after 60 s instead of caching forever. Stationed guards sweep ±55° around their post bearing; players are prioritized ahead of passive mobs/villagers in perception; walking/sprinting footsteps (not crouching) and moving vehicles emit noise to `Field`; sleeping Grunts wake on close touch/footsteps; Flood `overrunSite` aggro widened from 48 to 96 blocks; `Paths.clearSight()` lets AI see through up to 2 leaf blocks.
+- **Scarab traversal, IK flip fix & pilot controls (`HaloLimb.java`, `ScarabPose.java`, `ScarabWalk.java`, `ScarabGround.java`, `ScarabMind.java`, `HaloScarab.java`, `HaloVehicleEntity.java`, `HaloInputHandler.java`, `Halo3Client.java`, `HaloVehicleCameraController.java`).**
+  - Fixed the 180° Scarab leg knee-joint flip when climbing high ledges (`HaloLimb` now bends around the rest limb's mechanical hinge axis `hinge × way` instead of projecting `elbow - shoulder` which inverted past hip height; `ScarabPose` damps hip-pivot swing near zero horizontal offset and clamps over-reach ankle tilt to 40°). Verified by new `ScarabPoseTest` across all 4 legs over `-16..+14` blocks and steep hull-over-foot climbs.
+  - Fixed `ScarabWalk` climb-height deadlock (`settle()` checks requested `forward`), added 3-lane median `uphill()` probe (`RouteTest`), expanded `ScarabGround.crumples()` (fences, walls, snow, ice, pumpkins/melons, lily pads, giant mushrooms), and fixed water wading under plants/ice.
+  - Added pilot **Auto Top-Turret** (default OFF; toggle with `R` while piloting, synced HUD toast, 1.25 s LMB manual override grace) and **Momentary Front-Cannon Zoom** (hold `C` or Middle Click while piloting to glide smoothly onto `primary_trigger` with 1.55× FOV zoom & scaled sensitivity, releasing glides back out).
+- **Missing texture fallback & rig walk (`HaloTextures.java`, `BlockMaterials.java`, `HaloModelFeature.java`, `MapMaterials.java`, `MapBenchmark.java`).** Failed textures fall back to neutral grey/transparent (`HaloTextures.missing()`) instead of solid white `standIn()`. Added `-Drig.walk=true` walking phase to `MapBenchmark`.
+- **Verification.** 22/22 converter tests passed (`test_check.py` updated for single-repo `private/` rule), 258/258 active unit tests passed (0 failed, 1 Linux-only skip), **161/161** live-server Fabric GameTests passed, `python tools/check.py --all` passed, and live GPU `rigClient` captured a clean Floodgate shot (`floodgate.png`). Note: `rigClient` hit MC 26.3's `SHORT_AFK` 30 FPS throttle after 18 s idle with `vsync=true`; moving route benchmark still needs an uninterrupted run with `inactivityFpsLimit` disabled in `rig/options.txt`.
+
 ## Engine handoff through `3f5c470`
 
 - **Rendering and profiling** (`cd756ea`, `95368e3`). Reused map material buffers, grouped map and vegetation draws, reduced repeated sorting and switched physics lookups to loaded chunks. Frame logging reads the renderer name through Minecraft and gates OpenGL timers on the active backend. Prism launched on Vulkan after the crash fix. See the benchmark and logging instructions below.
@@ -69,8 +80,8 @@ Use `-Dhalo3mc.stalls=true` to include Java Flight Recorder samples in the frame
 
 ## Open Work (in priority order)
 
-1. **Frame pacing.** Repeat the same route on Vulkan with camera movement and combat. Compare late frames and the 99th percentile against the previous build. Check terrain streaming and the integrated server together.
-2. **Visuals.** Check missing textures, highlight clipping and fog transitions between zones. Verify sky alignment while walking with equipment and empty-handed.
-3. **Gameplay.** Test inventory and mode restoration across map visits, then continue with enemy awareness and vehicle traversal. See [the engineering roadmap](PLAN.md#2d-mode--inventory-isolation).
+1. **Install & playtest** the fresh code-only `halo3mc.jar` in Prism (Scarab climbing + IK smoothness, `R` auto top-turret, `C`/Middle Click cannon zoom, Look-Around inventory isolation, smarter enemy awareness).
+2. **Frame pacing.** Run uninterrupted moving route benchmarks on Vulkan & OpenGL (disable `SHORT_AFK` / VSync in `rig/options.txt` for apples-to-apples p50/p95/p99 comparison). Check remaining Milestone 2A/2B allocations & `BlockLook` Overworld pruning.
+3. **Milestone 3 (Fast Converter + Setup `.exe`) & Milestone 4 (Halo 3.5 Survival Campaign).** Wait for the user's 152 VoxCPM2 voice files (`private/voxcpm2-batch/Batch to record.csv`) to convert to `.hks` and wire into Survival Campaign.
 
 Known quirk: the patrol test in `FrontierGameTest` ("nobody is left behind") has intermittently flaked in full runs while passing alone (passed in the Dec 28 full run). All campaign levels except The Covenant were only visually checked at one spot each.

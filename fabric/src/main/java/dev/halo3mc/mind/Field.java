@@ -124,6 +124,19 @@ public final class Field {
         return s != null && level.getGameTime() - s.when <= 20 ? s : null;
     }
 
+    /** Sample movement once per perception refresh, regardless of the number of listeners. */
+    private void footsteps(Player player) {
+        if (player.getVehicle() instanceof dev.halo3mc.vehicle.HaloVehicleEntity ride) {
+            if (ride.getDeltaMovement().horizontalDistanceSqr() > 0.01) {
+                noise(player, ride.position(), 0.55f);
+            }
+        } else if (!player.isPassenger() && player.onGround() && !player.isShiftKeyDown()
+                && player.getKnownMovement().horizontalDistanceSqr() > 0.0025) {
+            // Hearing fractions tuned by ear against the existing weapon noise scale.
+            noise(player, player.position(), player.isSprinting() ? 0.35f : 0.15f);
+        }
+    }
+
     /** Everybody who fights or is fought: Halo's people, players, Minecraft's own monsters, and villagers with their golems. */
     public List<LivingEntity> fighters() {
         long now = level.getGameTime();
@@ -135,6 +148,9 @@ public final class Field {
                 if (e instanceof LivingEntity living && living.isAlive() && (e instanceof HaloMobEntity || e instanceof Player p && !p.isSpectator() || e instanceof Enemy
                         || e instanceof AbstractVillager || e instanceof IronGolem)) {
                     fighters.add(living);
+                    if (living instanceof Player player && !player.isSpectator()) {
+                        footsteps(player);
+                    }
                 } else if (e instanceof Giant giant && giant.fights()) {
                     giants.add(e);
                 }

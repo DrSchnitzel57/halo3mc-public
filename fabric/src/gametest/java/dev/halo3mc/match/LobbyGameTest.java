@@ -9,6 +9,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.Vec3;
 
@@ -25,6 +27,53 @@ public final class LobbyGameTest {
     }
 
     @SuppressWarnings("removal")
+    @GameTest(structure = EMPTY, maxTicks = 1600)
+    public void visitsKeepTheHomeInventory(GameTestHelper h) {
+        MinecraftServer server = h.getLevel().getServer();
+        if (MapLevels.get(server, "isolation") == null) {
+            h.succeed();
+            return;
+        }
+        // The GameTest mock always reports Creative, even after setGameMode.
+        var profile = new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "MapVisitor");
+        var cookie = net.minecraft.server.network.CommonListenerCookie.createInitial(profile, false);
+        ServerPlayer player = new ServerPlayer(server, server.overworld(), profile, cookie.clientInformation());
+        var connection = new net.minecraft.network.Connection(net.minecraft.network.protocol.PacketFlow.SERVERBOUND);
+        var channel = new io.netty.channel.embedded.EmbeddedChannel(connection);
+        server.getPlayerList().placeNewPlayer(connection, player, cookie);
+        try {
+            player.setGameMode(GameType.SURVIVAL);
+            player.getInventory().setItem(4, new ItemStack(Items.DIAMOND, 7));
+            player.getInventory().setSelectedSlot(4);
+            for (int i = 0; i < 2; i++) {
+                is(h, Lobby.visit(player, "isolation"), "map visit starts");
+                is(h, player.isCreative() && player.getInventory().isEmpty(), "fresh visit");
+                player.getInventory().setItem(4, new ItemStack(Items.DIRT, 24));
+                if (i == 0) {
+                    is(h, Lobby.quit(player), "leave by menu");
+                } else {
+                    is(h, Kept.give(player), "recover the saved snapshot on rejoin");
+                }
+                ItemStack stack = player.getMainHandItem();
+                is(h, player.gameMode() == GameType.SURVIVAL && player.level() == server.overworld()
+                        && stack.is(Items.DIAMOND) && stack.getCount() == 7 && !Kept.has(player), "home kit and slot restored once");
+            }
+            if (MapLevels.get(server, "floodgate") != null) {
+                is(h, Lobby.visit(player, "floodgate"), "campaign level visit starts");
+                is(h, player.isCreative() && player.getInventory().isEmpty(), "fresh campaign walk-around");
+                player.getInventory().setItem(4, new ItemStack(Items.COBBLESTONE, 12));
+                is(h, Lobby.quit(player), "leave campaign walk-around");
+                ItemStack stack = player.getMainHandItem();
+                is(h, player.gameMode() == GameType.SURVIVAL && player.level() == server.overworld()
+                        && stack.is(Items.DIAMOND) && stack.getCount() == 7 && !Kept.has(player), "home kit restored after campaign level");
+            }
+        } finally {
+            server.getPlayerList().remove(player);
+            channel.finishAndReleaseAll();
+        }
+        h.succeed();
+    }
+
     @GameTest(structure = EMPTY, maxTicks = 1600)
     public void oneThingAtATime(GameTestHelper h) {
         MinecraftServer server = h.getLevel().getServer();

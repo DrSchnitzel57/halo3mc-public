@@ -42,6 +42,10 @@ public final class HaloVehicleCameraController {
     private static Vec3 left = Vec3.ZERO;
     /** The share of the way out that walls leave it; it slides back out slowly. */
     private static double reach = 1.0;
+    /** Smooth 0..1 blend toward the Scarab's front-cannon aim camera while zoom is held. */
+    private static float cannonBlend;
+    private static long cannonNanos;
+    private static Boolean lastAutoTurret;
 
     private HaloVehicleCameraController() {
     }
@@ -58,6 +62,9 @@ public final class HaloVehicleCameraController {
         changed = Long.MIN_VALUE;
         reach = 1.0;
         left = Vec3.ZERO;
+        cannonBlend = 0.0f;
+        cannonNanos = 0L;
+        lastAutoTurret = null;
         HaloClientState.seatIndex = -1;
     }
 
@@ -70,6 +77,18 @@ public final class HaloVehicleCameraController {
         boolean now = HaloInputHandler.riddenVehicle(mc) != null;
         if (now) {
             HaloClientState.seatIndex = HaloInputHandler.seatIndex(mc);
+            HaloVehicleEntity machine = HaloInputHandler.riddenVehicle(mc);
+            if (Machines.isHelm(machine.vehicleId()) && machine.carrier() instanceof dev.halo3mc.scarab.HaloScarab scarab) {
+                boolean auto = scarab.autoTurret();
+                if (lastAutoTurret != null && lastAutoTurret != auto) {
+                    dev.halo3mc.client.hud.HudWords.news(auto ? "Top turret: AUTO (LMB overrides)" : "Top turret: MANUAL");
+                }
+                lastAutoTurret = auto;
+            } else {
+                lastAutoTurret = null;
+            }
+        } else {
+            lastAutoTurret = null;
         }
         if (!seen) {
             // joining a game while already seated: no transition
@@ -87,11 +106,15 @@ public final class HaloVehicleCameraController {
             HaloVehicleEntity machine = HaloInputHandler.riddenVehicle(mc);
             if (Machines.isHelm(machine.vehicleId())) {
                 var o = mc.options;
-                dev.halo3mc.client.hud.HudWords.news(o.keyAttack.getTranslatedKeyMessage().getString() + ": the gun on top.  " + o.keyUse.getTranslatedKeyMessage().getString() + ": the big one.");
+                dev.halo3mc.client.hud.HudWords.news(o.keyAttack.getTranslatedKeyMessage().getString() + ": top gun ("
+                        + Halo3Client.RELOAD_KEY.getTranslatedKeyMessage().getString() + ": auto).  "
+                        + o.keyUse.getTranslatedKeyMessage().getString() + ": main cannon (hold "
+                        + Halo3Client.GRAPPLE_KEY.getTranslatedKeyMessage().getString() + ": zoom).");
                 dev.halo3mc.client.hud.HudWords.news(o.keyJump.getTranslatedKeyMessage().getString() + ": stand taller.  " + o.keyShift.getTranslatedKeyMessage().getString() + ": lower.");
             }
             HaloClientState.mountAnimUntil = time + MOUNT_CLIP_TICKS;
         } else {
+            cannonBlend = 0.0f;
             HaloClientState.dismountAnimUntil = time + DISMOUNT_CLIP_TICKS;
             HaloClientState.seatIndex = -1;
         }
@@ -151,7 +174,12 @@ public final class HaloVehicleCameraController {
         }
     }
 
-    /** Behind and above a whole Scarab. Halo never needed a camera for that; these numbers are ours. */
+    /** Current 0..1 smoothstep blend into the Scarab's front-cannon aim view. */
+    public static float cannonZoom() {
+        return smoothstep(cannonBlend);
+    }
+
+    /** Behind and above a whole Scarab, or swooped forward onto the front cannon while zoom is held. */
     private static Vec3 over(Minecraft mc, HaloVehicleEntity helm, Vec3 eye, float yaw, float pitch, float partialTick) {
         double[] origin = new double[3];
         Matrix4f at = Hooks.spot(helm.carrier(), helm.hookedAt(), partialTick, origin, new Matrix4f());
@@ -159,11 +187,35 @@ public final class HaloVehicleCameraController {
             return null;
         }
         swing(mc, (float) Math.toDegrees(Math.atan2(at.m20(), at.m22())));
+        long now = System.nanoTime();
+        float dt = cannonNanos == 0L ? 0.0f : Math.clamp((now - cannonNanos) / 1.0e9f, 0.0f, 0.1f);
+        cannonNanos = now;
+        boolean wantZoom = riding && mc.gui.screen() == null
+                && (Halo3Client.GRAPPLE_KEY.isDown() || mc.options.keyPickItem.isDown());
+        // Smooth 0.25 s glide in and out of the front cannon view.
+        cannonBlend = Math.clamp(cannonBlend + (wantZoom ? dt * 4.0f : -dt * 4.0f), 0.0f, 1.0f);
+        float zoom = smoothstep(cannonBlend);
+
+        Vec3 look = Vec3.directionFromRotation(pitch, yaw);
         Vec3 top = new Vec3(origin[0], origin[1] + 40.0, origin[2]); // its head is not to hide what he aims at
-        Vec3 there = top.subtract(Vec3.directionFromRotation(pitch, yaw).scale(52.0));
+        Vec3 overview = top.subtract(look.scale(52.0));
+        Vec3 pivot = top;
+        Vec3 there = overview;
+        if (zoom > 0.001f) {
+            double[] muzzleOrigin = new double[3];
+            Matrix4f muzzle = Hooks.spot(helm.carrier(), "primary_trigger", partialTick, muzzleOrigin, new Matrix4f());
+            Vec3 nose = muzzle != null
+                    ? new Vec3(muzzleOrigin[0] + muzzle.m30(), muzzleOrigin[1] + muzzle.m31(), muzzleOrigin[2] + muzzle.m32())
+                    : new Vec3(origin[0], origin[1] + 12.0, origin[2]).add(look.scale(14.0));
+            // Hover slightly above and just behind the main beam emitter for a clear, high-precision sightline.
+            Vec3 cannonPivot = nose.add(0.0, 2.4, 0.0);
+            Vec3 cannonCam = cannonPivot.subtract(look.scale(5.5));
+            pivot = top.lerp(cannonPivot, zoom);
+            there = overview.lerp(cannonCam, zoom);
+        }
         Vec3 out = there.subtract(eye).scale(riding ? smoothstep(since() / (ENTER_SECONDS * 2.0f)) : 0.0);
         left = out;
-        return clear(mc, top, eye.add(out));
+        return clear(mc, pivot, eye.add(out));
     }
 
     /** Over the shoulder, where Halo has the camera of whoever drags a machine gun about. */

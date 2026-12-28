@@ -235,7 +235,21 @@ public final class Lobby {
         if (level == null || m != null && !(m.holds(p) && m.seats.stream().noneMatch(s -> s.here && !s.bot && !s.id.equals(p.getUUID())))) {
             return false;
         }
-        return Arenas.visit(home(p), map);
+        ServerPlayer visitor = home(p);
+        if (!Arenas.MAPS.containsKey(map) && !Arenas.LEVELS.containsKey(map)) {
+            return Arenas.visit(visitor, map);
+        }
+        // Return any stack on the cursor before saving the home inventory.
+        visitor.closeContainer();
+        Kept.take(visitor);
+        if (!Arenas.visit(visitor, map)) {
+            Kept.give(visitor);
+            return false;
+        }
+        visitor.getInventory().clearContent();
+        visitor.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+        visitor.inventoryMenu.broadcastFullState();
+        return true;
     }
 
     /** Somebody has had enough of a match or a map. @return false when he is in none */
@@ -325,11 +339,12 @@ public final class Lobby {
         if (setup.along()) {
             net.minecraft.server.level.ServerLevel level = Arenas.level(server, setup.map());
             dev.halo3mc.mission.Mission mission = level == null ? null : dev.halo3mc.mission.Mission.of(level);
+            boolean alone = setup.number() == Setup.ALONE || !Arenas.STORIED.contains(setup.map());
             if (mission != null) {
                 server.setDifficulty(setup.skill() == 0 ? net.minecraft.world.Difficulty.EASY : setup.skill() == 1 ? net.minecraft.world.Difficulty.NORMAL
                         : net.minecraft.world.Difficulty.HARD, true);
                 dev.halo3mc.HaloDifficulty.setLegendary(setup.skill() == 3);
-                if (setup.number() == Setup.ALONE || !Arenas.STORIED.contains(setup.map())) {
+                if (alone) {
                     mission.alone(); // and whatever has been built there stays
                 } else {
                     if (setup.number() > 0 || mission.ended()) {
@@ -340,9 +355,15 @@ public final class Lobby {
                 }
             }
             for (ServerPlayer p : all) {
+                p.closeContainer();
+                Kept.take(p);
                 if (!Arenas.visit(p, setup.map())) {
+                    Kept.give(p);
                     return (level != null && Matches.of(level) != null ? "Somebody is playing on " : "This world does not have ") + Arenas.title(setup.map()) + ".";
                 }
+                p.getInventory().clearContent();
+                p.setGameMode(alone ? GameType.CREATIVE : GameType.SURVIVAL);
+                p.inventoryMenu.broadcastFullState();
             }
             return null;
         }

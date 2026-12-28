@@ -44,6 +44,8 @@ final class ScarabMind {
     private Vec3 home;
     private Vec3 goal;
     private int goalTicks;
+    /** Tick until which manual LMB top-turret control holds before auto-turret resumes. */
+    private int manualTurretUntil = Integer.MIN_VALUE;
 
     ScarabMind(HaloScarab scarab) {
         this.scarab = scarab;
@@ -106,7 +108,11 @@ final class ScarabMind {
             head.tick(level, by, scarab, true, Mounted.Aim.fixed(eye, Vec3.directionFromRotation(-s.headPitch, s.yaw + s.headYaw)), null);
             s.beam = head.gun.firing() ? 2.0f : Math.max(head.gun.charge, shot >= CHARGE_TICKS ? 2.0f : 0.01f);
         }
-        gun(level, by, at, back);
+        if (back) {
+            manualTurretUntil = scarab.tickCount + 25;
+        }
+        boolean autoBack = scarab.autoTurret() && !back && scarab.tickCount > manualTurretUntil;
+        gun(level, autoBack ? null : by, autoBack ? null : at, !autoBack && back);
     }
 
     /** Turns the head towards something. @return whether it can point there at all */
@@ -183,13 +189,7 @@ final class ScarabMind {
             wantGo = 0.5f;
         }
         // Mind the way: no cliffs, no deep water, nothing that is not there yet.
-        double most = 0.0;
-        for (double ahead : new double[] {26.0, 34.0, 42.0}) {
-            for (double side : new double[] {-14.0, 0.0, 14.0}) {
-                double rise = scarab.walk().grade(ahead, side);
-                most = Math.max(most, Double.isNaN(rise) ? 99.0 : Math.abs(rise) / ahead * 34.0);
-            }
-        }
+        double most = scarab.walk().uphill(1.0, 42);
         if (most > 24.0) {
             wantGo = most > 30.0 ? -0.3f : 0.0f;
             wantTurn = circle * 0.8f;

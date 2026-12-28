@@ -21,7 +21,7 @@ import net.minecraft.world.level.levelgen.presets.WorldPresets;
 
 /** A complete spawn-view run for checkouts without the local interactive driver. */
 public final class MapBenchmark implements ClientModInitializer {
-    private enum Phase { START, JOIN, LOAD, WARM, CAPTURE, SETTLE, MEASURE }
+    private enum Phase { START, JOIN, LOAD, WARM, CAPTURE, SETTLE, MEASURE, MOVE }
 
     private static final List<String> MAPS = List.of("floodgate", "guardian");
     private static Benchmark sampling;
@@ -29,6 +29,9 @@ public final class MapBenchmark implements ClientModInitializer {
     private int index;
     private int ticks;
     private String pacing;
+    private net.minecraft.world.phys.Vec3 start;
+    private double travelled;
+    private net.minecraft.world.phys.Vec3 previous;
     private CompletableFuture<Boolean> visit;
     private CompletableFuture<Void> capture;
 
@@ -57,7 +60,7 @@ public final class MapBenchmark implements ClientModInitializer {
         if (++ticks > 2400) {
             throw new IllegalStateException("Rig timed out during " + phase + " for " + map);
         }
-        if (phase == Phase.MEASURE && ticks % 20 == 1) {
+        if ((phase == Phase.MEASURE || phase == Phase.MOVE) && ticks % 20 == 1) {
             var tracker = mc.getFramerateLimitTracker();
             String status = "active=" + mc.isWindowActive() + " limit=" + tracker.getFramerateLimit()
                     + " reason=" + tracker.getThrottleReason() + " vsync=" + mc.options.enableVsync().get();
@@ -140,13 +143,41 @@ public final class MapBenchmark implements ClientModInitializer {
             }
             case MEASURE -> {
                 if (sampling == null) {
-                    if (++index == MAPS.size()) {
-                        mc.stop();
+                    if (Boolean.getBoolean("rig.walk")) {
+                        start = previous = mc.player.position();
+                        travelled = 0;
+                        enter(Phase.MOVE);
+                        sampling = new Benchmark(18);
+                        System.out.println("[rig] moving " + map + " from " + start);
                     } else {
-                        enter(Phase.JOIN);
+                        nextMap(mc);
                     }
                 }
             }
+            case MOVE -> {
+                var position = mc.player.position();
+                travelled += position.subtract(previous).horizontalDistance();
+                previous = position;
+                boolean running = sampling != null && mc.gui.screen() == null && mc.player.isAlive();
+                mc.options.keyUp.setDown(running && ticks <= 120);
+                mc.options.keyDown.setDown(running && ticks > 120 && ticks <= 240);
+                mc.options.keyLeft.setDown(running && ticks > 240);
+                if (sampling == null) {
+                    System.out.println("[rig] route " + map + " ended at " + position + ", walked " + travelled + " blocks");
+                    if (travelled < 2.0) {
+                        throw new IllegalStateException("Movement blocked on " + map);
+                    }
+                    nextMap(mc);
+                }
+            }
+        }
+    }
+
+    private void nextMap(Minecraft mc) {
+        if (++index == MAPS.size()) {
+            mc.stop();
+        } else {
+            enter(Phase.JOIN);
         }
     }
 }

@@ -175,6 +175,6 @@ final class MapMaterials implements AutoCloseable {
             return HaloTextures.standIn(like);
         }
         HaloTextures.Entry e = HaloTextures.get(wanted);
-        return e.ready() ? e : e.failed ? HaloTextures.standIn(like) : HaloTextures.loading(like, how);
+        return e.ready() ? e : e.failed ? HaloTextures.missing(like, how) : HaloTextures.loading(like, how);
     }
 }

@@ -91,7 +91,12 @@ public final class Paths implements Flight.Space {
     }
 
     private Flight.Contact blocks(Flight flight, Vec3 from, Vec3 to, double all, boolean swimming) {
+        return blocks(flight, from, to, all, swimming, 0);
+    }
+
+    private Flight.Contact blocks(Flight flight, Vec3 from, Vec3 to, double all, boolean swimming, int leafBudget) {
         long[] chunk = {Long.MIN_VALUE};
+        int[] leaves = {leafBudget};
         return BlockGetter.traverseBlocks(from, to, this, (paths, pos) -> {
             long here = SectionPos.asLong(pos.getX() >> 4, 0, pos.getZ() >> 4);
             if (here != chunk[0]) {
@@ -102,6 +107,10 @@ public final class Paths implements Flight.Space {
             }
             BlockState state = level.getBlockState(pos);
             if (state.isAir()) {
+                return null;
+            }
+            if (leaves[0] > 0 && state.is(net.minecraft.tags.BlockTags.LEAVES)) {
+                leaves[0]--;
                 return null;
             }
             Flight.Contact found = null;
@@ -145,5 +154,19 @@ public final class Paths implements Flight.Space {
     /** Whether nothing solid lies between two points. */
     public static boolean clear(Level level, Vec3 from, Vec3 to) {
         return new Paths(level, null, e -> false).blocks(null, from, to) == null;
+    }
+
+    /** Line of sight for AI perception: thin foliage (up to two leaf blocks) does not completely blind guards. */
+    public static boolean clearSight(Level level, Vec3 from, Vec3 to) {
+        double all = from.distanceTo(to);
+        if (all < 1e-9) {
+            return true;
+        }
+        Terrain ground = Terrain.known(level);
+        if (ground != null && ground.meet(from, to, false) != null) {
+            return false;
+        }
+        Paths p = new Paths(level, null, e -> false);
+        return p.blocks(null, from, to, all, p.wet(from), 2) == null;
     }
 }

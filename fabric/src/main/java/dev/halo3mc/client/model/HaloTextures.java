@@ -364,6 +364,15 @@ public final class HaloTextures {
         return standIn(HaloMaterial.BASE);
     }
 
+    /** Use neutral data for missing images, preserving the role of each material layer. */
+    static Entry missing(int slot, HaloMaterial.Blend blend) {
+        standIn(slot);
+        if (slot == HaloMaterial.BASE && blend == HaloMaterial.Blend.OPAQUE) {
+            return grey;
+        }
+        return loading(slot, blend);
+    }
+
     /** What to show while a texture that does exist is still loading: nothing, where something else shows through. */
     static Entry loading(int slot, HaloMaterial.Blend how) {
         standIn(slot);

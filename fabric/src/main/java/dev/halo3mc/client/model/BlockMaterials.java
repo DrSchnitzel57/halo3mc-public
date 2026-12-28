@@ -365,7 +365,7 @@ public final class BlockMaterials {
                         int gamma = 0;
                         for (int k = 0; k < m.slots.length; k++) {
                             HaloTextures.Entry e = m.slots[k] == null ? HaloTextures.standIn(k) : HaloTextures.get(m.slots[k]);
-                            e = e.ready() ? e : e.failed ? HaloTextures.standIn(k) : HaloTextures.loading(m.holds(k), m.blend);
+                            e = e.ready() ? e : e.failed ? HaloTextures.missing(m.holds(k), m.blend) : HaloTextures.loading(m.holds(k), m.blend);
                             pictures[r.block][k] = e;
                             gamma |= e.gamma ? 1 << k : 0;
                         }

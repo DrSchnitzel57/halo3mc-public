@@ -118,8 +118,9 @@ public final class ScarabWalk {
     public void tick(float forward, float right) {
         landed = 0;
         float step = DT / ACCELERATION_TIME;
-        // Before anything high it takes its time until it has raised itself above that.
-        double lacks = above(Math.signum(forward)) - y;
+        // Retain the intended direction while the clearance brake brings us to rest.
+        double requested = halted ? 0.0 : Math.signum(forward);
+        double lacks = above(requested) - y;
         if (lacks > 2.0) {
             forward *= (float) Mth.clamp(1.0 - (lacks - 2.0) / 6.0, 0.0, 1.0);
         }
@@ -141,7 +142,7 @@ public final class ScarabWalk {
         halted = false;
         march += Mth.clamp((marching ? 1.0f : 0.0f) - march, -0.08f, 0.08f);
         if (!marching) {
-            settle();
+            settle(requested);
             return;
         }
         // Below half speed the legs keep their slowest pace and take shorter steps instead.
@@ -196,7 +197,7 @@ public final class ScarabWalk {
             height[i] = rig.height(i, phase);
             foot[i * 3 + 1] = Math.max(base + height[i], Math.min(under, y + REACH_UP) + Math.min(1.0, height[i]));
         }
-        settle();
+        settle(requested);
     }
 
     /** Makes the next tick put down whatever foot is in the air and take no further step. */
@@ -229,13 +230,13 @@ public final class ScarabWalk {
     }
 
     /** Lets the hull rise and sink with the ground its feet stand on, gently. */
-    private void settle() {
+    private void settle(double direction) {
         double sum = 0.0;
         for (int i = 0; i < ScarabRig.LEGS; i++) {
             sum += up[i] ? foot[i * 3 + 1] - height[i] : foot[i * 3 + 1];
         }
         double goal = sum / ScarabRig.LEGS + stature;
-        double clear = Math.max(clearance(), above(Math.signum(speed)));
+        double clear = Math.max(clearance(), above(direction == 0.0 ? Math.signum(speed) : direction));
         double fast = clear > y + 0.5 ? 2.0 : 1.0;
         goal = Math.max(goal, clear);
         // No higher than the lowest of its feet still reaches the ground.
@@ -249,7 +250,7 @@ public final class ScarabWalk {
 
     /** How high it has to ride to get over what comes next, going forward (1) or back (-1); far below when it stands. */
     private double above(double way) {
-        if (way == 0.0 || !marching && Math.abs(speed) < 0.02f) {
+        if (way == 0.0) {
             return y - 100.0;
         }
         double top = Double.NEGATIVE_INFINITY;
@@ -278,7 +279,22 @@ public final class ScarabWalk {
         return top - BELLY;
     }
 
-    /** How far the ground ahead rises or falls against where it stands now, for whoever steers. */
+    /** Two blocked lanes stop the vehicle. Missing terrain always stops it. */
+    double uphill(double direction, int reach) {
+        double slope = 0.0;
+        for (int distance = 26; distance <= reach; distance += 8) {
+            double left = grade(direction * distance, -14.0);
+            double centre = grade(direction * distance, 0.0);
+            double right = grade(direction * distance, 14.0);
+            if (Double.isNaN(left) || Double.isNaN(centre) || Double.isNaN(right)) {
+                return Double.POSITIVE_INFINITY;
+            }
+            double median = Math.max(Math.min(left, right), Math.min(centre, Math.max(left, right)));
+            slope = Math.max(slope, median * 34.0 / distance);
+        }
+        return slope;
+    }
+
     public double grade(double forward, double side) {
         double gx = x + ahead((float) side, (float) -forward, yaw, true);
         double gz = z + ahead((float) side, (float) -forward, yaw, false);

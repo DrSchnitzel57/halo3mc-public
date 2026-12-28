@@ -16,8 +16,9 @@ import org.joml.Vector3f;
 public final class ScarabPose {
     /** The ankle gives this share of what the knee cannot reach; from the giant's tag. */
     private static final float ANKLE = 0.8f;
-    /** The furthest the hip pivot swings a leg fore and aft. */
+    /** The furthest the hip pivot swings a leg fore and aft, and the most an over-stretched ankle tilts. */
     private static final float HIP = (float) Math.toRadians(60);
+    private static final float ANKLE_MAX_TILT = (float) Math.toRadians(40);
     /** Height the hull tips about when it lies down on a slope. */
     private static final float BELLY = 8.0f;
 
@@ -190,7 +191,11 @@ public final class ScarabPose {
         ankle.getTranslation(is).sub(hip);
         up(was);
         up(is);
-        float swing = angle(was, is);
+        float flatLen = is.length();
+        float swing = flatLen > 0.25f && was.lengthSquared() > 1.0e-4f ? angle(was, is) : 0.0f;
+        if (flatLen < 1.5f) {
+            swing *= Math.max(0.0f, (flatLen - 0.25f) / 1.25f);
+        }
         swing = Mth.clamp(swing, -HIP, HIP);
         if (Math.abs(swing) > 1.0e-4f) {
             scratch.translation(hip).rotate(swing, axis.x, axis.y, axis.z).translate(-hip.x, -hip.y, -hip.z);
@@ -212,7 +217,10 @@ public final class ScarabPose {
             }
             is.set(joint).sub(goal);
             turn.rotationTo(was.normalize(), is.normalize());
-            new Quaternionf().slerp(turn, ANKLE, turn);
+            // Keep the foot upright when climbing steep ledges so over-reach never inverts the ankle.
+            float tilt = turn.angle();
+            float share = tilt > 1.0e-4f ? Math.min(ANKLE, ANKLE_MAX_TILT / tilt) : ANKLE;
+            new Quaternionf().slerp(turn, share, turn);
             scratch.translation(goal).rotate(turn).translate(-goal.x, -goal.y, -goal.z).mulAffine(ankle, ankle);
         }
         ankle.getTranslation(joint);
