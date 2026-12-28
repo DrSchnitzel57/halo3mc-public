@@ -2,6 +2,24 @@
 
 Everything reported after playtesting, in the owner's words where they matter. Keep what was liked as it is. **Done** means changed and checked in the test rig; whether it feels right waits on playtesting.
 
+## Latest playtest issues (Dec 28, 2026 — recorded for next agent, not yet fixed)
+
+- **Opening / *Forward Unto Dawn* cutscene & frigate staging:**
+  - Chief spawns *outside* the frigate instead of crashing/waking inside it.
+  - The frigate renders in late (pop-in) and looks bad where it sits.
+  - **All 16 cutscenes** need a thorough end-to-end polish pass (staging, preloading/chunk-loading so models never pop in late, camera angles, transitions, and smooth rendering/playback across all beats).
+- **Scarab pilot controls & zoom rework:**
+  - Current front-cannon zoom clips into the **inside of the Scarab's nose/hull** and renders the inside of the hull instead of a clean exterior/muzzle sightline!
+  - Owner wants a **zoom toggle** (matching how normal Halo gun scopes work — toggle/scope behavior consistent with other weapons).
+  - Proposed cleaner **weapon-swap Scarab controls** (evaluate & implement):
+    - Treat the **Main Focus Cannon** and **Top Plasma Turret** as **2 swappable weapons** (e.g. scroll wheel / weapon switch) instead of separate LMB/RMB triggers.
+    - **Left Click** fires whichever Scarab weapon is currently selected.
+    - **Right Click** zooms/scopes whichever weapon is currently selected (both main cannon AND top turret, following normal gun scope behavior and placing the camera cleanly outside the hull with unobstructed sightlines!).
+    - **Auto-turret behavior:** When the **Main Cannon** is selected, the **Top Turret** can auto-fire (or auto-target) at enemies; when the **Top Turret** is swapped in manually, auto-turret is **OFF** even when not actively shooting.
+- **Voice line generation prompts (`tools/story/part*.txt` & `sheet.py`):**
+  - The descriptive speaking methods / stage-direction additives made the VoxCPM2 voice inflections and emotions feel off/unnatural.
+  - Next voice-line pass should simplify emotion/style prompts down to **simple one-word cues** (e.g. `question`, `calm`, `excited`, `analytical`) and let the base voice carry the natural delivery.
+
 ## Latest engine playtest
 
 - The owner reported significantly better rendering and performance. Occasional hitches still need a longer moving test. Record the map, route and worst frame times.

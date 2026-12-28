@@ -33,6 +33,19 @@ See [PLAN.md](PLAN.md) for the full 5-milestone roadmap (dev loop & split jars �
   - Replaced blocky UNSC & Covenant structures with real Halo 3 `.hkm` models via `HaloProp`: the full-scale 490-block UNSC Frigate *Forward Unto Dawn* (`frigate_scenery_070.scenery`), crashed Halo 3 Pelican (`pelican_crashed_h3.scenery`), UNSC drop pods & antenna mast, damaged Halo 3 Phantom (`phantom_damaged.scenery`), Covenant Watchtower + glowing Comm Relay (`antennae_comm.crate`) + Holo Generator + barriers, 49-block Forerunner Grand Door (`forerunner_door_grand.device_machine`), Forerunner Terminal monoliths, Holo Floor Switch, and Control Room Hologram (`halo_control_room_holo.scenery`), while keeping Humble Corner's unfinished ring stonework blocky per lore.
   - Live GPU verified on TITAN X: `dawn_orbit`, `fob_drop`, `spire_meeting`, `gorvane_relay`, `arbiter_rally`, `vault_breach`, `citadel_two_scarabs` (note: `dawn_orbit` frigate altitude was raised from `+56` to `+118` after capture so its silhouette sits higher in the sky — quick visual re-check recommended next session).
 
+### Immediate Playtest Issues to Fix Next (Owner Playtest — Dec 28, 2026, see `docs/FEEDBACK.md`)
+1. **Cutscene polish & *Forward Unto Dawn* opening (`CutsceneStage.java`, `CutsceneScreen.java`, `cutscenes.json`):**
+   - Chief currently spawns *outside* the frigate rather than inside/waking in the crashed ship, and `frigate_scenery_070` renders in late (pop-in) and looks rough where placed.
+   - Audit and live-verify **all 16 cutscenes** end-to-end (model preloading / chunk streaming before camera opens, clean staging, camera framing, smooth pacing).
+2. **Scarab pilot controls & zoom rework (`HaloVehicleCameraController.java`, `HaloInputHandler.java`, `HaloScarab.java`, `HaloVehicleEntity.java`):**
+   - Current front-cannon zoom places the camera *inside* the Scarab's nose and renders the inside of the hull — move camera cleanly outside/forward of the hull geometry.
+   - Rework Scarab pilot controls to a **2-swappable-weapons** layout (scroll wheel / weapon swap between **Main Cannon** and **Top Turret**):
+     - **LMB** fires the currently selected weapon.
+     - **RMB** zooms/scopes whichever weapon is selected (matching normal gun scope toggle/behavior on both cannon and top turret).
+     - **Auto-turret:** Active on the Top Turret when the **Main Cannon** is selected; **OFF** when the **Top Turret** is selected manually (even while not firing).
+3. **Voice line prompt cleanup (`tools/story/part*.txt`, `tools/story/sheet.py`):**
+   - Multi-word speaking directions / additives made VoxCPM2 inflections and emotions feel off. Simplify prompts down to **single-word cues** (`question`, `calm`, `excited`, `analytical`, etc.) and let the voice itself handle delivery on the next regeneration pass.
+
 ### Next Agent Checklist (What Still Needs Testing & What's Next)
 1. **Quick live verification items (not yet live-tested):**
    - Visual re-check of `dawn_orbit` after raising the *Forward Unto Dawn* frigate to `+118` Y (`gradlew rigClient -PrigMaps "-Drig.cutscene=dawn_orbit"`), plus quick visual check of the other 9 cutscenes (`dawn_interior`, `dawn_hatch`, `scarab_yard`, `nether_early_warn`, `cartographer_secret`, `nether_raid_enter`, `citadel_gorvane_down`, `control_room_end`, `draft_void_gate`).
