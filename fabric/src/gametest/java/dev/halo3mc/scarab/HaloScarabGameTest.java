@@ -359,7 +359,7 @@ public class HaloScarabGameTest {
                 return;
             }
             Vec3 aim = foe[0] == null ? scarab.position().add(0.0, 0.0, -60.0) : foe[0].position().add(0.0, 1.0, 0.0);
-            HaloVehicleEntity.heed(who, new dev.halo3mc.HaloNetworking.HelmPayload(helm[0].getId(), t < 260 ? 1.0f : 0.0f, 0.0f, 0.0f, false, false, t > 620, t > 340 && t < 590, 180.0f, 0.0f, aim));
+            HaloVehicleEntity.heed(who, new dev.halo3mc.HaloNetworking.HelmPayload(helm[0].getId(), t < 260 ? 1.0f : 0.0f, 0.0f, 0.0f, false, false, (t > 340 && t < 590) || t > 620, false, 180.0f, 0.0f, aim));
             beam[0] = Math.max(beam[0], scarab.stance.beam);
             if (t == 595) {
                 beam[1] = scarab.stance.beam;
@@ -373,10 +373,16 @@ public class HaloScarabGameTest {
         helper.runAtTickTime(596, () -> {
             helper.assertTrue(beam[0] >= 2.0f, "its head burns, " + beam[0]);
             helper.assertTrue(!foe[0].isAlive(), "whoever stands in that is gone");
+            helper.assertTrue(scarab.autoTurret(), "the pilot starts on the main cannon");
+            HaloVehicleEntity.handleVehicleAction(who, new dev.halo3mc.HaloNetworking.VehicleActionPayload("scarab_swap", helm[0].getId()));
+            helper.assertTrue(!scarab.autoTurret(), "selecting the top gun disables automation immediately");
             // Behind it and far down, where only the gun on its back reaches.
             Vec3 there = scarab.position().add(Vec3.directionFromRotation(0.0f, scarab.getYRot() + 172.0f).scale(46.0));
             foe[0] = HaloWeapons.spawnFaction(level, "brute", there.x, level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, net.minecraft.util.Mth.floor(there.x), net.minecraft.util.Mth.floor(there.z)), there.z);
             foe[0].setNoAi(true);
+        });
+        helper.runAtTickTime(620, () -> {
+            helper.assertTrue(!scarab.autoTurret(), "the top turret remains manual while the trigger is released");
         });
         helper.runAtTickTime(760, () -> {
             Vec3 gun = Vec3.directionFromRotation(-scarab.stance.gunPitch, scarab.stance.yaw + scarab.stance.gunYaw), to = foe[0].position().subtract(scarab.marker("gun")).normalize();
@@ -387,6 +393,8 @@ public class HaloScarabGameTest {
         });
         helper.runAtTickTime(898, () -> {
             helper.assertTrue(!foe[0].isAlive(), "and hits it, " + foe[0].getHealth() + " " + foe[0].shieldLeft());
+            HaloVehicleEntity.handleVehicleAction(who, new dev.halo3mc.HaloNetworking.VehicleActionPayload("scarab_swap", helm[0].getId()));
+            helper.assertTrue(scarab.autoTurret(), "switching back restores automatic defense");
             helm[0].crew().leave(who);
         });
         helper.runAtTickTime(960, () -> {

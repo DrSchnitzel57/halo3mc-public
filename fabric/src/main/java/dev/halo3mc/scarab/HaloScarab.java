@@ -89,7 +89,7 @@ public final class HaloScarab extends Entity implements HullCarrier, Bodies.Fram
     private static final EntityDataAccessor<Boolean> TAKEN = SynchedEntityData.defineId(HaloScarab.class, EntityDataSerializers.BOOLEAN);
     /** How many of its crew are still alive aboard. */
     private static final EntityDataAccessor<Integer> CREWED = SynchedEntityData.defineId(HaloScarab.class, EntityDataSerializers.INT);
-    /** Whether the top plasma turret autonomously engages hostiles while piloted (default OFF). */
+    /** Main cannon selected by default. The top turret is automatic only in that mode. */
     private static final EntityDataAccessor<Boolean> AUTO_TURRET = SynchedEntityData.defineId(HaloScarab.class, EntityDataSerializers.BOOLEAN);
 
     private static final float FRAMES_PER_TICK = 1.5f;
@@ -179,7 +179,7 @@ public final class HaloScarab extends Entity implements HullCarrier, Bodies.Fram
         builder.define(BROKEN_INSIDE, "");
         builder.define(TAKEN, false);
         builder.define(CREWED, 0);
-        builder.define(AUTO_TURRET, false);
+        builder.define(AUTO_TURRET, true);
     }
 
     public Stage stage() {
@@ -544,16 +544,14 @@ public final class HaloScarab extends Entity implements HullCarrier, Bodies.Fram
         }
     }
 
-    /** Whether the top turret fires autonomously while piloted (when the pilot isn't holding LMB). */
+    /** The top turret is automatic while the main cannon is selected. */
     public boolean autoTurret() {
         return entityData.get(AUTO_TURRET);
     }
 
-    /** Flips the pilot's automatic top-turret mode and reports the new state. */
-    public boolean toggleAutoTurret() {
-        boolean next = !autoTurret();
-        entityData.set(AUTO_TURRET, next);
-        return next;
+    /** Swap the weapon under pilot control. */
+    public void swapWeapon() {
+        entityData.set(AUTO_TURRET, !autoTurret());
     }
 
     /** Whoever drives it now, or null. */
@@ -608,7 +606,7 @@ public final class HaloScarab extends Entity implements HullCarrier, Bodies.Fram
             walk().stature = Mth.clamp(walk().stature + (asked.brake() ? 0.2 : -0.2), -6.0, 9.0);
         }
         step(level, forward, right);
-        mind.fight(level, who, held && !asked.aim().equals(Vec3.ZERO) ? asked.aim() : null, held && asked.second(), held && asked.firing());
+        mind.fight(level, who, held && !asked.aim().equals(Vec3.ZERO) ? asked.aim() : null, held && asked.firing());
     }
 
     private void walking(ServerLevel level) {

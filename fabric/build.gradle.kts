@@ -107,6 +107,7 @@ loom.runs.create("rigClient") {
     vmArg("-Xmx4G")
     property("halo3mc.library", library.absolutePath)
     providers.systemProperty("rig.shots").orNull?.let { property("rig.shots", it) }
+    providers.systemProperty("rig.pilot").orNull?.let { property("rig.pilot", it) }
     providers.systemProperty("rig.walk").orNull?.let { property("rig.walk", it) }
     providers.systemProperty("rig.cutscene").orNull?.let { property("rig.cutscene", it) }
     programArgs("--width", "1280", "--height", "720")

@@ -41,7 +41,9 @@ public record HullSpec(String id, float lift, List<Part> parts) {
     public record Part(String node, String name, String region, String permutation, String material,
                        Zone zone, float[] points, float round, Lift lift, ConvexVolume volume) {
         public boolean intact() {
-            return permutation.isEmpty() || permutation.equals("base") || permutation.equals("default") || permutation.equals("active");
+            // The final-level frigate labels its structural hull and every deck panel "main".
+            return permutation.isEmpty() || permutation.equals("base") || permutation.equals("default")
+                    || permutation.equals("active") || permutation.equals("main");
         }
 
         public boolean destroyed() {

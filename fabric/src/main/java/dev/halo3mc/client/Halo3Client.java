@@ -237,10 +237,10 @@ public final class Halo3Client implements ClientModInitializer {
             // where Halo will really act (see HaloInputHandler.drainReplacedVanillaKeys).
             HaloInputHandler.hang(client);
             while (RELOAD_KEY.consumeClick()) {
-                if (client.player != null && client.gui.screen() == null && client.player.getMainHandItem().getItem() instanceof dev.halo3mc.arena.HaloBlockItem) {
+                if (!HaloInputHandler.pilotingScarab(client) && client.player != null && client.gui.screen() == null && client.player.getMainHandItem().getItem() instanceof dev.halo3mc.arena.HaloBlockItem) {
                     ClientPlayNetworking.send(new dev.halo3mc.arena.ShapeMessage(client.player.isShiftKeyDown()));
                 } else if (HaloInputHandler.pilotingScarab(client)) {
-                    HaloInputHandler.send(new HaloNetworking.VehicleActionPayload("scarab_auto_turret", HaloInputHandler.riddenVehicle(client).getId()));
+                    HaloInputHandler.swapScarabWeapon(client);
                 } else if (HaloInputHandler.wantsReload(client)) {
                     Hands.INSTANCE.reload();
                 }

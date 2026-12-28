@@ -220,7 +220,14 @@ public final class HaloVisor {
 
     /** Whether the picture is seen through a scope, which leaves no room for anything of Minecraft's. */
     public static boolean scoped() {
-        return HaloClientState.scoped && HudFile.get() != null && Minecraft.getInstance().options.getCameraType().isFirstPerson();
+        Minecraft mc = Minecraft.getInstance();
+        if (HudFile.get() == null) {
+            return false;
+        }
+        if (HaloInputHandler.pilotingScarab(mc) && dev.halo3mc.client.HaloVehicleCameraController.scarabScoped()) {
+            return true;
+        }
+        return HaloClientState.scoped && mc.options.getCameraType().isFirstPerson();
     }
 
     // ------------------------------------------------------------------ every tick
@@ -554,10 +561,11 @@ public final class HaloVisor {
         if (!HudMatch.fill(BODY, skin(HudFile.get(), player))) {
             BODY.set("game_state/campaign_solo");
         }
-        boolean near = mc.options.getCameraType().isFirstPerson() && ride == null;
+        boolean scarabScope = ride != null && Machines.isHelm(ride.vehicleId()) && dev.halo3mc.client.HaloVehicleCameraController.scarabScoped();
+        boolean near = (mc.options.getCameraType().isFirstPerson() && ride == null) || scarabScope;
         BODY.set("unit_misc_state/" + (near ? "first_person" : "third_person"));
-        boolean zoomed = scoped() && near;
-        boolean scope = zoomed && gun != null && gun.zooms > 0;
+        boolean zoomed = (scoped() && near);
+        boolean scope = zoomed && !scarabScope && gun != null && gun.zooms > 0;
         BODY.set("unit_zoom_state/" + (!zoomed || !scope ? "unzoomed" : HaloClientState.zoomIndex >= 2 ? "zoom_lvl_2" : "zoom_lvl_1"));
         BODY.set("unit_misc_state/" + (zoomed && !scope ? "binoculars_enabled" : "binoculars_disabled"));
         BODY.set("hidden_state/zoomed", zoomed);

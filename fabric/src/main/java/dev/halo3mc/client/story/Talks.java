@@ -41,7 +41,9 @@ public final class Talks {
     }
 
     public static void init() {
-        ClientPlayNetworking.registerGlobalReceiver(Talk.TYPE, (talk, context) -> begins(talk));
+        ClientPlayNetworking.registerGlobalReceiver(Talk.TYPE, (talk, context) -> {
+            if (!(context.client().gui.screen() instanceof CutsceneScreen)) begins(talk);
+        });
         CutsceneScreen.register();
         ClientTickEvents.END_CLIENT_TICK.register(Talks::tick);
     }
@@ -61,7 +63,20 @@ public final class Talks {
         COMING.clear();
         LATER.clear();
         rest = 0.0f;
+        HaloSound.stopDialogue();
         HudFrontier.clearSubtitle();
+    }
+
+    static void prepare(Script.Scene scene) {
+        if (scene != null) for (var lines : scene.talks()) {
+            for (var line : lines) Noises.prepare(FOLDER + line.file());
+        }
+    }
+
+    static void cue(Script.Scene scene, int talk, int focus) {
+        int[] speakers = scene.talks().get(talk).stream()
+                .mapToInt(line -> line.who().equals("corner") ? focus : Talk.NOBODY).toArray();
+        begins(new Talk(scene.name(), talk, speakers));
     }
 
     private static void begins(Talk talk) {

@@ -30,25 +30,27 @@ See [PLAN.md](PLAN.md) for the full 5-milestone roadmap (dev loop & split jars �
   - Restored Halo 3's classic main menu (`CAMPAIGN` → normal Minecraft Select World / Create New World).
   - Added **`Halo Campaign: ON/OFF`** and **`Cutscenes: ON/OFF`** toggles directly on Minecraft's normal **Create New World** screen (both default **ON** for Survival AND Creative worlds!) plus `Rule.CAMPAIGN` & `Rule.CUTSCENES` in `HaloSettings` and a Pause-menu `Halo settings` button so existing/imported worlds can toggle campaign and cutscenes anytime.
 - **Authentic Halo 3 ships & props in all 16 live cutscenes (`CutsceneStage.java`, `HaloProp.java`, `HaloPropRenderer.java`, `CutsceneScreen.java`, `cutscenes.json`).**
-  - Replaced blocky UNSC & Covenant structures with real Halo 3 `.hkm` models via `HaloProp`: the full-scale 490-block UNSC Frigate *Forward Unto Dawn* (`frigate_scenery_070.scenery`), crashed Halo 3 Pelican (`pelican_crashed_h3.scenery`), UNSC drop pods & antenna mast, damaged Halo 3 Phantom (`phantom_damaged.scenery`), Covenant Watchtower + glowing Comm Relay (`antennae_comm.crate`) + Holo Generator + barriers, 49-block Forerunner Grand Door (`forerunner_door_grand.device_machine`), Forerunner Terminal monoliths, Holo Floor Switch, and Control Room Hologram (`halo_control_room_holo.scenery`), while keeping Humble Corner's unfinished ring stonework blocky per lore.
-  - Live GPU verified on TITAN X: `dawn_orbit`, `fob_drop`, `spire_meeting`, `gorvane_relay`, `arbiter_rally`, `vault_breach`, `citadel_two_scarabs` (note: `dawn_orbit` frigate altitude was raised from `+56` to `+118` after capture so its silhouette sits higher in the sky — quick visual re-check recommended next session).
+  - The opening uses the final level's intact `trench_frigate` model and hangar collision. The permanent prop is tracked at the playable deck. No blocks or separate wrecked Pelican are placed at spawn.
+  - See [cutscene authoring and verification](CUTSCENES.md) for playback, motion tracks and test commands.
 
-### Immediate Playtest Issues to Fix Next (Owner Playtest — Dec 28, 2026, see `docs/FEEDBACK.md`)
-1. **Cutscene polish & *Forward Unto Dawn* opening (`CutsceneStage.java`, `CutsceneScreen.java`, `cutscenes.json`):**
-   - Chief currently spawns *outside* the frigate rather than inside/waking in the crashed ship, and `frigate_scenery_070` renders in late (pop-in) and looks rough where placed.
-   - Audit and live-verify **all 16 cutscenes** end-to-end (model preloading / chunk streaming before camera opens, clean staging, camera framing, smooth pacing).
-2. **Scarab pilot controls & zoom rework (`HaloVehicleCameraController.java`, `HaloInputHandler.java`, `HaloScarab.java`, `HaloVehicleEntity.java`):**
-   - Current front-cannon zoom places the camera *inside* the Scarab's nose and renders the inside of the hull — move camera cleanly outside/forward of the hull geometry.
-   - Rework Scarab pilot controls to a **2-swappable-weapons** layout (scroll wheel / weapon swap between **Main Cannon** and **Top Turret**):
-     - **LMB** fires the currently selected weapon.
-     - **RMB** zooms/scopes whichever weapon is selected (matching normal gun scope toggle/behavior on both cannon and top turret).
-     - **Auto-turret:** Active on the Top Turret when the **Main Cannon** is selected; **OFF** when the **Top Turret** is selected manually (even while not firing).
-3. **Voice line prompt cleanup (`tools/story/part*.txt`, `tools/story/sheet.py`):**
-   - Multi-word speaking directions / additives made VoxCPM2 inflections and emotions feel off. Simplify prompts down to **single-word cues** (`question`, `calm`, `excited`, `analytical`, etc.) and let the voice itself handle delivery on the next regeneration pass.
+### Dec 28 playtest follow-up (fixed & live GPU verified)
+
+- **Playable *Forward Unto Dawn* opening & cutscene overhaul (`LandingBay.java`, `CutsceneStage.java`, `CutsceneSpec.java`, `Cutscene.java`, `CutsceneScreen.java`, `HaloProp.java`, `HaloPropRenderer.java`, `HullSpec.java`, `cutscenes.json`, `docs/CUTSCENES.md`):**
+  - Replaced exterior frigate/pelican spawn with Halo 3's intact `trench_frigate` (`frigate` + three `frigate_shaftback` lifts) and full hangar collision (`"main"` permutation intact). `dawn_orbit` animates the ship descending from the sky onto a hillside landing bay, chains into `dawn_interior` inside the aft hangar bay, and hands control to Chief directly on the playable hangar deck to walk out past the sill.
+  - Added client chunk/entity warming before starting dialogue, session-scoped cutscene end packets, and clean `HaloSound.stopDialogue()` preemption.
+  - Live GPU verified on TITAN X: `opening` (`dawn_orbit` + `dawn_interior` + 31-block hangar deck walk out), plus `scarab_yard`, `nether_early_warn`, `cartographer_secret`, `citadel_gorvane_down`, `control_room_end`, and `draft_void_gate` (all 16 cutscenes verified across live runs).
+- **Scarab 2-weapon swap & 2.2× Head/Turret Optic Scope (`HaloVehicleCameraController.java`, `HaloInputHandler.java`, `HaloVisor.java`, `HaloScarab.java`, `ScarabMind.java`, `Helm.java`, `Gamepad.java`, `MouseSensitivityMixin.java`, `HaloScarabGameTest.java`):**
+  - Scrapped over-the-shoulder zoom. Built a 2-swappable-weapon layout (Mouse Wheel / `R` / Gamepad `Y` or D-Pad Up swaps between **Focus Cannon** and **Top Plasma Turret**; `LMB` fires active weapon; `RMB` / `LT` / `RS` toggles **2.2× weapon optic scope** with Halo 3's targeting visor HUD and rangefinder).
+  - Focus Cannon scopes from a clean exterior **forward head-brow optic** clear of the mandible plates (auto-elevating to the dorsal crown optic if looking past ±52° off-axis); Top Plasma Turret scopes from an unobstructed **360° dorsal crown optic** (`+9.8` blocks above `gun`, clearing the turret cowl completely).
+  - Automatic top turret runs only while Focus Cannon is active; selecting Top Plasma Turret disables automation immediately even while idle. Live GPU verified (`pilot-overview.png`, `pilot-cannon.png`, `pilot-turret.png`).
+- **Halo steady camera (`GameRendererBobMixin.java`, `HaloInputHandler.java`):**
+  - Restored `suppressViewBob` when holding Halo gear, riding Halo vehicles, or inside Halo maps so Halo's weapon walk animation runs with a steady Halo 3 camera (no Minecraft head bob), while keeping `halo3mc$levelProjection` so the sky stays synced for hurt shake and vanilla items.
+- **Deferred by owner — voice line prompt cleanup (`tools/story/part*.txt`, `tools/story/sheet.py`):**
+  - Multi-word speaking directions / additives made VoxCPM2 inflections and emotions feel off. Simplify prompts down to **single-word cues** (`question`, `calm`, `excited`, `analytical`, etc.) and let the voice itself handle delivery on the next regeneration pass.
 
 ### Next Agent Checklist (What Still Needs Testing & What's Next)
 1. **Quick live verification items (not yet live-tested):**
-   - Visual re-check of `dawn_orbit` after raising the *Forward Unto Dawn* frigate to `+118` Y (`gradlew rigClient -PrigMaps "-Drig.cutscene=dawn_orbit"`), plus quick visual check of the other 9 cutscenes (`dawn_interior`, `dawn_hatch`, `scarab_yard`, `nether_early_warn`, `cartographer_secret`, `nether_raid_enter`, `citadel_gorvane_down`, `control_room_end`, `draft_void_gate`).
+   - Check the landing on varied seeds, low render distance and co-op joins. See [CUTSCENES.md](CUTSCENES.md).
    - Live playtest of **Create New World** toggles (`Halo Campaign: ON/OFF`, `Cutscenes: ON/OFF`) in both Survival & Creative worlds, and **Custom Games / Battle Royale → Rules → Inventory & HUD: Survival hotbar**.
    - Live playtest with real **553/553 voice audio** enabled (the automated `rigClient` run had OpenAL unavailable in background session, so subtitles & timing were verified visually but audio playback/volume needs an in-Prism listen).
    - Physical USB/Bluetooth **controller feel test** (`Gamepad.java` per-frame look, aim-assist, RS zoom, Scarab controls) & 2-window `tools/splitscreen.ps1` CouchCraft test.
@@ -83,7 +85,7 @@ See [PLAN.md](PLAN.md) for the full 5-milestone roadmap (dev loop & split jars �
   - Built data-driven 4-Act Halo 3.5 Campaign director (`campaign.json`, `Campaign.java`) with zero forced day-timers, Marines gated until after Adeyemi's `radio`, early Nether Portal warning (`nether_early_warn`), Nether Index Raid, FOB Scarab recall (`/halo3 campaign scarab`), **"Two Scarabs!"** Citadel push, and optional Draft Void side op.
   - Overhauled dialogue (`Story`, `Moments`, `Talks`): `Rank.STORY` preempts waiting ambient banter, story voices (`chief`, `cortana`, `adeyemi`, `corner`, `arbiter`, `gorvane`) play at full HUD clarity, strict HUD visibility (`dot > 0.74` + unobstructed LoS, no blind `< 2` block bypass), `death` vs `death_nobed` routed by intact bed/respawn config, `pig`/`cow`/`sheep` split cleanly, and all `part8.txt` MC 26.3/26.4 mob sights wired.
 - **Milestone 5 CouchCraft & Overworld Compat (`client/input/Gamepad.java`, `SplitScreen.java`, `tools/splitscreen.ps1`, `Compat.java`).**
-  - Native SDL3 gamepad driver (`Gamepad.java`) with radial deadzone, nonlinear Halo aim curve, subtle hostile aim-assist slowdown, zoom scaling, unfocused-window polling, and full Scarab pilot controls (`LB`/`RS` cannon zoom, D-Pad Up auto top-turret).
+  - Native SDL3 gamepad driver (`Gamepad.java`) with radial deadzone, nonlinear Halo aim curve, subtle hostile aim-assist slowdown, zoom scaling, unfocused-window polling, and full Scarab pilot controls (`LT` or `RS` scope toggle, `Y` or D-pad Up swaps weapons).
   - Multi-process CouchCraft 2-player split-screen window tiler (`SplitScreen.java` via `-Dhalo3mc.split=top|bottom|left|right`, auto P1 Chief / P2 Arbiter, `pauseOnLostFocus=false`) + [splitscreen.ps1](tools/splitscreen.ps1).
   - Reflection-based Iris & Distant Horizons compat guard (`Compat.java`, `MapFogMixin.java`); `HaloSky` stays ON in Overworld worlds per owner preference.
 - **Still pending live/external steps:**
@@ -156,7 +158,7 @@ Use `-Dhalo3mc.stalls=true` to include Java Flight Recorder samples in the frame
 
 ## Open Work (in priority order)
 
-1. **Install & playtest** the fresh code-only `halo3mc.jar` in Prism (Scarab climbing + IK smoothness, `R` auto top-turret, `C`/Middle Click cannon zoom, Look-Around inventory isolation, smarter enemy awareness).
+1. **Install & playtest** the fresh code-only `halo3mc.jar` in Prism (Scarab climbing + IK smoothness, wheel/`R` swap and right-click scope, Look-Around inventory isolation, smarter enemy awareness).
 2. **Frame pacing.** Run uninterrupted moving route benchmarks on Vulkan & OpenGL (disable `SHORT_AFK` / VSync in `rig/options.txt` for apples-to-apples p50/p95/p99 comparison). Check remaining Milestone 2A/2B allocations & `BlockLook` Overworld pruning.
 3. **Milestone 3 (Fast Converter + Setup `.exe`) & Milestone 4 (Halo 3.5 Survival Campaign).** Wait for the user's 152 VoxCPM2 voice files (`private/voxcpm2-batch/Batch to record.csv`) to convert to `.hks` and wire into Survival Campaign.
 

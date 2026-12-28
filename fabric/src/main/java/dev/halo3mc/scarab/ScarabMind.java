@@ -44,8 +44,6 @@ final class ScarabMind {
     private Vec3 home;
     private Vec3 goal;
     private int goalTicks;
-    /** Tick until which manual LMB top-turret control holds before auto-turret resumes. */
-    private int manualTurretUntil = Integer.MIN_VALUE;
 
     ScarabMind(HaloScarab scarab) {
         this.scarab = scarab;
@@ -84,14 +82,10 @@ final class ScarabMind {
         gun(level, null, null, false);
     }
 
-    /**
-     * One tick of its guns in the hands of whoever took it. While nobody is at the screens the one on its back finds its own marks.
-     *
-     * @param at      what he has under his crosshair, or null
-     * @param trigger whether he wants the head to fire
-     * @param back    whether he wants the gun on its back to
-     */
-    void fight(ServerLevel level, LivingEntity by, Vec3 at, boolean trigger, boolean back) {
+    /** Pilot input drives one gun. Manual turret selection also owns the idle state. */
+    void fight(ServerLevel level, LivingEntity by, Vec3 at, boolean firing) {
+        boolean main = scarab.autoTurret();
+        boolean trigger = main && firing;
         ScarabStance s = scarab.stance;
         shot++;
         Vec3 eye = scarab.marker("primary_trigger");
@@ -108,11 +102,8 @@ final class ScarabMind {
             head.tick(level, by, scarab, true, Mounted.Aim.fixed(eye, Vec3.directionFromRotation(-s.headPitch, s.yaw + s.headYaw)), null);
             s.beam = head.gun.firing() ? 2.0f : Math.max(head.gun.charge, shot >= CHARGE_TICKS ? 2.0f : 0.01f);
         }
-        if (back) {
-            manualTurretUntil = scarab.tickCount + 25;
-        }
-        boolean autoBack = scarab.autoTurret() && !back && scarab.tickCount > manualTurretUntil;
-        gun(level, autoBack ? null : by, autoBack ? null : at, !autoBack && back);
+        if (main) gun(level, null, null, false);
+        else if (by != null) gun(level, by, at, firing);
     }
 
     /** Turns the head towards something. @return whether it can point there at all */

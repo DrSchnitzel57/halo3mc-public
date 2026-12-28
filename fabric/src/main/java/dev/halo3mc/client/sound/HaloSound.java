@@ -505,6 +505,12 @@ public final class HaloSound {
     }
 
     /** Another world, or none. */
+    public static void stopDialogue() {
+        PLAYING.forEach((path, voices) -> {
+            if (path.contains("story/")) voices.forEach(Voice::leave);
+        });
+    }
+
     public static void clear() {
         GOING.forEach(Going::stop);
         GOING.forEach(g -> g.strands.forEach(s -> {

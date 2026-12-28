@@ -27,6 +27,15 @@ public abstract class MouseSensitivityMixin {
     @Shadow
     private double accumulatedDY;
 
+    @Inject(method = "onScroll", at = @At("HEAD"), cancellable = true)
+    private void halo3mc$swapWeapon(long window, double x, double y, CallbackInfo ci) {
+        Minecraft mc = Minecraft.getInstance();
+        if (y != 0 && HaloInputHandler.pilotingScarab(mc)) {
+            HaloInputHandler.swapScarabWeapon(mc);
+            ci.cancel();
+        }
+    }
+
     @Inject(method = "turnPlayer", at = @At("HEAD"))
     private void halo3mc$scopeSensitivity(double time, CallbackInfo ci) {
         float factor = HaloInputHandler.activeZoom(Minecraft.getInstance());

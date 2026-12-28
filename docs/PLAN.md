@@ -118,8 +118,8 @@ Guardian’s gray band came from an overlapping sky fog plane. The sky now share
   - [x] Fix `ScarabWalk.java` climb-height deadlock (`settle()` checks requested `forward`, not decayed `speed`).
   - [x] Replace `Math.abs(rise)` with 3-lane median `uphill()` probe (`RouteTest`) so downhill slopes and single pillars don't halt the Scarab.
   - [x] Expand `ScarabGround.crumples()` (flowers, fences, walls, snow, ice, pumpkins/melons, lily pads, giant mushrooms) and fix wading height under plants/ice over water.
-  - [x] **Auto top-turret (default OFF):** toggle with **`R`** while piloting (synced HUD toast). When enabled and pilot isn't holding LMB (1.25 s release grace), top turret autonomously engages nearby hostiles via `Battery.tick()`; holding LMB immediately takes manual control back.
-  - [x] **Momentary front-cannon zoom:** hold **`C`** (or Middle Click) while piloting to smoothly glide the camera onto `"primary_trigger"` with 1.55× FOV zoom and scaled mouse sensitivity; releasing glides smoothly back to full piloting view.
+  - [x] Switch between the focus cannon and top turret with the wheel or `R`. The top turret operates automatically only when the main cannon is selected.
+  - [x] Left click fires the selected weapon. Right click toggles the shared over-the-shoulder scope with eased magnification and scaled sensitivity.
 
 **Done when:** all unit tests + GameTests pass, `rigClient` screenshots confirm fog/sky/clouds/textures/Scarab fixes, Floodgate FPS meets target, and the build installs cleanly in Prism for playtesting.
 

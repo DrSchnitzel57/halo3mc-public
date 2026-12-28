@@ -96,7 +96,7 @@ public final class Story extends SavedData {
     /** Whether anybody talks to him at all: in a world that is lived in, and not in a match or one of Halo's levels. */
     static boolean hears(ServerPlayer p) {
         boolean allowMode = !p.isSpectator() && (!p.isCreative() || Campaign.active(p.level().getServer()));
-        return HaloSettings.is(HaloSettings.Rule.STORY) && p.isAlive() && allowMode && (!Arenas.apart(p.level()) || Arenas.mapOf(p.level()) != null && Arenas.ROOMS.containsKey(Arenas.mapOf(p.level())))
+        return !Cutscene.watching(p) && HaloSettings.is(HaloSettings.Rule.STORY) && p.isAlive() && allowMode && (!Arenas.apart(p.level()) || Arenas.mapOf(p.level()) != null && Arenas.ROOMS.containsKey(Arenas.mapOf(p.level())))
                 && !dev.halo3mc.match.Matches.plays(p) && !dev.halo3mc.match.Lobby.holds(p);
     }
 
@@ -283,18 +283,27 @@ public final class Story extends SavedData {
         }
     }
 
-    /** What cannot wait: whatever else is said just now is broken off. */
     void interrupt(ServerPlayer p, String scene, int talk, Function<Script.Line, Integer> by) {
         Ear ear = ears.computeIfAbsent(p.getUUID(), u -> new Ear());
         ear.queue.clear();
         begin(p, ear, scene, talk, by, Rank.STORY, p.level().getServer().getTickCount());
     }
 
-    /** Queues follow-up talks of a multi-talk cutscene scene immediately behind talk 0. */
-    void queueCutsceneTalk(ServerPlayer p, String scene, int talk, Function<Script.Line, Integer> by, int afterTicks) {
+    /** Playback owns the dialogue clock so loading and skipping cannot leave queued lines behind. */
+    void startPlayback(ServerPlayer p, List<CutsceneSpec.Definition> sequence) {
         Ear ear = ears.computeIfAbsent(p.getUUID(), u -> new Ear());
+        ear.queue.clear();
         long now = p.level().getServer().getTickCount();
-        ear.queue.add(new Due(scene, talk, by, Rank.STORY, now + afterTicks, now + afterTicks + WAITS[Rank.STORY.ordinal()]));
+        ear.busy = now;
+        for (var part : sequence) {
+            Script.Scene scene = Script.scene(part.scene());
+            if (scene == null) continue;
+            ear.used.put(part.scene(), now);
+            for (int i = 0; i < scene.talks().size(); i++) {
+                ear.used.put(part.scene() + i, now);
+                note(p, i == 0 ? part.scene() : part.scene() + "." + i);
+            }
+        }
     }
 
     /** Those who wait get their turn. */

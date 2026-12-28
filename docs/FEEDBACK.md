@@ -2,7 +2,15 @@
 
 Everything reported after playtesting, in the owner's words where they matter. Keep what was liked as it is. **Done** means changed and checked in the test rig; whether it feels right waits on playtesting.
 
-## Latest playtest issues (Dec 28, 2026 — recorded for next agent, not yet fixed)
+## Dec 28 playtest follow-up
+
+- **Done (verified on live TITAN X rig):** The opening now uses the intact *Forward Unto Dawn* frigate (`trench_frigate`), its hangar deck, and three lift platforms; `dawn_orbit` descends from the sky and chains into `dawn_interior` so Chief wakes on the real solid deck and walks cleanly out of the bay. Keep ship interiors asset-based; reserve visible Minecraft construction for the world and the monitor's work. See [CUTSCENES.md](CUTSCENES.md).
+- **Done (verified on live TITAN X rig):** All 16 cutscenes were sampled on the live GPU (including fixing `nether_early_warn` eye-flare framing and `citadel_gorvane_down` terminal orientation). Confirm framing on varied terrain and during co-op.
+- **Done (verified on live TITAN X rig):** Scarab pilot controls now treat the **Focus Cannon** and **Top Plasma Turret** as 2 swappable weapons (`Scroll` / `R` / gamepad `Y` or D-Pad Up), `LMB` fires the selected weapon, auto top-turret runs only while the Focus Cannon is selected (never while Top Turret is selected), and `RMB` / `LT` / `RS` toggles a clean **2.2x exterior weapon optic scope** (head-brow optic with dorsal elevation fallback for the cannon; unobstructed 360-degree crown optic for the top turret) with Halo's targeting visor overlay and zero hull clipping. Physical controller feel still needs playtesting.
+- **Done:** Restored Halo's steady camera (`GameRendererBobMixin` cancels Minecraft head bob when holding Halo items/vehicles or on Halo maps while keeping Halo weapon walk motion and synced sky projection).
+- **Deferred (at owner's request):** Voice line prompt simplification (`tools/story/part*.txt` & `sheet.py` one-word emotion cues) waits for a future voice pass.
+
+### Original report
 
 - **Opening / *Forward Unto Dawn* cutscene & frigate staging:**
   - Chief spawns *outside* the frigate instead of crashing/waking inside it.
@@ -23,7 +31,7 @@ Everything reported after playtesting, in the owner's words where they matter. K
 ## Latest engine playtest
 
 - The owner reported significantly better rendering and performance. Occasional hitches still need a longer moving test. Record the map, route and worst frame times.
-- Keep walking bob consistent between modes. The owner likes the motion. Check that the sky follows the horizon with empty hands and while holding a weapon.
+- **Camera bobbing clarified by owner (Dec 28):** He wanted Halo's weapon walk motion with Halo's steady camera — NOT Minecraft's vanilla camera head bob. Fixed so Minecraft head bob is cancelled on Halo gear/vehicles/maps while sky projection stays synced during hurt shake and vanilla items.
 - Guardian had a gray band cutting through nearby walls. The sky-layer fix passed the development client check on OpenGL and Vulkan. Revisit the original location in Prism.
 - Prism crashed on Vulkan while logging the GPU name. The owner subsequently reached gameplay on Vulkan after the logger fix.
 

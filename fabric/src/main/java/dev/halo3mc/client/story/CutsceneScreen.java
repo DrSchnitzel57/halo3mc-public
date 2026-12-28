@@ -7,6 +7,8 @@ import dev.halo3mc.client.hud.HudFrontier;
 import dev.halo3mc.client.input.Gamepad;
 import dev.halo3mc.story.Cutscene;
 import dev.halo3mc.story.CutsceneSpec;
+import dev.halo3mc.story.Script;
+import net.minecraft.core.BlockPos;
 import java.util.List;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
@@ -25,14 +27,25 @@ public final class CutsceneScreen extends Screen implements LiveCamera {
     private static final double HOLD_SKIP = 0.6;
     private static final Component SKIP_HINT = Component.literal("Hold Space / Esc / A to skip");
 
-    private final CutsceneSpec.Definition def;
-    private final double totalDuration;
+    private final Cutscene.StartPayload session;
+    private CutsceneSpec.Definition def;
+    private Script.Scene dialogue;
+    private int nextTalk;
+    private double cueAt;
+    private double totalDuration;
+    private double startedAt;
+    private int warming;
+    private int readyTicks;
+    private boolean propReady;
+    private Entity focus;
+    private Vec3 lastTarget;
+    private CutsceneSpec.Shot lastShot;
+    private double lift;
     private final Vec3 anchor;
     private final Vec3 forward;
     private final Vec3 right;
     private final float baseYaw;
     private final int focusEntityId;
-    private final double startedAt;
     private int heldKey;
     private boolean padHolding;
     private double heldSince;
@@ -41,14 +54,28 @@ public final class CutsceneScreen extends Screen implements LiveCamera {
 
     private CutsceneScreen(CutsceneSpec.Definition def, Cutscene.StartPayload payload) {
         super(Component.literal(def.title().isEmpty() ? "Cutscene" : def.title()));
-        this.def = def;
-        this.totalDuration = Math.max(def.duration(), payload.duration());
+        this.session = payload;
         this.anchor = new Vec3(payload.x(), payload.y(), payload.z());
         this.baseYaw = payload.yaw();
         this.forward = Vec3.directionFromRotation(0.0f, baseYaw);
         this.right = new Vec3(-forward.z, 0.0, forward.x);
         this.focusEntityId = payload.focusEntityId();
-        this.startedAt = Pictures.clock();
+        begin(def);
+    }
+
+    private void begin(CutsceneSpec.Definition part) {
+        def = part;
+        totalDuration = part.playbackSeconds();
+        dialogue = Script.scene(part.scene());
+        Talks.prepare(dialogue);
+        nextTalk = 0;
+        cueAt = 0.0;
+        startedAt = Double.NaN;
+        warming = readyTicks = 0;
+        lastShot = null;
+        focus = null;
+        lastTarget = null;
+        reach = 1.0;
     }
 
     public static void register() {
@@ -67,65 +94,95 @@ public final class CutsceneScreen extends Screen implements LiveCamera {
     }
 
     private double elapsed() {
-        return Math.max(0.0, Pictures.clock() - startedAt);
+        return Double.isNaN(startedAt) ? 0.0 : Math.max(0.0, Pictures.clock() - startedAt);
     }
 
-    private CutsceneSpec.Shot currentShot(double t) {
-        // Proportionally stretch shot timeline if spoken dialogue runs longer than the base shot duration.
-        double scaled = totalDuration > def.duration() ? t * (def.duration() / totalDuration) : t;
-        for (CutsceneSpec.Shot s : def.shots()) {
-            if (scaled <= s.end()) {
-                return s;
-            }
+    public String sceneId() {
+        return def.id();
+    }
+
+    public double progress() {
+        return elapsed() / totalDuration;
+    }
+
+    private double authoredTime() {
+        return Math.min(def.duration(), elapsed() * def.duration() / totalDuration);
+    }
+
+    private Vec3 rotate(Vec3 v) {
+        return right.scale(v.x).add(0, v.y, 0).add(forward.scale(v.z));
+    }
+
+    /** The server keeps the prop tracked at its final position throughout the flight. */
+    public Vec3 propOffset(dev.halo3mc.arena.HaloProp prop) {
+        if (def.motion().isEmpty()) return Vec3.ZERO;
+        if (prop.getId() == focusEntityId) propReady = true;
+        else if (prop.offset().lengthSquared() == 0 || prop.position().distanceToSqr(anchor) > 0.04) return Vec3.ZERO;
+        return rotate(def.offset(authoredTime()));
+    }
+
+    private boolean ready() {
+        if (!minecraft.level.isLoaded(BlockPos.containing(anchor))) return false;
+        for (var shot : def.shots()) {
+            // Aerial shots can see the tracked model beyond a short terrain streaming radius.
+            if (Math.min(shot.from().y, shot.to().y) > 32) continue;
+            if (!minecraft.level.isLoaded(BlockPos.containing(anchor.add(rotate(shot.from()))))
+                    || !minecraft.level.isLoaded(BlockPos.containing(anchor.add(rotate(shot.to()))))) return false;
         }
-        return def.shots().getLast();
+        if (focusEntityId < 0 || !def.id().equals(session.id())) return true;
+        if (!def.motion().isEmpty()) return propReady;
+        focus = minecraft.level.getEntity(focusEntityId);
+        return focus != null;
     }
 
-    private Vec3 worldOf(double[] local) {
-        return anchor.add(right.scale(local[0])).add(0.0, local[1], 0.0).add(forward.scale(local[2]));
+    // Lift the entire dolly path together. Per-frame heightmap clamps jump at every ledge.
+    private double clearance(CutsceneSpec.Shot shot) {
+        var level = Minecraft.getInstance().level;
+        if (level == null || !level.dimensionType().hasSkyLight()
+                || Math.max(shot.from().y, shot.to().y) <= 5.5) return -1;
+        Vec3 a = anchor.add(rotate(shot.from()));
+        Vec3 b = anchor.add(rotate(shot.to()));
+        int steps = (int) Math.clamp(Math.ceil(a.distanceTo(b) * 2), 1, 256);
+        double rise = 0;
+        for (int i = 0; i <= steps; i++) {
+            Vec3 p = a.lerp(b, (double) i / steps);
+            int surface = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING,
+                    Mth.floor(p.x), Mth.floor(p.z));
+            rise = Math.max(rise, surface + 2.5 - p.y);
+        }
+        return rise;
     }
 
     @Override
     public Pose camera() {
         Minecraft mc = Minecraft.getInstance();
-        double t = Math.clamp(elapsed(), 0.0, totalDuration);
-        double scaled = totalDuration > def.duration() ? t * (def.duration() / totalDuration) : t;
-        CutsceneSpec.Shot shot = currentShot(t);
-        double span = Math.max(0.05, shot.end() - shot.start());
-        double u = Math.clamp((scaled - shot.start()) / span, 0.0, 1.0);
-        double ease = u * u * (3.0 - 2.0 * u);
-
-        Vec3 targetPos = worldOf(shot.from()).lerp(worldOf(shot.to()), ease);
-        Vec3 lookAt = worldOf(shot.look());
-        if (focusEntityId >= 0 && mc.level != null) {
-            Entity focus = mc.level.getEntity(focusEntityId);
-            if (focus != null && focus.isAlive()) {
-                lookAt = focus.getEyePosition();
-            }
+        double t = authoredTime();
+        CutsceneSpec.Shot shot = def.shot(t);
+        if (shot != lastShot) {
+            reach = 1.0;
+            lastShot = shot;
+            lift = clearance(shot);
         }
-        Vec3 safeOrigin = anchor.add(0.0, 1.8, 0.0);
-        boolean exterior = targetPos.y > anchor.y + 5.5 || targetPos.distanceToSqr(safeOrigin) > 121.0;
-        if (mc.level != null && mc.player != null) {
-            if (!exterior) {
-                Vec3 offset = targetPos.subtract(safeOrigin);
-                if (offset.lengthSqr() > 1e-6) {
-                    var hit = mc.level.clip(new ClipContext(safeOrigin, targetPos, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, mc.player));
-                    Vec3 clear = HaloCameraOwner.shortOf(safeOrigin, targetPos, hit);
-                    double limit = clear.distanceTo(safeOrigin) / offset.length();
-                    reach = Math.min(limit, reach + Pictures.seconds() * 2.5);
-                    targetPos = safeOrigin.add(offset.scale(reach));
-                }
-            } else {
-                // Exterior establishing shots stay cleanly above hills/cliffs and out of solid blocks.
-                int tx = (int) Math.floor(targetPos.x);
-                int tz = (int) Math.floor(targetPos.z);
-                int surfY = mc.level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, tx, tz);
-                if (targetPos.y < surfY + 2.5) {
-                    targetPos = new Vec3(targetPos.x, surfY + 2.5, targetPos.z);
-                }
-                for (int lift = 0; lift < 6 && mc.level.getBlockState(net.minecraft.core.BlockPos.containing(targetPos)).isSolidRender(); lift++) {
-                    targetPos = targetPos.add(0.0, 1.2, 0.0);
-                }
+        double ease = shot.blend(t);
+        Vec3 targetPos = anchor.add(rotate(shot.from().lerp(shot.to(), ease)));
+        Vec3 lookAt = anchor.add(rotate(shot.look().lerp(shot.lookTo(), ease)));
+        if (focus != null && focus.isAlive()) {
+            lastTarget = focus.getEyePosition(mc.getDeltaTracker().getGameTimeDeltaPartialTick(false));
+            if (focus instanceof dev.halo3mc.arena.HaloProp) lastTarget = lastTarget.add(0, 1, 0);
+        }
+        if (lastTarget != null) lookAt = lastTarget;
+        Vec3 safeOrigin = lastTarget != null ? lastTarget : anchor.add(0.0, 1.8, 0.0);
+        if (lift >= 0) targetPos = targetPos.add(0, lift, 0);
+        // When following an actor, keep the sightline from the subject clear of hills and foliage.
+        if (mc.level != null && mc.player != null && (lift < 0 || lastTarget != null)) {
+            Vec3 offset = targetPos.subtract(safeOrigin);
+            if (offset.lengthSqr() > 1e-6) {
+                var hit = mc.level.clip(new ClipContext(safeOrigin, targetPos, ClipContext.Block.VISUAL,
+                        ClipContext.Fluid.NONE, mc.player));
+                Vec3 clear = HaloCameraOwner.shortOf(safeOrigin, targetPos, hit);
+                double limit = clear.distanceTo(safeOrigin) / offset.length();
+                reach = Math.min(limit, reach + Pictures.seconds() * 2.5);
+                targetPos = safeOrigin.add(offset.scale(reach));
             }
         }
 
@@ -137,7 +194,7 @@ public final class CutsceneScreen extends Screen implements LiveCamera {
 
     @Override
     public float fovScale() {
-        return currentShot(Math.clamp(elapsed(), 0.0, totalDuration)).fov();
+        return def.shot(authoredTime()).fov();
     }
 
     @Override
@@ -159,7 +216,7 @@ public final class CutsceneScreen extends Screen implements LiveCamera {
     public boolean keyPressed(KeyEvent key) {
         if (heldKey == 0 && (key.key() == InputConstants.KEY_SPACE || key.key() == InputConstants.KEY_ESCAPE)) {
             heldKey = key.key();
-            heldSince = elapsed();
+            heldSince = Pictures.clock();
         }
         return true;
     }
@@ -182,37 +239,43 @@ public final class CutsceneScreen extends Screen implements LiveCamera {
         if (padNow && !padHolding) {
             padHolding = true;
             if (heldKey == 0) {
-                heldSince = elapsed();
+                heldSince = Pictures.clock();
             }
         } else if (!padNow) {
             padHolding = false;
         }
-        if (minecraft == null || minecraft.player == null || !minecraft.player.isAlive()
-                || elapsed() >= totalDuration
-                || (skipping() && elapsed() - heldSince >= HOLD_SKIP)) {
-            finish();
+        if (minecraft == null || minecraft.level == null || minecraft.player == null || !minecraft.player.isAlive()
+                || (skipping() && Pictures.clock() - heldSince >= HOLD_SKIP)) {
+            onClose();
+            return;
         }
-    }
-
-    private void finish() {
-        if (!notifiedServer) {
-            notifiedServer = true;
-            if (ClientPlayNetworking.canSend(Cutscene.SkipPayload.TYPE)) {
-                ClientPlayNetworking.send(new Cutscene.SkipPayload(def.id()));
-            }
+        if (Double.isNaN(startedAt)) {
+            readyTicks = ready() ? readyTicks + 1 : 0;
+            if (++warming < 160 && readyTicks < 8) return;
+            if (readyTicks < 8) dev.halo3mc.Halo3Mod.LOGGER.warn("Cutscene {} timed out waiting for stage", def.id());
+            lastShot = null;
+            startedAt = Pictures.clock();
         }
-        onClose();
+        if (dialogue != null && nextTalk < dialogue.talks().size() && elapsed() >= cueAt) {
+            Talks.cue(dialogue, nextTalk, focusEntityId);
+            cueAt += dialogue.ticks(nextTalk++) / 20.0 + 1.0;
+        }
+        if (elapsed() >= totalDuration) {
+            if (def.next().isEmpty()) onClose();
+            else begin(CutsceneSpec.get(def.next()));
+        }
     }
 
     @Override
-    public void onClose() {
+    public void removed() {
         if (!notifiedServer) {
             notifiedServer = true;
-            if (ClientPlayNetworking.canSend(Cutscene.SkipPayload.TYPE)) {
-                ClientPlayNetworking.send(new Cutscene.SkipPayload(def.id()));
+            Talks.clearForCutscene();
+            if (minecraft.getConnection() != null && ClientPlayNetworking.canSend(Cutscene.SkipPayload.TYPE)) {
+                ClientPlayNetworking.send(new Cutscene.SkipPayload(session.session()));
             }
         }
-        super.onClose();
+        super.removed();
     }
 
     @Override
@@ -235,18 +298,19 @@ public final class CutsceneScreen extends Screen implements LiveCamera {
         }
 
         // Chapter title card centered in top letterbox bar during opening 4.5 seconds.
-        if (!def.title().isEmpty() && time > 0.25 && time < 4.5 && topBar >= 16) {
+        if (!skipping() && !def.title().isEmpty() && time > 0.25 && time < 4.5 && topBar >= 16) {
             gui.centeredText(font, Component.literal(def.title()), width / 2, topBar / 2 - 4, 0xFF94DAFF);
         }
 
         // Skip hint tucked cleanly into top-right of the top letterbox bar (never overlaps subtitles!).
-        if (topBar >= 16 && (time < 3.8 || skipping())) {
+        boolean roomForHint = font.width(def.title()) + 2 * font.width(SKIP_HINT) + 32 < width;
+        if (topBar >= 16 && (skipping() || (time < 3.8 && roomForHint))) {
             int hintW = font.width(SKIP_HINT);
             int hx = width - hintW - 10;
             int hy = topBar / 2 - 4;
             gui.text(font, SKIP_HINT, hx, hy, 0xFF8FA8BF, false);
             if (skipping()) {
-                int len = (int) (Math.clamp((time - heldSince) / HOLD_SKIP, 0.0, 1.0) * hintW);
+                int len = (int) (Math.clamp((Pictures.clock() - heldSince) / HOLD_SKIP, 0.0, 1.0) * hintW);
                 gui.fill(hx, hy + 10, hx + hintW, hy + 12, 0xFF223344);
                 gui.fill(hx, hy + 10, hx + len, hy + 12, 0xFF94DAFF);
             }
@@ -255,12 +319,13 @@ public final class CutsceneScreen extends Screen implements LiveCamera {
         // Word-wrapped multi-line subtitles cleanly centered in the bottom letterbox bar.
         String rawSub = HudFrontier.activeSubtitle();
         if (rawSub != null && !rawSub.isEmpty() && botBar >= 22) {
-            int maxWrap = Math.max(240, Math.min(width - 36, 560));
+            int maxWrap = Math.clamp(width - 36, 80, 560);
             List<FormattedCharSequence> lines = font.split(Component.literal(rawSub), maxWrap);
-            int shown = Math.min(lines.size(), 3);
+            int shown = lines.size();
             int lineH = 10;
             int totalH = shown * lineH;
-            int startY = height - botBar + Math.max(4, (botBar - totalH) / 2);
+            int startY = height - Math.max(botBar, totalH + 8) + Math.max(4, (botBar - totalH) / 2);
+            if (totalH + 8 > botBar) gui.fill(0, startY - 4, width, height, 0xFF000000);
             for (int i = 0; i < shown; i++) {
                 gui.centeredText(font, lines.get(i), width / 2, startY + i * lineH, i == 0 ? 0xFFF2F7FC : 0xFFD9E6F2);
             }

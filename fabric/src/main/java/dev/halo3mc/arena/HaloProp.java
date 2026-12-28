@@ -31,12 +31,15 @@ import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Quaternionfc;
 import org.joml.Vector3f;
+import org.joml.Vector3fc;
 
 /**
  * A crate, a barrel, a fusion coil, a man cannon or whatever else Bungie put into a map: solid as its files say, pushing
  * whoever comes into its lift, and breaking or blowing up when it has had enough.
  */
 public class HaloProp extends Entity implements Bodies.Framed, HullCarrier {
+    // Track large stationary props at the playable point instead of a distant model pivot.
+    private static final EntityDataAccessor<Vector3fc> OFFSET = SynchedEntityData.defineId(HaloProp.class, EntityDataSerializers.VECTOR3);
     private static final EntityDataAccessor<String> WHAT = SynchedEntityData.defineId(HaloProp.class, EntityDataSerializers.STRING);
     private static final EntityDataAccessor<Quaternionfc> TURN = SynchedEntityData.defineId(HaloProp.class, EntityDataSerializers.QUATERNION);
     private static final EntityDataAccessor<String> BROKEN = SynchedEntityData.defineId(HaloProp.class, EntityDataSerializers.STRING);
@@ -69,7 +72,12 @@ public class HaloProp extends Entity implements Bodies.Framed, HullCarrier {
 
     /** Sets one down. @param what one of {@code objects.json} */
     public static HaloProp set(ServerLevel level, String what, Vec3 at, Quaternionf turn, int place) {
+        return set(level, what, at, turn, place, null);
+    }
+
+    public static HaloProp set(ServerLevel level, String what, Vec3 at, Quaternionf turn, int place, Vec3 fixedOffset) {
         HaloProp prop = new HaloProp(dev.halo3mc.entity.HaloEntities.PROP, level);
+        if (fixedOffset != null) prop.entityData.set(OFFSET, fixedOffset.toVector3f());
         prop.entityData.set(WHAT, what);
         prop.entityData.set(TURN, new Quaternionf(turn));
         prop.place = place;
@@ -81,6 +89,7 @@ public class HaloProp extends Entity implements Bodies.Framed, HullCarrier {
 
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder b) {
+        b.define(OFFSET, new Vector3f());
         b.define(WHAT, "");
         b.define(TURN, new Quaternionf());
         b.define(BROKEN, "");
@@ -148,7 +157,7 @@ public class HaloProp extends Entity implements Bodies.Framed, HullCarrier {
     @Override
     public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
         super.onSyncedDataUpdated(key);
-        if (key.equals(WHAT) || key.equals(TURN)) {
+        if (key.equals(WHAT) || key.equals(TURN) || key.equals(OFFSET)) {
             refit();
         } else if (key.equals(GOING)) {
             going = entityData.get(GOING).isEmpty() ? null : entityData.get(GOING).split(" ", -1);
@@ -168,6 +177,8 @@ public class HaloProp extends Entity implements Bodies.Framed, HullCarrier {
         if (spec == null) {
             return new AABB(at.x - 0.4, at.y, at.z - 0.4, at.x + 0.4, at.y + 0.8, at.z + 0.4);
         }
+        Vector3fc shift = offset();
+        at = at.add(shift.x(), shift.y(), shift.z());
         AABB box = null;
         org.joml.Vector3f p = new org.joml.Vector3f();
         for (HullSpec.Part part : spec.parts()) {
@@ -211,9 +222,13 @@ public class HaloProp extends Entity implements Bodies.Framed, HullCarrier {
 
     // ------------------------------------------------------------------ moving
 
+    public Vector3fc offset() {
+        return entityData.get(OFFSET);
+    }
+
     /** Null for what stands still. */
     public Machine machine() {
-        return what().isEmpty() ? null : Machine.of(what());
+        return what().isEmpty() || offset().lengthSquared() != 0 ? null : Machine.of(what());
     }
 
     /** How far a machine is on its way, 0 to 1. @param part of a tick */
@@ -280,7 +295,7 @@ public class HaloProp extends Entity implements Bodies.Framed, HullCarrier {
 
     /** What the kit says of it as a machine or a switch, or null. */
     public dev.halo3mc.arms.Frame.Device device() {
-        return what().startsWith("map:") ? dev.halo3mc.arms.Frame.device(what().substring(4)) : null;
+        return offset().lengthSquared() == 0 && what().startsWith("map:") ? dev.halo3mc.arms.Frame.device(what().substring(4)) : null;
     }
 
     /** Whether it is one of Halo's switches: only those have words for whoever could pull them. */
@@ -351,9 +366,9 @@ public class HaloProp extends Entity implements Bodies.Framed, HullCarrier {
             m.stand(-1, position(0.0f), new Quaternionf(turn()), getX(), getY(), getZ(), out);
             return;
         }
-        out.x = getX();
-        out.y = getY();
-        out.z = getZ();
+        out.x = getX() + offset().x();
+        out.y = getY() + offset().y();
+        out.z = getZ() + offset().z();
         out.turn.set(turn());
     }
 
@@ -494,9 +509,9 @@ public class HaloProp extends Entity implements Bodies.Framed, HullCarrier {
             frame = Frame.of(look());
             frameless = frame == null;
         }
-        origin[0] = getX();
-        origin[1] = getY();
-        origin[2] = getZ();
+        origin[0] = getX() + offset().x();
+        origin[1] = getY() + offset().y();
+        origin[2] = getZ() + offset().z();
         if (frame != null) {
             frame.place(new Matrix4f().rotation(turn()), true, m -> null);
         }
@@ -505,8 +520,8 @@ public class HaloProp extends Entity implements Bodies.Framed, HullCarrier {
 
     @Override
     public boolean isPickable() {
-        // A beam or a waterfall is nothing to hit.
-        return !isRemoved() && (control() || HullLibrary.get(what()) != null);
+        // A player inside a large anchored prop must still be able to interact with the deck.
+        return offset().lengthSquared() == 0 && !isRemoved() && (control() || HullLibrary.get(what()) != null);
     }
 
     @Override
@@ -600,6 +615,7 @@ public class HaloProp extends Entity implements Bodies.Framed, HullCarrier {
 
     @Override
     protected void readAdditionalSaveData(ValueInput in) {
+        entityData.set(OFFSET, new Vector3f(in.getFloatOr("dx", 0), in.getFloatOr("dy", 0), in.getFloatOr("dz", 0)));
         entityData.set(WHAT, in.getStringOr("what", ""));
         entityData.set(TURN, new Quaternionf(in.getFloatOr("qx", 0), in.getFloatOr("qy", 0), in.getFloatOr("qz", 0), in.getFloatOr("qw", 1)));
         place = in.getIntOr("place", -1);
@@ -612,6 +628,11 @@ public class HaloProp extends Entity implements Bodies.Framed, HullCarrier {
 
     @Override
     protected void addAdditionalSaveData(ValueOutput out) {
+        if (offset().lengthSquared() != 0) {
+            out.putFloat("dx", offset().x());
+            out.putFloat("dy", offset().y());
+            out.putFloat("dz", offset().z());
+        }
         out.putString("what", what());
         out.putFloat("qx", turn().x());
         out.putFloat("qy", turn().y());

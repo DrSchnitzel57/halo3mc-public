@@ -97,7 +97,16 @@ public final class HaloPropRenderer extends EntityRenderer<HaloProp, HaloPropRen
         s.body.wear(prop.broken());
         s.body.update(dt);
         dev.halo3mc.arena.Machine machine = s.machine;
-        root.rotation(prop.turn());
+        // The hangar has no baked level lighting in an Overworld. A low fill keeps the deck legible.
+        if (prop.offset().lengthSquared() != 0) {
+            state.lightCoords = net.minecraft.util.LightCoordsUtil.lightCoordsWithEmission(state.lightCoords, 11);
+        }
+        root.translation(prop.offset());
+        if (Minecraft.getInstance().gui.screen() instanceof dev.halo3mc.client.story.CutsceneScreen screen) {
+            var move = screen.propOffset(prop);
+            root.translate((float) move.x, (float) move.y, (float) move.z);
+        }
+        root.rotate(prop.turn());
         if (machine != null && s.body.hull.machine.graph != null) {
             s.body.hull.machine.stand(machine.motion, prop.position(partialTick));
         }

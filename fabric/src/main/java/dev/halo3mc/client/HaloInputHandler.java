@@ -108,10 +108,14 @@ public final class HaloInputHandler {
         return haloActionKeyContext(mc) && (mc.player.getMainHandItem().getItem() instanceof HaloWeaponItem || tears(mc));
     }
 
-    /** True when Halo will reload on this click (Halo weapon held, or piloting a Scarab to toggle auto top-turret). */
+    /** True when Halo will reload on this click (Halo weapon held, or piloting a Scarab to switch weapons). */
     public static boolean wantsReload(Minecraft mc) {
         return haloActionKeyContext(mc)
                 && (mc.player.getMainHandItem().getItem() instanceof HaloWeaponItem || pilotingScarab(mc));
+    }
+
+    public static void swapScarabWeapon(Minecraft mc) {
+        if (pilotingScarab(mc)) send(new HaloNetworking.VehicleActionPayload("scarab_swap", riddenVehicle(mc).getId()));
     }
 
     /** True while the local player is sitting at a Scarab's helm with no screen open. */
@@ -167,9 +171,7 @@ public final class HaloInputHandler {
         drainFor(mc, Halo3Client.GRENADE_KEY, wantsGrenade(mc));
         drainFor(mc, Halo3Client.RELOAD_KEY, wantsReload(mc));
         if (pilotingScarab(mc)) {
-            while (mc.options.keyPickItem.consumeClick()) {
-                // Held middle-click drives Scarab front-cannon zoom; don't also pick-block in Creative.
-            }
+            while (mc.options.keyUse.consumeClick()) HaloVehicleCameraController.toggleScope();
         }
     }
 
@@ -327,12 +329,17 @@ public final class HaloInputHandler {
         }
         float cannon = HaloVehicleCameraController.cannonZoom();
         if (cannon > 0.01f && pilotingScarab(mc)) {
-            return net.minecraft.util.Mth.lerp(cannon, 1.0f, 1.55f);
+            return net.minecraft.util.Mth.lerp(cannon, 1.0f, 2.2f);
         }
         if (!HaloClientState.isZoomed()) {
             return 1.0f;
         }
         return isHaloHand(mc.player.getMainHandItem()) ? HaloClientState.zoomFactor : 1.0f;
+    }
+
+    /** True when the local player's camera must stay steady like Halo 3 (no Minecraft head bob). */
+    public static boolean suppressViewBob(Minecraft mc) {
+        return mc.player != null && haloControlsActive(mc);
     }
 
     /** The vehicle the local player is riding, or null. */

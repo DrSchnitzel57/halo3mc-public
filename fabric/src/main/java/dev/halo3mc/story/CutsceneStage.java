@@ -26,14 +26,14 @@ import org.joml.Quaternionf;
  * and named NPC actors directly inside the player's generated Minecraft world for each live
  * campaign cutscene.
  *
- * <p>UNSC &amp; Covenant hardware (Forward Unto Dawn frigate, crashed Pelican, downed Phantom,
+ * <p>UNSC &amp; Covenant hardware (Forward Unto Dawn frigate, downed Phantom,
  * Covenant jamming relay &amp; watchtower, drop pods, Scarabs) use authentic converted Halo 3
  * {@code .hkm} models via {@link HaloProp}. Humble Corner's unfinished ring landmarks blend
  * blocky Minecraft stonework with real Forerunner doors, terminals, and holograms.</p>
  */
 public final class CutsceneStage {
-    private static final String PROP_FRIGATE = "objects/cinematics/human/frigate/frigate_scenery_070/frigate_scenery_070.scenery";
-    private static final String PROP_CRASHED_PELICAN = "objects/levels/shared/pelican_crashed_h3/pelican_crashed_h3.scenery";
+    private static final String LIFT = "map:objects/cinematics/human/frigate/frigate_shaftback/frigate_shaftback";
+    private static final String PROP_FRIGATE = "map:objects/cinematics/human/frigate/frigate/frigate";
     private static final String PROP_CRASHED_PHANTOM = "objects/vehicles/phantom/phantom_damaged/phantom_damaged.scenery";
     private static final String PROP_DROP_POD = "objects/gear/human/military/resupply_capsule_fired/resupply_capsule_fired.crate";
     private static final String PROP_UNSC_MAST = "objects/gear/human/military/antennae_mast/antennae_mast.crate";
@@ -70,14 +70,16 @@ public final class CutsceneStage {
         int focusId = -1;
 
         switch (cutsceneId) {
-            case "dawn_orbit", "dawn_interior", "dawn_hatch" -> {
-                stageDawnCrashSite(level, anchor, fwd, right, yaw);
-                if (cutsceneId.equals("dawn_hatch")) {
-                    Vec3 patrol = groundAt(level, anchor.add(fwd.scale(34.0)));
-                    spawnMob(level, "brute", patrol, false, null);
-                    spawnMob(level, "grunt", patrol.add(right.scale(4.0)), false, null);
-                    spawnMob(level, "grunt", patrol.subtract(right.scale(4.0)), false, null);
-                }
+            case "dawn_orbit" -> {
+                List<Entity> ship = frigate(level, anchor, yaw);
+                focusId = ship.getFirst().getId();
+                temp.addAll(ship);
+            }
+            case "dawn_hatch" -> {
+                Vec3 patrol = groundAt(level, anchor.add(fwd.scale(34.0)));
+                spawnMob(level, "brute", patrol, false, null);
+                spawnMob(level, "grunt", patrol.add(right.scale(4.0)), false, null);
+                spawnMob(level, "grunt", patrol.subtract(right.scale(4.0)), false, null);
             }
             case "fob_drop" -> {
                 Vec3 lz = groundAt(level, anchor.add(fwd.scale(24.0)));
@@ -189,6 +191,15 @@ public final class CutsceneStage {
                 spawnMob(level, "marine_sgt", anchor.subtract(right.scale(4.0)), true, Script.name("vance"));
                 if (gorvane != null) gorvane.setPersistenceRequired();
             }
+            case "citadel_gorvane_down" -> {
+                // Replay can run far from the original battlefield. Frame the lock from the dialogue.
+                Vec3 lock = groundAt(level, anchor.add(fwd.scale(9)));
+                HaloProp terminal = placeProp(level, PROP_FORERUNNER_TERMINAL, lock, yaw, 0, 0);
+                if (terminal != null) {
+                    focusId = terminal.getId();
+                    temp.add(terminal);
+                }
+            }
             case "control_room_end" -> {
                 Vec3 holoAt = anchor.add(fwd.scale(8.5)).add(0.0, 2.0, 0.0);
                 placeProp(level, PROP_CONTROL_HOLO, holoAt, yaw + 180.0f, 0.0f, 0.0f);
@@ -214,28 +225,32 @@ public final class CutsceneStage {
         return new Staged(focusId, temp);
     }
 
-    /**
-     * Stages the authentic Halo 3 Forward Unto Dawn crash site:
-     * <ul>
-     *   <li>The full-scale 490-block UNSC Frigate ({@code frigate_scenery_070}) looming overhead/across the ridge.</li>
-     *   <li>A real crashed Halo 3 Pelican ({@code pelican_crashed_h3}) + UNSC resupply pods &amp; comm mast at ground level.</li>
-     * </ul>
-     */
-    private static void stageDawnCrashSite(ServerLevel level, Vec3 anchor, Vec3 fwd, Vec3 right, float yaw) {
-        // Real 490-block Forward Unto Dawn UNSC Frigate looming cleanly overhead/ahead across the sky.
-        Vec3 frigateAt = anchor.add(fwd.scale(108.0)).add(0.0, 118.0, 0.0);
-        level.getChunk((int) Math.floor(frigateAt.x) >> 4, (int) Math.floor(frigateAt.z) >> 4);
-        placeProp(level, PROP_FRIGATE, frigateAt, yaw + 48.0f, 0.08f, -0.14f);
+    private static List<Entity> frigate(ServerLevel level, Vec3 anchor, float yaw) {
+        // The final level's trench_frigate opens toward model +X. Keep its platform animation at rest.
+        Quaternionf turn = new Quaternionf().rotationY((float) Math.toRadians(-90 - yaw));
+        Vec3 offset = new Vec3(turn.transform(LandingBay.PIVOT.toVector3f()));
+        List<Entity> parts = new ArrayList<>();
+        parts.add(HaloProp.set(level, PROP_FRIGATE, anchor, turn, -1, offset));
+        // marker_backelevator, 01 and 02, including the root node translation.
+        for (double x : new double[] {40.8432, 64.008, 87.1728}) {
+            Vec3 pivot = LandingBay.PIVOT.add(x, -60.9819, 3.0487);
+            parts.add(HaloProp.set(level, LIFT, anchor, turn, -1, new Vec3(turn.transform(pivot.toVector3f()))));
+        }
+        return parts;
+    }
 
-        // Real crashed Halo 3 Pelican right at the landing zone ahead of Master Chief.
-        Vec3 pelicanGround = groundAt(level, anchor.add(fwd.scale(24.0)).subtract(right.scale(4.0)));
-        placeProp(level, PROP_CRASHED_PELICAN, pelicanGround.add(0.0, 0.6, 0.0), yaw + 145.0f, 0.08f, -0.10f);
-
-        // Real UNSC drop pods & field antenna mast flanking the crash LZ.
-        Vec3 pod1 = groundAt(level, anchor.add(fwd.scale(14.0)).add(right.scale(7.0)));
-        Vec3 pod2 = groundAt(level, anchor.add(fwd.scale(19.0)).add(right.scale(11.0)));
-        placeProp(level, PROP_DROP_POD, pod1, yaw + 20.0f, 0.0f, 0.12f);
-        placeProp(level, PROP_UNSC_MAST, pod2, yaw - 35.0f, 0.0f, 0.0f);
+    /** Only a new campaign places a permanent hull. Replays use temporary scenery. */
+    public static Staged land(ServerPlayer player) {
+        ServerLevel level = player.level();
+        LandingBay bay = LandingBay.find(level, player.blockPosition());
+        if (bay == null || !dev.halo3mc.physics.hull.Hulls.hasHull(PROP_FRIGATE)) {
+            dev.halo3mc.Halo3Mod.LOGGER.warn("No frigate {}, keeping terrain spawn", bay == null ? "landing site" : "collision");
+            return stage(level, player, "dawn_orbit", player.position(), player.getYRot());
+        }
+        Vec3 at = bay.feet();
+        List<Entity> ship = frigate(level, at, bay.yaw());
+        bay.board(player);
+        return new Staged(ship.getFirst().getId(), List.of());
     }
 
     private static HaloProp placeProp(ServerLevel level, String objectPath, Vec3 at, float yawDeg, float pitchRad, float rollRad) {
@@ -245,7 +260,8 @@ public final class CutsceneStage {
                     .rotateX(pitchRad)
                     .rotateZ(rollRad);
             return HaloProp.set(level, objectPath, at, rot, -1);
-        } catch (Exception ignored) {
+        } catch (Exception e) {
+            dev.halo3mc.Halo3Mod.LOGGER.warn("Unable to stage {}", objectPath, e);
             return null;
         }
     }

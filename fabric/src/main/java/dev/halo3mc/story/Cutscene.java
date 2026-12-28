@@ -29,7 +29,7 @@ import net.minecraft.world.phys.Vec3;
  * fuses, and supports skipping.
  */
 public final class Cutscene {
-    public record StartPayload(String id, double x, double y, double z, float yaw, int focusEntityId, float duration) implements CustomPacketPayload {
+    public record StartPayload(String id, double x, double y, double z, float yaw, int focusEntityId, UUID session) implements CustomPacketPayload {
         public static final Type<StartPayload> TYPE = new Type<>(Identifier.fromNamespaceAndPath(Halo3Mod.MOD_ID, "cutscene_start"));
         public static final StreamCodec<FriendlyByteBuf, StartPayload> CODEC = StreamCodec.of((b, p) -> {
             b.writeUtf(p.id, 64);
@@ -38,8 +38,8 @@ public final class Cutscene {
             b.writeDouble(p.z);
             b.writeFloat(p.yaw);
             b.writeVarInt(p.focusEntityId);
-            b.writeFloat(p.duration);
-        }, b -> new StartPayload(b.readUtf(64), b.readDouble(), b.readDouble(), b.readDouble(), b.readFloat(), b.readVarInt(), b.readFloat()));
+            b.writeUUID(p.session);
+        }, b -> new StartPayload(b.readUtf(64), b.readDouble(), b.readDouble(), b.readDouble(), b.readFloat(), b.readVarInt(), b.readUUID()));
 
         @Override
         public Type<StartPayload> type() {
@@ -47,10 +47,10 @@ public final class Cutscene {
         }
     }
 
-    public record SkipPayload(String id) implements CustomPacketPayload {
+    public record SkipPayload(UUID session) implements CustomPacketPayload {
         public static final Type<SkipPayload> TYPE = new Type<>(Identifier.fromNamespaceAndPath(Halo3Mod.MOD_ID, "cutscene_skip"));
         public static final StreamCodec<FriendlyByteBuf, SkipPayload> CODEC = StreamCodec.of(
-                (b, p) -> b.writeUtf(p.id, 64), b -> new SkipPayload(b.readUtf(64)));
+                (b, p) -> b.writeUUID(p.session), b -> new SkipPayload(b.readUUID()));
 
         @Override
         public Type<SkipPayload> type() {
@@ -59,15 +59,14 @@ public final class Cutscene {
     }
 
     private static final class Active {
-        final String id;
+        final UUID session = UUID.randomUUID();
         final ServerLevel level;
         final Vec3 anchor;
         final Set<UUID> viewers = new HashSet<>();
         final Runnable onEnd;
-        long endsAt;
+        final long endsAt;
 
-        Active(String id, ServerLevel level, Vec3 anchor, long endsAt, Runnable onEnd) {
-            this.id = id;
+        Active(ServerLevel level, Vec3 anchor, long endsAt, Runnable onEnd) {
             this.level = level;
             this.anchor = anchor;
             this.endsAt = endsAt;
@@ -85,7 +84,7 @@ public final class Cutscene {
         PayloadTypeRegistry.clientboundPlay().register(StartPayload.TYPE, StartPayload.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(SkipPayload.TYPE, SkipPayload.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(SkipPayload.TYPE, (payload, ctx) ->
-                ctx.server().execute(() -> finishViewer(ctx.player(), payload.id())));
+                ctx.server().execute(() -> finishViewer(ctx.player(), payload.session())));
         ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) ->
                 !(entity instanceof ServerPlayer p && watching(p)));
         ServerTickEvents.END_SERVER_TICK.register(Cutscene::tick);
@@ -102,79 +101,62 @@ public final class Cutscene {
     /** Plays a data-driven cutscene live at {@code anchor} for the player and nearby co-op teammates. */
     public static boolean play(ServerPlayer lead, String id, Vec3 anchor, float yaw, int focusEntityId, Runnable onEnd) {
         CutsceneSpec.Definition def = CutsceneSpec.get(id);
-        if (def == null || lead.isSpectator()) {
+        if (def == null || lead.isSpectator() || watching(lead)) {
             if (onEnd != null) onEnd.run();
             return false;
         }
         ServerLevel level = lead.level();
         MinecraftServer server = level.getServer();
-        double effectiveDuration = def.duration();
-        if (!def.scene().isEmpty() && Script.scene(def.scene()) != null) {
-            Script.Scene sc = Script.scene(def.scene());
-            double dialogueSec = 0.0;
-            for (int t = 0; t < sc.talks().size(); t++) {
-                dialogueSec += sc.ticks(t) / 20.0 + (t > 0 ? 1.0 : 0.0);
-            }
-            effectiveDuration = Math.max(effectiveDuration, dialogueSec + 1.5);
-        }
-        long ticks = Math.max(20L, Math.round(effectiveDuration * 20.0));
-        Active active = new Active(id, level, anchor, server.getTickCount() + ticks, onEnd);
-        StartPayload packet = new StartPayload(id, anchor.x, anchor.y, anchor.z, yaw, focusEntityId, (float) effectiveDuration);
-
+        var sequence = def.sequence();
+        double seconds = sequence.stream().mapToDouble(CutsceneSpec.Definition::playbackSeconds).sum();
+        // Clients end on their actual final frame. Bound protection if a client never responds.
+        long deadline = server.getTickCount() + (long) Math.ceil((seconds + 20) * 20);
+        Active active = new Active(level, anchor, deadline, onEnd);
+        StartPayload packet = new StartPayload(id, anchor.x, anchor.y, anchor.z, yaw, focusEntityId, active.session);
+        Story story = Story.of(server);
         for (ServerPlayer p : level.players()) {
-            if (p != lead && (p.isSpectator() || p.distanceToSqr(anchor) > 128.0 * 128.0)) {
-                continue;
-            }
+            if (watching(p) || p.isSpectator() || !p.isAlive() || !ServerPlayNetworking.canSend(p, StartPayload.TYPE)
+                    || (p != lead && p.distanceToSqr(anchor) > 128.0 * 128.0)) continue;
             WATCHING.put(p.getUUID(), active);
             active.viewers.add(p.getUUID());
-            if (ServerPlayNetworking.canSend(p, StartPayload.TYPE)) {
-                ServerPlayNetworking.send(p, packet);
-            }
+            story.startPlayback(p, sequence);
+            ServerPlayNetworking.send(p, packet);
+        }
+        if (active.viewers.isEmpty()) {
+            if (onEnd != null) onEnd.run();
+            return false;
         }
         RUNNING.add(active);
-
-        if (!def.scene().isEmpty() && Script.scene(def.scene()) != null) {
-            // Cutscene dialogue plays immediately with priority even if triggered via command/replay.
-            Script.Scene sc = Script.scene(def.scene());
-            java.util.function.Function<Script.Line, Integer> voice = l ->
-                    focusEntityId >= 0 && l.who().equals("corner") ? focusEntityId : Talk.NOBODY;
-            Story story = Story.of(server);
-            story.interrupt(lead, def.scene(), 0, voice);
-            int offset = sc.ticks(0) + 20;
-            for (int t = 1; t < sc.talks().size(); t++) {
-                story.queueCutsceneTalk(lead, def.scene(), t, voice, offset);
-                offset += sc.ticks(t) + 20;
-            }
-        }
         return true;
     }
 
-    private static void finishViewer(ServerPlayer player, String id) {
-        Active active = WATCHING.remove(player.getUUID());
-        if (active == null || (!id.isEmpty() && !active.id.equals(id))) {
-            return;
-        }
-        active.viewers.remove(player.getUUID());
-        if (active.viewers.isEmpty() && RUNNING.remove(active) && active.onEnd != null) {
-            active.onEnd.run();
-        }
+    private static void finishViewer(ServerPlayer player, UUID session) {
+        UUID uid = player.getUUID();
+        Active active = WATCHING.get(uid);
+        if (active == null || !active.session.equals(session)) return;
+        WATCHING.remove(uid);
+        active.viewers.remove(uid);
+        if (active.viewers.isEmpty()) end(active);
+    }
+
+    private static void end(Active active) {
+        if (!RUNNING.remove(active)) return;
+        for (UUID uid : active.viewers) WATCHING.remove(uid, active);
+        if (active.onEnd != null) active.onEnd.run();
     }
 
     private static void tick(MinecraftServer server) {
-        if (RUNNING.isEmpty()) {
-            return;
-        }
+        if (RUNNING.isEmpty()) return;
         long now = server.getTickCount();
         for (Active active : Set.copyOf(RUNNING)) {
-            active.viewers.removeIf(uid -> server.getPlayerList().getPlayer(uid) == null);
+            active.viewers.removeIf(uid -> {
+                ServerPlayer p = server.getPlayerList().getPlayer(uid);
+                if (p != null && p.level() == active.level && p.isAlive()) return false;
+                WATCHING.remove(uid, active);
+                return true;
+            });
             if (active.viewers.isEmpty() || now >= active.endsAt) {
-                for (UUID uid : active.viewers) {
-                    WATCHING.remove(uid);
-                }
-                RUNNING.remove(active);
-                if (active.onEnd != null) {
-                    active.onEnd.run();
-                }
+                end(active);
                 continue;
             }
             // Keep watching players steady so sprinting into a trigger never slides them off a ledge.

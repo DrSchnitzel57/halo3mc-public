@@ -279,18 +279,25 @@ public final class Campaign extends SavedData {
         if (m.id().equals("first_contact")) {
             story.happened(player, "radio");
         }
+        boolean opening = m.id().equals("dawn_awakening") && level.dimension() == Level.OVERWORLD;
+        CutsceneStage.Staged staged = opening ? CutsceneStage.land(player)
+                : CutsceneStage.stage(level, player, m.cutscene(), player.position(), player.getYRot());
+        if (opening) origin = player.blockPosition();
         Vec3 anchor = player.position();
-        CutsceneStage.Staged staged = CutsceneStage.stage(level, player, m.cutscene(), anchor, player.getYRot());
+        boolean show = cutscenesEnabled(level.getServer());
         Runnable finish = () -> {
             staged.cleanup();
             CutsceneSpec.Definition def = CutsceneSpec.get(m.cutscene());
-            String cutScene = def == null ? "" : def.scene();
-            if (!m.scene().isEmpty() && !m.scene().equals(cutScene) && Script.scene(m.scene()) != null) {
+            boolean covered = def != null && (show ? def.sequence().stream().anyMatch(part -> part.scene().equals(m.scene()))
+                    : def.scene().equals(m.scene()));
+            if (!m.scene().isEmpty() && !covered && Script.scene(m.scene()) != null) {
                 story.once(player, m.scene(), Story.Rank.STORY);
             }
-            onMilestoneComplete(player, m);
+            if (!opening) onMilestoneComplete(player, m);
         };
-        if (cutscenesEnabled(level.getServer())) {
+        // Give the starting kit before playback so disconnecting cannot forfeit it.
+        if (opening) onMilestoneComplete(player, m);
+        if (show) {
             Cutscene.play(player, m.cutscene(), anchor, player.getYRot(), staged.focusEntityId(), finish);
         } else {
             CutsceneSpec.Definition def = CutsceneSpec.get(m.cutscene());
@@ -335,7 +342,7 @@ public final class Campaign extends SavedData {
         Campaign campaign = of(server);
         ServerLevel overworld = server.overworld();
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-            if (!Story.hears(player) || Cutscene.watching(player)) {
+            if (!player.connection.hasClientLoaded() || !Story.hears(player) || Cutscene.watching(player)) {
                 continue;
             }
             if (campaign.origin == null && player.level().dimension() == Level.OVERWORLD) {
@@ -366,7 +373,7 @@ public final class Campaign extends SavedData {
 
             switch (next.trigger()) {
                 case "spawn" -> {
-                    if (player.level().dimension() == Level.OVERWORLD && Story.isChief(player)) {
+                    if (player.level().dimension() == Level.OVERWORLD && !player.isPassenger() && Story.isChief(player)) {
                         campaign.trigger(player, next);
                     }
                 }

@@ -1,6 +1,6 @@
 package dev.halo3mc.client.input;
 
-import dev.halo3mc.HaloNetworking;
+import dev.halo3mc.client.HaloVehicleCameraController;
 import dev.halo3mc.client.HaloInputHandler;
 import dev.halo3mc.client.arms.Aim;
 import dev.halo3mc.client.arms.Hands;
@@ -37,7 +37,7 @@ public final class Gamepad {
     private static long openHandle;
     private static int scanCooldown;
     private static boolean owningKeys;
-    private static boolean scarabCannonZoom;
+    private static boolean leftTriggerHeld;
     private static boolean cutsceneSkip;
 
     private Gamepad() {
@@ -66,11 +66,6 @@ public final class Gamepad {
             mc.player.setYRot(mc.player.getYRot() + dyaw);
             mc.player.setXRot(Mth.clamp(mc.player.getXRot() + dpitch, -90.0f, 90.0f));
         }
-    }
-
-    /** True while the controller is holding the Scarab front-cannon zoom button (LB or RS click). */
-    public static boolean cannonZoomHeld() {
-        return scarabCannonZoom;
     }
 
     /** True while the controller is holding South/East/Start to skip a live cutscene. */
@@ -143,7 +138,7 @@ public final class Gamepad {
             if (owningKeys) {
                 releaseKeys(mc);
             }
-            scarabCannonZoom = false;
+            leftTriggerHeld = false;
             cutsceneSkip = false;
             return;
         }
@@ -151,7 +146,7 @@ public final class Gamepad {
             if (owningKeys) {
                 releaseKeys(mc);
             }
-            scarabCannonZoom = false;
+            leftTriggerHeld = false;
             cutsceneSkip = mc.gui.screen() instanceof dev.halo3mc.client.story.CutsceneScreen
                     && (button(pad, SDLGamepad.SDL_GAMEPAD_BUTTON_SOUTH)
                     || button(pad, SDLGamepad.SDL_GAMEPAD_BUTTON_EAST)
@@ -184,8 +179,10 @@ public final class Gamepad {
         }
 
         boolean scarab = HaloInputHandler.pilotingScarab(mc);
-        scarabCannonZoom = scarab && (button(pad, SDLGamepad.SDL_GAMEPAD_BUTTON_LEFT_SHOULDER)
-                || button(pad, SDLGamepad.SDL_GAMEPAD_BUTTON_RIGHT_STICK));
+        if (scarab && ((alt && !leftTriggerHeld) || edgePressed(pad, SDLGamepad.SDL_GAMEPAD_BUTTON_RIGHT_STICK))) {
+            HaloVehicleCameraController.toggleScope();
+        }
+        leftTriggerHeld = alt;
         if (!scarab && edgePressed(pad, SDLGamepad.SDL_GAMEPAD_BUTTON_RIGHT_STICK) && HaloInputHandler.haloControlsActive(mc)) {
             Hands.INSTANCE.zoom();
         }
@@ -201,8 +198,8 @@ public final class Gamepad {
             }
         }
         if (edgePressed(pad, SDLGamepad.SDL_GAMEPAD_BUTTON_NORTH)) {
-            int nextSlot = (mc.player.getInventory().getSelectedSlot() + 1) % 9;
-            mc.player.getInventory().setSelectedSlot(nextSlot);
+            if (scarab) HaloInputHandler.swapScarabWeapon(mc);
+            else mc.player.getInventory().setSelectedSlot((mc.player.getInventory().getSelectedSlot() + 1) % 9);
         }
         if (edgePressed(pad, SDLGamepad.SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER) && HaloInputHandler.wantsMelee(mc)) {
             Hands.INSTANCE.swing(mc.player, false);
@@ -212,10 +209,7 @@ public final class Gamepad {
         }
         if (edgePressed(pad, SDLGamepad.SDL_GAMEPAD_BUTTON_DPAD_UP)) {
             if (scarab) {
-                HaloVehicleEntity v = HaloInputHandler.riddenVehicle(mc);
-                if (v != null && ClientPlayNetworking.canSend(HaloNetworking.VehicleActionPayload.TYPE)) {
-                    ClientPlayNetworking.send(new HaloNetworking.VehicleActionPayload("scarab_auto_turret", v.getId()));
-                }
+                HaloInputHandler.swapScarabWeapon(mc);
             } else {
                 dev.halo3mc.client.grapple.Tether.press();
             }

@@ -50,6 +50,8 @@ public final class HaloBattleBench implements DedicatedServerModInitializer {
 
     @Override
     public void onInitializeServer() {
+        // This test world hosts unrelated fixtures. A mock pilot must not start a new campaign.
+        dev.halo3mc.story.Campaign.prepareNextWorld(false, false);
         if (!Boolean.getBoolean("halo3mc.battleBench")) return;
         ServerLifecycleEvents.SERVER_STARTED.register(server -> {
             level = server.overworld();

@@ -30,7 +30,7 @@ final class Helm implements HaloVehicleEntity.ClientController {
         }
         String id = machine.vehicleId();
         boolean drives = seat == HaloVehicleSeats.SEAT_DRIVER && (!Machines.isStaticTurret(id) || Machines.isHelm(id));
-        boolean second = mc.options.keyUse.isDown() && !(drives && machine.stunned());
+        boolean second = !Machines.isHelm(id) && mc.options.keyUse.isDown() && !(drives && machine.stunned());
         if (second != pressed) {
             pressed = second;
             String does = !second ? Machines.hasHorn(id) ? "hush" : "" : Machines.hasSecondary(id) ? "secondary" : Machines.hasHorn(id) ? "horn" : "";
@@ -45,7 +45,7 @@ final class Helm implements HaloVehicleEntity.ClientController {
         boolean fires = machine.mayFireSeat(seat);
         ClientPlayNetworking.send(new HaloNetworking.HelmPayload(machine.getId(), gas, slides ? 0.0f : side, slides ? side : 0.0f,
                 drives && mc.options.keyJump.isDown(), drives && (sinks || Machines.isHelm(id) ? mc.options.keyShift : mc.options.keySprint).isDown(),
-                fires && mc.options.keyAttack.isDown(), fires && mc.options.keyUse.isDown(), who.getYRot(), who.getXRot(), fires ? Aim.INSTANCE.at() : Vec3.ZERO));
+                fires && mc.options.keyAttack.isDown(), fires && !Machines.isHelm(id) && mc.options.keyUse.isDown(), who.getYRot(), who.getXRot(), fires ? Aim.INSTANCE.at() : Vec3.ZERO));
     }
 
     private static float axis(KeyMapping more, KeyMapping less) {

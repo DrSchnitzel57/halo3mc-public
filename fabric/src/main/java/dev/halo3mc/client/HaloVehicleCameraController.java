@@ -42,10 +42,22 @@ public final class HaloVehicleCameraController {
     private static Vec3 left = Vec3.ZERO;
     /** The share of the way out that walls leave it; it slides back out slowly. */
     private static double reach = 1.0;
-    /** Smooth 0..1 blend toward the Scarab's front-cannon aim camera while zoom is held. */
+    /** Smooth 0..1 blend toward the selected weapon's optic scope. */
     private static float cannonBlend;
+    /** Smooth 0..1 blend between forward head optic (0) and dorsal top-turret optic (1). */
+    private static float opticMode;
     private static long cannonNanos;
     private static Boolean lastAutoTurret;
+    private static boolean scoped;
+
+    public static void toggleScope() {
+        scoped = !scoped;
+    }
+
+    /** True while the Scarab pilot is actively looking through a mounted weapon optic. */
+    public static boolean scarabScoped() {
+        return riding && cannonZoom() > 0.55f;
+    }
 
     private HaloVehicleCameraController() {
     }
@@ -63,7 +75,9 @@ public final class HaloVehicleCameraController {
         reach = 1.0;
         left = Vec3.ZERO;
         cannonBlend = 0.0f;
+        opticMode = 0.0f;
         cannonNanos = 0L;
+        scoped = false;
         lastAutoTurret = null;
         HaloClientState.seatIndex = -1;
     }
@@ -80,8 +94,8 @@ public final class HaloVehicleCameraController {
             HaloVehicleEntity machine = HaloInputHandler.riddenVehicle(mc);
             if (Machines.isHelm(machine.vehicleId()) && machine.carrier() instanceof dev.halo3mc.scarab.HaloScarab scarab) {
                 boolean auto = scarab.autoTurret();
-                if (lastAutoTurret != null && lastAutoTurret != auto) {
-                    dev.halo3mc.client.hud.HudWords.news(auto ? "Top turret: AUTO (LMB overrides)" : "Top turret: MANUAL");
+                if (lastAutoTurret == null || lastAutoTurret != auto) {
+                    dev.halo3mc.client.hud.HudWords.news(auto ? "Focus cannon  /  Top turret automatic" : "Top plasma turret  /  Manual");
                 }
                 lastAutoTurret = auto;
             } else {
@@ -89,6 +103,12 @@ public final class HaloVehicleCameraController {
             }
         } else {
             lastAutoTurret = null;
+        }
+        if (lastAutoTurret == null) {
+            scoped = false;
+            cannonBlend = 0;
+            opticMode = 0;
+            cannonNanos = 0;
         }
         if (!seen) {
             // joining a game while already seated: no transition
@@ -106,10 +126,9 @@ public final class HaloVehicleCameraController {
             HaloVehicleEntity machine = HaloInputHandler.riddenVehicle(mc);
             if (Machines.isHelm(machine.vehicleId())) {
                 var o = mc.options;
-                dev.halo3mc.client.hud.HudWords.news(o.keyAttack.getTranslatedKeyMessage().getString() + ": top gun ("
-                        + Halo3Client.RELOAD_KEY.getTranslatedKeyMessage().getString() + ": auto).  "
-                        + o.keyUse.getTranslatedKeyMessage().getString() + ": main cannon (hold "
-                        + Halo3Client.GRAPPLE_KEY.getTranslatedKeyMessage().getString() + ": zoom).");
+                dev.halo3mc.client.hud.HudWords.news(o.keyAttack.getTranslatedKeyMessage().getString() + " fire   "
+                        + o.keyUse.getTranslatedKeyMessage().getString() + " scope   Wheel / "
+                        + Halo3Client.RELOAD_KEY.getTranslatedKeyMessage().getString() + " swap");
                 dev.halo3mc.client.hud.HudWords.news(o.keyJump.getTranslatedKeyMessage().getString() + ": stand taller.  " + o.keyShift.getTranslatedKeyMessage().getString() + ": lower.");
             }
             HaloClientState.mountAnimUntil = time + MOUNT_CLIP_TICKS;
@@ -174,12 +193,16 @@ public final class HaloVehicleCameraController {
         }
     }
 
-    /** Current 0..1 smoothstep blend into the Scarab's front-cannon aim view. */
+    /** Current 0..1 smoothstep blend into the selected weapon's aim view. */
     public static float cannonZoom() {
         return smoothstep(cannonBlend);
     }
 
-    /** Behind and above a whole Scarab, or swooped forward onto the front cannon while zoom is held. */
+    /**
+     * Third-person command overview when unscoped; when scoped, glides cleanly into an exterior
+     * weapon optic (forward head brow optic for the Focus Cannon, dorsal crown optic for the Top
+     * Plasma Turret or rear look-back) with zero hull clipping.
+     */
     private static Vec3 over(Minecraft mc, HaloVehicleEntity helm, Vec3 eye, float yaw, float pitch, float partialTick) {
         double[] origin = new double[3];
         Matrix4f at = Hooks.spot(helm.carrier(), helm.hookedAt(), partialTick, origin, new Matrix4f());
@@ -190,33 +213,52 @@ public final class HaloVehicleCameraController {
         long now = System.nanoTime();
         float dt = cannonNanos == 0L ? 0.0f : Math.clamp((now - cannonNanos) / 1.0e9f, 0.0f, 0.1f);
         cannonNanos = now;
-        boolean wantZoom = riding && mc.gui.screen() == null
-                && (Halo3Client.GRAPPLE_KEY.isDown() || mc.options.keyPickItem.isDown()
-                || dev.halo3mc.client.input.Gamepad.cannonZoomHeld());
-        // Smooth 0.25 s glide in and out of the front cannon view.
-        cannonBlend = Math.clamp(cannonBlend + (wantZoom ? dt * 4.0f : -dt * 4.0f), 0.0f, 1.0f);
-        float zoom = smoothstep(cannonBlend);
+        boolean wantZoom = riding && scoped && mc.gui.screen() == null;
+        cannonBlend = Math.clamp(cannonBlend + (wantZoom ? dt * 4.5f : -dt * 4.5f), 0.0f, 1.0f);
 
         Vec3 look = Vec3.directionFromRotation(pitch, yaw);
-        Vec3 top = new Vec3(origin[0], origin[1] + 40.0, origin[2]); // its head is not to hide what he aims at
+        float zoom = cannonZoom();
+        Vec3 top = new Vec3(origin[0], origin[1] + 40.0, origin[2]);
         Vec3 overview = top.subtract(look.scale(52.0));
-        Vec3 pivot = top;
-        Vec3 there = overview;
-        if (zoom > 0.001f) {
-            double[] muzzleOrigin = new double[3];
-            Matrix4f muzzle = Hooks.spot(helm.carrier(), "primary_trigger", partialTick, muzzleOrigin, new Matrix4f());
-            Vec3 nose = muzzle != null
-                    ? new Vec3(muzzleOrigin[0] + muzzle.m30(), muzzleOrigin[1] + muzzle.m31(), muzzleOrigin[2] + muzzle.m32())
-                    : new Vec3(origin[0], origin[1] + 12.0, origin[2]).add(look.scale(14.0));
-            // Hover slightly above and just behind the main beam emitter for a clear, high-precision sightline.
-            Vec3 cannonPivot = nose.add(0.0, 2.4, 0.0);
-            Vec3 cannonCam = cannonPivot.subtract(look.scale(5.5));
-            pivot = top.lerp(cannonPivot, zoom);
-            there = overview.lerp(cannonCam, zoom);
+
+        Vec3 target = overview;
+        Vec3 clearFrom = top;
+        if (zoom > 0.001f && helm.carrier() instanceof dev.halo3mc.scarab.HaloScarab scarab) {
+            // Dorsal crown optic perched cleanly above the top turret (360-degree unobstructed skyline).
+            double[] gunOrigin = new double[3];
+            Matrix4f gunM = Hooks.spot(scarab, "gun", partialTick, gunOrigin, new Matrix4f());
+            Vec3 gunBase = gunM != null
+                    ? new Vec3(gunOrigin[0] + gunM.m30(), gunOrigin[1] + gunM.m31(), gunOrigin[2] + gunM.m32())
+                    : new Vec3(origin[0], origin[1] + 31.5, origin[2]);
+            Vec3 turretOptic = gunBase.add(0.0, 9.8, 0.0).add(look.scale(4.5));
+
+            // Forward head optic perched clear of the Scarab's armored brow & mandible plates.
+            double[] headOrigin = new double[3];
+            Matrix4f headM = Hooks.spot(scarab, "fx_firing_light", partialTick, headOrigin, new Matrix4f());
+            if (headM == null) {
+                headM = Hooks.spot(scarab, "primary_trigger", partialTick, headOrigin, new Matrix4f());
+            }
+            Vec3 headDir = Vec3.directionFromRotation(0.0f, scarab.getYRot());
+            Vec3 headBase = headM != null
+                    ? new Vec3(headOrigin[0] + headM.m30(), headOrigin[1] + headM.m31(), headOrigin[2] + headM.m32())
+                    : new Vec3(origin[0], origin[1] + 18.0, origin[2]).add(headDir.scale(26.0));
+            Vec3 headOptic = headBase.add(headDir.scale(4.6)).add(0.0, 2.4, 0.0).add(look.scale(2.0));
+
+            // Use the head optic when the Focus Cannon is selected in its front arc; smoothly elevate to the
+            // dorsal crown optic for the Top Plasma Turret or if the pilot looks back past the head's arc.
+            float relYaw = Math.abs(Mth.wrapDegrees(yaw - scarab.getYRot()));
+            float wantCrown = scarab.autoTurret() ? smoothstep((relYaw - 52.0f) / 28.0f) : 1.0f;
+            opticMode = opticMode + (wantCrown - opticMode) * Math.min(1.0f, dt * 8.0f);
+
+            Vec3 optic = headOptic.lerp(turretOptic, opticMode);
+            Vec3 opticAnchor = headBase.lerp(gunBase.add(0.0, 3.8, 0.0), opticMode);
+            target = overview.lerp(optic, zoom);
+            clearFrom = top.lerp(opticAnchor, zoom);
         }
-        Vec3 out = there.subtract(eye).scale(riding ? smoothstep(since() / (ENTER_SECONDS * 2.0f)) : 0.0);
+
+        Vec3 out = target.subtract(eye).scale(riding ? smoothstep(since() / (ENTER_SECONDS * 2.0f)) : 0.0);
         left = out;
-        return clear(mc, pivot, eye.add(out));
+        return clear(mc, clearFrom, eye.add(out));
     }
 
     /** Over the shoulder, where Halo has the camera of whoever drags a machine gun about. */

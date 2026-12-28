@@ -29,6 +29,7 @@ import net.minecraft.world.phys.Vec3;
 public final class MapBenchmark implements ClientModInitializer {
     private enum Phase { START, JOIN, LOAD, WARM, CAPTURE, SETTLE, MEASURE, MOVE }
 
+    private static final boolean PILOT = Boolean.getBoolean("rig.pilot");
     private static final List<String> MAPS = List.of("floodgate", "guardian");
     private static final List<String> CUTSCENES = parseCutscenes();
     private static Benchmark sampling;
@@ -41,6 +42,9 @@ public final class MapBenchmark implements ClientModInitializer {
     private Vec3 previous;
     private CompletableFuture<Boolean> visit;
     private CompletableFuture<Void> capture;
+
+    private int sample;
+    private static final double[] SAMPLES = {0.15, 0.55, 0.91};
 
     private static List<String> parseCutscenes() {
         String raw = System.getProperty("rig.cutscene", "").trim();
@@ -68,6 +72,10 @@ public final class MapBenchmark implements ClientModInitializer {
     }
 
     private void tick(Minecraft mc) {
+        if (PILOT && phase != Phase.START) {
+            tickPilot(mc);
+            return;
+        }
         if (!CUTSCENES.isEmpty()) {
             tickCutscenes(mc);
             return;
@@ -211,6 +219,7 @@ public final class MapBenchmark implements ClientModInitializer {
             return;
         }
         String cutsceneId = CUTSCENES.get(index);
+        boolean opening = cutsceneId.equals("opening");
         if (++ticks > 2400) {
             throw new IllegalStateException("Cutscene rig timed out during " + phase + " for " + cutsceneId);
         }
@@ -222,7 +231,7 @@ public final class MapBenchmark implements ClientModInitializer {
                 }
                 var settings = new LevelSettings("cutscene-rig-" + System.currentTimeMillis(), GameType.SURVIVAL,
                         new LevelSettings.DifficultySettings(Difficulty.NORMAL, false, false), true, WorldDataConfiguration.DEFAULT);
-                dev.halo3mc.story.Campaign.prepareNextWorld(false, true);
+                dev.halo3mc.story.Campaign.prepareNextWorld(opening, true);
                 enter(Phase.JOIN);
                 // Normal plains/overworld generation so every cutscene is tested in a real Minecraft world!
                 mc.createWorldOpenFlows().createFreshLevel(settings.levelName(), settings,
@@ -230,6 +239,10 @@ public final class MapBenchmark implements ClientModInitializer {
                                 .getOrThrow(WorldPresets.NORMAL).value().createWorldDimensions(), mc.gui.screen());
             }
             case JOIN -> {
+                if (opening) {
+                    if (mc.gui.screen() instanceof CutsceneScreen) enter(Phase.WARM);
+                    return;
+                }
                 if (mc.player != null && mc.gui.screen() == null && mc.gui.overlay() == null) {
                     var server = mc.getSingleplayerServer();
                     var id = mc.player.getUUID();
@@ -276,39 +289,48 @@ public final class MapBenchmark implements ClientModInitializer {
                 }
             }
             case WARM -> {
-                // Capture at ~3.0s into the cutscene: fade-in complete, chapter title + wrapped subtitle + actors/Scarabs/Pelican live!
-                if (ticks < 60) {
-                    return;
+                if (!(mc.gui.screen() instanceof CutsceneScreen screen)) {
+                    if (sample == 0 && ticks < 100) return;
+                    throw new IllegalStateException("Missing cutscene " + cutsceneId + " at sample " + sample);
                 }
-                if (!(mc.gui.screen() instanceof CutsceneScreen)) {
-                    throw new IllegalStateException("Expected CutsceneScreen to be open for " + cutsceneId + ", got " + mc.gui.screen());
-                }
+                String expected = opening ? sample < SAMPLES.length ? "dawn_orbit" : "dawn_interior" : cutsceneId;
+                if (!screen.sceneId().equals(expected) || screen.progress() < SAMPLES[sample % SAMPLES.length]) return;
                 var output = mc.gameDirectory.toPath().resolve(System.getProperty("rig.shots", "shots"))
-                        .resolve("cutscene-" + cutsceneId + ".png");
+                        .resolve("cutscene-" + expected + "-" + sample + ".png");
                 System.out.println("[rig] capturing live cutscene " + cutsceneId + " -> " + output);
-                capture = new CompletableFuture<>();
-                Screenshot.takeScreenshot(mc.gameRenderer.mainRenderTarget(), image -> Thread.startVirtualThread(() -> {
-                    try (image) {
-                        Files.createDirectories(output.getParent());
-                        image.writeToFile(output);
-                        capture.complete(null);
-                    } catch (Exception e) {
-                        capture.completeExceptionally(e);
-                    }
-                }));
+                capture(mc, output);
                 enter(Phase.CAPTURE);
             }
             case CAPTURE -> {
                 if (capture.isDone()) {
                     capture.join();
-                    if (mc.gui.screen() instanceof CutsceneScreen screen) {
+                    if (++sample < SAMPLES.length * (opening ? 2 : 1)) {
+                        enter(Phase.WARM);
+                        return;
+                    }
+                    sample = 0;
+                    if (!opening && mc.gui.screen() instanceof CutsceneScreen screen) {
                         screen.onClose();
                     }
                     enter(Phase.SETTLE);
                 }
             }
             case SETTLE -> {
+                if (opening && mc.gui.screen() instanceof CutsceneScreen) return;
                 if (ticks >= 15) {
+                    if (opening) {
+                        var ship = mc.level.getEntitiesOfClass(dev.halo3mc.arena.HaloProp.class,
+                                mc.player.getBoundingBox().inflate(8), prop -> prop.what().endsWith("/frigate/frigate"))
+                                .stream().findFirst().orElseThrow(() -> new IllegalStateException("No persistent frigate"));
+                        start = ship.position();
+                        System.out.println("[rig] hangar deck " + start + " feet " + mc.player.position());
+                        if (!dev.halo3mc.physics.hull.Hulls.hasHull(ship.hullId())
+                                || mc.player.position().distanceToSqr(start) > 0.04 || !mc.player.onGround())
+                            throw new IllegalStateException("Player did not wake on the hangar deck");
+                        mc.options.keyUp.setDown(true);
+                        enter(Phase.MOVE);
+                        return;
+                    }
                     if (++index == CUTSCENES.size()) {
                         mc.stop();
                     } else {
@@ -316,7 +338,112 @@ public final class MapBenchmark implements ClientModInitializer {
                     }
                 }
             }
+            case MOVE -> {
+                double walked = mc.player.position().subtract(start).horizontalDistance();
+                if (walked < 27 && Math.abs(mc.player.getY() - start.y) > 0.25)
+                    throw new IllegalStateException("Left the deck early at " + walked + " blocks");
+                if (walked < 31 && ticks < 210) return;
+                mc.options.keyUp.setDown(false);
+                if (walked < 31) throw new IllegalStateException("Blocked inside the hangar at " + walked);
+                System.out.println("[rig] walked off deck " + walked + " blocks, feet " + mc.player.position());
+                if (++index == CUTSCENES.size()) mc.stop();
+                else enter(Phase.JOIN);
+            }
             default -> { }
+        }
+    }
+
+    private void capture(Minecraft mc, java.nio.file.Path output) {
+        capture = new CompletableFuture<>();
+        Screenshot.takeScreenshot(mc.gameRenderer.mainRenderTarget(), image -> Thread.startVirtualThread(() -> {
+            try (image) {
+                Files.createDirectories(output.getParent());
+                image.writeToFile(output);
+                capture.complete(null);
+            } catch (Exception e) {
+                capture.completeExceptionally(e);
+            }
+        }));
+    }
+
+    /** Verify both scopes on a real mounted pilot in the isolated flat benchmark world. */
+    private void tickPilot(Minecraft mc) {
+        if (++ticks > 600) throw new IllegalStateException("Pilot timeout " + phase);
+        mc.getFramerateLimitTracker().onInputReceived();
+        if (mc.player == null || mc.gui.screen() != null) return;
+        var server = mc.getSingleplayerServer();
+        var id = mc.player.getUUID();
+        switch (phase) {
+            case JOIN -> {
+                visit = server.submit(() -> {
+                    var p = server.getPlayerList().getPlayer(id);
+                    var walker = dev.halo3mc.scarab.Scarabs.stand(p.level(), p.getX(), p.getZ() + 40, 0);
+                    if (walker == null) return false;
+                    walker.take(null);
+                    walker.setQuiet(true);
+                    return true;
+                });
+                enter(Phase.LOAD);
+            }
+            case LOAD -> {
+                if (ticks < 40 || !visit.isDone()) return;
+                if (!visit.join()) throw new IllegalStateException("No walker");
+                visit = server.submit(() -> {
+                    var p = server.getPlayerList().getPlayer(id);
+                    var walker = dev.halo3mc.scarab.Scarabs.in(p.level()).getFirst();
+                    var helm = p.level().getEntitiesOfClass(dev.halo3mc.vehicle.HaloVehicleEntity.class,
+                            walker.getBoundingBox().inflate(45), v -> dev.halo3mc.vehicle.Machines.isHelm(v.vehicleId())).getFirst();
+                    var floor = walker.place(0, 11.6f, -10.5f);
+                    p.teleportTo(floor.x, floor.y, floor.z);
+                    return helm.crew().climb(p);
+                });
+                enter(Phase.SETTLE);
+            }
+            case SETTLE -> {
+                if (!visit.isDone() || ticks < 50) return;
+                if (!visit.join()) throw new IllegalStateException("Could not mount helm");
+                if (!dev.halo3mc.client.HaloInputHandler.pilotingScarab(mc)) return;
+                mc.player.setXRot(8);
+                mc.player.setYRot(0);
+                capture(mc, mc.gameDirectory.toPath().resolve(System.getProperty("rig.shots", "shots"))
+                        .resolve("pilot-overview.png"));
+                sample = -1;
+                enter(Phase.CAPTURE);
+            }
+            case WARM -> {
+                if (ticks < 25) return;
+                var helm = dev.halo3mc.client.HaloInputHandler.riddenVehicle(mc);
+                if (helm == null || !(helm.carrier() instanceof dev.halo3mc.scarab.HaloScarab walker)
+                        || walker.autoTurret() != (sample == 0)
+                        || dev.halo3mc.client.HaloVehicleCameraController.cannonZoom() < 0.99f)
+                    throw new IllegalStateException("Wrong weapon or scope state at sample " + sample);
+                capture(mc, mc.gameDirectory.toPath().resolve(System.getProperty("rig.shots", "shots"))
+                        .resolve(sample == 0 ? "pilot-cannon.png" : "pilot-turret.png"));
+                enter(Phase.CAPTURE);
+            }
+            case CAPTURE -> {
+                if (!capture.isDone()) return;
+                capture.join();
+                if (++sample == 0) {
+                    dev.halo3mc.client.HaloVehicleCameraController.toggleScope();
+                    enter(Phase.WARM);
+                } else if (sample == 1) {
+                    mc.player.setXRot(22);
+                    dev.halo3mc.client.HaloInputHandler.swapScarabWeapon(mc);
+                    enter(Phase.WARM);
+                } else {
+                    dev.halo3mc.client.HaloVehicleCameraController.toggleScope();
+                    enter(Phase.MEASURE);
+                }
+            }
+            case MEASURE -> {
+                if (ticks < 10) return;
+                if (dev.halo3mc.client.HaloVehicleCameraController.cannonZoom() > 0.01f)
+                    throw new IllegalStateException("Scope stayed active");
+                System.out.println("[rig] both mounted scopes passed");
+                mc.stop();
+            }
+            default -> throw new IllegalStateException(phase.name());
         }
     }
 }

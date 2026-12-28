@@ -36,7 +36,7 @@ Like Project Reclaimer, **halo3mc Setup** automatically finds your Steam Halo 3 
 - **Survival Overworld:** Patrols, dropships, Marines, Scarabs, and Flood encounters appear across newly generated chunks alongside bases, wrecks, and outposts. Holding any non-Halo item behaves like ordinary vanilla Minecraft.
 - **Custom Games & Battle Royale:** Launch from **Custom Games** on the Halo 3 main menu or `/halo3 match lobby`. Includes Slayer, CTF, Oddball, King of the Hill, Infection, Firefight, Assault, Territories, Juggernaut, VIP, and Battle Royale across 24 Halo 3 maps or generated Minecraft Wilds — with a **Classic Halo (2 guns)** vs. **Survival hotbar** inventory & HUD rule toggle.
 - **Halo 3 Campaign Levels:** Explore, build in, and fight through all 9 Halo 3 campaign levels from *Custom Games → Campaign* or `/halo3 map visit <level>`.
-- **Scarab Piloting:** Full terrain-traversing Scarab with optional pilot **Auto Top-Turret** (`R`) and momentary **Front-Cannon Zoom** (hold `C` or Middle Click).
+- **Scarab piloting** — Start on the main cannon with automatic top-turret defense. Selecting the top turret gives you manual control until you switch back. Both weapons use the same over-the-shoulder zoom.
 - **CouchCraft Controllers & Split-Screen:** Native SDL3 gamepad support (works even when a window is unfocused) and 2-player local split-screen via `tools/splitscreen.ps1`.
 
 ---
@@ -48,7 +48,8 @@ Like Project Reclaimer, **halo3mc Setup** automatically finds your Steam Halo 3 
 | Left / Right Click (`RT` / `LT`) | Fire / Zoom or dual-wield fire |
 | `R` / `F` / `G` / `H` (`X` / `RB` / `LB` / `D-Pad Right`) | Reload / Melee / Throw grenade / Switch grenade |
 | `C` (`D-Pad Up`) | Grappling hook (on foot) |
-| `R` / hold `C` or Middle Click (`D-Pad Up` / hold `LB` or `RS`) | Scarab Auto Top-Turret / Front-Cannon Zoom |
+| Wheel or `R` (controller `Y` or D-pad Up) | Switch Scarab weapon |
+| Left click / right click (controller RT / LT or right stick click) | Fire selected Scarab weapon / toggle scope |
 | `X` (`D-Pad Left`) | Flashlight |
 | `E` (`X`) | Enter/exit vehicle, swap ground weapon |
 | `Space` / `Ctrl` (`A` / `LS`) | Jump / Brake / Boost (Banshee flips & rolls) |
