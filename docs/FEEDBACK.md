@@ -2,6 +2,13 @@
 
 Everything reported after playtesting, in the owner's words where they matter. Keep what was liked as it is. **Done** means changed and checked in the test rig; whether it feels right waits on playtesting.
 
+## Latest engine playtest
+
+- The owner reported significantly better rendering and performance. Occasional hitches still need a longer moving test. Record the map, route and worst frame times.
+- Keep walking bob consistent between modes. The owner likes the motion. Check that the sky follows the horizon with empty hands and while holding a weapon.
+- Guardian had a gray band cutting through nearby walls. The sky-layer fix passed the development client check on OpenGL and Vulkan. Revisit the original location in Prism.
+- Prism crashed on Vulkan while logging the GPU name. The owner subsequently reached gameplay on Vulkan after the logger fix.
+
 ## What he liked. Leave it alone.
 
 - The menu's music. Weapon skeletons, reload animations, how the assault rifle fires, the sniper, the variety of ranks.

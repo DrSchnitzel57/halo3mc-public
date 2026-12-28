@@ -16,6 +16,9 @@ Agreed December 28, 2026, based on a full codebase audit across rendering, gamep
 Make local builds, desktop→laptop playtesting, and automated visual/FPS checks fast and reliable before diving into fixes.
 
 ### 1A. Universal Asset Loader (Code-Only 17.8 MB Jar)
+
+Implemented the shared client file source and resource-pack priority.
+
 - Route the 8 client call sites bypassing `HaloFiles` through `HaloFiles.read()` / `HaloFiles.open()`:
   - `client/model/HaloModels.java` (`:40-53`, `:60`, `:127`)
   - `client/model/HaloTextures.java` (`:146`)
@@ -28,12 +31,18 @@ Make local builds, desktop→laptop playtesting, and automated visual/FPS checks
 - Clear `MapGround`, `MapThings`, and `Arenas.HAS` inside `Halo3MeshReloadListener.java` so newly added maps load on reload without restarting.
 
 ### 1B. Split Standalone Jars (Desktop & Laptop Friendly)
+
+Installed and verified split jars in Prism. The previous combined jar is disabled for rollback.
+
 - Add `localCoreAssetsJar` in `fabric/build.gradle.kts` to build a one-time standalone `halo3mc-core-assets.jar` alongside `halo3mc-maps.jar` and the 9 campaign level pack jars.
 - Updating mod code on desktop or copying to a laptop becomes swapping a single **17.8 MB `halo3mc.jar`** in ~2 seconds instead of re-zipping/copying 2.2 GB every build.
 - Keep `localAllInOneJar` (`-AllInOne`) optional on demand when a single combined jar is wanted.
 - Update `tools/dev.ps1`: add `build-core-assets`, make `install` install the 17.8 MB code jar cleanly (with `-AllInOne` flag option), and keep `.jar.disabled` rollback backups.
 
 ### 1C. Native Windows GPU Visual & FPS Test Harness (`rigClient`)
+
+The public benchmark runs with the development client. See [benchmark instructions](HANDOFF.md#repeating-the-gpu-benchmark).
+
 - Wire `tools/rig/driver/src/rig/RigDriver.java` (already MC 26.3 / Java 25 ready) into a dev-only Gradle `rigClient` run (`1280x720` windowed on the local GPU, excluded from release/mod jars).
 - Fix `RigDriver.java`:
   - Replace hardcoded `/tmp/shots/` (`:84`) and `/tmp/ground.txt` (`:346`) with `mc.gameDirectory`-relative paths (or `-Drig.shots=...`).
@@ -41,7 +50,7 @@ Make local builds, desktop→laptop playtesting, and automated visual/FPS checks
   - Disable `pauseOnLostFocus` in `onInitializeClient()`.
   - Add a `bench <seconds>` step logging FPS + p50/p95/p99/worst frametimes.
 
-**Done when:** code-only jar + split asset jars boot cleanly in Prism, `dev.ps1` installs in seconds, and `rigClient` captures automated screenshots + Floodgate/map FPS baselines on the TITAN X Pascal.
+Time a code-only installation and repeat the public benchmark on a second checkout.
 
 ---
 
@@ -50,29 +59,40 @@ Make local builds, desktop→laptop playtesting, and automated visual/FPS checks
 Fix the audited root causes slowing down maps, causing hitches/glitches, leaking inventories, hiding base markers, freezing enemies, and stalling the Scarab.
 
 ### 2A. Converted Map Performance (Floodgate & Heavy Campaign Levels → 60+ FPS)
+
+First pass shipped in `cd756ea`. Map sorting, static material uploads, buffer ownership and vegetation batching have changed. Profile moving views and heavy fights before choosing further work.
+
 - **Tier 1 (high-impact batching & upload fixes):**
-  - Fix `client/model/MapLook.java:388-395` double-sort bug that overwrites `(blend, first(p))` pipeline grouping (stops opaque/cutout interleaving and 10–13 sampler rebinds on every switch).
-  - Stop re-evaluating and re-uploading static `MapMaterials` UBOs every frame (`MapMaterials.java:92-122`).
+  - [x] Keep opaque geometry grouped by pipeline when sorting.
+  - [x] Cache static material uniforms and refresh them when texture gamma flags change.
   - Remove per-frame `new Key(...)` allocations (`MapLook.java:751`) and per-frame `MemoryUtil.memAlloc`/`memFree` churn across `HaloModelFeature`, `MapView`, `BlockMaterials`, `FxRenderer`, `HudCanvas`, and `HaloSky`.
   - Fix off-heap native buffer leaks (`memFree` in `close()`) in `HaloModelFeature.java:175-176` and `Runs.java:16-17`.
   - Fix `HaloModelFeature.java:272` prop instancing break (`HaloPropRenderer` per-instance inputs) and sort opaque draws by `(pipeline, model, material)` instead of `System.identityHashCode(material)`.
-  - Batch `MapPlants` draws instead of issuing per-run `drawIndexed` calls; remove `MapLook.depth()` per-frame re-sorting; reduce `MapLook.mask()` render-thread rebuild churn.
+  - [x] Batch vegetation and reuse the sorted terrain depth list.
+  - Profile mesh rebuilds during block edits.
 - **Tier 2 (if Floodgate heavy spots remain below target after Tier 1):**
   - Consolidate streamed `near` `MapLook` chunk buffers into shared megabuffer / indirect multi-draw batches instead of per-`MapLook` `depth()`/`green()`/`draw()` loops.
 
 ### 2B. Overworld Hitches, Log Warnings & Tech Debt
-- Add missing `flood_flesh.json` and `flood_growth.json` blockstates plus `halo_flesh.json` block model (generate blockstates/models in `tools/block_resources.py`; remove orphan `relay.json`), clearing 2,700+ startup WARN lines.
-- Change `HaloJoltChunkBridge.java:365` (`LevelBlocks.both()`) from blocking `level.getChunk()` to non-blocking `getChunkNow()` and eliminate per-rebuild array/buffer allocation churn.
+
+The frame logger supports Vulkan, terrain searches stop earlier and the client uses normal OS thread priorities. Repeated gameplay hitches remain under investigation.
+
+- [x] Add missing `flood_flesh.json` and `flood_growth.json` blockstates plus `halo_flesh.json` block model (generate blockstates/models in `tools/block_resources.py`; remove orphan `relay.json`).
+- [x] Use `getChunkNow()` for collision lookups.
+- Profile remaining array and buffer allocations during collision rebuilds.
 - In ordinary worlds, only queue `BlockLook` dirty sections that actually contain `HaloBlock`s; prune `BlockLook.changed` on chunk unload; avoid permanently attaching Jolt `HullWorld` collision checks to every non-Halo Overworld entity far from Flood Nests.
-- Optimize `frontier/SiteStructure.java:66-107` heightmap spiral search (currently up to 289 queries per candidate chunk) and clear stale `ThreadLocal<Ground>` references.
-- Make the continuous 100 Hz JFR `RecordingStream` in `client/Stalls.java` opt-in rather than always-on.
-- Review `client/Threads.java` priority pinning (`MAX_PRIORITY` render vs priority-3 workers) so background chunk/server workers don't starve on Windows; skip client thread tweaks on dedicated servers.
+- [x] Reject steep candidates early, reuse the height sample and release cached terrain references (`3f5c470`).
+- [x] Make the continuous 100 Hz JFR `RecordingStream` in `client/Stalls.java` opt-in rather than always-on.
+- [x] Remove priority pinning and limit the default worker cap to the client (`3f5c470`).
 - Clean dead entries in `fabric/src/main/resources/halo3mc.accesswidener` (9 of 10 unused), unforce chunks in `FrontierGameTest` and `HaloScarabGameTest` cleanup, and migrate deprecated APIs (`makeMockServerPlayerInLevel`, Fabric `resource-loader-v0` → `v1`).
 
 ### 2C. Visual Bugs on Converted Maps
+
+Guardian’s gray band came from an overlapping sky fog plane. The sky now shares the final world projection and honors View Bobbing. Validate remaining weather transitions and exposure issues.
+
 - **Fog popping:** Fix `mixin/MapFogMixin.java:27-30` to check `FogType` instead of `environmentalEnd > 96.0f` (MC 26.3 rain/boss-bar fog clamps to exact `96.0f`, snapping thick `#c0d8ff` rain fog on/off between open sky and cover). Also handle `skyEnd`/`cloudEnd`, smoothly interpolate air/mist/fog across BSP zones in `client/map/Maps.java`, and fix `halo_mist.fsh:37` depth cutoff against `MapSky` reverse-Z.
-- **Still sky while walking:** Fix `client/map/MapSky.java:173-185` to preserve MC's bobbed `ProjMat` (instead of stripping to un-bobbed scalar `m00`/`m11`) so the sky moves naturally with `bobView` and `bobHurt`.
-- **Glitching clouds:** Fix `mixin/CloudRendererMixin.java` to suppress vanilla clouds on converted Halo maps (`Arenas.mapOf(level) != null`).
+- [x] Capture the final world projection in `GameRendererBobMixin` and use it in `MapSky` (`3f5c470`). Test movement with View Bobbing enabled and disabled.
+- [x] **Glitching clouds:** Fix `mixin/CloudRendererMixin.java` to suppress vanilla clouds on converted Halo maps (`Arenas.mapOf(level) != null`).
 - **Bland/white textures & exposure washout:** Fix the 4-layer terrain (`rmtr`) slot-type bug in `MapMaterials.like`, tighten `MapEye` / `Maps.open()` exposure caps and `halo_shown.glsl` highlight rolloff so bright surfaces don't desaturate to flat white, log missing textures clearly instead of silently falling back to solid white, and improve unbaked `HaloBlock` shading contrast.
 
 ### 2D. Mode & Inventory Isolation

@@ -1,6 +1,6 @@
 # Where things stand
 
-December 28, 2026. The active jar is **remaster21** (built from `halo3mc-public` `main`).
+The active Prism build uses **`halo3mc.jar` plus `halo3mc-core-assets.jar`**, the multiplayer map pack and nine level packs. The latest local playtest applies the eight engine classes from `3f5c470` to the previous installed jar. Its bundled story resource therefore differs from a fresh build of main. The installer saved the previous code jar as a disabled rollback.
 
 See [PLAN.md](PLAN.md) for the full 5-milestone roadmap (dev loop & split jars → perf/visual/AI/Scarab polish → fast converter & Setup `.exe` → Halo 3.5 open-world Survival Campaign & live cutscenes → Vulkan/26.4, CouchCraft, & Overworld shaders/DH).
 
@@ -16,7 +16,15 @@ See [PLAN.md](PLAN.md) for the full 5-milestone roadmap (dev loop & split jars �
 | Converted asset library (unpacked from active jars) | `fabric/run/resourcepacks/Halo3-Converted` (26,805 files, 13.02 GB, gitignored) |
 | Local workflow config & blocklist (gitignored) | `private/local.json`, `private/words.txt` |
 
-## Current Baseline (Dec 28, 2026)
+## Engine handoff through `3f5c470`
+
+- **Rendering and profiling** (`cd756ea`, `95368e3`). Reused map material buffers, grouped map and vegetation draws, reduced repeated sorting and switched physics lookups to loaded chunks. Frame logging reads the renderer name through Minecraft and gates OpenGL timers on the active backend. Prism launched on Vulkan after the crash fix. See the benchmark and logging instructions below.
+- **Fog and walking** (`83815c9`, `3f5c470`). Guardian's gray strip persisted with the mist pass disabled and disappeared when the sky layer was hidden. The renderer skips the overlapping fog plane on maps with atmospheric mist. Checked Guardian in OpenGL and Vulkan. The sky now consumes the terrain projection after Minecraft applies walking and hurt motion. View Bobbing follows the player's setting across maps and held items. Vulkan walking captures covered Guardian and Valhalla. Recheck at the reported wall and across a full stride on an open horizon.
+- **Hitches** (`3f5c470`). Removed repeated thread priority changes. The background worker cap applies to clients and respects an existing JVM override. Terrain searches reject poor candidates earlier, reuse height samples and release the cached generator after successful placement. The three-seed placement test found 235 sites in 432 regions at 23.9 ms per candidate. The 100,000-input comparison matched the previous slope calculation. These measurements cover terrain search only.
+- **Verification.** Latest unit run had 254 passes and one platform skip. The targeted site GameTest passed. An earlier fresh-world run passed 159/160 required GameTests. The patrol cleanup test passed in isolation. Run the full suite again before calling it green.
+- **Local playtest.** The owner reported better rendering and performance. Three ten-second Prism gameplay samples averaged 70, 67 and 74 FPS. The longest frame across those samples took 28.9 ms. Recurring frame drops still need a moving, repeatable test.
+
+## Historical baseline before the split-jar rollout (Dec 28, 2026)
 
 - Native Windows Gradle + Java 25 + `.venv` (`numpy`, `scipy`, `Pillow`) verified:
   - Converter tests: 22/22 passed.
@@ -27,7 +35,7 @@ See [PLAN.md](PLAN.md) for the full 5-milestone roadmap (dev loop & split jars �
 - Added `tools/dev.ps1` + local `private/local.json` for checks, tests, `runClient`, jar builds, safe installs, and log summaries.
 - Switched to a single-repo setup (`halo3mc-public` tracks `AGENTS.md` and `docs/`; only `private/` stays local).
 - Completed full codebase audit and committed the agreed 5-milestone roadmap in `docs/PLAN.md`.
-- Removed old disabled `remaster17`, `remaster18`, and `remaster19` jars from `mods/` (kept `remaster20.jar.disabled` as rollback beside active `remaster21.jar`, `maps`, and all 9 campaign level jars).
+- Removed old disabled `remaster17`, `remaster18`, and `remaster19` jars from `mods/` (kept `remaster20.jar.disabled` as rollback beside the then-active `remaster21.jar`, `maps`, and all 9 campaign level jars).
 
 ## Converting / Rebuilding Jars
 
@@ -61,8 +69,8 @@ Use `-Dhalo3mc.stalls=true` to include Java Flight Recorder samples in the frame
 
 ## Open Work (in priority order)
 
-1. **Slow campaign levels (biggest item).** Heaviest spots of Floodgate run at 45–75 FPS, draw-thread bound (`client/model/HaloModelFeature`, `client/model/Runs`, `client/model/MapLook`, `client/model/MapView`). Optimize draw calls/submissions without losing visual fidelity.
-2. **Vulkan.** `options.txt` sets `preferredGraphicsBackend:"vulkan"`, yet `latest.log` launched on OpenGL (TITAN X Pascal, 3.3.0 NVIDIA 582.78) and logged `flood_flesh` missing model warnings. Check why Vulkan didn't engage, then verify shaders and ground texture binding (`TextureUnitsMixin` is OpenGL-only).
-3. **Then:** Minecraft 26.4 (back up worlds first; worlds don't downgrade), controllers, split-screen, and stories for the remaining 8 campaign levels.
+1. **Frame pacing.** Repeat the same route on Vulkan with camera movement and combat. Compare late frames and the 99th percentile against the previous build. Check terrain streaming and the integrated server together.
+2. **Visuals.** Check missing textures, highlight clipping and fog transitions between zones. Verify sky alignment while walking with equipment and empty-handed.
+3. **Gameplay.** Test inventory and mode restoration across map visits, then continue with enemy awareness and vehicle traversal. See [the engineering roadmap](PLAN.md#2d-mode--inventory-isolation).
 
 Known quirk: the patrol test in `FrontierGameTest` ("nobody is left behind") has intermittently flaked in full runs while passing alone (passed in the Dec 28 full run). All campaign levels except The Covenant were only visually checked at one spot each.
