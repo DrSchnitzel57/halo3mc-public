@@ -2,6 +2,7 @@ package dev.halo3mc.client.model;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import dev.halo3mc.HaloFiles;
 import dev.halo3mc.Halo3Mod;
 import java.io.IOException;
 import java.io.InputStream;
@@ -16,7 +17,7 @@ import net.minecraft.server.packs.resources.ResourceManager;
 /**
  * The library of Halo models: the game's ids, the objects behind them and the models they share.
  *
- * <p>Everything is read from {@code assets/halo3mc/halo} in the resource packs. A model is read once and
+ * <p>Everything is read from {@code assets/halo3mc/halo} in the asset library. A model is read once and
  * shared by every rank that wears it.
  */
 public final class HaloModels {
@@ -37,12 +38,7 @@ public final class HaloModels {
         return mc == null ? null : mc.getResourceManager();
     }
 
-    public static byte[] read(String path) throws IOException {
-        try (InputStream in = open(path)) {
-            return in == null ? null : in.readAllBytes();
-        }
-    }
-
+    /** Resource packs only. HaloFiles calls this before trying loose files. */
     public static InputStream open(String path) throws IOException {
         ResourceManager manager = resources();
         if (manager == null) {
@@ -58,9 +54,9 @@ public final class HaloModels {
         }
         loaded = true;
         try {
-            byte[] text = read("objects.json");
+            byte[] text = HaloFiles.read("objects.json");
             if (text == null) {
-                Halo3Mod.LOGGER.info("Halo 3: no kit model library in the resource packs");
+                Halo3Mod.LOGGER.info("Halo 3: no converted model library found");
                 return;
             }
             index(JsonParser.parseString(new String(text, StandardCharsets.UTF_8)).getAsJsonObject());
@@ -127,9 +123,9 @@ public final class HaloModels {
             return model;
         }
         try {
-            byte[] file = read("models/" + path + ".hkm");
+            byte[] file = HaloFiles.read("models/" + path + ".hkm");
             if (file == null) {
-                throw new IOException("not in the resource packs");
+                throw new IOException("not in the asset library");
             }
             model = HaloModel.parse(path, file);
             MODELS.put(path, model);

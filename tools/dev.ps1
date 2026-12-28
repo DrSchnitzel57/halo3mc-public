@@ -8,19 +8,20 @@
 
 .EXAMPLE
     .\tools\dev.ps1 test-all
-    .\tools\dev.ps1 build -Classifier remaster22
-    .\tools\dev.ps1 install -Classifier remaster22
+    .\tools\dev.ps1 build -AllInOne -Classifier remaster22
+    .\tools\dev.ps1 install -AllInOne -Classifier remaster22
     .\tools\dev.ps1 logs
 #>
 [CmdletBinding()]
 param(
     [Parameter(Position = 0)]
-    [ValidateSet('check', 'test-converter', 'test', 'gametest', 'test-all', 'client', 'build', 'install', 'logs')]
+    [ValidateSet('check', 'test-converter', 'test', 'gametest', 'test-all', 'client', 'build-core-assets', 'build', 'install', 'logs')]
     [string]$Action = 'check',
 
     [string]$Classifier = 'all-in-one',
     [string]$JavaHome = '',
     [string]$InstanceDir = '',
+    [switch]$AllInOne,
     [switch]$SkipBuild,
     [switch]$Force
 )
@@ -64,7 +65,7 @@ function Invoke-Gradle {
     }
     Push-Location $FabricDir
     try {
-        & .\gradlew.bat @GradleArgs --no-daemon
+        & .\gradlew.bat @GradleArgs --no-daemon | Out-Host
         if ($LASTEXITCODE -ne 0) {
             throw "gradlew failed with exit code $LASTEXITCODE"
         }
@@ -145,18 +146,23 @@ function Invoke-TestConverter {
     }
 }
 
-function Invoke-BuildJar {
-    Invoke-Gradle @('localAllInOneJar', "-Phalo3mcClassifier=$Classifier")
-    $jarPath = Join-Path $FabricDir "build\libs\halo3mc-0.1.0-alpha-$Classifier.jar"
-    if (-not (Test-Path -LiteralPath $jarPath)) {
-        $matches = Get-ChildItem (Join-Path $FabricDir 'build\libs') -Filter "halo3mc-*-$Classifier.jar" | Sort-Object LastWriteTime -Descending
-        if (-not $matches) {
-            throw "Built jar with classifier '$Classifier' not found in fabric/build/libs"
-        }
-        $jarPath = $matches[0].FullName
+function Get-MainJarPath {
+    if ($AllInOne) {
+        return Join-Path $FabricDir "build\libs\halo3mc-0.1.0-alpha-$Classifier.jar"
     }
+    return Join-Path $FabricDir 'build\libs\halo3mc.jar'
+}
+
+function Invoke-BuildJar {
+    if ($AllInOne) {
+        Invoke-Gradle @('localAllInOneJar', "-Phalo3mcClassifier=$Classifier")
+    }
+    else {
+        Invoke-Gradle @('jar')
+    }
+    $jarPath = Get-MainJarPath
     $info = Get-JarInfo -JarPath $jarPath
-    Write-Output ("Built: {0} ({1} MB, {2} entries, objects.json={3})" -f $info.Name, $info.SizeMB, $info.Entries, $info.HasObjects)
+    Write-Host ("Built: {0} ({1} MB, {2} entries, objects.json={3})" -f $info.Name, $info.SizeMB, $info.Entries, $info.HasObjects)
     return $info
 }
 
@@ -181,17 +187,13 @@ function Invoke-Install {
 
     $jarInfo = $null
     if ($SkipBuild) {
-        $candidates = Get-ChildItem (Join-Path $FabricDir 'build\libs') -Filter "halo3mc-*-$Classifier.jar" | Sort-Object LastWriteTime -Descending
-        if (-not $candidates) {
-            throw "No built jar found for classifier '$Classifier' in fabric/build/libs"
-        }
-        $jarInfo = Get-JarInfo -JarPath $candidates[0].FullName
+        $jarInfo = Get-JarInfo -JarPath (Get-MainJarPath)
     }
     else {
         $jarInfo = Invoke-BuildJar
     }
 
-    if (-not $jarInfo.HasModJson -or -not $jarInfo.HasObjects) {
+    if ($jarInfo.ModId -ne 'halo3mc' -or $jarInfo.HasObjects -ne $AllInOne.IsPresent) {
         throw "Jar sanity check failed for $($jarInfo.Name): HasModJson=$($jarInfo.HasModJson), HasObjects=$($jarInfo.HasObjects)"
     }
 
@@ -201,33 +203,65 @@ function Invoke-Install {
     }
 
     $activeMain = @()
-    foreach ($existing in (Get-ChildItem -LiteralPath $modsDir -Filter 'halo3mc-*.jar' -File)) {
+    $core = @()
+    foreach ($existing in (Get-ChildItem -LiteralPath $modsDir -Filter '*.jar' -File)) {
         $exInfo = Get-JarInfo -JarPath $existing.FullName
         if ($exInfo.ModId -eq 'halo3mc') {
             $activeMain += $exInfo
         }
-    }
-
-    if ($activeMain.Count -gt 0 -and -not $Force) {
-        $refCount = ($activeMain | Measure-Object -Property Entries -Maximum).Maximum
-        $minAllowed = [math]::Floor($refCount * 0.8)
-        if ($jarInfo.Entries -lt $minAllowed) {
-            throw "New jar has $($jarInfo.Entries) entries, less than 80% of existing active jar ($refCount entries). Use -Force to override."
+        elseif ($exInfo.ModId -eq 'halo3mc_core_assets' -and $exInfo.HasObjects) {
+            $core += $exInfo
         }
     }
 
-    foreach ($old in $activeMain) {
-        $disabledName = "$($old.Name).disabled"
-        $disabledPath = Join-Path $modsDir $disabledName
-        if (Test-Path -LiteralPath $disabledPath) {
-            throw "Backup target already exists: $disabledPath"
+    $toDisable = $activeMain
+    if ($AllInOne) {
+        $toDisable += $core
+    }
+    elseif (!$core.Count -and
+            !(Test-Path -LiteralPath (Join-Path $InstanceDir 'halo3mc\assets\objects.json') -PathType Leaf) -and
+            !(Test-Path -LiteralPath (Join-Path $InstanceDir 'resourcepacks\Halo3-Converted\assets\halo3mc\halo\objects.json') -PathType Leaf)) {
+        throw "Copy halo3mc-core-assets.jar into mods first or use -AllInOne."
+    }
+
+    $sameKind = $activeMain | Where-Object { $_.HasObjects -eq $jarInfo.HasObjects }
+    if ($sameKind -and -not $Force) {
+        $refCount = ($sameKind | Measure-Object -Property Entries -Maximum).Maximum
+        if ($jarInfo.Entries -lt [math]::Floor($refCount * 0.8)) {
+            throw "New jar has less than 80% of the existing jar's entries. Use -Force to override."
         }
-        Rename-Item -LiteralPath $old.Path -NewName $disabledName
-        Write-Output "Disabled previous jar: $($old.Name) -> $disabledName"
     }
 
     $destPath = Join-Path $modsDir $jarInfo.Name
-    Copy-Item -LiteralPath $jarInfo.Path -Destination $destPath -Force
+    if ((Test-Path -LiteralPath $destPath) -and $destPath -notin $activeMain.Path) {
+        throw "Unrelated jar already exists at $destPath"
+    }
+    $backups = @{}
+    $stage = Join-Path $modsDir "$([guid]::NewGuid()).tmp"
+    try {
+        [IO.File]::Copy($jarInfo.Path, $stage)
+        foreach ($old in $toDisable) {
+            $backup = "$($old.Path).disabled"
+            if (Test-Path -LiteralPath $backup) {
+                $backup = "$($old.Path).$([guid]::NewGuid()).jar.disabled"
+            }
+            Move-Item -LiteralPath $old.Path -Destination $backup
+            $backups[$backup] = $old.Path
+            Write-Host "Previous jar saved as $backup"
+        }
+        [IO.File]::Move($stage, $destPath)
+    }
+    catch {
+        foreach ($backup in $backups.Keys) {
+            Move-Item -LiteralPath $backup -Destination $backups[$backup]
+        }
+        throw
+    }
+    finally {
+        if (Test-Path -LiteralPath $stage) {
+            Remove-Item -LiteralPath $stage
+        }
+    }
     Write-Output ("Installed: {0} ({1} MB, {2} entries) -> {3}" -f $jarInfo.Name, $jarInfo.SizeMB, $jarInfo.Entries, $modsDir)
 }
 
@@ -273,6 +307,14 @@ switch ($Action) {
         Invoke-Gradle @('runGameTest')
     }
     'client'         { Invoke-Gradle @('runClient') }
+    'build-core-assets' {
+        Invoke-Gradle @('localCoreAssetsJar')
+        $core = Get-JarInfo -JarPath (Join-Path $FabricDir 'build\libs\halo3mc-core-assets.jar')
+        if ($core.ModId -ne 'halo3mc_core_assets' -or !$core.HasObjects) {
+            throw "Invalid core assets jar"
+        }
+        $core
+    }
     'build'          { Invoke-BuildJar | Out-Null }
     'install'        { Invoke-Install }
     'logs'           { Invoke-Logs }

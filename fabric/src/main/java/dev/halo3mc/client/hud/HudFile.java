@@ -4,8 +4,8 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import dev.halo3mc.HaloFiles;
 import dev.halo3mc.Halo3Mod;
-import dev.halo3mc.client.model.HaloModels;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -406,7 +406,7 @@ public final class HudFile {
         if (!tried) {
             tried = true;
             try {
-                byte[] file = HaloModels.read("hud.json");
+                byte[] file = HaloFiles.read("hud.json");
                 loaded = file == null ? null : read(new String(file, StandardCharsets.UTF_8));
             } catch (IOException | RuntimeException e) {
                 Halo3Mod.LOGGER.error("Could not read Halo's HUD", e);

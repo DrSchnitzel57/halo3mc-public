@@ -21,6 +21,7 @@ public final class Halo3MeshReloadListener implements SimpleSynchronousResourceR
 
     @Override
     public void onResourceManagerReload(ResourceManager resourceManager) {
+        dev.halo3mc.arena.Arenas.clearMapCache();
         Halo3Mesh.clearCache();
         dev.halo3mc.client.model.HaloModels.clear();
         dev.halo3mc.client.item.HaloItemModel.forget();

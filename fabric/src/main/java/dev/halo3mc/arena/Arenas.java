@@ -174,6 +174,12 @@ public final class Arenas {
 
     private static final java.util.Set<String> HAS = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
+    public static void clearMapCache() {
+        HAS.clear();
+        MapGround.clear();
+        MapThings.clear();
+    }
+
     /** What maps are called that somebody built; whoever is a guest hears of it from his host. */
     public static final Map<String, String> TITLES = new java.util.concurrent.ConcurrentHashMap<>();
 

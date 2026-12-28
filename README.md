@@ -32,14 +32,18 @@ Converting everything needs ~35 GB of free disk space (the 20 GB in `data/h3ek/f
 
    ```bash
    cd fabric
-   ./gradlew localAllInOneJar localPacks
+   ./gradlew jar localCoreAssetsJar localPacks
    ```
 
-   - `fabric/build/libs/halo3mc-*-all-in-one.jar`: the mod plus core converted assets and four maps.
+   - `fabric/build/libs/halo3mc.jar`: code only. Replace this file for code updates.
+   - `fabric/build/libs/halo3mc-core-assets.jar`: core converted assets and four maps.
    - `fabric/build/libs/halo3mc-maps-*.jar`: the other 20 multiplayer maps.
    - `fabric/build/libs/halo3mc-<level>-*.jar`: individual campaign level jars (for example, `halo3mc-the-covenant-*.jar`).
 
-   Place the jars you want in your `mods` folder alongside Fabric API. Running `./gradlew build` builds the code-only jar (it reads assets from `resourcepacks/Halo3-Converted`).
+   Place the code and core jars in `mods` alongside Fabric API and any optional map and campaign jars. Loose files under `halo3mc/assets/` or `resourcepacks/Halo3-Converted/assets/halo3mc/halo/` in the game directory also work. Enabled resource packs take priority.
+
+   On Windows run `.\tools\dev.ps1 build-core-assets` once and copy the core jar into `mods`. With Minecraft closed, run `.\tools\dev.ps1 install` for code updates. Use `-SkipBuild` to reuse a build or `-AllInOne` to bundle code and core assets together. The installer saves rollback copies with a `.jar.disabled` suffix and disables the standalone core jar when switching to the combined build.
+
 
 3. **Launch Minecraft** (8 GB RAM and `-XX:+UseZGC` recommended to avoid GC stutters during world generation). Dedicated servers use the same jars.
 

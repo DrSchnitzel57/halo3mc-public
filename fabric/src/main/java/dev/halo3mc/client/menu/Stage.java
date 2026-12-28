@@ -9,6 +9,7 @@ import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.buffers.GpuBuffer;
 import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
+import dev.halo3mc.HaloFiles;
 import dev.halo3mc.Halo3Mod;
 import dev.halo3mc.client.FramePace;
 import dev.halo3mc.client.HaloAssembly;
@@ -19,7 +20,6 @@ import dev.halo3mc.client.model.HaloInputs;
 import dev.halo3mc.client.model.HaloLighting;
 import dev.halo3mc.client.model.HaloLook;
 import dev.halo3mc.client.model.HaloModelFeature;
-import dev.halo3mc.client.model.HaloModels;
 import dev.halo3mc.motion.HaloMotions;
 import dev.halo3mc.motion.HaloPose;
 import dev.halo3mc.motion.HaloSkeleton;
@@ -199,7 +199,7 @@ public final class Stage {
         if (!tried) {
             tried = true;
             try {
-                byte[] file = HaloModels.read("menu.json");
+                byte[] file = HaloFiles.read("menu.json");
                 if (file != null) {
                     loaded = new Stage(JsonParser.parseString(new String(file, StandardCharsets.UTF_8)).getAsJsonObject());
                 }

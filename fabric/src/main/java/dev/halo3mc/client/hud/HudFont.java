@@ -7,8 +7,8 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.GpuFormat;
 import com.mojang.renderpearl.api.textures.GpuTexture;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
+import dev.halo3mc.HaloFiles;
 import dev.halo3mc.Halo3Mod;
-import dev.halo3mc.client.model.HaloModels;
 import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
@@ -63,7 +63,7 @@ public final class HudFont {
         if (!tried) {
             tried = true;
             try {
-                byte[] file = HaloModels.read("fonts.hkf");
+                byte[] file = HaloFiles.read("fonts.hkf");
                 if (file != null) {
                     read(file);
                 }

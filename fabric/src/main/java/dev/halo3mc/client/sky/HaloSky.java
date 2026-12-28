@@ -19,8 +19,8 @@ import com.mojang.renderpearl.api.pipeline.UniformType;
 import com.mojang.renderpearl.api.textures.GpuTexture;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
 import com.mojang.renderpearl.api.vertex.VertexFormat;
+import dev.halo3mc.HaloFiles;
 import dev.halo3mc.Halo3Mod;
-import dev.halo3mc.client.model.HaloModels;
 import dev.halo3mc.client.model.HaloTextures;
 import java.io.IOException;
 import java.nio.ByteBuffer;
@@ -117,7 +117,7 @@ public final class HaloSky {
         if (pictures == null) {
             pictures = Map.of();
             try {
-                byte[] file = HaloModels.read("sky.json");
+                byte[] file = HaloFiles.read("sky.json");
                 if (file != null) {
                     Map<String, String> out = new LinkedHashMap<>();
                     JsonObject o = JsonParser.parseString(new String(file, StandardCharsets.UTF_8)).getAsJsonObject().getAsJsonObject("pictures");

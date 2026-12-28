@@ -13,6 +13,7 @@ import com.mojang.renderpearl.api.pipeline.ColorTargetState;
 import com.mojang.renderpearl.api.pipeline.CompareOp;
 import com.mojang.renderpearl.api.pipeline.DepthStencilState;
 import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import dev.halo3mc.HaloFiles;
 import dev.halo3mc.Halo3Mod;
 import dev.halo3mc.arms.Arms;
 import dev.halo3mc.client.Pictures;
@@ -70,7 +71,7 @@ public final class Shimmer {
         if (kinds == null) {
             kinds = new HashMap<>();
             try {
-                byte[] file = HaloModels.read("shimmers.json");
+                byte[] file = HaloFiles.read("shimmers.json");
                 if (file != null) {
                     for (var e : JsonParser.parseString(new String(file, StandardCharsets.UTF_8)).getAsJsonObject().entrySet()) {
                         kinds.put(e.getKey(), read(e.getValue().getAsJsonObject()));

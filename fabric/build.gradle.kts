@@ -65,6 +65,10 @@ tasks.processResources {
 // Local converted Halo 3 asset library. Override with -Phalo3mcLibrary=<path>.
 val library = file(providers.gradleProperty("halo3mcLibrary").orNull ?: "run/resourcepacks/Halo3-Converted/assets/halo3mc/halo")
 
+tasks.jar {
+    archiveFileName.set("halo3mc.jar")
+}
+
 tasks.test {
     useJUnitPlatform()
     systemProperty("halo3mc.library", library)
@@ -108,6 +112,10 @@ tasks.register<Jar>("localAllInOneJar") {
         }
     }
     from(tasks.jar.map { zipTree(it.archiveFile) })
+    coreAssets()
+}
+
+fun Jar.coreAssets() {
     from(library) {
         into("assets/halo3mc/halo")
         exclude("packs.json")
@@ -116,6 +124,20 @@ tasks.register<Jar>("localAllInOneJar") {
         exclude { e -> !e.isDirectory && (packs.values.any { it.has(e.relativePath.pathString) } || spoken.matches(e.relativePath.pathString)) }
         includeEmptyDirs = false
     }
+}
+
+tasks.register<Jar>("localCoreAssetsJar") {
+    group = "build"
+    description = "Builds the standalone core library for the code-only mod."
+    archiveFileName.set("halo3mc-core-assets.jar")
+    isZip64 = true
+    val about = File(temporaryDir, "fabric.mod.json")
+    doFirst {
+        require(File(library, "objects.json").isFile) { "Missing converted assets in $library" }
+        about.writeText("""{"schemaVersion": 1, "id": "halo3mc_core_assets", "version": "${project.version}", "name": "Halo 3: Core Assets", "depends": {"halo3mc": "*"}}""")
+    }
+    from(about)
+    coreAssets()
 }
 
 for ((name, pack) in packs) {

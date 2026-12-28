@@ -57,8 +57,16 @@ public final class HaloFiles {
         if (found != null) {
             return found;
         }
-        Path file = ELSEWHERE.isEmpty() ? FabricLoader.getInstance().getGameDir().resolve("resourcepacks/Halo3-Converted").resolve(ROOT + path)
-                : Path.of(ELSEWHERE).resolve(path);
-        return Files.isRegularFile(file) ? Files.newInputStream(file) : null;
+        if (!ELSEWHERE.isEmpty()) {
+            return loose(Path.of(ELSEWHERE), path);
+        }
+        Path game = FabricLoader.getInstance().getGameDir();
+        InputStream local = loose(game.resolve("halo3mc/assets"), path);
+        return local != null ? local : loose(game.resolve("resourcepacks/Halo3-Converted").resolve(ROOT), path);
+    }
+
+    private static InputStream loose(Path folder, String path) throws IOException {
+        Path file = folder.resolve(path).normalize();
+        return file.startsWith(folder.normalize()) && Files.isRegularFile(file) ? Files.newInputStream(file) : null;
     }
 }

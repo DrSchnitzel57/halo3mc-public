@@ -9,6 +9,7 @@ import com.mojang.renderpearl.api.textures.FilterMode;
 import com.mojang.renderpearl.api.textures.GpuSampler;
 import com.mojang.renderpearl.api.textures.GpuTexture;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
+import dev.halo3mc.HaloFiles;
 import dev.halo3mc.Halo3Mod;
 import dev.halo3mc.client.Pictures;
 import dev.halo3mc.client.map.Maps;
@@ -143,7 +144,7 @@ public final class HaloTextures {
 
     private static void load(Entry entry, HaloMaterial.Slot slot, int now) {
         try {
-            byte[] file = HaloModels.read("textures/" + slot.path().replace(' ', '_') + ".h3tx");
+            byte[] file = HaloFiles.read("textures/" + slot.path() + ".h3tx");
             if (file == null) {
                 throw new IOException("not in the resource packs");
             }

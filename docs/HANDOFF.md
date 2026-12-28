@@ -33,8 +33,8 @@ See [PLAN.md](PLAN.md) for the full 5-milestone roadmap (dev loop & split jars â
 
 - No need to re-run the converter unless `converter/` changes â€” the full unpacked library is in `fabric/run/resourcepacks/Halo3-Converted` (with `packs.json` and `objects.json`).
 - Build & install a new main jar (only while Minecraft is closed):
-  - `.\tools\dev.ps1 build -Classifier remaster22`
-  - `.\tools\dev.ps1 install -Classifier remaster22` (verifies game is closed, checks zip entry count, renames old main jar to `.jar.disabled`, copies new jar to `mods/`).
+  - `.\tools\dev.ps1 build-core-assets` (copy the core jar into `mods` once), then `.\tools\dev.ps1 build`
+  - `.\tools\dev.ps1 install` (verifies game is closed, checks zip entry count, renames old main jar to `.jar.disabled`, copies new jar to `mods/`).
 - Map and campaign pack jars only need rebuilding when their own converted files change.
 
 ## Reading Performance Logs
