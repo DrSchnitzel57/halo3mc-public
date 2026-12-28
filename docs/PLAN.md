@@ -144,31 +144,34 @@ Eliminate multi-hour conversions and remove Python, Java 25, Gradle, and manual 
 
 ## Milestone 4: "Halo 3.5" Open-World Survival Campaign, Live Cutscene Engine & Dialogue Overhaul
 
-Build the open-world Halo Infinite-style Survival Campaign inside generated Minecraft worlds — cleanly separated from vanilla Singleplayer, driven by data, and told through live in-world cutscenes.
+Build the open-world Halo Infinite-style Survival Campaign inside generated Minecraft worlds — cleanly separated from vanilla Singleplayer, driven by data, and told through live in-world cutscenes. See [STORY-NOTES.md](STORY-NOTES.md) for the complete 4-Act creative bible, cast, cutscene breakdown, and co-writing rules.
 
 ### 4A. Dedicated "Survival Campaign" World Mode
 - Add a **"Survival Campaign"** button on the Halo main menu that creates and manages fresh random-seed Minecraft worlds specifically configured for the Halo survival campaign.
 - Ordinary **"Singleplayer"** Minecraft worlds remain pure sandbox with optional Halo items/encounters and no forced story.
 
-### 4B. Live In-World Cutscene Engine
+### 4B. Live In-World Cutscene Engine (Halo Co-op Style)
 - Server-driven, data-driven cutscene runtime playing live inside the player's actual generated Minecraft world (preserving their biome, builds, weather, and active entities):
-  - Smooth camera splines, entity-focus shots, and `.hka` camera tracks (building on `Stage.java` + `CutsceneCamera` branch in `CameraShoulderMixin` / `CameraZoomMixin`).
-  - Cinematic letterbox bars and fade in/out (`HaloVisor` / `HudCanvas`).
-  - Synced entity choreography/animations, music, dialogue, and subtitles (`MissionNet` / `Talks` cues).
-  - Player input-lock + invulnerability during cutscenes, plus a clean skip button.
+  - Smooth camera splines, entity-focus shots, and `.hka` camera tracks (building on `Stage.java` + `CutsceneCamera` branch in `CameraShoulderMixin` / `CameraZoomMixin`), with block raycast nudging so player-built walls never clip the lens.
+  - Cinematic letterbox bars and fade in/out (`HaloVisor` / `HudCanvas`), synced entity choreography/animations, music, dialogue, and subtitles.
+  - Watching players are invulnerable and input-locked, nearby hostile mob aggro and Creeper fuses freeze during scenes, co-op teammates are pulled into the shared scene together, and scenes support `"Hold Space/Esc to skip"`.
 
-### 4C. Open-World "Halo 3.5" Sandbox Story Foundation
-- **Open-world structure (Halo Infinite style, not a linear railroad):** players freely explore, build, clear Covenant bases, purge Flood nests, rescue squads, and tackle suggested next goals whenever they choose — triggering live in-world cutscenes that explain and advance the story when the player chooses to progress.
-- **Creative premise ("Halo 3.5", slightly humorous):** picking up from the sliced-in-half *Forward Unto Dawn* after Halo 3 getting pulled into this blocky universe — figuring out why everything is blocks and how to stop an eccentric Monitor from turning the rest of the universe into blocks.
-- **Data-driven architecture:** define story acts, optional objectives, triggers, milestones, and cutscene definitions in clean JSON files so the story and pacing remain easy to expand, reorder, and customize.
+### 4C. Open-World "Halo 3.5" 4-Act Sandbox Campaign (Data-Driven)
+- **Halo Infinite hybrid (zero forced day-timers):** Open-world activities (Covenant FOBs, AA batteries, Marine rescues, Flood Nests, HVT Brutes, mining/building) are freely playable anytime; major story operations & live cutscenes sit at marked landmarks (*Dawn* War-Table, Survey Spire, Nether Breach Gate, Slipspace Beacon, Cartographer Overlook, Citadel) that the player chooses when to activate, with optional world clears strengthening UNSC/Sangheili reinforcements and weakening Citadel defenses.
+- **4-Act arc (full breakdown in [STORY-NOTES.md](STORY-NOTES.md)):**
+  - **Act 1:** Orbital *Forward Unto Dawn* descent (Cutscene 1) → playable large *Dawn* wreck home base (combat-ready immediately; Cortana has her own power) → Hatch/breach blocky-world reveal (Cutscene 2) → Adeyemi (*UNSC Level Best*) radio contact & first FOB.
+  - **Act 2:** Survey Spire meeting with 16807 Humble Corner (Cutscene 3) → **3 parallel open-world leads** in any order: (A) Captain Gorvane's Brute fleet seizing spires, (B) **The Containment Basement** — Gorvane's Brutes light an oversized obsidian Forerunner Breach Gate (Nether Portal), cracking open Humble Corner's sealed Nether containment vault and unleashing Flood (live outbreak cutscene → step straight through the already-lit gate with zero mining grind, purge/shut down the Flood core inside the Nether outpost, and escape back out), (C) Slipspace anomaly bringing a Sangheili Phantom (`Orna 'Rethan`, `Kesh 'Varo`, and the Arbiter in solo; Elite strike team in co-op when P2 is Arbiter).
+  - **Act 3:** Cartographer Overlook "Unveiling" twist (Cutscene 4 — firing the ring squares the entire universe) + **Optional Side Operation ("The Draft Void")**: a pre-built Forerunner Slipspace Gate (End Portal, zero Eye-of-Ender grind) into Humble Corner's "Early Drafts Void" to fight his "failed Banshee" Ender Dragon with Halo gear/allies for hilarious dialogue and a unique reward without blocking the Citadel.
+  - **Act 4:** Combined-arms Citadel assault + Scarab orbital drop (Cutscene 5) → Scarab + Captain Gorvane gate boss battle → Control Room confrontation with Humble Corner (Cutscene 6 — heartfelt talk-down or optional Monitor skirmish if shot) → post-game open sandbox.
+- Define acts, landmarks, milestones, and cutscenes in clean data-driven JSON so the campaign stays easy to expand and customize.
 
-### 4D. Dialogue Engine Fixes & Voice Line Pipeline
+### 4D. Dialogue Engine Fixes & Scene-by-Scene Co-Writing Pipeline
 - Fix `story/Moments.java`, `story/Story.java`, and `client/story/Talks.java`:
-  - Ensure contextual reactions accurately match what just happened (freshness/relevance checks, better priority and cooldowns, preventing stale or nonsensical quips).
-  - Ensure Chief/Cortana/radio/Monitor story lines always play clearly as full-volume radio/HUD audio without dropping out or attenuating when moving away from speakers/entities.
-- Update `tools/story/sheet.py` and `converter/h3ek/recorded.py` to generate a refreshed script sheet for new VoxCPM2 voice lines (with clean subtitle + cue fallback until audio files are recorded).
+  - Strict priority queue (`Story/Cutscene > Tactical/Base Alert > Ambient Minecraft Banter`) and full-clarity radio/HUD audio for main story, Chief/Cortana, Adeyemi, and Monitor lines (never attenuated by NPC distance).
+  - Fix stale/wrong triggers (including verified playtest cases: never reference a bed unless respawn actually came from an intact bed; match the exact mob under the crosshair for cow/pig reactions and drop stale queued lines if the player looked away).
+- Co-write and approve each new scene script individually with the project owner before regenerating the VoxCPM2 recording sheet (`tools/story/sheet.py` + `converter/h3ek/recorded.py`).
 
-**Done when:** Survival Campaign launches fresh isolated worlds from the menu, plays live skippable in-world cutscenes at player-chosen milestones, runs clean contextual/audible dialogue, and has an extensible JSON schema ready for additional acts and voice lines.
+**Done when:** Survival Campaign launches fresh isolated worlds from the menu, plays live skippable co-op-safe in-world cutscenes at player-chosen milestones across all 4 Acts, runs clean contextual/audible dialogue, and has an extensible JSON schema ready for additional scenes and voice lines.
 
 ---
 
