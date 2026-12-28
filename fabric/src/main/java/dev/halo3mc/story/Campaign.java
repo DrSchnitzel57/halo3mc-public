@@ -35,10 +35,11 @@ import net.minecraft.world.level.saveddata.SavedDataType;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Data-driven "Halo 3.5" 4-Act Open-World Survival Campaign director.
+ * Data-driven "Halo 3.5" 4-Act Open-World Campaign director.
  *
- * <p>Only activates in worlds created via the "SURVIVAL CAMPAIGN" menu button (or explicitly via
- * {@code /halo3 campaign start}), keeping ordinary Minecraft Singleplayer worlds untouched.</p>
+ * <p>Enabled by default on newly created worlds (both Survival and Creative) via the normal
+ * Create New World screen toggles, and freely toggleable per-world or in {@code HALO SETTINGS} /
+ * {@code /halo3 campaign} for existing or imported worlds.</p>
  *
  * <p>Zero forced day-timers: players freely explore, mine, build, and clear FOBs at their own pace,
  * and trigger story milestones whenever they visit the marked landmark (or enter the Nether / End).</p>
@@ -49,11 +50,14 @@ public final class Campaign extends SavedData {
     }
 
     private static final String RESOURCE = "/halo3mc/campaign.json";
-    private static final String CAMPAIGN_WORLD_TITLE = "Halo 3.5 Campaign";
     private static List<Milestone> spec;
+    private static volatile Boolean pendingActive;
+    private static volatile Boolean pendingCutscenes;
 
     private static final Codec<Campaign> CODEC = RecordCodecBuilder.create(i -> i.group(
+            Codec.BOOL.optionalFieldOf("configured", false).forGetter(c -> c.configured),
             Codec.BOOL.fieldOf("active").forGetter(c -> c.active),
+            Codec.BOOL.optionalFieldOf("cutscenes", true).forGetter(c -> c.cutscenes),
             Codec.STRING.listOf().fieldOf("completed").forGetter(c -> c.completed.stream().sorted().toList()),
             BlockPos.CODEC.optionalFieldOf("origin").forGetter(c -> Optional.ofNullable(c.origin)),
             Codec.BOOL.optionalFieldOf("early_nether_warned", false).forGetter(c -> c.earlyNetherWarned),
@@ -62,32 +66,51 @@ public final class Campaign extends SavedData {
 
     private static final SavedDataType<Campaign> TYPE = new SavedDataType<>(
             Identifier.fromNamespaceAndPath(Halo3Mod.MOD_ID, "campaign"),
-            () -> new Campaign(false, List.of(), Optional.empty(), false, -100000L),
+            () -> new Campaign(false, dev.halo3mc.HaloSettings.is(dev.halo3mc.HaloSettings.Rule.CAMPAIGN),
+                    dev.halo3mc.HaloSettings.is(dev.halo3mc.HaloSettings.Rule.CUTSCENES),
+                    List.of(), Optional.empty(), false, -100000L),
             CODEC, null);
 
+    private boolean configured;
     private boolean active;
+    private boolean cutscenes;
     private final Set<String> completed = new HashSet<>();
     private BlockPos origin;
     private boolean earlyNetherWarned;
     private long lastScarabRecall;
 
-    private Campaign(boolean active, List<String> completed, Optional<BlockPos> origin,
+    private Campaign(boolean configured, boolean active, boolean cutscenes, List<String> completed, Optional<BlockPos> origin,
                      boolean earlyNetherWarned, long lastScarabRecall) {
+        this.configured = configured;
         this.active = active;
+        this.cutscenes = cutscenes;
         this.completed.addAll(completed);
         this.origin = origin.orElse(null);
         this.earlyNetherWarned = earlyNetherWarned;
         this.lastScarabRecall = lastScarabRecall;
     }
 
+    /** Called from the normal Create New World screen toggles before a new world starts. */
+    public static void prepareNextWorld(boolean campaignOn, boolean cutscenesOn) {
+        pendingActive = campaignOn;
+        pendingCutscenes = cutscenesOn;
+    }
+
     public static void init() {
         ServerLifecycleEvents.SERVER_STARTED.register(server -> {
-            if (CAMPAIGN_WORLD_TITLE.equals(server.getWorldData().getLevelName())) {
-                Campaign c = of(server);
-                if (!c.active) {
-                    c.active = true;
-                    c.setDirty();
-                }
+            Boolean nextAct = pendingActive;
+            Boolean nextCut = pendingCutscenes;
+            pendingActive = null;
+            pendingCutscenes = null;
+            if (dev.halo3mc.match.Lobby.ours(server)) {
+                return;
+            }
+            Campaign c = of(server);
+            if (!c.configured) {
+                c.active = nextAct != null ? nextAct : dev.halo3mc.HaloSettings.is(dev.halo3mc.HaloSettings.Rule.CAMPAIGN);
+                c.cutscenes = nextCut != null ? nextCut : dev.halo3mc.HaloSettings.is(dev.halo3mc.HaloSettings.Rule.CUTSCENES);
+                c.configured = true;
+                c.setDirty();
             }
         });
         ServerTickEvents.END_SERVER_TICK.register(Campaign::tick);
@@ -98,18 +121,25 @@ public final class Campaign extends SavedData {
     }
 
     public static boolean active(MinecraftServer server) {
-        return server != null && of(server).active;
+        if (server == null || dev.halo3mc.match.Lobby.ours(server) || !dev.halo3mc.HaloSettings.is(dev.halo3mc.HaloSettings.Rule.CAMPAIGN)) {
+            return false;
+        }
+        return of(server).active;
     }
 
-    /** In Survival Campaign, wild Marines wait until after Commander Adeyemi's radio contact. */
+    public static boolean cutscenesEnabled(MinecraftServer server) {
+        if (server == null || !dev.halo3mc.HaloSettings.is(dev.halo3mc.HaloSettings.Rule.CUTSCENES)) {
+            return false;
+        }
+        return of(server).cutscenes;
+    }
+
+    /** In active Campaign worlds, wild Marines wait until after Commander Adeyemi's radio contact. */
     public static boolean marinesAllowed(MinecraftServer server) {
-        if (server == null) {
+        if (!active(server)) {
             return true;
         }
         Campaign c = of(server);
-        if (!c.active) {
-            return true;
-        }
         return c.done("first_contact") || Story.of(server).since("radio") >= 0;
     }
 
@@ -175,7 +205,7 @@ public final class Campaign extends SavedData {
 
     public String status() {
         if (!active) {
-            return "Pure Sandbox mode (ordinary Singleplayer). Run '/halo3 campaign start' or use SURVIVAL CAMPAIGN on the title screen to play Halo 3.5.";
+            return "Sandbox mode (Campaign off). Enable 'Halo 3.5 Campaign' in Halo Settings or run '/halo3 campaign start'.";
         }
         Milestone next = current();
         if (next == null) {
@@ -251,13 +281,24 @@ public final class Campaign extends SavedData {
         }
         Vec3 anchor = player.position();
         CutsceneStage.Staged staged = CutsceneStage.stage(level, player, m.cutscene(), anchor, player.getYRot());
-        Cutscene.play(player, m.cutscene(), anchor, player.getYRot(), staged.focusEntityId(), () -> {
+        Runnable finish = () -> {
             staged.cleanup();
-            if (!m.scene().isEmpty() && !m.scene().equals(CutsceneSpec.get(m.cutscene()).scene()) && Script.scene(m.scene()) != null) {
+            CutsceneSpec.Definition def = CutsceneSpec.get(m.cutscene());
+            String cutScene = def == null ? "" : def.scene();
+            if (!m.scene().isEmpty() && !m.scene().equals(cutScene) && Script.scene(m.scene()) != null) {
                 story.once(player, m.scene(), Story.Rank.STORY);
             }
             onMilestoneComplete(player, m);
-        });
+        };
+        if (cutscenesEnabled(level.getServer())) {
+            Cutscene.play(player, m.cutscene(), anchor, player.getYRot(), staged.focusEntityId(), finish);
+        } else {
+            CutsceneSpec.Definition def = CutsceneSpec.get(m.cutscene());
+            if (def != null && !def.scene().isEmpty() && Script.scene(def.scene()) != null) {
+                story.once(player, def.scene(), Story.Rank.STORY);
+            }
+            finish.run();
+        }
     }
 
     private void onMilestoneComplete(ServerPlayer player, Milestone m) {
@@ -288,10 +329,10 @@ public final class Campaign extends SavedData {
         if (server.getTickCount() % 20 != 0) {
             return;
         }
-        Campaign campaign = of(server);
-        if (!campaign.active) {
+        if (!active(server)) {
             return;
         }
+        Campaign campaign = of(server);
         ServerLevel overworld = server.overworld();
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             if (!Story.hears(player) || Cutscene.watching(player)) {
@@ -309,7 +350,12 @@ public final class Campaign extends SavedData {
                 campaign.earlyNetherWarned = true;
                 campaign.setDirty();
                 CutsceneStage.Staged staged = CutsceneStage.stage(player.level(), player, "nether_early_warn", player.position(), player.getYRot());
-                Cutscene.play(player, "nether_early_warn", player.position(), player.getYRot(), staged.focusEntityId(), staged::cleanup);
+                if (cutscenesEnabled(server)) {
+                    Cutscene.play(player, "nether_early_warn", player.position(), player.getYRot(), staged.focusEntityId(), staged::cleanup);
+                } else {
+                    Story.of(server).once(player, "nether_early_warn", Story.Rank.STORY);
+                    staged.cleanup();
+                }
                 continue;
             }
 

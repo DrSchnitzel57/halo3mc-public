@@ -95,7 +95,8 @@ public final class Story extends SavedData {
 
     /** Whether anybody talks to him at all: in a world that is lived in, and not in a match or one of Halo's levels. */
     static boolean hears(ServerPlayer p) {
-        return HaloSettings.is(HaloSettings.Rule.STORY) && p.isAlive() && !p.isCreative() && !p.isSpectator() && (!Arenas.apart(p.level()) || Arenas.mapOf(p.level()) != null && Arenas.ROOMS.containsKey(Arenas.mapOf(p.level())))
+        boolean allowMode = !p.isSpectator() && (!p.isCreative() || Campaign.active(p.level().getServer()));
+        return HaloSettings.is(HaloSettings.Rule.STORY) && p.isAlive() && allowMode && (!Arenas.apart(p.level()) || Arenas.mapOf(p.level()) != null && Arenas.ROOMS.containsKey(Arenas.mapOf(p.level())))
                 && !dev.halo3mc.match.Matches.plays(p) && !dev.halo3mc.match.Lobby.holds(p);
     }
 

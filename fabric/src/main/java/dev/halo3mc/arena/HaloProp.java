@@ -194,10 +194,17 @@ public class HaloProp extends Entity implements Bodies.Framed, HullCarrier {
         return Vec3.atCenterOf(at);
     }
 
-    /** A tower or the smoke over a wreck is there to be seen from far away. */
+    /** A tower, frigate or the smoke over a wreck is there to be seen from far away. */
     @Override
     public boolean shouldRenderAtSqrDistance(double distance) {
-        double size = HullLibrary.get(what()) == null ? 4.0 : Math.max(1.0, getBoundingBox().getSize());
+        String id = what();
+        if (id.contains("frigate")) {
+            return distance < 640.0 * 640.0;
+        }
+        if (id.contains("pelican") || id.contains("phantom") || id.contains("forerunner_door")) {
+            return distance < 360.0 * 360.0;
+        }
+        double size = HullLibrary.get(id) == null ? 4.0 : Math.max(1.0, getBoundingBox().getSize());
         double far = Math.min(320.0, size * 96.0 * getViewScale());
         return distance < far * far;
     }

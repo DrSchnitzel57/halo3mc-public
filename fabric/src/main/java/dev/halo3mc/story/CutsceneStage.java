@@ -1,5 +1,6 @@
 package dev.halo3mc.story;
 
+import dev.halo3mc.arena.HaloProp;
 import dev.halo3mc.combat.HaloWeapons;
 import dev.halo3mc.dropship.Dropships;
 import dev.halo3mc.dropship.HaloDropship;
@@ -18,12 +19,33 @@ import net.minecraft.world.level.block.EndPortalFrameBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Quaternionf;
 
 /**
- * Stages real in-world Halo 3.5 set-pieces, structures, dropships, Scarabs, and named NPC actors
- * directly inside the player's generated Minecraft world for each live campaign cutscene.
+ * Stages real Halo 3 ships, Covenant/UNSC props, Forerunner architecture, dropships, Scarabs,
+ * and named NPC actors directly inside the player's generated Minecraft world for each live
+ * campaign cutscene.
+ *
+ * <p>UNSC &amp; Covenant hardware (Forward Unto Dawn frigate, crashed Pelican, downed Phantom,
+ * Covenant jamming relay &amp; watchtower, drop pods, Scarabs) use authentic converted Halo 3
+ * {@code .hkm} models via {@link HaloProp}. Humble Corner's unfinished ring landmarks blend
+ * blocky Minecraft stonework with real Forerunner doors, terminals, and holograms.</p>
  */
 public final class CutsceneStage {
+    private static final String PROP_FRIGATE = "objects/cinematics/human/frigate/frigate_scenery_070/frigate_scenery_070.scenery";
+    private static final String PROP_CRASHED_PELICAN = "objects/levels/shared/pelican_crashed_h3/pelican_crashed_h3.scenery";
+    private static final String PROP_CRASHED_PHANTOM = "objects/vehicles/phantom/phantom_damaged/phantom_damaged.scenery";
+    private static final String PROP_DROP_POD = "objects/gear/human/military/resupply_capsule_fired/resupply_capsule_fired.crate";
+    private static final String PROP_UNSC_MAST = "objects/gear/human/military/antennae_mast/antennae_mast.crate";
+    private static final String PROP_COV_RELAY = "objects/gear/covenant/military/antennae_comm/antennae_comm.crate";
+    private static final String PROP_COV_TOWER = "objects/gear/covenant/military/cov_watchtower/cov_watchtower_base/cov_watchtower_base.device_machine";
+    private static final String PROP_COV_BARRIER = "objects/gear/covenant/military/cov_barrier/cov_barrier.crate";
+    private static final String PROP_COV_HOLO = "objects/gear/covenant/military/holo_generator/holo_generator.scenery";
+    private static final String PROP_FORERUNNER_DOOR = "objects/gear/forerunner/forerunner_door_grand/forerunner_door_grand.device_machine";
+    private static final String PROP_FORERUNNER_TERMINAL = "objects/gear/forerunner/forerunner_terminal_base/forerunner_terminal_base.device_machine";
+    private static final String PROP_FORERUNNER_SWITCH = "objects/gear/forerunner/forerunner_holo_switch_floor/holo_switch_floor.device_machine";
+    private static final String PROP_CONTROL_HOLO = "objects/cinematics/forerunner/halo_control_room_holo/halo_control_room_holo.scenery";
+
     /** Result of staging a live cutscene: optional camera focus entity and temporary actors to clean up on finish. */
     public record Staged(int focusEntityId, List<Entity> temporaryActors) {
         public static final Staged NONE = new Staged(-1, List.of());
@@ -40,7 +62,7 @@ public final class CutsceneStage {
     private CutsceneStage() {
     }
 
-    /** Builds the landmark set-piece and spawns live actors ahead of {@code anchor} facing {@code yaw}. */
+    /** Stages authentic Halo 3 ships, props, and live actors ahead of {@code anchor} facing {@code yaw}. */
     public static Staged stage(ServerLevel level, ServerPlayer player, String cutsceneId, Vec3 anchor, float yaw) {
         Vec3 fwd = Vec3.directionFromRotation(0.0f, yaw);
         Vec3 right = new Vec3(-fwd.z, 0.0, fwd.x);
@@ -49,10 +71,9 @@ public final class CutsceneStage {
 
         switch (cutsceneId) {
             case "dawn_orbit", "dawn_interior", "dawn_hatch" -> {
-                buildDawnWreck(level, BlockPos.containing(anchor), fwd, right);
+                stageDawnCrashSite(level, anchor, fwd, right, yaw);
                 if (cutsceneId.equals("dawn_hatch")) {
-                    // Brute scouts patrolling outside the breach for immediate combat.
-                    Vec3 patrol = groundAt(level, anchor.add(fwd.scale(26.0)));
+                    Vec3 patrol = groundAt(level, anchor.add(fwd.scale(34.0)));
                     spawnMob(level, "brute", patrol, false, null);
                     spawnMob(level, "grunt", patrol.add(right.scale(4.0)), false, null);
                     spawnMob(level, "grunt", patrol.subtract(right.scale(4.0)), false, null);
@@ -61,6 +82,8 @@ public final class CutsceneStage {
             case "fob_drop" -> {
                 Vec3 lz = groundAt(level, anchor.add(fwd.scale(24.0)));
                 clearPad(level, BlockPos.containing(lz), 7);
+                placeProp(level, PROP_DROP_POD, lz.add(right.scale(6.5)).subtract(fwd.scale(3.0)), yaw + 25.0f, 0.0f, 0.0f);
+                placeProp(level, PROP_UNSC_MAST, lz.subtract(right.scale(6.5)).subtract(fwd.scale(2.0)), yaw - 20.0f, 0.0f, 0.0f);
                 if (Dropships.ready("pelican")) {
                     Dropships.Load load = Dropships.Load.of("marine", false, "marine", "marine_sgt", "marine");
                     HaloDropship pelican = Dropships.send(level, "pelican", Team.UNSC, lz, yaw + 180.0f, load, 160);
@@ -73,8 +96,10 @@ public final class CutsceneStage {
                 }
             }
             case "spire_meeting" -> {
-                Vec3 spireAt = groundAt(level, anchor.add(fwd.scale(14.0)));
+                Vec3 spireAt = groundAt(level, anchor.add(fwd.scale(15.0)));
                 buildSurveySpire(level, BlockPos.containing(spireAt));
+                placeProp(level, PROP_FORERUNNER_TERMINAL, spireAt.subtract(fwd.scale(2.5)).add(right.scale(3.0)), yaw + 180.0f, 0.0f, 0.0f);
+                placeProp(level, PROP_FORERUNNER_SWITCH, spireAt.subtract(fwd.scale(4.0)), yaw, 0.0f, 0.0f);
                 Entity corner = spawnMonitor(level, spireAt.add(0.0, 3.2, 0.0).subtract(fwd.scale(3.5)), player);
                 if (corner != null) {
                     focusId = corner.getId();
@@ -82,16 +107,22 @@ public final class CutsceneStage {
                 }
             }
             case "gorvane_relay" -> {
-                Vec3 relayAt = groundAt(level, anchor.add(fwd.scale(18.0)));
-                buildCovenantRelay(level, BlockPos.containing(relayAt));
-                Entity brute = spawnMob(level, "brute_captain", relayAt.add(0.0, 1.0, 0.0).subtract(fwd.scale(4.0)), false, null);
-                spawnMob(level, "grunt_major", relayAt.add(right.scale(4.0)), false, null);
-                spawnMob(level, "jackal", relayAt.subtract(right.scale(4.0)), false, null);
+                Vec3 relayAt = groundAt(level, anchor.add(fwd.scale(20.0)));
+                placeProp(level, PROP_COV_TOWER, relayAt, yaw + 180.0f, 0.0f, 0.0f);
+                placeProp(level, PROP_COV_RELAY, relayAt.add(0.0, 3.4, 0.0), yaw + 180.0f, 0.0f, 0.0f);
+                placeProp(level, PROP_COV_HOLO, relayAt.subtract(fwd.scale(4.0)).add(right.scale(2.5)), yaw + 155.0f, 0.0f, 0.0f);
+                placeProp(level, PROP_COV_BARRIER, relayAt.subtract(fwd.scale(6.0)).add(right.scale(4.0)), yaw + 170.0f, 0.0f, 0.0f);
+                placeProp(level, PROP_COV_BARRIER, relayAt.subtract(fwd.scale(6.0)).subtract(right.scale(4.0)), yaw + 190.0f, 0.0f, 0.0f);
+                Entity brute = spawnMob(level, "brute_captain", relayAt.add(0.0, 1.0, 0.0).subtract(fwd.scale(4.5)), false, null);
+                spawnMob(level, "grunt_major", relayAt.add(right.scale(4.5)), false, null);
+                spawnMob(level, "jackal", relayAt.subtract(right.scale(4.5)), false, null);
                 if (brute != null) focusId = brute.getId();
             }
             case "arbiter_rally" -> {
                 Vec3 rally = groundAt(level, anchor.add(fwd.scale(14.0)));
-                buildPhantomCrash(level, BlockPos.containing(rally.add(fwd.scale(6.0))));
+                Vec3 crashAt = groundAt(level, anchor.add(fwd.scale(28.0)).add(right.scale(4.0)));
+                // Authentic damaged Halo 3 Phantom pitched into the dirt behind Arbiter's squad.
+                placeProp(level, PROP_CRASHED_PHANTOM, crashAt.add(0.0, 0.8, 0.0), yaw + 125.0f, 0.14f, -0.18f);
                 Entity arbiter = spawnMob(level, "arbiter", rally, true, Script.name("arbiter"));
                 spawnMob(level, "elite", rally.add(right.scale(3.5)), true, Script.name("orna"));
                 spawnMob(level, "elite", rally.subtract(right.scale(3.5)), true, Script.name("kesh"));
@@ -100,6 +131,8 @@ public final class CutsceneStage {
             case "scarab_yard" -> {
                 Vec3 yard = groundAt(level, anchor.add(fwd.scale(34.0)));
                 Scarabs.drop(level, yard, yaw + 180.0f, false);
+                placeProp(level, PROP_COV_BARRIER, yard.subtract(fwd.scale(12.0)).add(right.scale(7.0)), yaw + 180.0f, 0.0f, 0.0f);
+                placeProp(level, PROP_COV_BARRIER, yard.subtract(fwd.scale(12.0)).subtract(right.scale(7.0)), yaw + 180.0f, 0.0f, 0.0f);
                 spawnMob(level, "brute_major", yard.subtract(fwd.scale(14.0)), false, null);
                 spawnMob(level, "brute", yard.subtract(fwd.scale(14.0)).add(right.scale(6.0)), false, null);
             }
@@ -112,9 +145,11 @@ public final class CutsceneStage {
                 }
             }
             case "cartographer_secret" -> {
-                Vec3 spireAt = groundAt(level, anchor.add(fwd.scale(14.0)));
+                Vec3 spireAt = groundAt(level, anchor.add(fwd.scale(15.0)));
                 buildSurveySpire(level, BlockPos.containing(spireAt));
-                Entity corner = spawnMonitor(level, spireAt.add(0.0, 3.0, 0.0).subtract(fwd.scale(3.5)), player);
+                placeProp(level, PROP_FORERUNNER_TERMINAL, spireAt.subtract(fwd.scale(2.5)).add(right.scale(3.0)), yaw + 180.0f, 0.0f, 0.0f);
+                placeProp(level, PROP_CONTROL_HOLO, spireAt.add(0.0, 3.0, 0.0).subtract(fwd.scale(5.0)), yaw + 180.0f, 0.0f, 0.0f);
+                Entity corner = spawnMonitor(level, spireAt.add(0.0, 3.2, 0.0).subtract(fwd.scale(3.5)), player);
                 if (corner != null) {
                     focusId = corner.getId();
                     temp.add(corner);
@@ -123,6 +158,9 @@ public final class CutsceneStage {
             case "vault_breach" -> {
                 Vec3 vaultAt = groundAt(level, anchor.add(fwd.scale(15.0)));
                 buildBreachedVault(level, BlockPos.containing(vaultAt), fwd, right);
+                placeProp(level, PROP_FORERUNNER_TERMINAL, vaultAt.add(right.scale(4.5)).subtract(fwd.scale(1.5)), yaw + 150.0f, 0.0f, 0.0f);
+                placeProp(level, PROP_FORERUNNER_TERMINAL, vaultAt.subtract(right.scale(4.5)).subtract(fwd.scale(1.5)), yaw + 210.0f, 0.0f, 0.0f);
+                placeProp(level, PROP_FORERUNNER_SWITCH, vaultAt.subtract(fwd.scale(3.5)), yaw, 0.0f, 0.0f);
                 Entity corner = spawnMonitor(level, vaultAt.add(0.0, 3.6, 0.0).subtract(fwd.scale(4.0)), player);
                 if (corner != null) {
                     focusId = corner.getId();
@@ -140,6 +178,8 @@ public final class CutsceneStage {
             case "citadel_two_scarabs" -> {
                 Vec3 gate = groundAt(level, anchor.add(fwd.scale(36.0)));
                 buildCitadelArch(level, BlockPos.containing(gate), right);
+                // Real 49-block-wide Forerunner Grand Door mounted into Humble Corner's blocky Citadel approach!
+                placeProp(level, PROP_FORERUNNER_DOOR, gate.add(0.0, 3.0, 0.0), yaw, 0.0f, 0.0f);
                 for (double side : new double[] {-26.0, 26.0}) {
                     Vec3 drop = groundAt(level, anchor.add(fwd.scale(68.0)).add(right.scale(side)));
                     Scarabs.drop(level, drop, yaw + 180.0f, false);
@@ -147,11 +187,12 @@ public final class CutsceneStage {
                 HaloMobEntity gorvane = spawnMob(level, "brute_chieftain", gate.subtract(fwd.scale(6.0)), false, Script.name("gorvane"));
                 spawnMob(level, "arbiter", anchor.add(right.scale(4.0)), true, Script.name("arbiter"));
                 spawnMob(level, "marine_sgt", anchor.subtract(right.scale(4.0)), true, Script.name("vance"));
-                // Leave focusId unset so the wide shot frames the Citadel Arch, Gorvane, and BOTH dropping Scarabs.
                 if (gorvane != null) gorvane.setPersistenceRequired();
             }
             case "control_room_end" -> {
-                Entity corner = spawnMonitor(level, anchor.add(fwd.scale(7.0)).add(0.0, 2.5, 0.0), player);
+                Vec3 holoAt = anchor.add(fwd.scale(8.5)).add(0.0, 2.0, 0.0);
+                placeProp(level, PROP_CONTROL_HOLO, holoAt, yaw + 180.0f, 0.0f, 0.0f);
+                Entity corner = spawnMonitor(level, anchor.add(fwd.scale(6.5)).add(0.0, 2.8, 0.0), player);
                 if (corner != null) {
                     focusId = corner.getId();
                     temp.add(corner);
@@ -160,6 +201,8 @@ public final class CutsceneStage {
             case "draft_void_gate" -> {
                 Vec3 gateAt = groundAt(level, anchor.add(fwd.scale(14.0)));
                 buildEndSlipspaceGate(level, BlockPos.containing(gateAt));
+                placeProp(level, PROP_FORERUNNER_TERMINAL, gateAt.add(right.scale(4.5)), yaw + 150.0f, 0.0f, 0.0f);
+                placeProp(level, PROP_FORERUNNER_TERMINAL, gateAt.subtract(right.scale(4.5)), yaw + 210.0f, 0.0f, 0.0f);
                 Entity corner = spawnMonitor(level, gateAt.add(0.0, 3.8, 0.0).subtract(fwd.scale(3.5)), player);
                 if (corner != null) {
                     focusId = corner.getId();
@@ -169,6 +212,42 @@ public final class CutsceneStage {
             default -> { }
         }
         return new Staged(focusId, temp);
+    }
+
+    /**
+     * Stages the authentic Halo 3 Forward Unto Dawn crash site:
+     * <ul>
+     *   <li>The full-scale 490-block UNSC Frigate ({@code frigate_scenery_070}) looming overhead/across the ridge.</li>
+     *   <li>A real crashed Halo 3 Pelican ({@code pelican_crashed_h3}) + UNSC resupply pods &amp; comm mast at ground level.</li>
+     * </ul>
+     */
+    private static void stageDawnCrashSite(ServerLevel level, Vec3 anchor, Vec3 fwd, Vec3 right, float yaw) {
+        // Real 490-block Forward Unto Dawn UNSC Frigate looming cleanly overhead/ahead across the sky.
+        Vec3 frigateAt = anchor.add(fwd.scale(108.0)).add(0.0, 118.0, 0.0);
+        level.getChunk((int) Math.floor(frigateAt.x) >> 4, (int) Math.floor(frigateAt.z) >> 4);
+        placeProp(level, PROP_FRIGATE, frigateAt, yaw + 48.0f, 0.08f, -0.14f);
+
+        // Real crashed Halo 3 Pelican right at the landing zone ahead of Master Chief.
+        Vec3 pelicanGround = groundAt(level, anchor.add(fwd.scale(24.0)).subtract(right.scale(4.0)));
+        placeProp(level, PROP_CRASHED_PELICAN, pelicanGround.add(0.0, 0.6, 0.0), yaw + 145.0f, 0.08f, -0.10f);
+
+        // Real UNSC drop pods & field antenna mast flanking the crash LZ.
+        Vec3 pod1 = groundAt(level, anchor.add(fwd.scale(14.0)).add(right.scale(7.0)));
+        Vec3 pod2 = groundAt(level, anchor.add(fwd.scale(19.0)).add(right.scale(11.0)));
+        placeProp(level, PROP_DROP_POD, pod1, yaw + 20.0f, 0.0f, 0.12f);
+        placeProp(level, PROP_UNSC_MAST, pod2, yaw - 35.0f, 0.0f, 0.0f);
+    }
+
+    private static HaloProp placeProp(ServerLevel level, String objectPath, Vec3 at, float yawDeg, float pitchRad, float rollRad) {
+        try {
+            Quaternionf rot = new Quaternionf()
+                    .rotationY((float) Math.toRadians(180.0f - yawDeg))
+                    .rotateX(pitchRad)
+                    .rotateZ(rollRad);
+            return HaloProp.set(level, objectPath, at, rot, -1);
+        } catch (Exception ignored) {
+            return null;
+        }
     }
 
     private static Vec3 groundAt(ServerLevel level, Vec3 pos) {
@@ -202,7 +281,7 @@ public final class CutsceneStage {
         return mob;
     }
 
-    // ------------------------------------------------------------------ live in-world structures
+    // ------------------------------------------------------------------ Humble Corner's blocky ring architecture
 
     private static void clearPad(ServerLevel level, BlockPos center, int radius) {
         for (int dx = -radius; dx <= radius; dx++) {
@@ -216,46 +295,7 @@ public final class CutsceneStage {
         }
     }
 
-    /** Playable Forward Unto Dawn aft hull crash-site base with breach ramp and emergency lighting. */
-    private static void buildDawnWreck(ServerLevel level, BlockPos center, Vec3 fwd, Vec3 right) {
-        // Place deck floor + side hull plating + overhead ribs, leaving front breach open toward fwd.
-        for (int s = -5; s <= 5; s++) {
-            for (int f = -7; f <= 5; f++) {
-                BlockPos floor = offset(center, right, fwd, s, -1, f);
-                level.setBlockAndUpdate(floor, (Math.abs(s) == 5 || f == -7)
-                        ? Blocks.IRON_BLOCK.defaultBlockState()
-                        : Blocks.POLISHED_DEEPSLATE.defaultBlockState());
-                for (int y = 0; y <= 4; y++) {
-                    BlockPos p = offset(center, right, fwd, s, y, f);
-                    boolean wall = (Math.abs(s) == 5 && f <= 3) || (f == -7 && Math.abs(s) <= 5);
-                    boolean roof = (y == 4 && f <= 2 && Math.abs(s) <= 5);
-                    if (wall || roof) {
-                        BlockState hull = (f % 3 == 0 && y == 2 && Math.abs(s) == 5)
-                                ? Blocks.SHROOMLIGHT.defaultBlockState()
-                                : ((Math.abs(s) == 5 && y == 3) ? Blocks.IRON_BLOCK.defaultBlockState()
-                                : Blocks.DEEPSLATE_TILES.defaultBlockState());
-                        level.setBlockAndUpdate(p, hull);
-                    } else {
-                        level.setBlockAndUpdate(p, Blocks.AIR.defaultBlockState());
-                    }
-                }
-            }
-        }
-        // Central holographic War-Table beacon inside the aft bay.
-        level.setBlockAndUpdate(offset(center, right, fwd, 0, 0, -3), Blocks.SEA_LANTERN.defaultBlockState());
-        level.setBlockAndUpdate(offset(center, right, fwd, -3, 0, -4), Blocks.CRAFTING_TABLE.defaultBlockState());
-        level.setBlockAndUpdate(offset(center, right, fwd, 3, 0, -4), Blocks.CHEST.defaultBlockState());
-        // Clear crash skid trench in front of the open breach so hillside spawns never obscure the hull.
-        for (int s = -6; s <= 6; s++) {
-            for (int f = 6; f <= 13; f++) {
-                for (int y = 0; y <= 7; y++) {
-                    level.setBlockAndUpdate(offset(center, right, fwd, s, y, f), Blocks.AIR.defaultBlockState());
-                }
-            }
-        }
-    }
-
-    /** Tall Forerunner Survey Spire monument with glowing blue energy channel. */
+    /** Humble Corner's blocky Minecraft-Forerunner Survey Spire monument. */
     private static void buildSurveySpire(ServerLevel level, BlockPos base) {
         for (int dx = -2; dx <= 2; dx++) {
             for (int dz = -2; dz <= 2; dz++) {
@@ -273,33 +313,7 @@ public final class CutsceneStage {
         }
     }
 
-    /** Covenant Jamming Relay tower. */
-    private static void buildCovenantRelay(ServerLevel level, BlockPos base) {
-        for (int dx = -2; dx <= 2; dx++) {
-            for (int dz = -2; dz <= 2; dz++) {
-                level.setBlockAndUpdate(base.offset(dx, -1, dz), Blocks.OBSIDIAN.defaultBlockState());
-            }
-        }
-        for (int y = 0; y < 10; y++) {
-            level.setBlockAndUpdate(base.offset(0, y, 0),
-                    (y % 2 == 0 ? Blocks.AMETHYST_BLOCK : Blocks.CRYING_OBSIDIAN).defaultBlockState());
-        }
-    }
-
-    /** Smoking downed Sangheili Phantom hull silhouette. */
-    private static void buildPhantomCrash(ServerLevel level, BlockPos base) {
-        for (int dx = -4; dx <= 4; dx++) {
-            for (int dz = -2; dz <= 2; dz++) {
-                level.setBlockAndUpdate(base.offset(dx, 0, dz), Blocks.CRYING_OBSIDIAN.defaultBlockState());
-                if (Math.abs(dx) <= 2 && Math.abs(dz) <= 1) {
-                    level.setBlockAndUpdate(base.offset(dx, 1, dz), Blocks.POLISHED_BLACKSTONE.defaultBlockState());
-                }
-            }
-        }
-        level.setBlockAndUpdate(base.offset(0, 2, 0), Blocks.CAMPFIRE.defaultBlockState());
-    }
-
-    /** Forerunner Index Vault chamber breached from behind by a lit Nether Portal. */
+    /** Humble Corner's blocky Index Vault chamber breached from behind by a lit Nether Portal. */
     private static void buildBreachedVault(ServerLevel level, BlockPos base, Vec3 fwd, Vec3 right) {
         for (int s = -4; s <= 4; s++) {
             for (int f = -2; f <= 3; f++) {
@@ -309,7 +323,6 @@ public final class CutsceneStage {
                 }
             }
         }
-        // Build complete 4x5 obsidian frame FIRST, then fill lit Nether Portal blocks so updateShape() keeps it lit!
         boolean alongX = Math.abs(right.x) >= Math.abs(right.z);
         for (int i = -1; i <= 2; i++) {
             for (int y = 0; y <= 4; y++) {
@@ -328,7 +341,6 @@ public final class CutsceneStage {
                 level.setBlock(p, portal, 18);
             }
         }
-        // Forerunner pillars flanking the breached portal.
         for (int side : new int[] {-3, 3}) {
             for (int y = 0; y <= 5; y++) {
                 level.setBlockAndUpdate(offset(base, right, fwd, side, y, 0),
@@ -337,17 +349,13 @@ public final class CutsceneStage {
         }
     }
 
-    /** Monumental Forerunner Citadel Gate arch on the Two Scarabs approach. */
+    /** Humble Corner's blocky Citadel Gate foundation piers (framed with the real Forerunner Grand Door). */
     private static void buildCitadelArch(ServerLevel level, BlockPos base, Vec3 right) {
-        for (int side : new int[] {-8, 8}) {
+        for (int side : new int[] {-12, 12}) {
             for (int y = 0; y <= 14; y++) {
                 BlockPos p = offset(base, right, Vec3.ZERO, side, y, 0);
                 level.setBlockAndUpdate(p, (y % 4 == 0 ? Blocks.SEA_LANTERN : Blocks.POLISHED_DEEPSLATE).defaultBlockState());
             }
-        }
-        for (int s = -8; s <= 8; s++) {
-            level.setBlockAndUpdate(offset(base, right, Vec3.ZERO, s, 14, 0), Blocks.SMOOTH_QUARTZ.defaultBlockState());
-            level.setBlockAndUpdate(offset(base, right, Vec3.ZERO, s, 15, 0), Blocks.POLISHED_DEEPSLATE.defaultBlockState());
         }
     }
 

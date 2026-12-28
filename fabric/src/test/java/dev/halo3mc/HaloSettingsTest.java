@@ -71,12 +71,16 @@ class HaloSettingsTest {
         HaloSettings.set(HaloSettings.Rule.SPARTAN, false);
         HaloSettings.set(HaloSettings.Rule.NATURAL_SPAWNS, false);
         HaloSettings.set(HaloSettings.Rule.CREATIVE_AGGRO, true);
-        assertEquals(told("FULL", HaloSettings.Rule.FOB_SITES, HaloSettings.Rule.STORY, HaloSettings.Rule.COMBAT_TERRAIN, HaloSettings.Rule.STARTER_KIT, HaloSettings.Rule.CREATIVE_AGGRO),
+        assertEquals(told("FULL", HaloSettings.Rule.FOB_SITES, HaloSettings.Rule.STORY, HaloSettings.Rule.CAMPAIGN,
+                        HaloSettings.Rule.CUTSCENES, HaloSettings.Rule.COMBAT_TERRAIN, HaloSettings.Rule.STARTER_KIT,
+                        HaloSettings.Rule.CREATIVE_AGGRO),
                 HaloSettings.payload());
         HaloSettings.setDestruction(HaloSettings.Mode.SOFT_ONLY);
         HaloSettings.set(HaloSettings.Rule.STARTER_KIT, false);
+        HaloSettings.set(HaloSettings.Rule.CUTSCENES, false);
         HaloSettings.set(HaloSettings.Rule.NATURAL_SPAWNS, true);
-        assertEquals(told("SOFT_ONLY", HaloSettings.Rule.NATURAL_SPAWNS, HaloSettings.Rule.FOB_SITES, HaloSettings.Rule.STORY, HaloSettings.Rule.COMBAT_TERRAIN, HaloSettings.Rule.CREATIVE_AGGRO),
+        assertEquals(told("SOFT_ONLY", HaloSettings.Rule.NATURAL_SPAWNS, HaloSettings.Rule.FOB_SITES, HaloSettings.Rule.STORY,
+                        HaloSettings.Rule.CAMPAIGN, HaloSettings.Rule.COMBAT_TERRAIN, HaloSettings.Rule.CREATIVE_AGGRO),
                 HaloSettings.payload());
     }
 

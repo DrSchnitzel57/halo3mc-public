@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import shutil
 import struct
 import subprocess
 import sys
@@ -38,8 +39,19 @@ def lines() -> dict[str, str]:
     return out
 
 
+def _ffmpeg() -> str:
+    found = shutil.which("ffmpeg")
+    if found:
+        return found
+    try:
+        import imageio_ffmpeg
+        return imageio_ffmpeg.get_ffmpeg_exe()
+    except ImportError:
+        return "ffmpeg"
+
+
 def _run(*more: str) -> subprocess.CompletedProcess:
-    return subprocess.run(["ffmpeg", "-hide_banner", "-nostdin", "-y", *more], capture_output=True, check=True)
+    return subprocess.run([_ffmpeg(), "-hide_banner", "-nostdin", "-y", *more], capture_output=True, check=True)
 
 
 def packets(ogg: bytes) -> list[bytes]:

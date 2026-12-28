@@ -52,7 +52,10 @@ public final class HaloPropRenderer extends EntityRenderer<HaloProp, HaloPropRen
 
     @Override
     protected AABB getBoundingBoxForCulling(HaloProp entity, float partialTick) {
-        AABB box = entity.getBoundingBox().inflate(6.0);
+        String id = entity.what();
+        double pad = id.contains("frigate") ? 320.0
+                : (id.contains("pelican") || id.contains("phantom") || id.contains("forerunner_door")) ? 36.0 : 6.0;
+        AABB box = entity.getBoundingBox().inflate(pad);
         // A lift is where it has gone to, not where it was put.
         return box.minmax(box.move(entity.moved(partialTick)));
     }

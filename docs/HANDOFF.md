@@ -16,7 +16,22 @@ See [PLAN.md](PLAN.md) for the full 5-milestone roadmap (dev loop & split jars �
 | Converted asset library (unpacked from active jars) | `fabric/run/resourcepacks/Halo3-Converted` (26,805 files, 13.02 GB, gitignored) |
 | Local workflow config & blocklist (gitignored) | `private/local.json`, `private/words.txt` |
 
-## Latest handoff (Release-ready audit + live GPU cutscene verification on MC 26.3)
+## Latest handoff (Full 553/553 voice cast, real Halo 3 ship/prop cutscenes & Create New World integration on MC 26.3)
+
+- **All 553/553 voice lines imported (`fabric/src/main/resources/assets/halo3mc/halo/sounds/story/*.hks`, `converter/h3ek/recorded.py`).**
+  - Converted all 152 new/refreshed VoxCPM2 WAVs from `blocky-halo-wavs.zip` via `converter/h3ek/recorded.py` (`152 lines taken, 0 not, 0 of 553 still to come`), and added automatic `imageio-ffmpeg` fallback to `recorded.py` when system `ffmpeg` is not on PATH.
+- **Classic clean Halo 3 main menu + normal Create New World toggles (`MainMenu.java`, `PauseButtons.java`, `HaloSettings.java`, `Campaign.java`, `Story.java`).**
+  - Restored Halo 3's classic main menu (`CAMPAIGN` → normal Minecraft Select World / Create New World; removed extra `SURVIVAL CAMPAIGN` button and obsolete `CampaignScreen`/`CampaignWorld`).
+  - Added **`Halo Campaign: ON/OFF`** and **`Cutscenes: ON/OFF`** toggles directly on Minecraft's normal **Create New World** screen (both default **ON** for Survival AND Creative worlds!) and added `Rule.CAMPAIGN` & `Rule.CUTSCENES` to `HaloSettings` + a Pause-menu `Halo settings` button so existing/imported worlds can toggle campaign and cutscenes anytime.
+- **Authentic Halo 3 ships & props in all 16 live cutscenes (`CutsceneStage.java`, `HaloProp.java`, `HaloPropRenderer.java`, `CutsceneScreen.java`, `cutscenes.json`).**
+  - Replaced blocky UNSC & Covenant structures with real Halo 3 `.hkm` models via `HaloProp`: the full-scale 490-block UNSC Frigate *Forward Unto Dawn* (`frigate_scenery_070.scenery`), crashed Halo 3 Pelican (`pelican_crashed_h3.scenery`), UNSC drop pods & antenna mast, damaged Halo 3 Phantom (`phantom_damaged.scenery`), Covenant Watchtower + glowing Comm Relay (`antennae_comm.crate`) + Holo Generator + barriers, 49-block Forerunner Grand Door (`forerunner_door_grand.device_machine`), Forerunner Terminal monoliths, Holo Floor Switch, and Control Room Hologram (`halo_control_room_holo.scenery`), while keeping Humble Corner's unfinished ring stonework blocky per lore.
+  - Extended `HaloProp` render distance and `HaloPropRenderer` frustum culling bounds for giant ship props, fixed `CutsceneScreen` exterior hillside clearance, and visually verified `dawn_orbit` (real *Forward Unto Dawn* Frigate + crashed Pelican), `gorvane_relay` (real Covenant Watchtower + glowing Comm Relay), `arbiter_rally` (real damaged Phantom + Arbiter & Orna), `vault_breach` (real Forerunner Terminal monoliths + glowing lit Nether Portal + Humble Corner + Flood), and `citadel_two_scarabs` (real Forerunner Grand Door + TWO Scarabs) live on the TITAN X GPU.
+- **Still pending external / user-gated steps:**
+  1. Physical controller feel test & 2-window `tools/splitscreen.ps1` playtest.
+  2. Optional Battle Royale / Custom Games "Survival Hotbar & HUD vs. Classic 2-Gun Halo" match toggle (pending owner decision).
+  3. Minecraft **26.4** upgrade commit once the owner is ready to move Prism from 26.3 → 26.4.
+
+## Previous handoff (Release-ready audit + initial live GPU cutscene verification on MC 26.3)
 
 - **Live in-world cutscene staging & GPU visual verification (`CutsceneStage.java`, `CutsceneScreen.java`, `Cutscene.java`, `Talks.java`, `HudFrontier.java`, `HaloVisor.java`, `CampaignScreen.java`, `MapBenchmark.java`).**
   - Built `CutsceneStage.java` to stage real in-world Halo 3.5 set-pieces & live actors directly inside the player's generated Minecraft world for every campaign beat: playable *Forward Unto Dawn* aft wreck (lit shroomlight hull + sea-lantern war table + cleared breach trench + Brute patrol), UNSC Pelican dropship LZ (`fob_drop`), Forerunner Survey Spire + 16807 Humble Corner (`spire_meeting`, `cartographer_secret`), Covenant Jamming Relay (`gorvane_relay`), downed Phantom + Arbiter/Sangheili allies (`arbiter_rally`), Brute Scarab Yard (`scarab_yard`), early Nether Portal warning (`nether_early_warn`), breached Forerunner Index Vault with a pre-lit glowing Nether Portal + Flood (`vault_breach`), monumental Citadel Arch + TWO dropping Covenant Scarabs + Captain Gorvane + Arbiter & Sgt. Vance (`citadel_two_scarabs`), and Humble Corner's pre-built, pre-lit 12-frame End Slipspace Gate (`draft_void_gate`, zero Eye of Ender grind).

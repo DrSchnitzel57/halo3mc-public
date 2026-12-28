@@ -116,7 +116,13 @@ public final class CutsceneScreen extends Screen implements LiveCamera {
                     targetPos = safeOrigin.add(offset.scale(reach));
                 }
             } else {
-                // Exterior establishing shots stay free of the player's own roof; only nudge above solid ground/blocks.
+                // Exterior establishing shots stay cleanly above hills/cliffs and out of solid blocks.
+                int tx = (int) Math.floor(targetPos.x);
+                int tz = (int) Math.floor(targetPos.z);
+                int surfY = mc.level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, tx, tz);
+                if (targetPos.y < surfY + 2.5) {
+                    targetPos = new Vec3(targetPos.x, surfY + 2.5, targetPos.z);
+                }
                 for (int lift = 0; lift < 6 && mc.level.getBlockState(net.minecraft.core.BlockPos.containing(targetPos)).isSolidRender(); lift++) {
                     targetPos = targetPos.add(0.0, 1.2, 0.0);
                 }

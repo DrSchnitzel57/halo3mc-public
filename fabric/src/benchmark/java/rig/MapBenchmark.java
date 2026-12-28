@@ -99,6 +99,7 @@ public final class MapBenchmark implements ClientModInitializer {
                 }
                 var settings = new LevelSettings("benchmark-" + System.currentTimeMillis(), GameType.CREATIVE,
                         new LevelSettings.DifficultySettings(Difficulty.NORMAL, false, false), true, WorldDataConfiguration.DEFAULT);
+                dev.halo3mc.story.Campaign.prepareNextWorld(false, true);
                 enter(Phase.JOIN);
                 mc.createWorldOpenFlows().createFreshLevel(settings.levelName(), settings,
                         new WorldOptions(20071L, false, false), data -> data.lookupOrThrow(Registries.WORLD_PRESET)
@@ -221,6 +222,7 @@ public final class MapBenchmark implements ClientModInitializer {
                 }
                 var settings = new LevelSettings("cutscene-rig-" + System.currentTimeMillis(), GameType.SURVIVAL,
                         new LevelSettings.DifficultySettings(Difficulty.NORMAL, false, false), true, WorldDataConfiguration.DEFAULT);
+                dev.halo3mc.story.Campaign.prepareNextWorld(false, true);
                 enter(Phase.JOIN);
                 // Normal plains/overworld generation so every cutscene is tested in a real Minecraft world!
                 mc.createWorldOpenFlows().createFreshLevel(settings.levelName(), settings,

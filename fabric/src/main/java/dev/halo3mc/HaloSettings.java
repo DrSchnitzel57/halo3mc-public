@@ -39,6 +39,8 @@ public final class HaloSettings {
         NATURAL_SPAWNS(true, "The war comes to you", "Patrols, dropships, Marines and the Flood come by while you are out in the world."),
         FOB_SITES(true, "Places to find", "Camps, gun positions, wrecks and outposts stand in land nobody has been to yet."),
         STORY(true, "Chief and Cortana talk", "They have something to say about what you find and do out in the world, and a story comes of it. It never asks for anything."),
+        CAMPAIGN(true, "Halo 3.5 Campaign", "Turns on the 4-Act Halo 3.5 campaign story, waypoints, and set-piece encounters (works in Survival or Creative)."),
+        CUTSCENES(true, "In-world cutscenes", "Plays live letterboxed camera cutscenes when campaign story beats trigger."),
         COMBAT_TERRAIN(true, "Fights leave marks", "Explosions, tanks and beams break what is around them."),
         STARTER_KIT(true, "Starter kit", "Everybody who comes into a world for the first time gets a rifle, a pistol and grenades."),
         CREATIVE_AGGRO(false, "Hunted in creative", "Halo's enemies fight you even while nothing can hurt you.");
@@ -171,7 +173,7 @@ public final class HaloSettings {
     }
 
     /** What belongs to a world that somebody lives in, and not to one that is there for matches. */
-    private static final Set<Rule> LIVED = EnumSet.of(Rule.NATURAL_SPAWNS, Rule.FOB_SITES, Rule.STORY, Rule.STARTER_KIT);
+    private static final Set<Rule> LIVED = EnumSet.of(Rule.NATURAL_SPAWNS, Rule.FOB_SITES, Rule.STORY, Rule.CAMPAIGN, Rule.CUTSCENES, Rule.STARTER_KIT);
     private static volatile boolean quiet;
 
     /** @param on whether the world that is running is only there for matches */
