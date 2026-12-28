@@ -730,7 +730,8 @@ public final class Hands {
 
     // ------------------------------------------------------------------ scopes
 
-    private void zoom() {
+    /** Cycles the active weapon's scope zoom (or binoculars). */
+    public void zoom() {
         Weapon w = right.def;
         if (w == null || w.barrels.isEmpty()) {
             return;

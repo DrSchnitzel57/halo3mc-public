@@ -25,6 +25,7 @@ public final class Pictures {
         seconds = mc.isPaused() ? 0.0f : !Float.isNaN(fixed) ? fixed : Math.clamp((now - last) / 1.0e9f, 0.0f, 0.1f) * pace;
         last = now;
         clock += seconds;
+        dev.halo3mc.client.input.Gamepad.lookFrame(mc, seconds);
     }
 
     /** Seconds of play since the game started; stands still with the game. */

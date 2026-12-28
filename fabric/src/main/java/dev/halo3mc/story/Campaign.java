@@ -250,8 +250,10 @@ public final class Campaign extends SavedData {
             story.happened(player, "radio");
         }
         Vec3 anchor = player.position();
-        Cutscene.play(player, m.cutscene(), anchor, player.getYRot(), -1, () -> {
-            if (!m.scene().isEmpty() && Script.scene(m.scene()) != null) {
+        CutsceneStage.Staged staged = CutsceneStage.stage(level, player, m.cutscene(), anchor, player.getYRot());
+        Cutscene.play(player, m.cutscene(), anchor, player.getYRot(), staged.focusEntityId(), () -> {
+            staged.cleanup();
+            if (!m.scene().isEmpty() && !m.scene().equals(CutsceneSpec.get(m.cutscene()).scene()) && Script.scene(m.scene()) != null) {
                 story.once(player, m.scene(), Story.Rank.STORY);
             }
             onMilestoneComplete(player, m);
@@ -275,14 +277,8 @@ public final class Campaign extends SavedData {
                 player.sendSystemMessage(Component.literal("[Halo 3.5] Scarab Yard claimed! Use /halo3 campaign scarab anytime to recall or repair your captured Scarab."));
             }
             case "citadel_two_scarabs" -> {
-                // Iconic combined-arms "Two Scarabs!" encounter on the Citadel approach.
-                Vec3 ahead = Vec3.directionFromRotation(0.0f, player.getYRot());
-                Vec3 right = new Vec3(-ahead.z, 0.0, ahead.x);
-                for (double side : new double[] {-26.0, 26.0}) {
-                    Vec3 p = player.position().add(ahead.scale(72.0)).add(right.scale(side));
-                    int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(p.x), (int) Math.floor(p.z));
-                    Scarabs.drop(level, new Vec3(p.x, y, p.z), player.getYRot() + 180.0f, false);
-                }
+                // Two Scarabs + Gorvane + allies are already staged live by CutsceneStage during the cutscene.
+                player.sendSystemMessage(Component.literal("[Halo 3.5] Two Covenant Scarabs inbound! Call your Scarab with /halo3 campaign scarab!"));
             }
             default -> { }
         }
@@ -312,7 +308,8 @@ public final class Campaign extends SavedData {
                     && nearBlock(player, Blocks.NETHER_PORTAL, 6)) {
                 campaign.earlyNetherWarned = true;
                 campaign.setDirty();
-                Cutscene.play(player, "nether_early_warn", player.position(), player.getYRot(), -1, null);
+                CutsceneStage.Staged staged = CutsceneStage.stage(player.level(), player, "nether_early_warn", player.position(), player.getYRot());
+                Cutscene.play(player, "nether_early_warn", player.position(), player.getYRot(), staged.focusEntityId(), staged::cleanup);
                 continue;
             }
 
@@ -342,6 +339,10 @@ public final class Campaign extends SavedData {
                     } else if (player.level().dimension() == Level.OVERWORLD) {
                         Vec3 mark = campaign.landmarkPos(overworld, next);
                         Marks.show(player, Marks.Mark.at("campaign", mark, Marks.Icon.PLACE, Marks.Tone.NEUTRAL, next.title()));
+                        // Arriving at the Overworld Slipspace Gate landmark builds Humble Corner's pre-lit End Gate live.
+                        if (player.position().distanceToSqr(mark) < 28.0 * 28.0 && Story.isChief(player)) {
+                            campaign.trigger(player, next);
+                        }
                     }
                 }
                 default -> {

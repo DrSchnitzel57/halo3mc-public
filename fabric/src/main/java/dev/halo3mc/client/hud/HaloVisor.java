@@ -401,7 +401,7 @@ public final class HaloVisor {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
         HudFile file = HudFile.get();
-        if (file == null || player == null || mc.level == null || mc.gui.hud.isHidden() || mc.gui.screen() instanceof dev.halo3mc.client.story.CameraPreview
+        if (file == null || player == null || mc.level == null || mc.gui.hud.isHidden() || mc.gui.screen() instanceof dev.halo3mc.client.story.LiveCamera
                 || dev.halo3mc.client.match.LobbyScreen.covers()) {
             return;
         }

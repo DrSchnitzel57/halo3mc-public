@@ -105,7 +105,8 @@ public final class HaloCommands {
                                 .executes(ctx -> {
                                     var p = ctx.getSource().getPlayerOrException();
                                     String id = StringArgumentType.getString(ctx, "id");
-                                    boolean ok = dev.halo3mc.story.Cutscene.play(p, id, p.position(), p.getYRot(), -1, null);
+                                    var staged = dev.halo3mc.story.CutsceneStage.stage(p.level(), p, id, p.position(), p.getYRot());
+                                    boolean ok = dev.halo3mc.story.Cutscene.play(p, id, p.position(), p.getYRot(), staged.focusEntityId(), staged::cleanup);
                                     ctx.getSource().sendSuccess(() -> Component.literal(ok ? "[halo3mc] Playing cutscene: " + id : "[halo3mc] Unknown cutscene: " + id), false);
                                     return ok ? 1 : 0;
                                 }))));

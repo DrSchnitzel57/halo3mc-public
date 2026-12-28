@@ -15,6 +15,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.monster.Enemy;
 import org.lwjgl.sdl.SDLGamepad;
 import org.lwjgl.sdl.SDLInit;
+import org.lwjgl.sdl.SDLStdinc;
 
 /**
  * Native CouchCraft gamepad support powered by MC 26.3's bundled LWJGL SDL3 gamepad API.
@@ -37,7 +38,7 @@ public final class Gamepad {
     private static int scanCooldown;
     private static boolean owningKeys;
     private static boolean scarabCannonZoom;
-    private static long lastLookNanos;
+    private static boolean cutsceneSkip;
 
     private Gamepad() {
     }
@@ -46,9 +47,35 @@ public final class Gamepad {
         ClientTickEvents.END_CLIENT_TICK.register(Gamepad::tick);
     }
 
+    /** Per-frame right-stick camera look so controller turning runs at full render FPS (60/120/144 Hz). */
+    public static void lookFrame(Minecraft mc, float dt) {
+        if (openHandle == 0L || dt <= 0.0f || mc.player == null || mc.level == null || mc.gui.screen() != null) {
+            return;
+        }
+        SDLGamepad.SDL_UpdateGamepads();
+        if (!SDLGamepad.SDL_GamepadConnected(openHandle)) {
+            return;
+        }
+        float[] look = shapeStick(axis(openHandle, SDLGamepad.SDL_GAMEPAD_AXIS_RIGHTX),
+                axis(openHandle, SDLGamepad.SDL_GAMEPAD_AXIS_RIGHTY));
+        if (Math.abs(look[0]) > 0.001f || Math.abs(look[1]) > 0.001f) {
+            float zoom = Math.max(1.0f, HaloInputHandler.activeZoom(mc));
+            float assist = aimingAtHostile() ? 0.62f : 1.0f;
+            float dyaw = look[0] * LOOK_SPEED_X * dt * assist / zoom;
+            float dpitch = look[1] * LOOK_SPEED_Y * dt * assist / zoom;
+            mc.player.setYRot(mc.player.getYRot() + dyaw);
+            mc.player.setXRot(Mth.clamp(mc.player.getXRot() + dpitch, -90.0f, 90.0f));
+        }
+    }
+
     /** True while the controller is holding the Scarab front-cannon zoom button (LB or RS click). */
     public static boolean cannonZoomHeld() {
         return scarabCannonZoom;
+    }
+
+    /** True while the controller is holding South/East/Start to skip a live cutscene. */
+    public static boolean cutsceneSkipHeld() {
+        return cutsceneSkip;
     }
 
     /** Pure radial deadzone + nonlinear Halo stick curve helper (unit-tested). */
@@ -83,12 +110,19 @@ public final class Gamepad {
         }
         scanCooldown = 40;
         IntBuffer ids = SDLGamepad.SDL_GetGamepads();
-        if (ids == null || ids.remaining() <= PINNED) {
+        if (ids == null) {
             return 0L;
         }
-        int instanceId = ids.get(PINNED);
-        openHandle = SDLGamepad.SDL_OpenGamepad(instanceId);
-        return openHandle;
+        try {
+            if (ids.remaining() <= PINNED) {
+                return 0L;
+            }
+            int instanceId = ids.get(PINNED);
+            openHandle = SDLGamepad.SDL_OpenGamepad(instanceId);
+            return openHandle;
+        } finally {
+            SDLStdinc.SDL_free(ids);
+        }
     }
 
     private static float axis(long pad, int axis) {
@@ -110,7 +144,7 @@ public final class Gamepad {
                 releaseKeys(mc);
             }
             scarabCannonZoom = false;
-            lastLookNanos = 0L;
+            cutsceneSkip = false;
             return;
         }
         if (mc.player == null || mc.level == null || mc.gui.screen() != null) {
@@ -118,10 +152,14 @@ public final class Gamepad {
                 releaseKeys(mc);
             }
             scarabCannonZoom = false;
+            cutsceneSkip = mc.gui.screen() instanceof dev.halo3mc.client.story.CutsceneScreen
+                    && (button(pad, SDLGamepad.SDL_GAMEPAD_BUTTON_SOUTH)
+                    || button(pad, SDLGamepad.SDL_GAMEPAD_BUTTON_EAST)
+                    || button(pad, SDLGamepad.SDL_GAMEPAD_BUTTON_START));
             saveButtons(pad);
-            lastLookNanos = 0L;
             return;
         }
+        cutsceneSkip = false;
 
         float[] move = shapeStick(axis(pad, SDLGamepad.SDL_GAMEPAD_AXIS_LEFTX), axis(pad, SDLGamepad.SDL_GAMEPAD_AXIS_LEFTY));
         boolean stickMoved = Math.abs(move[0]) > 0.05f || Math.abs(move[1]) > 0.05f;
@@ -145,22 +183,15 @@ public final class Gamepad {
             owningKeys = anyHeld;
         }
 
-        float[] look = shapeStick(axis(pad, SDLGamepad.SDL_GAMEPAD_AXIS_RIGHTX), axis(pad, SDLGamepad.SDL_GAMEPAD_AXIS_RIGHTY));
-        long now = System.nanoTime();
-        float dt = lastLookNanos == 0L ? 0.05f : Math.clamp((now - lastLookNanos) / 1.0e9f, 0.0f, 0.1f);
-        lastLookNanos = now;
-        if (Math.abs(look[0]) > 0.001f || Math.abs(look[1]) > 0.001f) {
-            float zoom = Math.max(1.0f, HaloInputHandler.activeZoom(mc));
-            float assist = aimingAtHostile() ? 0.62f : 1.0f;
-            float dyaw = look[0] * LOOK_SPEED_X * dt * assist / zoom;
-            float dpitch = look[1] * LOOK_SPEED_Y * dt * assist / zoom;
-            mc.player.setYRot(mc.player.getYRot() + dyaw);
-            mc.player.setXRot(Mth.clamp(mc.player.getXRot() + dpitch, -90.0f, 90.0f));
-        }
-
         boolean scarab = HaloInputHandler.pilotingScarab(mc);
         scarabCannonZoom = scarab && (button(pad, SDLGamepad.SDL_GAMEPAD_BUTTON_LEFT_SHOULDER)
                 || button(pad, SDLGamepad.SDL_GAMEPAD_BUTTON_RIGHT_STICK));
+        if (!scarab && edgePressed(pad, SDLGamepad.SDL_GAMEPAD_BUTTON_RIGHT_STICK) && HaloInputHandler.haloControlsActive(mc)) {
+            Hands.INSTANCE.zoom();
+        }
+        if (edgePressed(pad, SDLGamepad.SDL_GAMEPAD_BUTTON_START)) {
+            mc.pauseGame(false);
+        }
 
         if (edgePressed(pad, SDLGamepad.SDL_GAMEPAD_BUTTON_WEST)) {
             if (HaloInputHandler.offered(mc) || mc.player.getVehicle() instanceof HaloVehicleEntity) {

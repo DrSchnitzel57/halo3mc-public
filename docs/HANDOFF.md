@@ -16,7 +16,21 @@ See [PLAN.md](PLAN.md) for the full 5-milestone roadmap (dev loop & split jars �
 | Converted asset library (unpacked from active jars) | `fabric/run/resourcepacks/Halo3-Converted` (26,805 files, 13.02 GB, gitignored) |
 | Local workflow config & blocklist (gitignored) | `private/local.json`, `private/words.txt` |
 
-## Latest handoff (Milestones 2–5 complete on MC 26.3)
+## Latest handoff (Release-ready audit + live GPU cutscene verification on MC 26.3)
+
+- **Live in-world cutscene staging & GPU visual verification (`CutsceneStage.java`, `CutsceneScreen.java`, `Cutscene.java`, `Talks.java`, `HudFrontier.java`, `HaloVisor.java`, `CampaignScreen.java`, `MapBenchmark.java`).**
+  - Built `CutsceneStage.java` to stage real in-world Halo 3.5 set-pieces & live actors directly inside the player's generated Minecraft world for every campaign beat: playable *Forward Unto Dawn* aft wreck (lit shroomlight hull + sea-lantern war table + cleared breach trench + Brute patrol), UNSC Pelican dropship LZ (`fob_drop`), Forerunner Survey Spire + 16807 Humble Corner (`spire_meeting`, `cartographer_secret`), Covenant Jamming Relay (`gorvane_relay`), downed Phantom + Arbiter/Sangheili allies (`arbiter_rally`), Brute Scarab Yard (`scarab_yard`), early Nether Portal warning (`nether_early_warn`), breached Forerunner Index Vault with a pre-lit glowing Nether Portal + Flood (`vault_breach`), monumental Citadel Arch + TWO dropping Covenant Scarabs + Captain Gorvane + Arbiter & Sgt. Vance (`citadel_two_scarabs`), and Humble Corner's pre-built, pre-lit 12-frame End Slipspace Gate (`draft_void_gate`, zero Eye of Ender grind).
+  - Added `CampaignScreen.java` (`Continue Survival Campaign` / `New Survival Campaign (Random Seed)` / `Back`) behind the `SURVIVAL CAMPAIGN` menu button.
+  - Added automatic dialogue-length duration stretching + multi-talk queueing in `Cutscene.java` / `Story.java`, immediate ambient-chatter preemption (`Talks.clearForCutscene()`), and steady zero-velocity camera anchoring.
+  - Added `-Drig.cutscene=...` live GPU cutscene test mode to `MapBenchmark.java` and visually inspected all 5 live 1280×720 TITAN X captures (`dawn_orbit`, `fob_drop`, `spire_meeting`, `vault_breach`, `citadel_two_scarabs`). The visual inspection caught and fixed 4 real defects: `HaloVisor.draw()` checking `CameraPreview` instead of `LiveCamera` (now 100% clean cinema frame with zero HUD/crosshair/radar/duplicate-subtitle leak), skip hint overlapping wrapped bottom subtitles (moved cleanly to top-right letterbox bar), `NETHER_PORTAL` popping before its obsidian frame finished placing (two-pass frame-then-light), and exterior camera raycasts clipping inside the *Dawn* roof.
+- **Gamepad & CouchCraft polish (`Gamepad.java`, `Pictures.java`, `Hands.java`).**
+  - Fixed native `SDLStdinc.SDL_free(ids)` cleanup on `SDL_GetGamepads()`, moved right-stick camera look to per-frame `Gamepad.lookFrame()` via `Pictures.next()` for smooth 60/120/144 Hz aiming, added Right Stick Click weapon scope zoom on foot, `Start` pause menu, and controller skip (`A`/`B`/`Start`) during cutscenes.
+- **Still pending external / user-gated steps:**
+  1. Importing the 152 VoxCPM2 voice files into `.hks` once the owner generates and hands over the batch.
+  2. Physical USB/Bluetooth controller feel test and 2-window `tools/splitscreen.ps1` playtest.
+  3. Minecraft **26.4** upgrade commit once the owner is ready to move Prism from 26.3 → 26.4.
+
+## Previous handoff (Milestones 2–5 initial build on MC 26.3)
 
 - **Milestone 2 perf & cleanup (`HaloSky.java`, `HudCanvas.java`, `MapBenchmark.java`, `halo3mc.accesswidener`).** Eliminated remaining per-frame `MemoryUtil.memAlloc` uniform churn in `HaloSky` and `HudCanvas`, trimmed 9 dead entries from `halo3mc.accesswidener` down to `RenderPipelines.register`, and added `onInputReceived()` in `MapBenchmark` so MC 26.3's `SHORT_AFK` 30 FPS limiter doesn't skew automated GPU benchmarks.
 - **Milestone 3 fast converter & Windows Setup GUI (`converter/h3ek/`, `installer/`, `Rules.java`).**

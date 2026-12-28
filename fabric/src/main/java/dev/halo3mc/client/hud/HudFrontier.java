@@ -45,6 +45,13 @@ public final class HudFrontier {
         spoken = HaloVisor.now() + seconds + 0.6f;
     }
 
+    /** Clears any currently displayed ambient subtitle (used when a cutscene takes over). */
+    public static void clearSubtitle() {
+        speaker = "";
+        speech = "";
+        spoken = -100.0f;
+    }
+
     /** Active formatted subtitle line for live cutscenes, or empty when nobody is speaking. */
     public static String activeSubtitle() {
         if (speech.isEmpty() || HaloVisor.now() > spoken) {

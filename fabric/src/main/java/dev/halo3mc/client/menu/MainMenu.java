@@ -143,8 +143,8 @@ public final class MainMenu {
         if (!mc.isDemo()) {
             Path camp = dev.halo3mc.client.story.CampaignWorld.latestCampaignWorld(mc);
             first.add(new Entry(Component.literal("Survival Campaign"), "SURVIVAL CAMPAIGN",
-                    camp != null ? "Continue Halo 3.5 campaign" : "Start a new Halo 3.5 survival world", null,
-                    () -> dev.halo3mc.client.story.CampaignWorld.openOrCreate(title), false));
+                    camp != null ? "Continue or start a new Halo 3.5 campaign" : "Start a new Halo 3.5 survival world", null,
+                    () -> mc.gui.setScreen(new dev.halo3mc.client.story.CampaignScreen(title)), false));
         }
         for (AbstractWidget w : had) {
             if (w instanceof PlainTextButton) {

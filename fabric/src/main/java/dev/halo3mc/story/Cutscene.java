@@ -29,7 +29,7 @@ import net.minecraft.world.phys.Vec3;
  * fuses, and supports skipping.
  */
 public final class Cutscene {
-    public record StartPayload(String id, double x, double y, double z, float yaw, int focusEntityId) implements CustomPacketPayload {
+    public record StartPayload(String id, double x, double y, double z, float yaw, int focusEntityId, float duration) implements CustomPacketPayload {
         public static final Type<StartPayload> TYPE = new Type<>(Identifier.fromNamespaceAndPath(Halo3Mod.MOD_ID, "cutscene_start"));
         public static final StreamCodec<FriendlyByteBuf, StartPayload> CODEC = StreamCodec.of((b, p) -> {
             b.writeUtf(p.id, 64);
@@ -38,7 +38,8 @@ public final class Cutscene {
             b.writeDouble(p.z);
             b.writeFloat(p.yaw);
             b.writeVarInt(p.focusEntityId);
-        }, b -> new StartPayload(b.readUtf(64), b.readDouble(), b.readDouble(), b.readDouble(), b.readFloat(), b.readVarInt()));
+            b.writeFloat(p.duration);
+        }, b -> new StartPayload(b.readUtf(64), b.readDouble(), b.readDouble(), b.readDouble(), b.readFloat(), b.readVarInt(), b.readFloat()));
 
         @Override
         public Type<StartPayload> type() {
@@ -107,9 +108,18 @@ public final class Cutscene {
         }
         ServerLevel level = lead.level();
         MinecraftServer server = level.getServer();
-        long ticks = Math.max(20L, Math.round(def.duration() * 20.0));
+        double effectiveDuration = def.duration();
+        if (!def.scene().isEmpty() && Script.scene(def.scene()) != null) {
+            Script.Scene sc = Script.scene(def.scene());
+            double dialogueSec = 0.0;
+            for (int t = 0; t < sc.talks().size(); t++) {
+                dialogueSec += sc.ticks(t) / 20.0 + (t > 0 ? 1.0 : 0.0);
+            }
+            effectiveDuration = Math.max(effectiveDuration, dialogueSec + 1.5);
+        }
+        long ticks = Math.max(20L, Math.round(effectiveDuration * 20.0));
         Active active = new Active(id, level, anchor, server.getTickCount() + ticks, onEnd);
-        StartPayload packet = new StartPayload(id, anchor.x, anchor.y, anchor.z, yaw, focusEntityId);
+        StartPayload packet = new StartPayload(id, anchor.x, anchor.y, anchor.z, yaw, focusEntityId, (float) effectiveDuration);
 
         for (ServerPlayer p : level.players()) {
             if (p != lead && (p.isSpectator() || p.distanceToSqr(anchor) > 128.0 * 128.0)) {
@@ -124,7 +134,17 @@ public final class Cutscene {
         RUNNING.add(active);
 
         if (!def.scene().isEmpty() && Script.scene(def.scene()) != null) {
-            Story.of(server).once(lead, def.scene(), Story.Rank.STORY);
+            // Cutscene dialogue plays immediately with priority even if triggered via command/replay.
+            Script.Scene sc = Script.scene(def.scene());
+            java.util.function.Function<Script.Line, Integer> voice = l ->
+                    focusEntityId >= 0 && l.who().equals("corner") ? focusEntityId : Talk.NOBODY;
+            Story story = Story.of(server);
+            story.interrupt(lead, def.scene(), 0, voice);
+            int offset = sc.ticks(0) + 20;
+            for (int t = 1; t < sc.talks().size(); t++) {
+                story.queueCutsceneTalk(lead, def.scene(), t, voice, offset);
+                offset += sc.ticks(t) + 20;
+            }
         }
         return true;
     }
@@ -156,6 +176,13 @@ public final class Cutscene {
                     active.onEnd.run();
                 }
                 continue;
+            }
+            // Keep watching players steady so sprinting into a trigger never slides them off a ledge.
+            for (UUID uid : active.viewers) {
+                ServerPlayer viewer = server.getPlayerList().getPlayer(uid);
+                if (viewer != null) {
+                    viewer.setDeltaMovement(Vec3.ZERO);
+                }
             }
             // Freeze nearby hostile aggro and Creeper fuses so nobody gets ambushed mid-cutscene.
             if (now % 5 == 0) {

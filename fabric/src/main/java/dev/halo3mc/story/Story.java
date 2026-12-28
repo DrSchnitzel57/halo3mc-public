@@ -289,6 +289,13 @@ public final class Story extends SavedData {
         begin(p, ear, scene, talk, by, Rank.STORY, p.level().getServer().getTickCount());
     }
 
+    /** Queues follow-up talks of a multi-talk cutscene scene immediately behind talk 0. */
+    void queueCutsceneTalk(ServerPlayer p, String scene, int talk, Function<Script.Line, Integer> by, int afterTicks) {
+        Ear ear = ears.computeIfAbsent(p.getUUID(), u -> new Ear());
+        long now = p.level().getServer().getTickCount();
+        ear.queue.add(new Due(scene, talk, by, Rank.STORY, now + afterTicks, now + afterTicks + WAITS[Rank.STORY.ordinal()]));
+    }
+
     /** Those who wait get their turn. */
     void tick(ServerPlayer p) {
         Ear ear = ears.get(p.getUUID());

@@ -56,6 +56,14 @@ public final class Talks {
         return path.contains(FOLDER);
     }
 
+    /** Clears queued ambient chatter so a live cutscene's dialogue begins cleanly on tick 1. */
+    public static void clearForCutscene() {
+        COMING.clear();
+        LATER.clear();
+        rest = 0.0f;
+        HudFrontier.clearSubtitle();
+    }
+
     private static void begins(Talk talk) {
         // Nobody is talked over: what comes in the middle of something waits for its end.
         if (on()) {
