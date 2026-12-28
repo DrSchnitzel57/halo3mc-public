@@ -6,12 +6,14 @@ import java.io.ByteArrayInputStream;
 import java.io.DataInputStream;
 import java.io.IOException;
 import java.net.URISyntaxException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Stream;
 
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -23,7 +25,11 @@ class ServerSafetyTest {
     void nothingAServerLoadsNamesTheClient() throws IOException, URISyntaxException {
         Path classes = classesRoot();
         Path ours = classes.resolve("dev/halo3mc");
-        String client = Files.readString(classes.resolve("halo3mc.mixins.json"));
+        String client;
+        try (var in = Halo3Mod.class.getResourceAsStream("/halo3mc.mixins.json")) {
+            assertNotNull(in, "halo3mc.mixins.json must be on the classpath");
+            client = new String(in.readAllBytes(), StandardCharsets.UTF_8);
+        }
         client = client.substring(client.indexOf("\"client\""));
         List<String> offenders = new ArrayList<>();
         List<Path> files;

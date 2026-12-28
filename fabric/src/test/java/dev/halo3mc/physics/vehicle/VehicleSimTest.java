@@ -20,7 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
-/** Every vehicle on block terrain. Uses the player's own vehicle data when it is there. */
+/** Every vehicle on block terrain, using the converted Halo vehicle data. */
 class VehicleSimTest {
     private HaloJoltWorld world;
     private HaloJoltChunkBridge blocks;
@@ -30,7 +30,7 @@ class VehicleSimTest {
     @BeforeEach
     void open() {
         assumeTrue(HaloJoltNative.isAvailable());
-        Library.open();
+        assumeTrue(Library.open(), "converted Halo assets required");
         world = new HaloJoltWorld();
         blocks = new HaloJoltChunkBridge(world);
     }

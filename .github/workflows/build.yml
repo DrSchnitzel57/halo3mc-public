@@ -1,4 +1,4 @@
-# Builds the mod from what is in here alone, and runs the tests that need nobody's Halo files.
+# Builds the mod without Halo assets and runs tests that do not require them.
 name: build
 on: [push, pull_request]
 
@@ -21,10 +21,10 @@ jobs:
         with:
           distribution: temurin
           java-version: 25
-      - run: ./gradlew --no-daemon jar testClasses gametestClasses
+      - run: ./gradlew --no-daemon jar test gametestClasses
         working-directory: fabric
-      # The jars somebody makes for himself, with empty files standing in for what the converter would have made.
-      - name: The jars of the setup guide
+      # Verify localAllInOneJar and localPacks packaging using empty placeholder files.
+      - name: Verify local pack jars
         working-directory: fabric
         run: |
           L=run/resourcepacks/Halo3-Converted/assets/halo3mc/halo
