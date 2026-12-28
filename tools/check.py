@@ -15,7 +15,7 @@ from pathlib import Path
 ROOT = Path(__file__).parents[1]
 #: Halo's own files, what the converter makes of them, and what is built.
 KINDS = re.compile(r"\.(7z|map|iso|xex|fsb|fsb\.info|xma|bik|dds|wav|ogg|mp3|hk\w*|h3\w+|bitmap|scenario\w*|render_model|jar|class|zip|schem|mca)$", re.I)
-FOLDERS = re.compile(r"^(data/|private/|docs/|tools/rig/|AGENTS\.md)|(^|/)(resourcepacks|run|build|logs)/")
+FOLDERS = re.compile(r"^(data/|private/|tools/rig/)|(^|/)(resourcepacks|run|build|logs)/")
 #: The mod's own that look like them.
 OURS = re.compile(r"^fabric/(gradle/wrapper/gradle-wrapper\.jar|src/main/resources/assets/halo3mc/halo/sounds/story/\w+\.hks|src/main/resources/.*\.halomap)$")
 LIBRARY = "/assets/halo3mc/halo/"

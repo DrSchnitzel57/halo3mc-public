@@ -34,9 +34,7 @@ __pycache__/
 .DS_Store
 Thumbs.db
 
-# Notes and tools of whoever works on it, which stay on his own computer
-/AGENTS.md
-/docs/
+# Local-only notes and tool configs
 /private/
 /tools/rig/
 /tools/cloud-build.sh
