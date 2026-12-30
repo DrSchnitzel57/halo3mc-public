@@ -1,178 +1,175 @@
-# halo3mc Roadmap & Engineering Plan
+# Plan: polish, the crash, and a real campaign
 
-Agreed December 28, 2026, based on a full codebase audit across rendering, gameplay/AI, Scarab, campaign/story, converter/packaging, and split-screen tooling.
+December 30, 2026. Replaces the five-milestone roadmap, which is in git history at `9e8b7fb3`. It comes from a read of the whole
+code at that commit and from the owner's answers. **Contains story spoilers.**
 
-## Guiding Principles
+Work goes in the order below. Nothing is done until it has been watched or played, not just built.
 
-- **Quality first, then performance:** Target 60+ FPS in heavy fights on an i9-9900 + TITAN X (Pascal) without sacrificing Halo 3 fidelity.
-- **Keep vanilla Minecraft intact:** Ordinary Singleplayer worlds stay pure Minecraft sandbox unless the user opts into Halo items/encounters or launches a dedicated Halo mode.
-- **Halo 3 tag fidelity:** Derive stats, behavior, and assets from Halo 3 tag data wherever available; document any feel-tuned overrides.
-- **Single-repo workflow:** Code and docs live in `halo3mc-public` (`main`). Run `python tools/check.py --all` before every push. Only `private/` stays local.
+## What the owner decided
 
----
+| Topic | Decision |
+|---|---|
+| Order | Fix broken things first, then the opening, then the rest of the campaign |
+| Opening | Starts right after Halo 3's ending. Watch, then walk through the falling ship, then the impact |
+| The wreck | The real rear half of the *Dawn*, full size, with a crash scar. A starting point to explore and loot, not a home base |
+| Cutscenes | Fewer and much better. Reuse Halo's own animation and cameras where they fit, with an engine that can do anything else too |
+| Seeds | Everything has to work on any newly generated world |
+| Structure | Open world like Halo Infinite, about as long as a full Halo campaign (8 to 10 hours) |
+| Tone | Serious Halo with dry humor. The square-world premise and the Minecraft jokes stay |
+| Story | Needs a full plot, better lore for the Covenant and Flood, and characters that sound like themselves |
+| Crossover | Mobs join the war, the Flood infects them, Minecraft places matter to the story, building helps in missions. Mobs exist because the Monitor's work is full of mistakes |
+| Voices | Everything may be recorded again, with one-word style cues |
+| New worlds | The campaign is on by default in survival and creative |
+| Before showing it widely | Installer, controller, split screen and online co-op all have to work |
 
-## Milestone 1: Dev Loop, Split Standalone Jars & Automated GPU Verification
+## What the audit found
 
-Make local builds, desktop→laptop playtesting, and automated visual/FPS checks fast and reliable before diving into fixes.
+**Opening**
+- The frigate is about 490 blocks long and travels 172 blocks at 7 to 10 blocks a second, without turning, then stops at once.
+- `CutsceneSpec` has no tracks for effects, sounds, shake or light, so there is no fire, impact or scar.
+- The model is a whole frigate, but the dialogue describes a broken one. `LandingBay` checks 110 x 45 blocks of a ship 155 wide.
+- Chief is never shown. The jammed hatch, armory and Phantom in the dialogue do not exist.
 
-### 1A. Universal Asset Loader (Code-Only 17.8 MB Jar)
+**All cutscenes**
+- One or two slow moves each. `playbackSeconds()` stretches them to fit the dialogue, up to 4.6 times. Nothing is cut to a line.
+- `control_room_end` plays all four talks of `end`, so the Monitor is both talked down and beaten.
+- Sets are built where the player stands. `clearPad`, `buildBreachedVault` and `buildEndSlipspaceGate` replace blocks without checking for
+  player builds.
 
-Implemented the shared client file source and resource-pack priority.
+**Campaign**
+- `Campaign.tick` completes every overworld step within 28 blocks of its marker. No objective is checked. The whole route is about 2,300 blocks.
+- Markers use fixed bearings and distances from spawn in every world, so they can land in an ocean.
+- The older finale (`Finale`, `Citadel`: a searched-for site, a built citadel, Halo's control room) is switched off while the campaign is on.
 
-- Route the 8 client call sites bypassing `HaloFiles` through `HaloFiles.read()` / `HaloFiles.open()`:
-  - `client/model/HaloModels.java` (`:40-53`, `:60`, `:127`)
-  - `client/model/HaloTextures.java` (`:146`)
-  - `client/hud/HudFile.java` (`:409`)
-  - `client/hud/HudFont.java` (`:66`)
-  - `client/menu/Stage.java` (`:202`)
-  - `client/model/Shimmer.java` (`:73`)
-  - `client/sky/HaloSky.java` (`:120`)
-- Result: the 17.8 MB code-only jar loads seamlessly from split asset jars in `mods/`, `<gameDir>/halo3mc/assets/`, `resourcepacks/Halo3-Converted`, or `-Dhalo3mc.library` (no `pack.mcmeta` required, lock-free reads when loose).
-- Clear `MapGround`, `MapThings`, and `Arenas.HAS` inside `Halo3MeshReloadListener.java` so newly added maps load on reload without restarting.
+**Tools**
+- `setup_gui.py` never calls `multiprocessing.freeze_support()`, so the packaged exe would open copies of itself. Converter output does not
+  reach its window. The README links to a release that does not exist.
+- `splitscreen.ps1` passes its settings to Gradle, which does not hand them to the game. Both windows share one folder, and the second
+  player has no real account.
+- `Gamepad` ignores every screen, and movement is on or off.
+- The "60 FPS" results were taken at 720p, standing at spawn with no fight, and look capped at 60.
 
-### 1B. Split Standalone Jars (Desktop & Laptop Friendly)
-
-Installed and verified split jars in Prism. The previous combined jar is disabled for rollback.
-
-- Add `localCoreAssetsJar` in `fabric/build.gradle.kts` to build a one-time standalone `halo3mc-core-assets.jar` alongside `halo3mc-maps.jar` and the 9 campaign level pack jars.
-- Updating mod code on desktop or copying to a laptop becomes swapping a single **17.8 MB `halo3mc.jar`** in ~2 seconds instead of re-zipping/copying 2.2 GB every build.
-- Keep `localAllInOneJar` (`-AllInOne`) optional on demand when a single combined jar is wanted.
-- Update `tools/dev.ps1`: add `build-core-assets`, make `install` install the 17.8 MB code jar cleanly (with `-AllInOne` flag option), and keep `.jar.disabled` rollback backups.
-
-### 1C. Native Windows GPU Visual & FPS Test Harness (`rigClient`)
-
-The public benchmark runs with the development client. See [benchmark instructions](HANDOFF.md#repeating-the-gpu-benchmark).
-
-- Wire `tools/rig/driver/src/rig/RigDriver.java` (already MC 26.3 / Java 25 ready) into a dev-only Gradle `rigClient` run (`1280x720` windowed on the local GPU, excluded from release/mod jars).
-- Fix `RigDriver.java`:
-  - Replace hardcoded `/tmp/shots/` (`:84`) and `/tmp/ground.txt` (`:346`) with `mc.gameDirectory`-relative paths (or `-Drig.shots=...`).
-  - Fix `case "only"` token bug (`:282`).
-  - Disable `pauseOnLostFocus` in `onInitializeClient()`.
-  - Add a `bench <seconds>` step logging FPS + p50/p95/p99/worst frametimes.
-
-Time a code-only installation and repeat the public benchmark on a second checkout.
-
----
-
-## Milestone 2: Performance, Visual Fixes & Core Gameplay Polish (MC 26.3)
-
-Fix the audited root causes slowing down maps, causing hitches/glitches, leaking inventories, hiding base markers, freezing enemies, and stalling the Scarab.
-
-### 2A. Converted Map Performance (Floodgate & Heavy Campaign Levels → 60+ FPS)
-
-First pass shipped in `cd756ea`. Map sorting, static material uploads, buffer ownership and vegetation batching have changed. Profile moving views and heavy fights before choosing further work.
-
-- **Tier 1 (high-impact batching & upload fixes):**
-  - [x] Keep opaque geometry grouped by pipeline when sorting.
-  - [x] Cache static material uniforms and refresh them when texture gamma flags change.
-  - Remove per-frame `new Key(...)` allocations (`MapLook.java:751`) and per-frame `MemoryUtil.memAlloc`/`memFree` churn across `HaloModelFeature`, `MapView`, `BlockMaterials`, `FxRenderer`, `HudCanvas`, and `HaloSky`.
-  - Fix off-heap native buffer leaks (`memFree` in `close()`) in `HaloModelFeature.java:175-176` and `Runs.java:16-17`.
-  - Fix `HaloModelFeature.java:272` prop instancing break (`HaloPropRenderer` per-instance inputs) and sort opaque draws by `(pipeline, model, material)` instead of `System.identityHashCode(material)`.
-  - [x] Batch vegetation and reuse the sorted terrain depth list.
-  - Profile mesh rebuilds during block edits.
-- **Tier 2 (if Floodgate heavy spots remain below target after Tier 1):**
-  - Consolidate streamed `near` `MapLook` chunk buffers into shared megabuffer / indirect multi-draw batches instead of per-`MapLook` `depth()`/`green()`/`draw()` loops.
-
-### 2B. Overworld Hitches, Log Warnings & Tech Debt
-
-The frame logger supports Vulkan, terrain searches stop earlier and the client uses normal OS thread priorities. Repeated gameplay hitches remain under investigation.
-
-- [x] Add missing `flood_flesh.json` and `flood_growth.json` blockstates plus `halo_flesh.json` block model (generate blockstates/models in `tools/block_resources.py`; remove orphan `relay.json`).
-- [x] Use `getChunkNow()` for collision lookups.
-- Profile remaining array and buffer allocations during collision rebuilds.
-- In ordinary worlds, only queue `BlockLook` dirty sections that actually contain `HaloBlock`s; prune `BlockLook.changed` on chunk unload; avoid permanently attaching Jolt `HullWorld` collision checks to every non-Halo Overworld entity far from Flood Nests.
-- [x] Reject steep candidates early, reuse the height sample and release cached terrain references (`3f5c470`).
-- [x] Make the continuous 100 Hz JFR `RecordingStream` in `client/Stalls.java` opt-in rather than always-on.
-- [x] Remove priority pinning and limit the default worker cap to the client (`3f5c470`).
-- Clean dead entries in `fabric/src/main/resources/halo3mc.accesswidener` (9 of 10 unused), unforce chunks in `FrontierGameTest` and `HaloScarabGameTest` cleanup, and migrate deprecated APIs (`makeMockServerPlayerInLevel`, Fabric `resource-loader-v0` → `v1`).
-
-### 2C. Visual Bugs on Converted Maps
-
-Guardian’s gray band came from an overlapping sky fog plane. The sky now shares the final world projection and honors View Bobbing. Validate remaining weather transitions and exposure issues.
-
-- **Fog popping:** Fix `mixin/MapFogMixin.java:27-30` to check `FogType` instead of `environmentalEnd > 96.0f` (MC 26.3 rain/boss-bar fog clamps to exact `96.0f`, snapping thick `#c0d8ff` rain fog on/off between open sky and cover). Also handle `skyEnd`/`cloudEnd`, smoothly interpolate air/mist/fog across BSP zones in `client/map/Maps.java`, and fix `halo_mist.fsh:37` depth cutoff against `MapSky` reverse-Z.
-- [x] Capture the final world projection in `GameRendererBobMixin` and use it in `MapSky` (`3f5c470`). Test movement with View Bobbing enabled and disabled.
-- [x] **Glitching clouds:** Fix `mixin/CloudRendererMixin.java` to suppress vanilla clouds on converted Halo maps (`Arenas.mapOf(level) != null`).
-- **Bland/white textures & exposure washout:** Fix the 4-layer terrain (`rmtr`) slot-type bug in `MapMaterials.like`, tighten `MapEye` / `Maps.open()` exposure caps and `halo_shown.glsl` highlight rolloff so bright surfaces don't desaturate to flat white, log missing textures clearly instead of silently falling back to solid white, and improve unbaked `HaloBlock` shading contrast.
-
-### 2D. Mode & Inventory Isolation
-- [x] Isolate every `"Look around"` (MP maps and campaign levels) and Campaign start with `Kept.take()` / `Kept.give()` across `Lobby.visit()`, `Lobby.start()`, `Lobby.home()`, `Lobby.quit()`, `Kept.java`, and `Matches.java` (verified by live `LobbyGameTest.visitsKeepTheHomeInventory` on `isolation` and `floodgate`):
-  - Leaving any map restores the player's saved Survival inventory, slot, health, XP, game mode, and position cleanly.
-  - `"Look around"` always starts fresh/empty in Creative.
-  - Storied Campaign starts fresh in Survival so `Mission.fit()` issues only the mission's starting loadout.
-- [x] Fix `Mission.again()` (`mission/Mission.java`) to call `stock.restock()` and `stock.resetScript()`.
-
-### 2E. Overworld Bases, Enemy Alertness & Scarab Upgrades
-- **Overworld bases & markers (`frontier/Frontier.java`):**
-  - [x] Keep discovered bases/nests continuously marked out to `HEAR` until cleared, and require arrival (`TAKE` + 12 vertical blocks) before Supply Drops mark themselves `done`.
-  - [x] Expire failed `rumour()` chunk checks (`retryAfter`, 60 s) instead of caching them permanently.
-- **Enemy alertness (`mind/Brain.java`, `mind/Field.java`, `mind/Acts.java`, `mind/Habits.java`, `arms/Paths.java`, `entity/HaloMobEntity.java`):**
-  - [x] Add natural idle scanning/look-around (±55°) for stationed guards (`holdsPost`).
-  - [x] Emit walking/sprinting footsteps (not crouching) and moving vehicle noise to `Field.Noise`.
-  - [x] Wake sleeping Grunts on footsteps and close approach/touch.
-  - [x] Widen `overrunSite` aggro radius from 48 to 96 blocks so ranged/sniped Flood defenders react.
-  - [x] Treat leaves as semi-transparent (`Paths.clearSight()`, up to 2 leaf blocks) and prioritize players ahead of passive mobs/villagers in the 6-stranger perception cap.
-  - Keep Halo 3 tag damage/shield numbers as-is until playtested with the smarter AI.
-- **Scarab traversal, IK fix & pilot controls (`motion/HaloLimb.java`, `scarab/`, `vehicle/HaloVehicleEntity.java`, `client/HaloVehicleCameraController.java`, `client/HaloInputHandler.java`, `client/Halo3Client.java`):**
-  - [x] Fix 180° leg knee-joint flip on steep climbs (`HaloLimb` bends around rest mechanical hinge axis `hinge × way`; `ScarabPose` stabilizes near-zero hip swing and clamps over-reach ankle tilt to 40°; verified by `ScarabPoseTest`).
-  - [x] Fix `ScarabWalk.java` climb-height deadlock (`settle()` checks requested `forward`, not decayed `speed`).
-  - [x] Replace `Math.abs(rise)` with 3-lane median `uphill()` probe (`RouteTest`) so downhill slopes and single pillars don't halt the Scarab.
-  - [x] Expand `ScarabGround.crumples()` (flowers, fences, walls, snow, ice, pumpkins/melons, lily pads, giant mushrooms) and fix wading height under plants/ice over water.
-  - [x] Switch between the focus cannon and top turret with the wheel or `R`. The top turret operates automatically only when the main cannon is selected.
-  - [x] Left click fires the selected weapon. Right click toggles the shared over-the-shoulder scope with eased magnification and scaled sensitivity.
-
-**Done when:** all unit tests + GameTests pass, `rigClient` screenshots confirm fog/sky/clouds/textures/Scarab fixes, Floodgate FPS meets target, and the build installs cleanly in Prism for playtesting.
+**What Halo 3 already has** (in the editing kit, mostly not converted yet)
+- `frigate_destroyed_back`: the real rear half, 277 x 155 x 139 blocks. It has no collision of its own.
+- `130lc_epilogue`: the drifting wreck and cryo scenes, with a camera for every frame and Chief's and Cortana's animations. `cryotube`,
+  the epilogue level's rooms, the debris and the foley are there as well.
+- `130lb_earth`: `frigate_atmosphere_reentry` fire and trails, and the splashdown of the front half.
+- 66 cinematics in all, in one format that lists cameras, actors, effects, sounds and lights by frame.
 
 ---
 
-## Milestone 3: Fast Converter (15–50× Speedup) & Public One-Click Windows Setup `.exe`
+## Phase 1: Fix what is broken
 
-Eliminate multi-hour conversions and remove Python, Java 25, Gradle, and manual CLI steps for end users.
+1. **Installer.** Add `freeze_support`, real progress, a disk space check, resume after a failure and cleanup. Build the exe on GitHub and
+   run a self-test of it there on Windows. Take the dead download link out of the README until there is a release.
+2. **Controller.** Every menu, the inventory and the lobby. Walking speed follows the stick. Weapon swap in two-gun mode, rumble, button
+   prompts and remapping.
+3. **Split screen.** First make the two-window version work with a second real account. Then measure whether one game can draw two
+   players, so that friends on the couch need no account. That version is large and gets its own decision.
+4. **Online co-op.** Two real clients through a whole mission: joining late, dying, leaving, coming back, and shared progress.
+5. **Safe worlds.** Scenes never replace blocks a player placed. The double ending goes.
+6. **Honest measurements.** Benchmarks that walk and fight, uncapped, at 1080p and 4K, on Guardian, Valhalla, Floodgate and The Covenant.
 
-### 3A. Converter Speed Optimization (Pure Python/NumPy + Multiprocessing + `7zr.exe`)
-- [x] Parallelize MP maps, campaign parts, models, animations, and textures using `ProcessPoolExecutor` / `ThreadPoolExecutor` (`--workers`).
-- [x] Add `H3EKFolder` + `open_kit()` in `converter/h3ek/archive.py` to read already-extracted H3EK directories directly (zero decompression).
-- [x] Read `sfx.fsb` (+ `.info`) directly from Steam MCC (`--sfx` / auto-detected next to `--voices`), use Steam H3EK's bundled `bin/x64/7zr.exe` for fast archive extraction, and filter `heavy.txt` to skip unselected `--maps`/`--levels`.
-- [x] Algorithmic fixes: hoisted `marks.Marks` out of per-part loop in `journeys.py`, replaced O(V³) `grow()` in `hulls.py` with `scipy.spatial.ConvexHull`, decoded cubemaps once + `argpartition` in `mirrors.py`, kept FSB file handle open in `sounds.py`, fixed O(L²) `lit()` accumulation in `masonry.py`, lowered `packed.py` zlib level to 3, uncompressed scratch `.npz` in `journeys.py`, and added `--maps` CLI flag.
+**Done when** each of these has been used by a person from start to finish, on a machine that is not set up for development.
 
-### 3C. Standalone Windows GUI Setup `.exe`
-- [x] Built standalone Windows GUI (`installer/setup_gui.py`, `installer/detect.py`, `installer/packager.py`, `installer/build_exe.ps1`) auto-detecting Steam `H3EK`, MCC `fmod/pc` (all 6 voice banks + `sfx.fsb`), and Prism/Minecraft/Modrinth/CurseForge `mods/` folders, with pack checkboxes, split-jar vs loose-folder packaging, and safe `.jar.disabled` main-jar install.
-- [x] Updated the in-game missing-assets screen (`Rules.java`) to point players to halo3mc Setup.
+## Phase 2: The cutscene engine
 
-**Done when:** a fresh user with H3EK + MCC installed can run Setup `.exe`, customize packs, finish conversion quickly, and launch Minecraft straight into Halo 3.
+One timeline with tracks, for Halo's scenes and for ours:
 
----
+- Camera: splines, handheld, or Halo's own frames, with hard cuts
+- Actors: any model with any Halo animation, on marks, looking at each other
+- Ships and props: paths with turning and real acceleration
+- Effects, sounds, music, camera shake, light, exposure and fades
+- Dialogue by cue. Shots wait for lines. Time is never stretched
+- World events: blocks breaking, fires, craters
+- Hand-over: any moment can give the player control and take it back without a visible jump
 
-## Milestone 4: "Halo 3.5" Open-World Survival Campaign, Live Cutscene Engine & Dialogue Overhaul
+With it:
 
-Build the open-world Halo Infinite-style Survival Campaign inside generated Minecraft worlds — cleanly separated from vanilla Singleplayer, driven by data, and told through live in-world cutscenes. See [STORY-NOTES.md](STORY-NOTES.md) for the complete 4-Act creative bible, cast, cutscene breakdown, and co-writing rules.
+- **Converter step** for `.cinematic_scene` and its animation graphs, as a small extra pack, so nobody converts everything again.
+- **Preview**: scrub, jump to a line, and a film strip of every second, so scenes are looked at in full.
+- **Site finder** for every mission: searches the seed for ground that fits, keeps away from water and player builds, and builds the place
+  before anybody can see it. Tested on at least 20 seeds.
 
-### 4A. Dedicated "Survival Campaign" World Mode
-- [x] Added **`SURVIVAL CAMPAIGN`** button on Halo's main menu (`MainMenu.java`, `CampaignWorld.java`) creating/resuming isolated random-seed Survival Campaign worlds while leaving ordinary Singleplayer worlds pure sandbox.
+**Done when** Halo 3's own "wake me" scene plays in the game and looks like the original.
 
-### 4B. Live In-World Cutscene Engine (Halo Co-op Style)
-- [x] Built server-driven, data-driven live cutscene runtime (`cutscenes.json`, `CutsceneSpec.java`, `Cutscene.java`, `LiveCamera.java`, `CutsceneScreen.java`) with smooth multi-shot camera splines, wall-clipping raycast nudge, letterbox bars & fade in/out, title card, live subtitles, co-op invulnerability, frozen nearby hostile aggro/Creeper fuses, and `"Hold Space or Esc to skip"`. *(Next layer: custom set-piece structures & scripted NPC/Pelican choreography + live visual check.)*
+## Phase 3: The crash
 
-### 4C. Open-World "Halo 3.5" 4-Act Sandbox Campaign (Data-Driven)
-- [x] Built data-driven `campaign.json` + `Campaign.java` director (zero forced day-timers, HUD landmark markers, Marines gated until after `radio`, early Nether portal warning `nether_early_warn`, Nether Index raid, FOB Scarab recall `/halo3 campaign scarab`, **"Two Scarabs!"** Citadel drop, Control Room finale, post-game sandbox, optional Draft Void End side op, plus `/halo3 campaign` commands).
+1. The rear half of the *Dawn* drifts among its debris. Halo's own shot.
+2. Cryo. Cortana wakes Chief. Something is pulling on the ship.
+3. The ring fills the view. Its edges are wrong.
+4. **You play.** A short run through the shaking ship: lights fail, things slide, there is a rifle on the rack.
+5. Outside: re-entry fire, pieces tearing off, the ground coming up fast.
+6. Impact. The ship plows a long trench through forest and hills. Black.
+7. **You play.** Wake in the wreck, search it, climb out through the torn hull, and see the blocky world for the first time.
+8. A real Phantom, and the first fight.
 
-### 4D. Dialogue Engine Fixes & Voice Line Pipeline
-- [x] Priority queue (`Rank.STORY` preempts waiting ambient banter), full-clarity HUD/radio playback for main story cast (`Talks.java`), strict HUD visibility rule (`Moments.sees()` requires `dot > 0.74` + clear LoS), `death` vs `death_nobed` bed check, exact `pig`/`cow`/`sheep` routing, and all `part8.txt` MC 26.3/26.4 mob sights wired. *(Pending: importing the 152 VoxCPM2 voice files to `.hks` once ready.)*
+The scar is made only in a new world, before the player sees it. A campaign switched on in an existing world picks land nobody has built on.
 
-**Done when:** Survival Campaign launches fresh isolated worlds from the menu, plays live skippable co-op-safe in-world cutscenes at player-chosen milestones across all 4 Acts, runs clean contextual/audible dialogue, and has an extensible JSON schema ready for additional scenes and voice lines.
+*Main risk:* the wreck needs collision made from its visible shape, and Halo's rooms may not fit inside its hull. If they do not, they
+become a place of their own behind a door.
 
----
+**Done when** the owner has played it on five seeds and calls it good. It is the bar for everything after it.
 
-## Milestone 5: Vulkan & MC 26.4, CouchCraft Split-Screen & Overworld Visuals (Shaders / Distant Horizons)
+## Phase 4: The story
 
-### 5A. Vulkan & Minecraft 26.4 Upgrade
-- [x] Ported to **Minecraft 26.4.1** (native Vulkan default, Fabric Loader `0.20.1`, Fabric API `0.170.1+26.4.1`, Gradle `9.9.4`, Loom `1.20.2`), added dynamic `GpuPass` layout/pipeline helper, fixed `Shadows.java` Vulkan mip hazard via shared scratch chain, wired `HaloSky` directly into 26.4.1's `targets.sky` / Improved Fog pipeline, and verified 265 unit tests, 161 GameTests, and live TITAN X Vulkan captures (Floodgate `60.01 FPS`, Guardian `60.00 FPS`, Overworld opening cutscenes, and Scarab scopes).
+A short script for each act, read by the owner before anything is built. Lines are written to what is on screen. New recordings use
+one-word cues.
 
-### 5B. CouchCraft (Controllers & Multi-Process Split-Screen)
-- [x] Added native SDL3 gamepad support (`Gamepad.java` + `GamepadTest.java`: radial deadzone, nonlinear Halo aim curve, subtle hostile aim-assist slowdown, zoom scaling, unfocused-window polling, vehicle & Scarab pilot controls).
-- [x] Built multi-process LAN split-screen window tiling (`SplitScreen.java` via `-Dhalo3mc.split=top|bottom|left|right`, `pauseOnLostFocus=false`, P1 Chief / P2 Arbiter) + `tools/splitscreen.ps1` launcher.
+### Draft lore, not approved yet
 
-### 5C. Overworld Visuals (Iris Shaders & Distant Horizons Compatibility)
-- [x] Added zero-dependency reflection compat layer (`Compat.java`, `HaloModelFeature.java`, `HaloSky.java`, `halo_sky.fsh`, `GameRendererFxMixin.java`, `FirstPersonHandsMixin.java`, `MapFogMixin.java`) and live-verified **Sodium `0.9.4+mc26.4` + Iris `1.12.5+mc26.4.1` + Complementary Unbound `r5.10.1`** on MC 26.4.1 Vulkan: Halo PBR models, dynamic shadows/FX, first-person weapons, and atmospheric Halo Ring composite cleanly onto shaded Overworld worlds while Halo 3 maps auto-suspend Iris in-memory without touching `iris.properties`.
+- **The ring.** 16807 Humble Corner was left alone to finish it. His fine tools broke, so he placed everything in one-meter units. He
+  sent out a beacon because he wanted visitors. That is what pulled the *Dawn* in.
+- **Mobs.** He rebuilt life from damaged records and made mistakes. The creeper is a pig with two numbers swapped. Villagers are his best
+  attempt at people. Endermen are old builders that still move units about. Zombies and skeletons are repairs that run when the lights go
+  out. He is proud of all of them.
+- **Places.** Strongholds are his maintenance stations. The Nether is the heat plant under the floor. The End is his first draft.
+- **The Covenant.** Truth is dead and the Covenant is in pieces. Gorvane's Brutes followed the same beacon. The ring can make anything out
+  of units, so whoever holds the Index can build a new army. He wants to be the one who puts the Covenant back together.
+- **The Flood.** Every Halo keeps samples. His containment has gaps, because units do not fit tightly. The Flood gets out in the middle
+  of the story, and it learns from what it infects: animals and villagers first, then monsters, then Brutes.
+- **What is at stake.** He sees nothing wrong with squaring everything. He has to be talked round by somebody he has come to care about.
 
-**Done when:** MC 26.4 + Vulkan runs smoothly at target FPS, two-player CouchCraft works on Campaign and Custom Games, and Overworld play works cleanly with shaders and Distant Horizons.
+### Characters
+
+- **Chief:** few words, no quips for their own sake. He is funny because he does not try to be.
+- **Cortana:** quick and warm, and still marked by High Charity. She works things out from what she sees.
+- **Humble Corner:** proud, lonely and precise. Never knowingly funny.
+- **Adeyemi:** a tired officer who is good at her job. **Gorvane:** dangerous first. **The Elites:** formal, with dry respect.
+
+## Phase 5: The campaign
+
+Regions with bases, targets and side fights, as in Halo Infinite, and main missions of 40 to 60 minutes. A step ends when the thing has been
+done: enemies beaten, device used, object carried, vehicle taken. Every mission has checkpoints and works in co-op.
+
+| # | Mission | What it is |
+|---|---|---|
+| 1 | Wake Me | The crash, the wreck, the first fight |
+| 2 | First Foothold | Take a base, hold it, Marines land |
+| 3 | The Builder | The spire, Humble Corner, and why everything is square |
+| 4 | Broken Static | Knock out the relay, then save the Arbiter at a village under attack |
+| 5 | Heavy Metal | Steal a Scarab |
+| 6 | The Unveiling | The stronghold, the empty vault, the way down |
+| 7 | Under the Floor | The Nether, the Index, the Flood |
+| 8 | Outbreak | Build defenses and hold a village as the Flood spreads |
+| 9 | Two Scarabs | The assault on the citadel |
+| 10 | Installation 04C | Halo's own control room and the ending |
+| Extra | The Draft Void | The End |
+
+About seven directed cutscenes: the crash, the Marines' landing, Humble Corner, the Arbiter, the empty vault, the two Scarabs, the ending.
+Everything else happens while you play. The older citadel and control room come back for the last two missions.
+
+## Phase 6: Look, speed and release
+
+- **Our own look for normal worlds.** Halo's sun, shadows, fog and bloom, built in, with no shader pack needed.
+- **Any shader pack still works.** Halo models are drawn after the pack is finished, with our own light. That is the likely reason lighting
+  feels off. They should take the pack's sun, shadow and exposure where it allows that.
+- **Speed.** Fewer things drawn on the big campaign levels, checked with the Phase 1 benchmarks before and after every change.
+- **Release** only when the owner says so, with the code jar and the installer and never a jar with Halo's files.
+
+## Still open
+
+1. Does each act's script go to the owner before it is built? Assumed yes.
+2. The draft lore above, and how the story ends.
+3. A Gravemind, or only the Flood?
+4. Split screen in one window, once we know what it costs.
