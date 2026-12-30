@@ -20,6 +20,8 @@ Work goes in the order below. Nothing is done until it has been watched or playe
 | Crossover | Mobs join the war, the Flood infects them, Minecraft places matter to the story, building helps in missions. Mobs exist because the Monitor's work is full of mistakes |
 | Voices | Everything may be recorded again, with one-word style cues |
 | New worlds | The campaign is on by default in survival and creative |
+| Scripts | A draft for each act, approved by the owner before anything is built |
+| Split screen | One game, one window, no second account, the way Couchcraft does it |
 | Before showing it widely | Installer, controller, split screen and online co-op all have to work |
 
 ## What the audit found
@@ -64,8 +66,9 @@ Work goes in the order below. Nothing is done until it has been watched or playe
    run a self-test of it there on Windows. Take the dead download link out of the README until there is a release.
 2. **Controller.** Every menu, the inventory and the lobby. Walking speed follows the stick. Weapon swap in two-gun mode, rumble, button
    prompts and remapping.
-3. **Split screen.** First make the two-window version work with a second real account. Then measure whether one game can draw two
-   players, so that friends on the couch need no account. That version is large and gets its own decision.
+3. **Split screen.** One game draws every player, built on [Couchcraft](https://github.com/zortos293/Couchcraft) (MIT, credited). The
+   two-window version goes. Our side is the work: 45 client files assume there is one player. Every extra player draws the whole world
+   again, so two players on match maps come first and are measured before anything more.
 4. **Online co-op.** Two real clients through a whole mission: joining late, dying, leaving, coming back, and shared progress.
 5. **Safe worlds.** Scenes never replace blocks a player placed. The double ending goes.
 6. **Honest measurements.** Benchmarks that walk and fight, uncapped, at 1080p and 4K, on Guardian, Valhalla, Floodgate and The Covenant.
@@ -123,11 +126,13 @@ one-word cues.
 - **Mobs.** He rebuilt life from damaged records and made mistakes. The creeper is a pig with two numbers swapped. Villagers are his best
   attempt at people. Endermen are old builders that still move units about. Zombies and skeletons are repairs that run when the lights go
   out. He is proud of all of them.
-- **Places.** Strongholds are his maintenance stations. The Nether is the heat plant under the floor. The End is his first draft.
-- **The Covenant.** Truth is dead and the Covenant is in pieces. Gorvane's Brutes followed the same beacon. The ring can make anything out
-  of units, so whoever holds the Index can build a new army. He wants to be the one who puts the Covenant back together.
-- **The Flood.** Every Halo keeps samples. His containment has gaps, because units do not fit tightly. The Flood gets out in the middle
-  of the story, and it learns from what it infects: animals and villagers first, then monsters, then Brutes.
+- **Places.** Strongholds are his maintenance stations. The End is his first draft. The Nether is where he locked up the Flood, though he
+  calls it an unfinished utility level. Obsidian portals are its doors, and ruined portals are locks that failed.
+- **Gorvane.** An exiled Brute who found a Sacred Ring and means to light it, start the Great Journey and be taken back. He does not know what
+  the rings do. He calls the Index the Sacred Icon and Humble Corner an Oracle, and he means both. (Owner's idea.)
+- **His twist.** Nobody has told him that Truth is dead and the Covenant is gone. He finds out during the story, and has to choose.
+- **The Flood.** Gorvane's Brutes break into the Nether to look for the Icon, and the Flood comes out behind them. It learns from what it
+  infects: animals and villagers first, then monsters, then Brutes.
 - **What is at stake.** He sees nothing wrong with squaring everything. He has to be talked round by somebody he has come to care about.
 
 ### Characters
@@ -169,7 +174,6 @@ Everything else happens while you play. The older citadel and control room come 
 
 ## Still open
 
-1. Does each act's script go to the owner before it is built? Assumed yes.
-2. The draft lore above, and how the story ends.
+1. Only a human can light a ring. Whom does Gorvane go after: captured Marines and then Chief, Adeyemi, or does he not know?
+2. The rest of the draft lore, and how the story ends.
 3. A Gravemind, or only the Flood?
-4. Split screen in one window, once we know what it costs.
