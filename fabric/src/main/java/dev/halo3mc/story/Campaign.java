@@ -298,7 +298,7 @@ public final class Campaign extends SavedData {
         // Give the starting kit before playback so disconnecting cannot forfeit it.
         if (opening) onMilestoneComplete(player, m);
         if (show) {
-            Cutscene.play(player, m.cutscene(), anchor, player.getYRot(), staged.focusEntityId(), finish);
+            Cutscene.play(player, m.cutscene(), anchor, staged.yaw(), staged.focusEntityId(), finish);
         } else {
             CutsceneSpec.Definition def = CutsceneSpec.get(m.cutscene());
             if (def != null && !def.scene().isEmpty() && Script.scene(def.scene()) != null) {
@@ -358,7 +358,7 @@ public final class Campaign extends SavedData {
                 campaign.setDirty();
                 CutsceneStage.Staged staged = CutsceneStage.stage(player.level(), player, "nether_early_warn", player.position(), player.getYRot());
                 if (cutscenesEnabled(server)) {
-                    Cutscene.play(player, "nether_early_warn", player.position(), player.getYRot(), staged.focusEntityId(), staged::cleanup);
+                    Cutscene.play(player, "nether_early_warn", player.position(), staged.yaw(), staged.focusEntityId(), staged::cleanup);
                 } else {
                     Story.of(server).once(player, "nether_early_warn", Story.Rank.STORY);
                     staged.cleanup();

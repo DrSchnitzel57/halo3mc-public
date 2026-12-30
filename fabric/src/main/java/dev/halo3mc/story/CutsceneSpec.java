@@ -27,7 +27,19 @@ public final class CutsceneSpec {
     public record Key(double time, Vec3 offset) {}
 
     public record Definition(String id, String title, String scene, double duration, double fadeIn, double fadeOut,
-                             List<Shot> shots, List<Key> motion, String next) {
+                             List<Shot> shots, List<Key> motion, String next, List<Integer> talks) {
+        public Definition(String id, String title, String scene, double duration, double fadeIn, double fadeOut,
+                          List<Shot> shots, List<Key> motion, String next) {
+            this(id, title, scene, duration, fadeIn, fadeOut, shots, motion, next, List.of());
+        }
+
+        /** Which talks of its scene are said, in order: all of them, unless it names some. */
+        public List<Integer> said() {
+            Script.Scene sc = Script.scene(scene);
+            return sc == null ? List.of() : !talks.isEmpty() ? talks
+                    : java.util.stream.IntStream.range(0, sc.talks().size()).boxed().toList();
+        }
+
         public Shot shot(double time) {
             for (Shot shot : shots) if (time < shot.end) return shot;
             return shots.getLast();
@@ -50,7 +62,7 @@ public final class CutsceneSpec {
             Script.Scene sc = Script.scene(scene);
             if (sc == null) return duration;
             int ticks = 0;
-            for (int i = 0; i < sc.talks().size(); i++) ticks += sc.ticks(i) + (i > 0 ? 20 : 0);
+            for (int talk : said()) ticks += sc.ticks(talk) + (ticks > 0 ? 20 : 0);
             return Math.max(duration, ticks / 20.0 + 1.5);
         }
 
@@ -91,6 +103,8 @@ public final class CutsceneSpec {
                     ));
                 }
                 String id = o.get("id").getAsString();
+                List<Integer> talks = new ArrayList<>();
+                if (o.has("talks")) o.getAsJsonArray("talks").forEach(t -> talks.add(t.getAsInt()));
                 if (out.containsKey(id) || id.isBlank() || id.length() > 64) throw new IllegalArgumentException(id);
                 List<Key> motion = new ArrayList<>();
                 if (o.has("motion")) {
@@ -106,7 +120,7 @@ public final class CutsceneSpec {
                         o.get("duration").getAsDouble(),
                         o.has("fadeIn") ? o.get("fadeIn").getAsDouble() : 0.5,
                         o.has("fadeOut") ? o.get("fadeOut").getAsDouble() : 0.6,
-                        List.copyOf(shots), List.copyOf(motion), o.has("next") ? o.get("next").getAsString() : ""
+                        List.copyOf(shots), List.copyOf(motion), o.has("next") ? o.get("next").getAsString() : "", List.copyOf(talks)
                 ));
             }
         } catch (java.io.IOException e) {

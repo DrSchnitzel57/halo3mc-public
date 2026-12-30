@@ -46,9 +46,8 @@ public final class CutsceneStage {
     private static final String PROP_FORERUNNER_SWITCH = "objects/gear/forerunner/forerunner_holo_switch_floor/holo_switch_floor.device_machine";
     private static final String PROP_CONTROL_HOLO = "objects/cinematics/forerunner/halo_control_room_holo/halo_control_room_holo.scenery";
 
-    /** Result of staging a live cutscene: optional camera focus entity and temporary actors to clean up on finish. */
-    public record Staged(int focusEntityId, List<Entity> temporaryActors) {
-        public static final Staged NONE = new Staged(-1, List.of());
+    /** Result of staging a live cutscene: optional camera focus entity, which way it all looks, and temporary actors to clean up on finish. */
+    public record Staged(int focusEntityId, float yaw, List<Entity> temporaryActors) {
 
         public void cleanup() {
             for (Entity e : temporaryActors) {
@@ -62,8 +61,10 @@ public final class CutsceneStage {
     private CutsceneStage() {
     }
 
-    /** Stages authentic Halo 3 ships, props, and live actors ahead of {@code anchor} facing {@code yaw}. */
-    public static Staged stage(ServerLevel level, ServerPlayer player, String cutsceneId, Vec3 anchor, float yaw) {
+    /** Stages ships, props, and live actors ahead of {@code anchor}, facing {@code toward} or wherever else nobody has built. */
+    public static Staged stage(ServerLevel level, ServerPlayer player, String cutsceneId, Vec3 anchor, float toward) {
+        Site site = Site.find(level, cutsceneId, anchor, toward);
+        float yaw = site.yaw();
         Vec3 fwd = Vec3.directionFromRotation(0.0f, yaw);
         Vec3 right = new Vec3(-fwd.z, 0.0, fwd.x);
         List<Entity> temp = new ArrayList<>();
@@ -83,7 +84,7 @@ public final class CutsceneStage {
             }
             case "fob_drop" -> {
                 Vec3 lz = groundAt(level, anchor.add(fwd.scale(24.0)));
-                clearPad(level, BlockPos.containing(lz), 7);
+                if (site.free()) clearPad(level, BlockPos.containing(lz), 7);
                 placeProp(level, PROP_DROP_POD, lz.add(right.scale(6.5)).subtract(fwd.scale(3.0)), yaw + 25.0f, 0.0f, 0.0f);
                 placeProp(level, PROP_UNSC_MAST, lz.subtract(right.scale(6.5)).subtract(fwd.scale(2.0)), yaw - 20.0f, 0.0f, 0.0f);
                 if (Dropships.ready("pelican")) {
@@ -99,7 +100,7 @@ public final class CutsceneStage {
             }
             case "spire_meeting" -> {
                 Vec3 spireAt = groundAt(level, anchor.add(fwd.scale(15.0)));
-                buildSurveySpire(level, BlockPos.containing(spireAt));
+                if (site.free()) buildSurveySpire(level, BlockPos.containing(spireAt));
                 placeProp(level, PROP_FORERUNNER_TERMINAL, spireAt.subtract(fwd.scale(2.5)).add(right.scale(3.0)), yaw + 180.0f, 0.0f, 0.0f);
                 placeProp(level, PROP_FORERUNNER_SWITCH, spireAt.subtract(fwd.scale(4.0)), yaw, 0.0f, 0.0f);
                 Entity corner = spawnMonitor(level, spireAt.add(0.0, 3.2, 0.0).subtract(fwd.scale(3.5)), player);
@@ -148,7 +149,7 @@ public final class CutsceneStage {
             }
             case "cartographer_secret" -> {
                 Vec3 spireAt = groundAt(level, anchor.add(fwd.scale(15.0)));
-                buildSurveySpire(level, BlockPos.containing(spireAt));
+                if (site.free()) buildSurveySpire(level, BlockPos.containing(spireAt));
                 placeProp(level, PROP_FORERUNNER_TERMINAL, spireAt.subtract(fwd.scale(2.5)).add(right.scale(3.0)), yaw + 180.0f, 0.0f, 0.0f);
                 placeProp(level, PROP_CONTROL_HOLO, spireAt.add(0.0, 3.0, 0.0).subtract(fwd.scale(5.0)), yaw + 180.0f, 0.0f, 0.0f);
                 Entity corner = spawnMonitor(level, spireAt.add(0.0, 3.2, 0.0).subtract(fwd.scale(3.5)), player);
@@ -159,7 +160,7 @@ public final class CutsceneStage {
             }
             case "vault_breach" -> {
                 Vec3 vaultAt = groundAt(level, anchor.add(fwd.scale(15.0)));
-                buildBreachedVault(level, BlockPos.containing(vaultAt), fwd, right);
+                if (site.free()) buildBreachedVault(level, BlockPos.containing(vaultAt), fwd, right);
                 placeProp(level, PROP_FORERUNNER_TERMINAL, vaultAt.add(right.scale(4.5)).subtract(fwd.scale(1.5)), yaw + 150.0f, 0.0f, 0.0f);
                 placeProp(level, PROP_FORERUNNER_TERMINAL, vaultAt.subtract(right.scale(4.5)).subtract(fwd.scale(1.5)), yaw + 210.0f, 0.0f, 0.0f);
                 placeProp(level, PROP_FORERUNNER_SWITCH, vaultAt.subtract(fwd.scale(3.5)), yaw, 0.0f, 0.0f);
@@ -179,7 +180,7 @@ public final class CutsceneStage {
             }
             case "citadel_two_scarabs" -> {
                 Vec3 gate = groundAt(level, anchor.add(fwd.scale(36.0)));
-                buildCitadelArch(level, BlockPos.containing(gate), right);
+                if (site.free()) buildCitadelArch(level, BlockPos.containing(gate), right);
                 // Real 49-block-wide Forerunner Grand Door mounted into Humble Corner's blocky Citadel approach!
                 placeProp(level, PROP_FORERUNNER_DOOR, gate.add(0.0, 3.0, 0.0), yaw, 0.0f, 0.0f);
                 for (double side : new double[] {-26.0, 26.0}) {
@@ -211,7 +212,7 @@ public final class CutsceneStage {
             }
             case "draft_void_gate" -> {
                 Vec3 gateAt = groundAt(level, anchor.add(fwd.scale(14.0)));
-                buildEndSlipspaceGate(level, BlockPos.containing(gateAt));
+                if (site.free()) buildEndSlipspaceGate(level, BlockPos.containing(gateAt));
                 placeProp(level, PROP_FORERUNNER_TERMINAL, gateAt.add(right.scale(4.5)), yaw + 150.0f, 0.0f, 0.0f);
                 placeProp(level, PROP_FORERUNNER_TERMINAL, gateAt.subtract(right.scale(4.5)), yaw + 210.0f, 0.0f, 0.0f);
                 Entity corner = spawnMonitor(level, gateAt.add(0.0, 3.8, 0.0).subtract(fwd.scale(3.5)), player);
@@ -222,7 +223,7 @@ public final class CutsceneStage {
             }
             default -> { }
         }
-        return new Staged(focusId, temp);
+        return new Staged(focusId, yaw, temp);
     }
 
     private static List<Entity> frigate(ServerLevel level, Vec3 anchor, float yaw) {
@@ -250,7 +251,7 @@ public final class CutsceneStage {
         Vec3 at = bay.feet();
         List<Entity> ship = frigate(level, at, bay.yaw());
         bay.board(player);
-        return new Staged(ship.getFirst().getId(), List.of());
+        return new Staged(ship.getFirst().getId(), bay.yaw(), List.of());
     }
 
     private static HaloProp placeProp(ServerLevel level, String objectPath, Vec3 at, float yawDeg, float pitchRad, float rollRad) {

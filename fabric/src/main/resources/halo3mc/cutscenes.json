@@ -175,6 +175,7 @@
       "id": "control_room_end",
       "title": "INSTALLATION 04C",
       "scene": "end",
+      "talks": [0, 1, 2],
       "duration": 14.0,
       "fadeIn": 0.6,
       "fadeOut": 0.8,

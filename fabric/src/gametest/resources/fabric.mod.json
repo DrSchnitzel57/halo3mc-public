@@ -21,6 +21,7 @@
       "dev.halo3mc.mission.StoryGameTest",
       "dev.halo3mc.arena.LiftGameTest",
       "dev.halo3mc.arena.MapFitGameTest",
+      "dev.halo3mc.story.SiteGameTest",
       "dev.halo3mc.story.StoryTalkGameTest",
       "dev.halo3mc.combat.HaloGearGameTest",
       "dev.halo3mc.combat.HaloRoundsGameTest",

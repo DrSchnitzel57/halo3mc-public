@@ -299,7 +299,7 @@ public final class Story extends SavedData {
             Script.Scene scene = Script.scene(part.scene());
             if (scene == null) continue;
             ear.used.put(part.scene(), now);
-            for (int i = 0; i < scene.talks().size(); i++) {
+            for (int i : part.said()) {
                 ear.used.put(part.scene() + i, now);
                 note(p, i == 0 ? part.scene() : part.scene() + "." + i);
             }

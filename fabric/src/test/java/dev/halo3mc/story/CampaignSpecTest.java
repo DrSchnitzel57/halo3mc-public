@@ -55,6 +55,17 @@ class CampaignSpecTest {
     }
 
     @Test
+    void theEndingIsToldOneWayOnly() {
+        // The fourth talk of the scene is for whoever settles it with a gun instead.
+        assertEquals(List.of(0, 1, 2), CutsceneSpec.get("control_room_end").said());
+        for (CutsceneSpec.Definition def : CutsceneSpec.all().values()) {
+            for (int talk : def.said()) {
+                assertTrue(talk >= 0 && talk < Script.scene(def.scene()).talks().size(), def.id() + " has no talk " + talk);
+            }
+        }
+    }
+
+    @Test
     void openingLandsThenPlaysTheInteriorExactlyOnce() {
         var first = CutsceneSpec.get("dawn_orbit");
         assertEquals(List.of("dawn_orbit", "dawn_interior"),

@@ -256,9 +256,10 @@ public final class CutsceneScreen extends Screen implements LiveCamera {
             lastShot = null;
             startedAt = Pictures.clock();
         }
-        if (dialogue != null && nextTalk < dialogue.talks().size() && elapsed() >= cueAt) {
-            Talks.cue(dialogue, nextTalk, focusEntityId);
-            cueAt += dialogue.ticks(nextTalk++) / 20.0 + 1.0;
+        if (dialogue != null && nextTalk < def.said().size() && elapsed() >= cueAt) {
+            int talk = def.said().get(nextTalk++);
+            Talks.cue(dialogue, talk, focusEntityId);
+            cueAt += dialogue.ticks(talk) / 20.0 + 1.0;
         }
         if (elapsed() >= totalDuration) {
             if (def.next().isEmpty()) onClose();

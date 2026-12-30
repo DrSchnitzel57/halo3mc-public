@@ -283,7 +283,7 @@ public final class MapBenchmark implements ClientModInitializer {
                         if (player == null) return;
                         Vec3 anchor = player.position();
                         var staged = CutsceneStage.stage(player.level(), player, cutsceneId, anchor, 0.0f);
-                        Cutscene.play(player, cutsceneId, anchor, 0.0f, staged.focusEntityId(), staged::cleanup);
+                        Cutscene.play(player, cutsceneId, anchor, staged.yaw(), staged.focusEntityId(), staged::cleanup);
                     });
                     enter(Phase.WARM);
                 }

@@ -121,7 +121,8 @@ public final class SitePiece extends StructurePiece {
         return y;
     }
 
-    private static boolean grown(BlockState s) {
+    /** Whether it is air, or grew there. */
+    public static boolean grown(BlockState s) {
         return s.getFluidState().isEmpty() && (s.isAir() || s.is(BlockTags.LOGS) || s.is(BlockTags.LEAVES) || s.canBeReplaced() || s.is(BlockTags.REPLACEABLE_BY_TREES)
                 || s.is(BlockTags.FLOWERS) || s.getCollisionShape(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, BlockPos.ZERO).isEmpty() || s.is(Blocks.RED_MUSHROOM_BLOCK) || s.is(Blocks.BROWN_MUSHROOM_BLOCK) || s.is(Blocks.MUSHROOM_STEM)
                 || s.is(Blocks.BEE_NEST) || s.is(Blocks.CACTUS) || s.is(Blocks.BAMBOO) || s.is(Blocks.MOSS_CARPET) || s.is(Blocks.PUMPKIN) || s.is(Blocks.MELON));

@@ -305,7 +305,12 @@ public final class Moments {
             }
         }
         if (p.level() == over) {
-            story.once(p, "wake", Rank.STORY);
+            // The campaign begins with the ship coming down, which says all of this itself.
+            if (Campaign.active(over.getServer())) {
+                story.note(p, "wake");
+            } else {
+                story.once(p, "wake", Rank.STORY);
+            }
         }
         if (over.getServer().getPlayerList().getPlayers().size() > 1) {
             for (ServerPlayer o : over.getServer().getPlayerList().getPlayers()) {
