@@ -22,7 +22,7 @@ from typing import Any
 import numpy as np
 from scipy.spatial import ConvexHull, QhullError
 
-from converter.h3ek import space
+from converter.h3ek import files, space
 from converter.h3ek.archive import H3EKArchive
 from converter.h3ek.tagfile import TagFile
 
@@ -260,6 +260,6 @@ def export_hulls(kit: H3EKArchive, out_dir: Path, only: list[str] | None = None)
         if only and model_id not in only:
             continue
         hull = read_hull(kit, model_id, tag)
-        (out_dir / f"{model_id}.json").write_text(json.dumps(hull, separators=(",", ":")) + "\n", encoding="utf-8")
+        files.put(out_dir / f"{model_id}.json", json.dumps(hull, separators=(",", ":")) + "\n")
         done.append(model_id)
     return done

@@ -14,7 +14,7 @@ from typing import Any
 
 import numpy as np
 
-from converter.h3ek import space
+from converter.h3ek import files, space
 from converter.h3ek.archive import H3EKArchive
 from converter.h3ek.tagfile import TagFile
 
@@ -131,4 +131,4 @@ def _plain(row: dict[str, Any]) -> dict[str, Any]:
 def export_vehicles(kit: H3EKArchive, out_dir: Path) -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
     for model_id, tag in VEHICLES.items():
-        (out_dir / f"{model_id}.json").write_text(json.dumps(read_vehicle(kit, model_id, tag), separators=(",", ":")))
+        files.put(out_dir / f"{model_id}.json", json.dumps(read_vehicle(kit, model_id, tag), separators=(",", ":")))

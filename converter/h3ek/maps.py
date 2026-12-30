@@ -29,7 +29,7 @@ from typing import Any
 
 import numpy as np
 
-from converter.h3ek import air, bitmaps, greenery, grounds, levels, marks, masonry, mirrors, models, objects, packed, solids, space, waters
+from converter.h3ek import air, bitmaps, files, greenery, grounds, levels, marks, masonry, mirrors, models, objects, packed, solids, space, waters
 from converter.h3ek.archive import H3EKArchive
 from converter.h3ek.tagfile import TagFile
 
@@ -713,22 +713,22 @@ def export(kit: H3EKArchive, out: Path, name: str, materials, say=lambda *_: Non
     signs = marks.Marks(kit, shaders, root, build.shift) if shaders is not None else None
     pages = level.pages()
     look, pictures = level.look(materials, build, pieces, pages, signs)
-    (folder / f"{name}.look").write_bytes(look)
-    (folder / f"{name}.ground").write_bytes(level.ground(build, solids))
+    files.put(folder / f"{name}.look", look)
+    files.put(folder / f"{name}.ground", level.ground(build, solids))
     plants, worn = greenery.write(greenery.Sown(kit, path, root), build, pages)
-    (folder / f"{name}.green").write_bytes(plants)
+    files.put(folder / f"{name}.green", plants)
     pictures |= worn
     cubes = np.array([space.points(c["cubemap position"])[0] for c in root["cubemaps"]]).reshape(-1, 3)
     if room:
         cubes = cubes[~solids[0].holds(cubes + build.shift, build.shift)]
     taken = mirrors.write(kit, root["structure bsps"][part]["cubemap bitmap group reference"], cubes, build.shift, build.low, build.size)
     if taken is not None:
-        (folder / f"{name}.mirror").write_bytes(taken)
+        files.put(folder / f"{name}.mirror", taken)
     glow = build.light(pages).astype("<f2")
     header = {"low": build.low.tolist(), "size": [glow.shape[2], glow.shape[0], glow.shape[1]], "step": masonry.STRIDE}
     text = json.dumps(header, separators=(",", ":")).encode()
     text += b" " * (-len(text) % 4)
-    (folder / f"{name}.light").write_bytes(b"HLT2" + struct.pack("<I", len(text)) + text + packed.rows(packed.coarse(glow.reshape(-1, 16).view("<u2"), 3)))
+    files.put(folder / f"{name}.light", b"HLT2" + struct.pack("<I", len(text)) + text + packed.rows(packed.coarse(glow.reshape(-1, 16).view("<u2"), 3)))
     text = {"title": title, "level": path, "shift": build.shift.tolist(), "things": things(kit, root, build.shift), **climate(kit, root, build.shift),
             "noises": air.noises(kit, root, build.shift), "airs": air.places(root, level.root, build.shift, build.low, build.size, part)}
     if room:
@@ -737,7 +737,7 @@ def export(kit: H3EKArchive, out: Path, name: str, materials, say=lambda *_: Non
         text |= weather(kit, root, part, build.shift) | {"falls": [f for f in text["falls"] if inside([(a + b) / 2 for a, b in zip(f[:3], f[3:])])],
                 "things": [t for t in text["things"] if "hung" not in t and "waits" not in t and inside(t["at"])], "noises": [n for n in text["noises"] if inside(n[1:4])],
                 "starts": [[round(float(v), 3) for v in space.points(f["position"])[0] + build.shift] + [_yaw(f["facing"][0])] for f in starts]}
-    (folder / f"{name}.json").write_text(json.dumps(text, separators=(",", ":")))
+    files.put(folder / f"{name}.json", json.dumps(text, separators=(",", ":")))
     return text, pictures
 
 
@@ -784,7 +784,7 @@ def building(kit: H3EKArchive, out: Path, materials) -> set[str]:
             look["vals"]["albedo_color"] = [round(c * d, 5) for c, d in zip(look["vals"].get("albedo_color", [1.0] * 3), row["dim"])]
         rows.append({"name": row["name"], "spread": row["spread"], "material": look})
     (out / "maps").mkdir(parents=True, exist_ok=True)
-    (out / "maps" / "blocks.json").write_text(json.dumps(rows, separators=(",", ":")))
+    files.put(out / "maps" / "blocks.json", json.dumps(rows, separators=(",", ":")))
     return {m["tex"] for r in rows for m in r["material"]["maps"].values()}
 
 

@@ -24,10 +24,21 @@ class VoiceBank:
     info: Path
 
 
+def _registered() -> list[Path]:
+    """Where Steam says it is."""
+    try:
+        import winreg
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\Valve\Steam") as key:
+            return [Path(winreg.QueryValueEx(key, "SteamPath")[0])]
+    except (ImportError, OSError):
+        return []
+
+
 def steam_libraries() -> list[Path]:
     """Return all Steam library root folders discovered on this Windows machine."""
     roots: list[Path] = []
     candidates = [
+        *_registered(),
         Path("C:/Program Files (x86)/Steam"),
         Path("C:/Program Files/Steam"),
         Path("D:/SteamLibrary"),

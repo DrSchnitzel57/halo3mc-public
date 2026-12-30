@@ -20,7 +20,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from converter.h3ek import space
+from converter.h3ek import files, space
 from converter.h3ek.archive import H3EKArchive
 from converter.h3ek.tagfile import Struct, TagFile
 
@@ -301,8 +301,9 @@ def kept(path: str) -> str:
 class Sounds:
     """Writes every sound asked for, and those of :data:`FOLDERS`."""
 
-    def __init__(self, kit: H3EKArchive, out: Path, force: bool, voices: Path | None = None, sfx: Path | None = None) -> None:
-        self.kit, self.out, self.force, self.voices, self.sfx = kit, out, force, voices, sfx
+    def __init__(self, kit: H3EKArchive, out: Path, force: bool, voices: Path | None = None, sfx: Path | None = None,
+                 step=lambda what, done, whole: None) -> None:
+        self.kit, self.out, self.force, self.voices, self.sfx, self.step = kit, out, force, voices, sfx, step
         self.problems: list[str] = []
         self.wanted: set[str] = set()
         self.loops: set[str] = set()
@@ -329,32 +330,31 @@ class Sounds:
         self._convert(todo, Bank(self.voices, self.voices.with_name(self.voices.name + ".info")))
 
     def _convert(self, todo: list[str], bank: Bank) -> None:
-        files = self.kit.extract([f"tags/{p}.sound" for p in todo])
+        there = self.kit.extract([f"tags/{p}.sound" for p in todo])
         with bank:
-            for path in todo:
-                data, problems = convert(files[f"tags/{path}.sound"].read_bytes(), path, bank)
+            for n, path in enumerate(todo):
+                self.step("Sounds and voices", n, len(todo))
+                data, problems = convert(there[f"tags/{path}.sound"].read_bytes(), path, bank)
                 self.problems += [f"sound {path}: {p}" for p in problems]
                 if data is None:
                     continue  # an empty file would keep the noise out for good
                 target = self.out / "sounds" / f"{kept(path)}.hks"
-                target.parent.mkdir(parents=True, exist_ok=True)
-                target.write_bytes(data)
+                files.put(target, data)
 
     def write(self) -> None:
         folder = self.out / "sounds"
         folder.mkdir(parents=True, exist_ok=True)
         for channels, setup in SETUPS.items():
-            (folder / f"setup{channels}.bin").write_bytes(setup)
-        (folder / "classes.json").write_text(json.dumps(classes(self.kit), separators=(",", ":")))
+            files.put(folder / f"setup{channels}.bin", setup)
+        files.put(folder / "classes.json", json.dumps(classes(self.kit), separators=(",", ":")))
         have = {n for n in self.loops if f"tags/{n}.sound_looping" in self.kit.entries}
         self.problems += [f"sound {p}.sound_looping is not in the kit" for p in sorted(self.loops - have)]
-        files = self.kit.extract([f"tags/{p}.sound_looping" for p in sorted(have)])
+        there = self.kit.extract([f"tags/{p}.sound_looping" for p in sorted(have)])
         for path in sorted(have):
-            text, needs = loop(files[f"tags/{path}.sound_looping"].read_bytes())
+            text, needs = loop(there[f"tags/{path}.sound_looping"].read_bytes())
             self.wanted |= needs
             target = folder / f"{kept(path)}.loop.json"
-            target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_text(json.dumps(text, separators=(",", ":")))
+            files.put(target, json.dumps(text, separators=(",", ":")))
         todo = []
         for path in sorted(self.wanted):
             if f"tags/{path}.sound" not in self.kit.entries:

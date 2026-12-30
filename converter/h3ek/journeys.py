@@ -26,7 +26,7 @@ from typing import Any
 
 import numpy as np
 
-from converter.h3ek import air, greenery, grounds, maps, marks, masonry, mirrors, missions, packed, space
+from converter.h3ek import air, files, greenery, grounds, maps, marks, masonry, mirrors, missions, packed, space
 from converter.h3ek.grounds import OPEN
 from converter.h3ek.archive import H3EKArchive
 from converter.h3ek.tagfile import TagFile
@@ -182,8 +182,8 @@ class Journey:
             cells = build.cells(lambda i: level._stuff(names[i]) if names[i] else "")
             core = tuple(slice(int(a), int(b)) for a, b in zip(low - build.low, high - build.low))
             plain = build.plain[((build.plain[:, :3] + build.low >= low) & (build.plain[:, :3] + build.low < high)).all(1)]
-            np.savez(work / f"{part}.npz", low=low, cells=cells[core], kinds=grounds.known(build)[core], pictures=json.dumps(sorted(wants | more)),
-                     faces=np.column_stack([plain[:, :3] + build.low, plain[:, 4]]))
+            files.arrays(work / f"{part}.npz", low=low, cells=cells[core], kinds=grounds.known(build)[core], pictures=json.dumps(sorted(wants | more)),
+                         faces=np.column_stack([plain[:, :3] + build.low, plain[:, 4]]))
             self.say(part, "box", (high - low).tolist(), "blocks", int((cells[core] > 0).sum()), "look", round(len(part_look) / 1e6), "MB", round(time.monotonic() - started))
 
         todo = list(enumerate(boxes))
@@ -202,11 +202,11 @@ class Journey:
             self._write(f"{own.name}.mirror", taken)
         corners, kinds, flags = self._faces(level, solids, built, boxes)
         text = {"name": own.name, "parts": rows, **maps.weather(self.kit, self.scenario, own.number, self.shift), "airs": air.places(self.scenario, root, self.shift, low, high - low, own.number, CUBE)}
-        np.savez(work / f"{own.name}.npz", corners=corners, kinds=np.array(kinds), flags=flags, text=json.dumps(text), pictures=json.dumps(sorted(pictures)))
+        files.arrays(work / f"{own.name}.npz", corners=corners, kinds=np.array(kinds), flags=flags, text=json.dumps(text), pictures=json.dumps(sorted(pictures)))
         self.say(own.name, "done", round(time.monotonic() - started))
 
     def _write(self, name: str, data: bytes) -> None:
-        (self.folder / self.name / name).write_bytes(data)
+        files.put(self.folder / self.name / name, data)
 
     def _cubes(self, level: maps.Level, ref) -> np.ndarray:
         """Where the pictures of what is around were taken that belong to a section: those that lie in the open there."""
@@ -273,7 +273,7 @@ class Journey:
         bricks.back(low, high, lambda points: self._outside(wholes, points))
         faces = bricks.shown(faces, low, high)
         data = grounds.written(corners, np.concatenate(kinds), np.concatenate(flags), list(names), bricks, faces, low, high)
-        (self.folder / f"{self.name}.ground").write_bytes(data)
+        files.put(self.folder / f"{self.name}.ground", data)
         self.say("ground", len(corners) // 3, "faces", len(bricks.blocks), "bricks", len(faces), "plain", round(len(data) / 1e6), "MB")
         return {"sections": texts, "where": _where(rooms, low, high, [t["name"] for t in texts])}
 
@@ -309,8 +309,8 @@ class Journey:
                 "footholds": [[round(float(v), 1) for v in space.points(p["position (local)"])[0] + self.shift] for z in root["zones"] for p in z["firing positions"]],
                 "falls": [_around(volumes[n]) for n in sorted(kills)], "volumes": volumes,
                 "things": maps.things(self.kit, root, self.shift), "noises": air.noises(self.kit, root, self.shift)}
-        (self.folder / f"{self.name}.json").write_text(json.dumps(text, separators=(",", ":")))
-        (self.folder / self.name / "mission.json").write_text(json.dumps(missions.write(self.kit, root, self.shift), separators=(",", ":")))
+        files.put(self.folder / f"{self.name}.json", json.dumps(text, separators=(",", ":")))
+        files.put(self.folder / self.name / "mission.json", json.dumps(missions.write(self.kit, root, self.shift), separators=(",", ":")))
 
     def _volume(self, box) -> list[float]:
         """A leaning box: its corner, then its three sides."""
@@ -333,14 +333,17 @@ def _where(rooms, low: np.ndarray, high: np.ndarray, names: list[str]) -> dict[s
             "which": base64.b64encode(zlib.compress(whose.transpose(1, 2, 0).tobytes(), 9)).decode()}
 
 
-def export(kit: H3EKArchive, out: Path, name: str, materials, shaders, work: Path, say=lambda *_: None, workers: int = 1) -> None:
+def export(kit: H3EKArchive, out: Path, name: str, materials, shaders, work: Path, say=lambda *_: None, workers: int = 1,
+           step=lambda what, done, whole: None) -> None:
     """Writes a whole level. What was done before in ``work`` stays, so that it can be stopped and gone on with."""
     work.mkdir(parents=True, exist_ok=True)
     journey = Journey(kit, out, name, materials, shaders, say)
-    for section in journey.sections:
+    for n, section in enumerate(journey.sections):
+        step(f"Campaign level: {journey.title}", n, len(journey.sections) + 1)
         journey.section(section, work, workers=workers)
+    step(f"Campaign level: {journey.title}", len(journey.sections), len(journey.sections) + 1)
     journey.text(journey.ground(work))
-    (out / "maps" / name / "pictures.json").write_text(json.dumps(sorted(journey.pictures)))
+    files.put(out / "maps" / name / "pictures.json", json.dumps(sorted(journey.pictures)))
 
 
 def pictures(out: Path, name: str) -> set[str] | None:

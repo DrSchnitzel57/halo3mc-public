@@ -17,7 +17,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-from converter.h3ek import bitmaps, functions, space
+from converter.h3ek import bitmaps, files, functions, space
 from converter.h3ek.archive import H3EKArchive
 from converter.h3ek.materials import ShaderLibrary
 from converter.h3ek.tagfile import Block, Struct, TagFile
@@ -511,8 +511,7 @@ def write(effects: Effects, out: Path) -> int:
     """Writes every effect that was read; returns the number of files."""
     for (kind, path), data in effects.done.items():
         target = out / "effects" / f"{path}.{kind}.json"
-        target.parent.mkdir(parents=True, exist_ok=True)
         text = json.dumps(data, separators=(",", ":"))
         if not target.exists() or target.read_text(encoding="utf-8") != text:
-            target.write_text(text, encoding="utf-8")
+            files.put(target, text)
     return len(effects.done)

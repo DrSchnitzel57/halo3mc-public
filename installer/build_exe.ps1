@@ -1,7 +1,7 @@
 <#
 .SYNOPSIS
-    Builds a standalone Windows GUI executable (dist/halo3mc-setup.exe) via PyInstaller.
-    Requires the repo .venv with PyInstaller installed (pip install pyinstaller).
+    Builds dist/halo3mc-setup.exe: one file, with the mod's own jar in it when -MainJar names it.
+    Needs PyInstaller: pip install -r requirements.txt pyinstaller
 #>
 param(
     [string]$MainJar = ''
@@ -12,20 +12,30 @@ $RepoRoot = Split-Path -Parent $PSScriptRoot
 $Python = Join-Path $RepoRoot '.venv\Scripts\python.exe'
 if (-not (Test-Path -LiteralPath $Python)) { $Python = 'python' }
 
+$Build = Join-Path $RepoRoot 'build'
+New-Item -ItemType Directory -Force -Path $Build | Out-Null
+$Named = Join-Path $Build 'build-name.txt'
+Set-Content -LiteralPath $Named -Value (git -C $RepoRoot rev-parse HEAD) -Encoding ascii
+
 $argsList = @(
     '-m', 'PyInstaller',
     '--noconfirm',
     '--onefile',
     '--windowed',
     '--name', 'halo3mc-setup',
+    '--specpath', $Build,
     '--paths', $RepoRoot,
     '--add-data', "$RepoRoot\converter\h3ek\heavy.txt;converter\h3ek",
-    '--add-data', "$RepoRoot\converter\h3ek\*.json;converter\h3ek",
-    '--collect-submodules', 'converter.h3ek'
+    '--add-data', "$RepoRoot\installer\versions.json;installer",
+    '--add-data', "$Named;.",
+    '--collect-submodules', 'converter.h3ek',
+    '--collect-submodules', 'installer'
 )
 
-if ($MainJar -and (Test-Path -LiteralPath $MainJar)) {
-    $argsList += @('--add-data', "${MainJar};.")
+if ($MainJar) {
+    $Jar = Join-Path $Build 'halo3mc.jar'
+    Copy-Item -LiteralPath $MainJar -Destination $Jar -Force
+    $argsList += @('--add-data', "${Jar};.")
 }
 
 $argsList += (Join-Path $RepoRoot 'installer\setup_gui.py')

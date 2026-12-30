@@ -23,6 +23,7 @@ import struct
 from pathlib import Path
 from typing import Any
 
+from converter.h3ek import files
 from converter.h3ek.archive import H3EKArchive
 from converter.h3ek.armory import KINDS, NAMELESS, _key
 from converter.h3ek.tagfile import Block, Struct, TagError, TagFile
@@ -276,5 +277,5 @@ def _refs(value: Any):
 
 
 def write(hud: Hud, table: dict[str, Any], out: Path) -> None:
-    (out / "hud.json").write_text(json.dumps(table, separators=(",", ":")))
-    (out / "fonts.hkf").write_bytes(fonts(hud.kit.read(PACKAGE), hud.kit.read(PLAIN)))
+    files.put(out / "hud.json", json.dumps(table, separators=(",", ":")))
+    files.put(out / "fonts.hkf", fonts(hud.kit.read(PACKAGE), hud.kit.read(PLAIN)))

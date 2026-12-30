@@ -15,7 +15,7 @@ from typing import Any
 
 import numpy as np
 
-from . import space
+from . import files, space
 from .archive import H3EKArchive
 from .tagfile import TagFile
 
@@ -67,7 +67,7 @@ def write(kit: H3EKArchive, out: Path) -> list[tuple[str, str]]:
     """Writes ``air.json`` and names every sound it asks for."""
     text, beds = table(kit)
     out.mkdir(parents=True, exist_ok=True)
-    (out / "air.json").write_text(json.dumps(text, separators=(",", ":")))
+    files.put(out / "air.json", json.dumps(text, separators=(",", ":")))
     return [("sound_looping", b) for b in sorted(beds)] + [("sound", text["water"][k]) for k in ("in", "out") if text["water"][k]]
 
 

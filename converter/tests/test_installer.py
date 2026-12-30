@@ -1,13 +1,15 @@
 """Unit tests for the Milestone 3C Windows Setup detector and packager."""
 from __future__ import annotations
 
+import hashlib
 import json
 import tempfile
 import unittest
 import zipfile
 from pathlib import Path
 
-from installer import detect, packager
+from converter.h3ek import maps
+from installer import detect, fabric, packager, space
 
 
 class InstallerTests(unittest.TestCase):
@@ -81,8 +83,53 @@ class InstallerTests(unittest.TestCase):
             installed = packager.install_main_jar(fresh, mods)
             self.assertEqual(installed, mods / "halo3mc.jar")
             self.assertFalse(old_main.exists())
-            self.assertEqual(len(list(mods.glob("halo3mc-old.jar.*.jar.disabled"))), 1)
+            self.assertEqual(len(list(mods.glob("halo3mc-old.jar.*.disabled"))), 1)
             self.assertTrue(core_pack.exists())
+
+    def test_packs_left_out_are_switched_off(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            halo, mods = Path(tmp) / "converted", Path(tmp) / "mods"
+            (halo / "maps").mkdir(parents=True)
+            (halo / "maps/guardian.ground").write_bytes(b"ground")
+            mods.mkdir()
+            with zipfile.ZipFile(mods / "halo3mc-halo.jar", "w") as zf:
+                zf.writestr("fabric.mod.json", '{"id":"halo3mc_halo"}')
+            packager.package_split_jars(halo, mods, move=True)
+            self.assertFalse((mods / "halo3mc-halo.jar").exists())
+            self.assertEqual(len(list(mods.glob("halo3mc-halo.jar.*.disabled"))), 1)
+            self.assertEqual(packager.installed(mods), {"guardian"})
+            self.assertFalse((halo / "maps/guardian.ground").exists())
+
+    def test_launcher_profile_keeps_what_the_player_changed(self) -> None:
+        def fetch(url: str) -> bytes:
+            if "fabricmc" in url:
+                return json.dumps({"id": "fabric-loader-x", "inheritsFrom": "26.4.1"}).encode()
+            if url.endswith(".jar"):
+                return b"api"
+            return json.dumps({"files": [{"primary": True, "url": "https://x/api.jar", "hashes": {"sha512": hashlib.sha512(b"api").hexdigest()}}]}).encode()
+
+        with tempfile.TemporaryDirectory() as tmp:
+            known = Path(tmp) / fabric.PROFILES[0]
+            known.write_text('{"profiles": {"mine": {"name": "mine"}}, "settings": {"a": 1}}', encoding="utf-8")
+            mods = fabric.add(Path(tmp), 4, lambda _: None, fetch)
+            self.assertEqual([f.read_bytes() for f in mods.glob("*.jar")], [b"api"])
+            text = json.loads(known.read_text(encoding="utf-8"))
+            self.assertEqual(text["settings"], {"a": 1})
+            self.assertIn("-Xmx4G", text["profiles"][fabric.KEY]["javaArgs"])
+            text["profiles"][fabric.KEY]["javaArgs"] = "-Xmx12G"
+            known.write_text(json.dumps(text), encoding="utf-8")
+            fabric.add(Path(tmp), 4, lambda _: None, fetch)
+            again = json.loads(known.read_text(encoding="utf-8"))["profiles"]
+            self.assertEqual(again[fabric.KEY]["javaArgs"], "-Xmx12G")
+            self.assertEqual(again["mine"], {"name": "mine"})
+
+    def test_versions_are_those_the_mod_is_built_with(self) -> None:
+        built = (Path(__file__).parents[2] / "fabric/build.gradle.kts").read_text(encoding="utf-8")
+        for name, artifact in (("minecraft", "com.mojang:minecraft"), ("loader", "net.fabricmc:fabric-loader"), ("fabric_api", "net.fabricmc.fabric-api:fabric-api")):
+            self.assertIn(f'"{artifact}:{fabric.VERSIONS[name]}"', built)
+
+    def test_every_level_has_a_size(self) -> None:
+        self.assertEqual(space.LEVELS.keys(), maps.LEVELS.keys())
 
 
 if __name__ == "__main__":

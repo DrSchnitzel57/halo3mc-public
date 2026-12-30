@@ -6,25 +6,25 @@ A Fabric mod for Minecraft Java **26.4.1** that rebuilds Halo 3 inside ordinary 
 
 ---
 
-## Quick Start for Players (No Coding Required)
+## Setup for Players
 
-Like Project Reclaimer, **halo3mc Setup** automatically finds your Steam Halo 3 files and builds the mod packs for you locally. You do **not** need Prism Launcher, Python, Java JDK, or a terminal.
+> **There is no download yet.** The mod is still being made, so for now it has to be [built from source](#building-from-source-for-developers). What follows is how the setup works, and how it will be once there is a release.
+
+The setup finds the Halo 3 files you own on Steam and makes the mod's packs from them on your own computer. No Halo files are downloaded or sent anywhere.
 
 ### What You Need
 1. **Minecraft Java Edition 26.4.1** (using the official Minecraft Launcher, Modrinth App, Prism Launcher, or CurseForge — Vulkan is now the default graphics backend).
 2. **Fabric Loader 0.20.1+** and **Fabric API** for Minecraft 26.4.1.
 3. **Halo: The Master Chief Collection (Halo 3)** and the free **Halo 3 Editing Kit (H3EK)** installed on Steam *(Steam → Library → search "Halo 3 Editing Kit" under Tools)*.
 
-### 3-Step Install
-1. **Download the release bundle** (`halo3mc-setup.exe` + `halo3mc.jar`) from the Releases page and put them in the same folder.
-2. **Run `halo3mc-setup.exe`:**
-   - It automatically detects your Steam **Halo 3 Editing Kit**, your **MCC Halo 3 audio** (with a voice language selector: English, French, German, Italian, Spanish), and any installed **Minecraft `mods/` folder** (Official `.minecraft\mods`, Prism, Modrinth, CurseForge — or choose any export folder such as `Desktop\halo3mc-mods`).
-   - Pick which extra multiplayer maps and campaign levels you want (you can re-run anytime to add more later) and click **Convert & Install Selected Packs**.
-   - A starter pack finishes in a few minutes; the full library uses parallel CPU workers.
-3. **Load with Fabric & Play:**
-   - **Official Minecraft Launcher:** Run the [Fabric Installer](https://fabricmc.net/use/installer/) for Minecraft **26.4.1**, drop **Fabric API** + all generated `halo3mc*.jar` files into `%APPDATA%\.minecraft\mods`, and launch the new Fabric 26.4.1 profile.
-   - **Prism Launcher / Modrinth App / CurseForge:** Create a Minecraft **26.4.1** Fabric instance, add **Fabric API**, and confirm the `halo3mc*.jar` files are in its `mods/` folder.
-   - **Recommended JVM settings:** Allocate **8 GB RAM** and add `-XX:+UseZGC` in your launcher's Java arguments for smooth world generation and big fights.
+### Install
+1. **Start `halo3mc-setup.exe`.** It looks for the Editing Kit, Halo 3's sounds and voices (English, French, German, Italian, Spanish) and your Minecraft installations. Anything it cannot find you can point it to.
+2. **Choose where to install.**
+   - **Minecraft Launcher (recommended):** the setup adds a profile called `halo3mc` with Fabric, Fabric API and enough memory. It has its own folder, so your other worlds, mods and settings stay as they are.
+   - **Prism Launcher, Modrinth App or CurseForge:** make a Minecraft **26.4.1** Fabric instance with **Fabric API** first, then pick its `mods` folder. Give it 8 GB of memory and `-XX:+UseZGC`.
+3. **Tick the maps and levels you want and press Install.** It tells you what it is doing and how far it is. You can stop at any time; pressing Install again goes on from there. Run it again later to add or remove packs.
+
+It checks for free space before it starts: about 14 GB for the smallest installation while it works (3 GB when finished), and about 32 GB for everything (13 GB when finished).
 
 > **Pack layout:** Setup produces a small code jar (`halo3mc.jar`, ~24 MB) plus reusable asset jars (`halo3mc-core-assets.jar`, optional `halo3mc-maps.jar`, and individual `halo3mc-<level>.jar` packs). When updating the mod later, you only swap `halo3mc.jar` — you never need to re-convert your Halo 3 files.
 
@@ -87,7 +87,7 @@ Requirements: **JDK 25**, **Python 3.12+** (`pip install -r requirements.txt`), 
 | Path | Description |
 |---|---|
 | `converter/h3ek` | Parallel converter extracting Halo 3 Editing Kit tags & MCC audio locally |
-| `installer/` | Standalone Windows Setup GUI, Steam/launcher auto-detection, split-jar packager & PyInstaller script |
+| `installer/` | The Windows setup: its window, what it finds by itself, the packs, the launcher's profile, and its self-test |
 | `fabric/src/main` | Fabric mod source code + 553 original survival story voice lines |
 | `fabric/src/test` | JUnit unit tests (run with or without converted assets) |
 | `fabric/src/gametest` | Live headless-server Fabric GameTests |

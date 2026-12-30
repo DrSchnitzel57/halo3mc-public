@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import lzma
 import os
+import re
 import shutil
 import struct
 import subprocess
@@ -25,6 +26,7 @@ DEFAULT_ARCHIVES = (
 )
 DEFAULT_CACHE = Path("data/h3ek/files")
 _CHUNK = 1 << 20
+UNPACKING = "Unpacking the Editing Kit"
 
 
 class ArchiveError(RuntimeError):
@@ -301,13 +303,16 @@ class H3EKArchive:
                         out[entry.name] = target
         return out
 
-    def take(self, names: Iterable[str], hands: int = 0) -> int:
+    def missing(self, names: Iterable[str]) -> list[Entry]:
+        """Which of them are not in the cache yet."""
+        known = (self.entries.get(name) for name in dict.fromkeys(names))
+        return [e for e in known if e and not self._cached(e)]
+
+    def take(self, names: Iterable[str], hands: int = 0, step=lambda what, done, whole: None) -> int:
         """Puts many files into the cache in one go, several blocks at a time; returns how many there were to fetch."""
         todo: dict[int, list[str]] = {}
-        for name in names:
-            entry = self.entries.get(name)
-            if entry and not self._cached(entry):
-                todo.setdefault(entry.block, []).append(name)
+        for entry in self.missing(names):
+            todo.setdefault(entry.block, []).append(entry.name)
         if not todo:
             return 0
         total = sum(map(len, todo.values()))
@@ -315,17 +320,16 @@ class H3EKArchive:
         seven_zip = _find_7zr(self.path)
         if seven_zip is not None and len(todo) >= 8:
             flat = [n for group in todo.values() for n in group]
-            if _extract_with_7zr(seven_zip, self.path, self.cache, flat):
-                # Re-check if any entries were missed by 7zr and fall through only for remainders.
-                todo = {b: [n for n in group if not self._cached(self.entries[n])] for b, group in todo.items()}
-                todo = {b: g for b, g in todo.items() if g}
-                if not todo:
-                    return total
+            _extract_with_7zr(seven_zip, self.path, self.cache, flat, step)
+            todo = {b: [n for n in group if not self._cached(self.entries[n])] for b, group in todo.items()}
+            todo = {b: g for b, g in todo.items() if g}
+            if not todo:
+                return total
         # The longest first, so that nobody is left with one of them at the end.
         order = sorted(todo, key=lambda b: -max(self.entries[n].offset for n in todo[b]))
         with ProcessPoolExecutor(hands or min(8, os.cpu_count() or 1), initializer=_opened, initargs=(self,)) as pool:
-            for _ in pool.map(_fetched, [todo[b] for b in order]):
-                pass
+            for n, _ in enumerate(pool.map(_fetched, [todo[b] for b in order])):
+                step(UNPACKING, n + 1, len(order))
         return total
 
     def _read_block(self, f, index: int, wanted: list[Entry]) -> Iterator[tuple[Entry, bytes]]:
@@ -367,21 +371,27 @@ def _find_7zr(archive_path: Path) -> Path | None:
     return Path(found) if found else None
 
 
-def _extract_with_7zr(exe: Path, archive: Path, cache: Path, names: list[str]) -> bool:
+def _extract_with_7zr(exe: Path, archive: Path, cache: Path, names: list[str], step) -> None:
+    """What it could not get is still missing afterwards, and is taken out without it."""
     cache.mkdir(parents=True, exist_ok=True)
-    with tempfile.NamedTemporaryFile("w", encoding="utf-8", suffix=".txt", delete=False) as tf:
-        tf.write("\n".join(names) + "\n")
-        list_path = Path(tf.name)
+    with tempfile.NamedTemporaryFile("w", encoding="utf-8", suffix=".txt", delete=False) as listed:
+        listed.write("\n".join(names) + "\n")
+    plain = [str(exe), "x", "-y", "-aos", f"-o{cache}", str(archive), f"@{listed.name}"]
     try:
-        res = subprocess.run(
-            [str(exe), "x", "-y", "-aos", f"-o{cache}", str(archive), f"@{list_path}"],
-            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False,
-        )
-        return res.returncode == 0
+        # With these it writes "12%" over and over to its output; older ones do not know them and give up with 7.
+        for command in ([*plain, "-bso0", "-bsp1"], plain):
+            run = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, stdin=subprocess.DEVNULL,
+                                   creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+            with run.stdout as told:
+                while said := told.read1(256):
+                    if far := re.findall(rb"(\d+)%", said):
+                        step(UNPACKING, int(far[-1]), 100)
+            if run.wait() != 7:
+                return
     except OSError:
-        return False
+        return
     finally:
-        list_path.unlink(missing_ok=True)
+        Path(listed.name).unlink(missing_ok=True)
 
 
 class H3EKFolder:
@@ -423,7 +433,10 @@ class H3EKFolder:
             out[name] = self.path / name
         return out
 
-    def take(self, names: Iterable[str], hands: int = 0) -> int:
+    def missing(self, names: Iterable[str]) -> list[Entry]:
+        return []
+
+    def take(self, names: Iterable[str], hands: int = 0, step=None) -> int:
         return 0
 
     def read(self, name: str) -> bytes:

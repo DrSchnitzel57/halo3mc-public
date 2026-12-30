@@ -37,7 +37,7 @@ from typing import Any
 
 import numpy as np
 
-from converter.h3ek import air, animations, armory, bitmaps, bodies, camps, crews, dangles, effects, hud, hulls, journeys, levels, maps, matches, minds, missions, models, objects, screens, sky, solids, sounds, stage, tether, vehicles, waters
+from converter.h3ek import air, animations, armory, bitmaps, bodies, camps, crews, dangles, effects, files, hud, hulls, journeys, levels, maps, matches, minds, missions, models, objects, screens, sky, solids, sounds, stage, tether, vehicles, waters
 from converter.h3ek.archive import H3EKArchive, H3EKFolder, NotInKit, open_kit
 from converter.h3ek.materials import ShaderLibrary
 from converter.h3ek.tagfile import TagFile
@@ -179,8 +179,9 @@ def _halo3_armour(permutation: str) -> bool:
 
 class Library:
     def __init__(self, kit: H3EKArchive | H3EKFolder, out: Path, force: bool = False,
-                 voices: Path | None = None, sfx: Path | None = None, workers: int = 1) -> None:
-        self.kit, self.out, self.force, self.voices, self.sfx = kit, out, force, voices, sfx
+                 voices: Path | None = None, sfx: Path | None = None, workers: int = 1,
+                 step=lambda what, done, whole: None) -> None:
+        self.kit, self.out, self.force, self.voices, self.sfx, self.step = kit, out, force, voices, sfx, step
         self.workers = max(1, workers)
         self.shaders = ShaderLibrary(kit.read)
         self.problems: list[str] = []
@@ -245,8 +246,7 @@ class Library:
             else:
                 data = models.convert(self.kit.read(f"tags/{path}.render_model"), self._material,
                                       _halo3_armour if path.startswith(PLAYER_MODELS) else None)
-            target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_bytes(data)
+            files.put(target, data)
         header = models.read(target.read_bytes())[0]
         return {m["tex"] for material in header["materials"] if material for m in material["maps"].values()}
 
@@ -264,8 +264,7 @@ class Library:
                 data = waters.sheet(self.kit.read(f"tags/{path.removesuffix(maps.SHEET)}.bitmap"))
             else:
                 data = bitmaps.convert(self.kit.read(f"tags/{path}.bitmap"))
-            target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_bytes(data)
+            files.put(target, data)
 
     def _whose(self, table: dict[str, Any]) -> dict[str, set[str]]:
         """In which jars each model is needed: "" for the mod's own."""
@@ -286,23 +285,20 @@ class Library:
         for taken in sorted(folder.glob("*.png")):
             from PIL import Image
             target = self.out / "textures" / "photo" / f"{taken.stem}.h3tx"
-            target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_bytes(bitmaps.photo(Image.open(taken)))
+            files.put(target, bitmaps.photo(Image.open(taken)))
 
     def solid(self, path: str) -> None:
         target = self.out / "solids" / f"{path}.json"
         if self.force or not target.exists():
             data = solids.convert(TagFile(self.kit.read(f"tags/{path}.collision_model")).root)
-            target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_text(json.dumps(data, separators=(",", ":")))
+            files.put(target, json.dumps(data, separators=(",", ":")))
 
     def animation(self, path: str) -> None:
         target = self.out / "animations" / f"{path}.hka"
         if self.force or not target.exists():
             data, problems = animations.convert(self.kit.read(f"tags/{path}.model_animation_graph"))
             self.problems += [f"animation {path} {p}" for p in problems]
-            target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_bytes(data)
+            files.put(target, data)
 
     def hulls(self, stood: dict[str, Any], objects_: dict[str, Any]) -> None:
         """What vehicles, crates and machines are solid as, and where they push whoever comes into them."""
@@ -319,12 +315,12 @@ class Library:
             except Exception as error:  # noqa: BLE001 - told at the end, the rest still builds
                 self._wrong(f"hull {path}", error)
                 continue
-            (folder / f"{path}.json").parent.mkdir(parents=True, exist_ok=True)
-            (folder / f"{path}.json").write_text(json.dumps(shape, separators=(",", ":")))
+            files.put(folder / f"{path}.json", json.dumps(shape, separators=(",", ":")))
 
     def build(self, budget: float) -> bool:
         """Builds what is missing for at most ``budget`` seconds; True once everything is there."""
         start = time.monotonic()
+        self.step("Weapons, vehicles and everybody in them", 0, 0)
         played = effects.Effects(self.kit, self.shaders)
         for kind, path in (*effects.everything(self.kit), *EXTRA_EFFECTS):
             played.add(kind, path)
@@ -346,20 +342,20 @@ class Library:
             table["ids"][name] = {"model": path}
         table["ids"]["tether"], table["objects"][f"{tether.PATH}.scenery"] = tether.entry()
         self.out.mkdir(parents=True, exist_ok=True)
-        known.write_text(json.dumps(pitched, separators=(",", ":")))
-        (self.out / "arms.json").write_text(json.dumps(arms, separators=(",", ":")))
+        files.put(known, json.dumps(pitched, separators=(",", ":")))
+        files.put(self.out / "arms.json", json.dumps(arms, separators=(",", ":")))
         before = self.out / "objects.json"
         if before.exists():
             gone = json.loads(before.read_text())["objects"].keys() - table["objects"].keys()
             self.failed += [f"{o} was there the last time" for o in sorted(gone)]
-        before.write_text(json.dumps(table, separators=(",", ":")))
-        (self.out / "bodies.json").write_text(json.dumps(self.bodies(table["objects"]), separators=(",", ":")))
+        files.put(before, json.dumps(table, separators=(",", ":")))
+        files.put(self.out / "bodies.json", json.dumps(self.bodies(table["objects"]), separators=(",", ":")))
         thoughts, spoken, wrong = minds.build(self.kit)
-        (self.out / "minds.json").write_text(json.dumps(thoughts, separators=(",", ":")))
+        files.put(self.out / "minds.json", json.dumps(thoughts, separators=(",", ":")))
         self.problems += wrong
         aboard, wrong = crews.build(self.kit, {o["object"].rsplit(".", 1)[0]: i for i, o in table["ids"].items()
                                                if o.get("object", "").endswith(".weapon") and not i.startswith("map:")})
-        (self.out / "crews.json").write_text(json.dumps(aboard, separators=(",", ":")))
+        files.put(self.out / "crews.json", json.dumps(aboard, separators=(",", ":")))
         self.problems += wrong
         for path in sorted(armoury.solids):
             self.solid(path)
@@ -373,21 +369,23 @@ class Library:
             self.kit.take([f"tags/{p}.model_animation_graph" for p in todo_anim], hands=self.workers)
             with ProcessPoolExecutor(max_workers=self.workers, initializer=_worker_init,
                                      initargs=(self.kit.path, self.kit.cache, self.out)) as pool:
-                for path, probs, err in pool.map(_worker_animation, todo_anim):
+                for n, (path, probs, err) in enumerate(pool.map(_worker_animation, todo_anim)):
+                    self.step("Animations", n, len(todo_anim))
                     self.problems += probs
                     if err:
                         self._wrong(f"animation {path}", err)
         else:
-            for path in sorted(moves):
+            for n, path in enumerate(sorted(moves)):
                 if time.monotonic() - start > budget:
                     return False
+                self.step("Animations", n, len(moves))
                 try:
                     self.animation(path)
                 except Exception as error:  # noqa: BLE001 - told at the end, the rest still builds
                     self._wrong(f"animation {path}", error)
         effects.write(played, self.out)
         self.problems += played.problems
-        noise = sounds.Sounds(self.kit, self.out, self.force, self.voices, self.sfx)
+        noise = sounds.Sounds(self.kit, self.out, self.force, self.voices, self.sfx, self.step)
         for kind, path in played.sounds:
             noise.want(kind, path)
         for path in sorted(moves):
@@ -425,22 +423,22 @@ class Library:
         for path in sounds.announcer(self.kit):  # his words are in the kit's own bank, unlike everybody else's
             noise.want("sound", path)
         rules = matches.describe(self.kit)
-        (self.out / "match.json").write_text(json.dumps(rules, separators=(",", ":")))
+        files.put(self.out / "match.json", json.dumps(rules, separators=(",", ":")))
         for path in sorted(matches.sounds(rules)):
             noise.want("sound", path)
         noise.speech(spoken)
         noise.write()
         self.problems += noise.problems
-        (self.out / "menu.json").write_text(json.dumps(stage.export_menu(self.kit), separators=(",", ":")))
+        files.put(self.out / "menu.json", json.dumps(stage.export_menu(self.kit), separators=(",", ":")))
         above = sky.export_sky(self.kit)
-        (self.out / "sky.json").write_text(json.dumps(above, separators=(",", ":")))
+        files.put(self.out / "sky.json", json.dumps(above, separators=(",", ":")))
         boards, shown = screens.export_screens(self.kit)
-        (self.out / "screens.json").write_text(json.dumps(boards, separators=(",", ":")))
+        files.put(self.out / "screens.json", json.dumps(boards, separators=(",", ":")))
         widgets, hung = dangles.build(self.kit, table["objects"], self._material)
-        (self.out / "widgets.json").write_text(json.dumps(widgets, separators=(",", ":")))
+        files.put(self.out / "widgets.json", json.dumps(widgets, separators=(",", ":")))
         textures = {t for t in played.bitmaps | screen.bitmaps | shown | hung | set(above["pictures"].values()) if f"tags/{t}.bitmap" in self.kit.entries}
         shimmers = {p: armory.plain(TagFile(self.kit.read(f"tags/{p}.shield_impact")).root) for p in SHIMMERS}
-        (self.out / "shimmers.json").write_text(json.dumps(shimmers, separators=(",", ":")))
+        files.put(self.out / "shimmers.json", json.dumps(shimmers, separators=(",", ":")))
         textures |= {row[f"shield_impact_noise_texture_{i}"].rsplit(".", 1)[0] for row in shimmers.values() for i in (1, 2)}
         textures |= maps.building(self.kit, self.out, self._material)
         needs: dict[str, set[str]] = collections.defaultdict(set)
@@ -449,19 +447,21 @@ class Library:
         if self.workers > 1 and len(todo_maps) > 1:
             with ProcessPoolExecutor(max_workers=min(self.workers, len(todo_maps)), initializer=_worker_init,
                                      initargs=(self.kit.path, self.kit.cache, self.out)) as pool:
-                for probs in pool.map(_worker_map, todo_maps):
+                for n, probs in enumerate(pool.map(_worker_map, todo_maps)):
+                    self.step("Multiplayer maps", n + 1, len(todo_maps))
                     self.problems += probs
         else:
-            for name in todo_maps:
+            for n, name in enumerate(todo_maps):
                 if time.monotonic() - start > budget:
                     return False
+                self.step("Multiplayer maps", n, len(todo_maps))
                 maps.export(self.kit, self.out, name, self._material, shaders=self.shaders)
         for name in (*maps.MAPS, *maps.ROOMS):
             needs[_pack(name)] |= maps.pictures(self.out, name)
         for name in maps.LEVELS:
             if self.force or journeys.pictures(self.out, name) is None:
                 journeys.export(self.kit, self.out, name, self._material, self.shaders,
-                                self.kit.cache.parent / "levels" / name, workers=self.workers)
+                                self.kit.cache.parent / "levels" / name, workers=self.workers, step=self.step)
             needs[_pack(name)] |= journeys.pictures(self.out, name)
         self.hulls({i[4:]: o for i, o in table["ids"].items() if i.startswith("map:")}, table["objects"])
         whose = self._whose(table)
@@ -469,7 +469,8 @@ class Library:
         if self.workers > 1 and len(todo_models) >= 16:
             with ProcessPoolExecutor(max_workers=self.workers, initializer=_worker_init,
                                      initargs=(self.kit.path, self.kit.cache, self.out)) as pool:
-                for path, probs, err in pool.map(_worker_model, todo_models):
+                for n, (path, probs, err) in enumerate(pool.map(_worker_model, todo_models)):
+                    self.step("Models", n, len(todo_models))
                     self.problems += probs
                     if err:
                         self._wrong(f"model {path}", err)
@@ -483,7 +484,7 @@ class Library:
                 self._wrong(f"model {path}", error)
         self.photos(PHOTOS)
         needs[""] |= textures
-        (self.out / "packs.json").write_text(json.dumps(_packs(self.out, needs), separators=(",", ":")))
+        files.put(self.out / "packs.json", json.dumps(_packs(self.out, needs), separators=(",", ":")))
         textures = set().union(*needs.values())
         todo_tex = [p for p in sorted(textures) if self.force or not (self.out / _texture(p)).exists()]
         if self.workers > 1 and len(todo_tex) >= 32:
@@ -491,13 +492,15 @@ class Library:
                            for p in todo_tex], hands=self.workers)
             with ProcessPoolExecutor(max_workers=self.workers, initializer=_worker_init,
                                      initargs=(self.kit.path, self.kit.cache, self.out)) as pool:
-                for path, err in pool.map(_worker_texture, todo_tex):
+                for n, (path, err) in enumerate(pool.map(_worker_texture, todo_tex)):
+                    self.step("Pictures", n, len(todo_tex))
                     if err:
                         self._wrong(f"texture {path}", err)
         else:
-            for path in todo_tex:
+            for n, path in enumerate(todo_tex):
                 if time.monotonic() - start > budget:
                     return False
+                self.step("Pictures", n, len(todo_tex))
                 try:
                     self.texture(path)
                 except Exception as error:  # noqa: BLE001 - told at the end, the rest still builds
@@ -545,8 +548,7 @@ def _worker_animation(path: str) -> tuple[str, list[str], Exception | None]:
     try:
         data, problems = animations.convert(_W_KIT.read(f"tags/{path}.model_animation_graph"))
         target = _W_OUT / "animations" / f"{path}.hka"
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes(data)
+        files.put(target, data)
         return path, [f"animation {path} {p}" for p in problems], None
     except Exception as error:  # noqa: BLE001
         return path, [], error
@@ -571,8 +573,7 @@ def _worker_model(path: str) -> tuple[str, list[str], Exception | None]:
             data = models.convert(_W_KIT.read(f"tags/{path}.render_model"), mat,
                                   _halo3_armour if path.startswith(PLAYER_MODELS) else None)
         target = _W_OUT / "models" / f"{path}.hkm"
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes(data)
+        files.put(target, data)
         return path, probs, None
     except Exception as error:  # noqa: BLE001
         return path, probs, error
@@ -585,8 +586,7 @@ def _worker_texture(path: str) -> tuple[str, Exception | None]:
         else:
             data = bitmaps.convert(_W_KIT.read(f"tags/{path}.bitmap"))
         target = _W_OUT / _texture(path)
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes(data)
+        files.put(target, data)
         return path, None
     except Exception as error:  # noqa: BLE001
         return path, error
@@ -628,7 +628,20 @@ def _filter_heavy(lines: list[str], selected_maps: set[str], selected_levels: se
     return out
 
 
-def main(argv: list[str] | None = None) -> int:
+def _chosen(asked: str | None, known: dict[str, Any], sets: dict[str, set[str]]) -> set[str]:
+    raw = (asked or "all").strip().lower()
+    return {"none": set(), "all": set(known), **sets}.get(raw, {n.strip() for n in raw.split(",") if n.strip()})
+
+
+def wanted(kit: H3EKArchive | H3EKFolder, some_maps: set[str], some_levels: set[str], have_external_sfx: bool) -> list[str]:
+    """What has to be taken out of the kit for these maps and levels. Has to be asked before any map is left out of :data:`maps.MAPS`."""
+    small = [n for n in kit.entries if n.startswith("tags/") and n.rsplit(".", 1)[-1] not in HEAVY_KINDS]
+    heavy = _filter_heavy(HEAVY.read_text(encoding="utf-8").splitlines(), some_maps, some_levels, have_external_sfx)
+    return small + ([] if have_external_sfx else ["fmod/pc/sfx.fsb.info"]) + heavy
+
+
+def main(argv: list[str] | None = None, say=print, step=lambda what, done, whole: None) -> int:
+    """``say`` is told what is worth reading, ``step`` how far it is: what is being made, how many of them are, of how many."""
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--kit", type=Path, required=True, help="H3EK.7z or already-extracted H3EK folder")
     parser.add_argument("--cache", type=Path, default=Path("data/h3ek/files"))
@@ -642,51 +655,27 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--force", action="store_true")
     parser.add_argument("--seconds", type=float, default=1e9, help="stop after this long; run again to continue")
     options = parser.parse_args(argv)
-    all_mp = dict(maps.MAPS)
-    all_sp = dict(maps.LEVELS)
-    if options.maps is not None:
-        raw = options.maps.strip().lower()
-        if raw == "none":
-            keep_maps: set[str] = set()
-        elif raw == "core":
-            keep_maps = set(HOME) & set(maps.MAPS)
-        elif raw == "all":
-            keep_maps = set(maps.MAPS)
-        else:
-            keep_maps = {m.strip() for m in raw.split(",") if m.strip()}
-        for name in [n for n in maps.MAPS if n not in keep_maps]:
-            del maps.MAPS[name]
-    if options.levels is not None:
-        raw = options.levels.strip().lower()
-        keep_levels = set() if raw == "none" else set(maps.LEVELS) if raw == "all" else {l.strip() for l in raw.split(",") if l.strip()}
-        for name in [n for n in maps.LEVELS if n not in keep_levels]:
-            del maps.LEVELS[name]
+    keep_maps = _chosen(options.maps, maps.MAPS, {"core": set(HOME) & set(maps.MAPS)})
+    keep_levels = _chosen(options.levels, maps.LEVELS, {})
     sfx = options.sfx
     if sfx is None and options.voices is not None:
         sibling = options.voices.with_name("sfx.fsb")
         if sibling.is_file() and sibling.with_name("sfx.fsb.info").is_file():
             sfx = sibling
     kit = open_kit(options.kit, options.cache)
-    library = Library(kit, options.out, options.force, options.voices, sfx=sfx, workers=options.workers)
-    # Restore full maps/levels temporarily for heavy.txt filtering against all known dirs.
-    saved_mp, saved_sp = dict(maps.MAPS), dict(maps.LEVELS)
-    maps.MAPS.update(all_mp)
-    maps.LEVELS.update(all_sp)
-    heavy = _filter_heavy(HEAVY.read_text(encoding="utf-8").splitlines(), set(saved_mp), set(saved_sp), sfx is not None)
-    maps.MAPS.clear()
-    maps.MAPS.update(saved_mp)
-    maps.LEVELS.clear()
-    maps.LEVELS.update(saved_sp)
-    needed = [n for n in library.kit.entries if n.startswith("tags/") and n.rsplit(".", 1)[-1] not in HEAVY_KINDS]
-    extra_sfx = [] if sfx is not None else ["fmod/pc/sfx.fsb.info"]
-    taken = library.kit.take(needed + extra_sfx + heavy, hands=options.workers)
-    print(f"{taken} files taken out of the kit")
+    needed = wanted(kit, keep_maps, keep_levels, sfx is not None)
+    for table, keep in ((maps.MAPS, keep_maps), (maps.LEVELS, keep_levels)):
+        for name in table.keys() - keep:
+            del table[name]
+    library = Library(kit, options.out, options.force, options.voices, sfx=sfx, workers=options.workers, step=step)
+    taken = kit.take(needed, hands=options.workers, step=step)
+    say(f"{taken} files taken out of the kit")
     done = library.build(options.seconds)
     for problem in library.problems:
-        print("!", problem)
+        say(f"! {problem}")
     for fault in library.failed:
-        print("FAILED", fault)
-    print("more to do" if not done else f"{len(library.failed)} things failed" if library.failed else "complete")
+        say(f"FAILED {fault}")
+    say("more to do" if not done else f"{len(library.failed)} things failed" if library.failed else "complete")
     return 2 if not done else 3 if library.failed else 0
 
 
