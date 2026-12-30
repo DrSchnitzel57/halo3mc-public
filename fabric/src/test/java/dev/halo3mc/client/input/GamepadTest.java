@@ -28,4 +28,42 @@ class GamepadTest {
         float[] diag = Gamepad.shapeStick(1.0f, 1.0f);
         assertEquals(1.0f, (float) Math.hypot(diag[0], diag[1]), 1e-5f);
     }
+
+    @Test
+    void walkingIsAsFastAsTheStickIsFarOut() {
+        assertEquals(0.0f, (float) Math.hypot(Gamepad.shapeWalk(0.1f, 0.0f)[0], Gamepad.shapeWalk(0.1f, 0.0f)[1]), 1e-6f);
+        assertEquals(0.5f, Gamepad.shapeWalk(0.545f, 0.0f)[0], 1e-3f);
+        assertEquals(1.0f, Gamepad.shapeWalk(0.0f, 1.0f)[1], 1e-5f);
+    }
+
+    @Test
+    void theOtherGunIsTheNextPlaceWithSomethingInIt() {
+        assertEquals(1, Gamepad.next(0, 1, i -> i < 2));
+        assertEquals(0, Gamepad.next(1, 1, i -> i < 2));
+        assertEquals(7, Gamepad.next(0, -1, i -> i == 7 || i == 3));
+        assertEquals(4, Gamepad.next(4, 1, i -> i == 4), "with one gun it stays");
+    }
+
+    @Test
+    void noActEverLosesItsButton() {
+        PadSettings some = new PadSettings();
+        some.put(Act.JUMP, Act.MELEE.usual);
+        assertEquals(Act.MELEE.usual, some.button(Act.JUMP));
+        assertEquals(Act.JUMP.usual, some.button(Act.MELEE));
+        assertEquals(Act.values().length, java.util.Arrays.stream(Act.values()).map(some::button).distinct().count());
+
+        some.inverted = true;
+        some.speed = 1.8f;
+        PadSettings again = new PadSettings();
+        again.read(some.written());
+        assertEquals(some.written(), again.written());
+    }
+
+    @Test
+    void whatMakesNoSenseInTheFileIsLeftAsItWas() {
+        PadSettings some = new PadSettings();
+        some.read(com.google.gson.JsonParser.parseString("{\"speed\": 900, \"buttons\": {\"jump\": 512}}").getAsJsonObject());
+        assertEquals(4.0f, some.speed);
+        assertEquals(Act.JUMP.usual, some.button(Act.JUMP));
+    }
 }

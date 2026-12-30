@@ -38,8 +38,9 @@ final class Helm implements HaloVehicleEntity.ClientController {
                 ClientPlayNetworking.send(new HaloNetworking.VehicleActionPayload(does, machine.getId()));
             }
         }
-        float gas = drives ? axis(mc.options.keyUp, mc.options.keyDown) : 0.0f;
-        float side = drives ? axis(mc.options.keyRight, mc.options.keyLeft) : 0.0f;
+        var stick = dev.halo3mc.client.input.Gamepad.move();
+        float gas = !drives ? 0.0f : stick != null ? stick.y : axis(mc.options.keyUp, mc.options.keyDown);
+        float side = !drives ? 0.0f : stick != null ? -stick.x : axis(mc.options.keyRight, mc.options.keyLeft);
         boolean slides = VehicleSim.slides(id);
         boolean sinks = VehicleSim.modeFor(id) == VehicleSim.Mode.VTOL;
         boolean fires = machine.mayFireSeat(seat);

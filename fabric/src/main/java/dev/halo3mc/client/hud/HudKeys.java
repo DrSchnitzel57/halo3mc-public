@@ -2,10 +2,11 @@ package dev.halo3mc.client.hud;
 
 import dev.halo3mc.client.Halo3Client;
 import dev.halo3mc.client.HaloInputHandler;
+import dev.halo3mc.client.input.Gamepad;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 
-/** Puts the player's own keys where Halo's messages have the buttons of a controller. */
+/** Puts the player's own keys, or the buttons of his own controller, where Halo's messages have those of an Xbox. */
 public final class HudKeys {
     private HudKeys() {
     }
@@ -16,7 +17,8 @@ public final class HudKeys {
             char c = text.charAt(i);
             KeyMapping key = c < '\ue400' || c > '\ue4ff' && c != '\ue101' && c != '\ue102' ? null : key(c);
             if (key != null) {
-                out.append('[').append(key.getTranslatedKeyMessage().getString()).append(']');
+                String on = Gamepad.inUse() ? Gamepad.label(key) : null;
+                out.append('[').append(on != null ? on : key.getTranslatedKeyMessage().getString()).append(']');
             } else {
                 out.append(c);
             }

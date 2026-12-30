@@ -88,6 +88,10 @@ public final class Jolts {
     public static void add(Jolt jolt, Vec3 way, float strength) {
         if (jolt != null && jolt.any() && strength > 0.01f && RUNNING.size() < 24) {
             RUNNING.add(new Running(jolt, way, strength));
+            // A push is the quick side of a controller, a long tremble the heavy one.
+            float heavy = jolt.shakeSeconds() > 0.0f ? (float) Math.toDegrees(jolt.shakeTurn()) * 0.4f + jolt.shakeMove() * 4.0f : 0.0f;
+            float light = 0.25f + (float) Math.toDegrees(Math.abs(jolt.turn())) * 0.12f;
+            dev.halo3mc.client.input.Gamepad.rumble(heavy * strength, light * strength, Math.max(jolt.seconds(), jolt.shakeSeconds()));
         }
     }
 

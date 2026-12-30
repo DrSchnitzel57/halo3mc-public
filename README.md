@@ -44,18 +44,21 @@ It checks for free space before it starts: about 14 GB for the smallest installa
 
 ## Controls
 
-| Key / Gamepad | Action |
-|---|---|
-| Left / Right Click (`RT` / `LT`) | Fire / Zoom or dual-wield fire |
-| `R` / `F` / `G` / `H` (`X` / `RB` / `LB` / `D-Pad Right`) | Reload / Melee / Throw grenade / Switch grenade |
-| `C` (`D-Pad Up`) | Grappling hook (on foot) |
-| Wheel or `R` (controller `Y` or D-pad Up) | Switch Scarab weapon |
-| Left click / right click (controller RT / LT or right stick click) | Fire selected Scarab weapon / toggle scope |
-| `X` (`D-Pad Left`) | Flashlight |
-| `E` (`X`) | Enter/exit vehicle, swap ground weapon |
-| `Space` / `Ctrl` (`A` / `LS`) | Jump / Brake / Boost (Banshee flips & rolls) |
-| Hold `V` | Mine and attack like vanilla Minecraft while holding a Halo weapon |
-| `M` / `O` / `N` | Waypoints / Halo Settings / Forge (Creative) |
+| Key | Controller | Action |
+|---|---|---|
+| Left / right click | `RT` / `LT` | Fire / zoom, second gun; with blocks and tools in hand, break and place |
+| `E` | `X` | Get in and out, swap a gun with one on the ground |
+| `R` | `X` | Reload; at a Scarab's helm, the other weapon |
+| `F` / `G` / `H` | `RB` / `LB` / D-pad right | Melee / grenade / other kind of grenade. With blocks and tools in hand, `RB` and `LB` go along the bar |
+| Wheel | `Y` | Other gun or item; at a Scarab's helm, the other weapon |
+| `Space` / `Shift` / `Ctrl` | `A` / `B` / left stick pressed | Jump, brake / crouch / sprint, boost |
+| | Right stick pressed | Scope |
+| `C` / `X` | D-pad up / left | Grappling hook / flashlight |
+| Hold `V` | Hold D-pad down | Mine and build like in Minecraft with a gun in hand |
+| `E` / `Esc` | View / Menu | Inventory / pause |
+| `M` / `O` / `N` | | Waypoints / Halo settings / Forge (creative) |
+
+A controller works on every screen: the left stick moves the pointer, the D-pad goes from one thing to the next, `A` takes, `B` goes back. In a chest, `X` takes half and `Y` sends a stack across. Every button, the turning speed, help with aiming and rumble can be changed under **Halo Settings → Controller**.
 
 ---
 

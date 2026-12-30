@@ -39,6 +39,9 @@ public final class Rules {
                     -1, false, java.util.stream.Stream.of(HaloSpartanMode.Appearance.values()).map(a -> Choice.of(a.title(), a == who,
                     () -> mc.player.connection.sendCommand("halo3 spartan species " + a.id()))).toList(), null));
         }
+        if (dev.halo3mc.client.input.Gamepad.connected()) {
+            out.add(new Choice("Controller", "How fast it turns, and what each button does.", -1, false, List.of(), () -> PadRules.open(mc.gui.screen())));
+        }
         for (Rule rule : Rule.values()) {
             boolean on = theirs ? says != null && says.is(rule) : HaloSettings.is(rule);
             out.add(new Choice(rule.title, rule.about + whose, -1, false, List.of(either("On", on, theirs, () -> HaloSettings.set(rule, true)),

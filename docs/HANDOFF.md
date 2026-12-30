@@ -2,7 +2,21 @@
 
 The active Prism build uses **`halo3mc.jar` plus `halo3mc-core-assets.jar`**, the multiplayer map pack and nine level packs. The latest local playtest applies the eight engine classes from `3f5c470` to the previous installed jar. Its bundled story resource therefore differs from a fresh build of main. The installer saved the previous code jar as a disabled rollback.
 
-See [PLAN.md](PLAN.md) for the full 5-milestone roadmap (dev loop & split jars → perf/visual/AI/Scarab polish → fast converter & Setup `.exe` → Halo 3.5 open-world Survival Campaign & live cutscenes → Vulkan/26.4, CouchCraft, & Overworld shaders/DH).
+See [PLAN.md](PLAN.md) for what comes next and what the owner decided.
+
+## Phase 1 so far (Dec 30)
+
+Written without a 26.4.1 compiler at hand and pushed while GitHub's builds were still waiting: **look at the builds first**.
+
+- **Setup.** The converter runs in a process of its own (`installer/job.py`), tells the window how far it is, and can be stopped and gone on with; files are
+  written whole (`converter/h3ek/files.py`). `space.py` checks the disk, `fabric.py` gives the Minecraft Launcher a profile with Fabric and Fabric API, and
+  `selftest.py` is what the exe checks about itself on GitHub (job `setup`). A core conversion gave the same content as the converter before it.
+  Not done yet: a whole installation by a person on Windows.
+- **Safe worlds.** `story/Site.java` finds a way to face where nobody has built, or the scene builds nothing. `cutscenes.json` can name the talks a
+  scene says (`talks`), so the ending is told one way. `SiteGameTest` has not been run yet.
+- **Controller.** `Gamepad` is read once a picture and works the player's own keys; `PadMenu` drives every screen as mouse and keys; `Act` and
+  `PadSettings` have the buttons and `config/halo3mc-controller.json`; `PadRules` is its page in Halo Settings. Nobody has held a controller to it yet.
+- **Next:** split screen on Couchcraft (and then `SplitScreen.java` and `tools/splitscreen.ps1` go), online co-op, benchmarks.
 
 ## Local Setup (Windows, i9-9900, TITAN X Pascal, 4K + 1080p)
 
