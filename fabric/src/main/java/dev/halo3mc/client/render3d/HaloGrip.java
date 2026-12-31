@@ -44,9 +44,11 @@ final class HaloGrip {
     /** Blocks a thing measures at most in the hand, however large it is. */
     private static final float PALM = 0.30f;
 
+    /** The gun whose hold everything else is held in. */
+    private static final String STAND = "magnum";
+
     /** Arms moved the way some gun of Halo's moves them, without that gun. */
     private static final class Rig {
-        private final String stand;
         private boolean elite;
         private HaloHands hands;
         private Halo3Mesh arms;
@@ -54,12 +56,8 @@ final class HaloGrip {
         private Matrix4f[] armBones;
         private Matrix4f[] gunBones;
 
-        private Rig(String stand) {
-            this.stand = stand;
-        }
-
         boolean ready(boolean elite) {
-            ItemStack stack = new ItemStack(HaloWeapons.get(stand));
+            ItemStack stack = new ItemStack(HaloWeapons.get(STAND));
             Halo3Mesh its = Halo3Models.firstPersonArms();
             Halo3Mesh weapon = Halo3Models.inHand(stack, elite);
             HaloMotions graph = Halo3Models.firstPersonMotions(stack, elite);
@@ -144,9 +142,9 @@ final class HaloGrip {
         }
     }
 
-    private static final Rig FIST = new Rig("magnum");
-    private static final Rig PALM_UP = new Rig("magnum");
-    private static final Rig TOOL = new Rig("magnum");
+    private static Rig FIST = new Rig();
+    private static Rig PALM_UP = new Rig();
+    private static Rig TOOL = new Rig();
     private static final ItemStackRenderState TOOL_LOOK = new ItemStackRenderState();
     private static Rig shown = PALM_UP;
     private static final HaloInputs REST = new HaloInputs();

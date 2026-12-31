@@ -1,5 +1,6 @@
 package dev.halo3mc.client.match;
 
+import dev.halo3mc.client.couch.Seats;
 import dev.halo3mc.client.sound.HaloSound;
 import java.util.ArrayDeque;
 import java.util.Deque;
@@ -10,6 +11,10 @@ final class Announcer {
 
     private static final Deque<String> LINES = new ArrayDeque<>();
     private static long busy;
+    /** What was last asked for, by whom and when: a game that begins is told to everybody on a couch. */
+    private static String asked = "";
+    private static int by;
+    private static long when;
 
     private Announcer() {
     }
@@ -20,7 +25,12 @@ final class Announcer {
             HaloSound.ui(path);
             return;
         }
-        if (LINES.contains(path)) {
+        long now = System.nanoTime();
+        boolean told = path.equals(asked) && by != Seats.turn() && now - when < 1_000_000_000L;
+        asked = path;
+        by = Seats.turn();
+        when = now;
+        if (told || LINES.contains(path)) {
             return;
         }
         if (LINES.size() >= MOST) {

@@ -47,11 +47,11 @@ public final class HaloVisor {
     private static final long BEGAN = System.nanoTime();
 
     private static final HudCanvas CANVAS = new HudCanvas();
-    private static final HudState BODY = new HudState();
-    private static final HudState GUN = new HudState();
-    private static final HudState PAIR = new HudState();
-    private static final HudState BACK = new HudState();
-    private static final Anchors ANCHOR = new Anchors();
+    private static HudState BODY = new HudState();
+    private static HudState GUN = new HudState();
+    private static HudState PAIR = new HudState();
+    private static HudState BACK = new HudState();
+    private static Anchors ANCHOR = new Anchors();
 
     /** A board in one of the places a player has for them, and those just leaving it. */
     private static final class Slot {
@@ -138,12 +138,12 @@ public final class HaloVisor {
     private static float hurtAt = -1000.0f;
     private static float roseAt = -1000.0f;
 
-    private static final Slot SPARTAN = new Slot();
-    private static final Slot RIGHT = new Slot();
-    private static final Slot LEFT = new Slot();
-    private static final Slot SPARE = new Slot();
-    private static final Slot GEAR = new Slot();
-    private static final Slot SCORE = new Slot();
+    private static Slot SPARTAN = new Slot();
+    private static Slot RIGHT = new Slot();
+    private static Slot LEFT = new Slot();
+    private static Slot SPARE = new Slot();
+    private static Slot GEAR = new Slot();
+    private static Slot SCORE = new Slot();
     private static LocalPlayer wearer;
     /** The gun held before this one. */
     private static Weapon last;
@@ -152,7 +152,7 @@ public final class HaloVisor {
     private static int rounds;
     private static Weapon counted;
     private static float woke;
-    private static final Map<String, HaloSound.Going> LOOPS = new HashMap<>();
+    private static Map<String, HaloSound.Going> LOOPS = new HashMap<>();
 
     private HaloVisor() {
     }
@@ -523,7 +523,7 @@ public final class HaloVisor {
         }
     }
 
-    private static final HelmLock HELM_LOCK = new HelmLock();
+    private static HelmLock HELM_LOCK = new HelmLock();
 
     private static void seat(HudFile file, HaloVehicleEntity ride, LocalPlayer player, float now) {
         int at = ride.seatIndexOf(player);

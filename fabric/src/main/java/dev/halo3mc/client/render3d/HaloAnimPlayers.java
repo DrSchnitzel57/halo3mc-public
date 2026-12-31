@@ -1,7 +1,9 @@
 package dev.halo3mc.client.render3d;
 
-import java.util.LinkedHashMap;
+import dev.halo3mc.client.couch.Seats;
+import java.util.HashMap;
 import java.util.Iterator;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.function.Supplier;
 
@@ -46,10 +48,16 @@ public final class HaloAnimPlayers<T> {
         }
     }
 
-    private final LinkedHashMap<Integer, Entry<T>> entries = new LinkedHashMap<>(16, 0.75f, true);
-    private long lastSweep = Long.MIN_VALUE;
+    /** What one pair of eyes has seen: everybody on a couch has a level, and with it every creature, for himself. */
+    private static final class Eyes<T> {
+        private final LinkedHashMap<Integer, Entry<T>> entries = new LinkedHashMap<>(16, 0.75f, true);
+        private long lastSweep = Long.MIN_VALUE;
+        private Object levelKey;
+    }
+
+    private final Map<Integer, Eyes<T>> all = new HashMap<>();
+    private Eyes<T> eyes = new Eyes<>();
     private final int staleFrames;
-    private Object levelKey;
 
     public HaloAnimPlayers() {
         this(DEFAULT_STALE_TICKS);
@@ -57,6 +65,7 @@ public final class HaloAnimPlayers<T> {
 
     public HaloAnimPlayers(int staleTicks) {
         this.staleFrames = Math.max(1, staleTicks);
+        all.put(0, eyes);
     }
 
     /**
@@ -66,19 +75,19 @@ public final class HaloAnimPlayers<T> {
      */
     public T acquire(int entityId, long tick, Supplier<T> factory) {
         // A stable visible set may have no misses at all after a crowd leaves.
-        if (lastSweep == Long.MIN_VALUE || tick < lastSweep || tick - lastSweep >= SWEEP_INTERVAL_TICKS) {
+        if (eyes.lastSweep == Long.MIN_VALUE || tick < eyes.lastSweep || tick - eyes.lastSweep >= SWEEP_INTERVAL_TICKS) {
             sweep(tick);
         }
-        Entry<T> entry = entries.get(entityId);
+        Entry<T> entry = eyes.entries.get(entityId);
         if (entry == null || tick - entry.lastSeenFrame > staleFrames) {
-            if (entry == null && entries.size() >= MAX_RETAINED) {
-                if (lastSweep != tick) sweep(tick);
+            if (entry == null && eyes.entries.size() >= MAX_RETAINED) {
+                if (eyes.lastSweep != tick) sweep(tick);
                 // A burst of fresh ids has no stale entries. Evict the least
                 // recently drawn graph rather than growing past the ceiling.
-                if (entries.size() >= MAX_RETAINED) entries.pollFirstEntry();
+                if (eyes.entries.size() >= MAX_RETAINED) eyes.entries.pollFirstEntry();
             }
             entry = new Entry<>(factory.get(), tick);
-            entries.put(entityId, entry);
+            eyes.entries.put(entityId, entry);
         } else {
             entry.lastSeenFrame = tick;
         }
@@ -87,14 +96,14 @@ public final class HaloAnimPlayers<T> {
 
     /** Drop one entity's graph immediately (death, removal). */
     public void release(int entityId) {
-        entries.remove(entityId);
+        eyes.entries.remove(entityId);
     }
 
     /** Evict every graph not touched within the staleness window. Returns how many went. */
     public int sweep(long tick) {
-        lastSweep = tick;
+        eyes.lastSweep = tick;
         int dropped = 0;
-        for (Iterator<Map.Entry<Integer, Entry<T>>> it = entries.entrySet().iterator();
+        for (Iterator<Map.Entry<Integer, Entry<T>>> it = eyes.entries.entrySet().iterator();
              it.hasNext(); ) {
             Map.Entry<Integer, Entry<T>> e = it.next();
             if (tick - e.getValue().lastSeenFrame > staleFrames) {
@@ -113,8 +122,18 @@ public final class HaloAnimPlayers<T> {
      * @return true when the level changed and the graphs were dropped
      */
     public boolean bindLevel(Object newLevelKey) {
-        Object previous = levelKey;
-        levelKey = newLevelKey;
+        boolean changed = bindLevel(Seats.turn(), newLevelKey);
+        if (all.size() > 1 && !Seats.several()) {
+            all.values().removeIf(e -> e != eyes); // whoever has left must not keep his level in memory
+        }
+        return changed;
+    }
+
+    /** The same for one of several on a couch: what follows is about what he sees, until the next one looks. */
+    boolean bindLevel(int who, Object newLevelKey) {
+        eyes = all.computeIfAbsent(who, k -> new Eyes<>());
+        Object previous = eyes.levelKey;
+        eyes.levelKey = newLevelKey;
         boolean changed = previous != newLevelKey;
         if (changed) {
             clear();
@@ -123,11 +142,11 @@ public final class HaloAnimPlayers<T> {
     }
 
     public int size() {
-        return entries.size();
+        return eyes.entries.size();
     }
 
     public void clear() {
-        entries.clear();
-        lastSweep = Long.MIN_VALUE;
+        eyes.entries.clear();
+        eyes.lastSweep = Long.MIN_VALUE;
     }
 }

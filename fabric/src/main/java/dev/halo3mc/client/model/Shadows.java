@@ -61,7 +61,15 @@ public final class Shadows {
 
     private record Thrower(HaloModelFeature.Submit of, int bones) { }
 
-    private final Vector3f right = new Vector3f(), up = new Vector3f(), away = new Vector3f(0.0f, -1.0f, 0.0f);
+    private final Vector3f right = new Vector3f(), up = new Vector3f();
+    /** Which way the light goes, and when that was last looked at: two on a couch may stand in different light. */
+    private static final class Light {
+        private final Vector3f away = new Vector3f(0.0f, -1.0f, 0.0f);
+        private long before;
+    }
+
+    private final java.util.Map<Integer, Light> lights = new java.util.HashMap<>();
+    private Vector3f away = new Vector3f(0.0f, -1.0f, 0.0f);
     private final float[][] middle = new float[2][2];
     private final List<HaloModelFeature.Submit> unseen = new ArrayList<>();
     private final List<Thrower> throwers = new ArrayList<>();
@@ -79,7 +87,6 @@ public final class Shadows {
     private boolean open;
     private boolean lone;
     private float dark;
-    private long before;
 
     private Shadows() {
     }
@@ -142,9 +149,11 @@ public final class Shadows {
             float flat = (float) Math.sqrt((1.0f - STEEPEST * STEEPEST) / Math.max(1e-4f, to.x * to.x + to.z * to.z));
             to.set(to.x * flat, STEEPEST, to.z * flat);
         }
+        Light his = lights.computeIfAbsent(dev.halo3mc.client.couch.Seats.turn(), k -> new Light());
+        away = his.away;
         long now = System.nanoTime();
-        float along = 1.0f - (float) Math.exp(-Math.min((now - before) / 1e9f, 1.0f) * 2.0f);
-        before = now;
+        float along = 1.0f - (float) Math.exp(-Math.min((now - his.before) / 1e9f, 1.0f) * 2.0f);
+        his.before = now;
         // Where the brightest light comes from changes from spot to spot in Halo's maps.
         away.lerp(to.negate(), away.dot(to) > 0.99999f ? 1.0f : along).normalize();
         right.set(0.0f, 0.0f, 1.0f).cross(away).normalize();

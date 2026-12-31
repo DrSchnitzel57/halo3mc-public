@@ -31,7 +31,7 @@ public final class Seats {
             "client.grapple.Tether", "client.arms.Aim", "client.arms.Hands", "client.arms.Jolts", "client.render3d.HaloFPRenderer", "client.render3d.HaloGrip",
             "client.hud.HaloVisor", "client.hud.HudFrontier", "client.hud.HudGrapple", "client.hud.HudHits", "client.hud.HudMarks", "client.hud.HudMatch",
             "client.hud.HudRoyale", "client.hud.HudSensor", "client.hud.HudWords", "client.fx.FxWorld", "client.fx.FxShots", "client.fx.FxMarks",
-            "client.fx.FxRibbon", "client.fx.FxLights", "client.fx.FxWalls", "client.fx.FxZone", "client.loose.Dangles", "client.loose.Loose", "client.loose.Fallen",
+            "client.fx.FxRibbon", "client.fx.FxModels", "client.fx.FxLights", "client.fx.FxWalls", "client.fx.FxZone", "client.loose.Dangles", "client.loose.Loose", "client.loose.Fallen",
             "client.mission.Flocks", "client.forge.ForgeHand", "client.forge.ForgeList", "client.frontier.FrontierClient", "client.match.MatchClient",
             "client.match.DeathCamera", "client.menu.ListScreen", "client.match.LobbyScreen", "client.sky.HaloSky", "client.map.Maps", "client.map.MapEye",
             "client.map.MapMist", "client.model.MapMirrors", "client.model.HaloLighting", "client.model.Ahead", "client.input.Gamepad");
@@ -41,7 +41,7 @@ public final class Seats {
             "client.couch.Seats", "client.Halo3Client", "client.Compat", "client.FrameLog", "client.FramePace", "client.Stalls", "client.hud.HudCanvas",
             "client.hud.HudFile", "client.hud.HudFont", "client.model.BlockMaterials", "client.model.Camo", "client.model.HaloModelDrawer",
             "client.model.HaloModelFeature", "client.model.HaloModels", "client.model.HaloTextures", "client.model.MapLook", "client.model.MapPlants",
-            "client.model.Runs", "client.model.Shadows", "client.model.Shimmer", "client.fx.FxLibrary", "client.fx.FxModels", "client.fx.FxPicture",
+            "client.model.Runs", "client.model.Shadows", "client.model.Shimmer", "client.fx.FxLibrary", "client.fx.FxPicture",
             "client.fx.FxRenderer", "client.map.MapSky", "client.sky.Behind", "client.sky.Air", "client.sound.Air", "client.sound.Echo", "client.sound.HaloSound",
             "client.sound.MapAir", "client.sound.Noises", "client.sound.PodWind", "client.sound.Score", "client.match.Announcer", "client.story.Talks",
             "client.item.Showcase", "client.render3d.Halo3Models", "client.input.PadMenu", "client.menu.Board", "client.menu.Loading",
@@ -110,6 +110,11 @@ public final class Seats {
 
     public static int turn() {
         return turn;
+    }
+
+    /** A thing's number as a key of whoever's turn it is: two on a couch may see it differently, or each mean his own by it. */
+    public static long mine(int number) {
+        return (long) turn << 32 | number & 0xFFFFFFFFL;
     }
 
     /** Whether more than one plays here now. */

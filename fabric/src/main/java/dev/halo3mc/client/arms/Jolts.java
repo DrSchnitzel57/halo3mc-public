@@ -55,7 +55,7 @@ public final class Jolts {
     /** Degrees the view is turned and blocks it is moved by all of them together. */
     private static float yaw;
     private static float pitch;
-    private static final Vector3f MOVED = new Vector3f();
+    private static Vector3f MOVED = new Vector3f();
 
     private Jolts() {
     }

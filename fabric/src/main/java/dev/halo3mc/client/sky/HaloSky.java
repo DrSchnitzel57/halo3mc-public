@@ -65,12 +65,12 @@ public final class HaloSky {
     private static GpuTexture airTexture;
     private static GpuTextureView airView;
     private static Map<String, String> pictures;
-    private static final Air AIR = new Air();
+    private static Air AIR = new Air();
     private static boolean fresh = true;
     private static float mean = 0.4f;
     private static float exposed = Float.NaN;
-    private static final Vector3f SUN = new Vector3f(0.0f, 1.0f, 0.0f);
-    private static final float[] DARK = new float[3];
+    private static Vector3f SUN = new Vector3f(0.0f, 1.0f, 0.0f);
+    private static float[] DARK = new float[3];
     private static long worked = Long.MIN_VALUE;
 
     private HaloSky() {

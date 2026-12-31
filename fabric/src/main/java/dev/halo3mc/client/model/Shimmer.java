@@ -43,7 +43,8 @@ public final class Shimmer {
     }
 
     private Map<String, Kind> kinds;
-    private final Map<Integer, Shield> shields = new HashMap<>();
+    /** By who sees it and by whose it is. */
+    private final Map<Long, Shield> shields = new HashMap<>();
     private final Reskin glowing = new Reskin();
     private Kind kind;
     private float hit;
@@ -127,7 +128,7 @@ public final class Shimmer {
      * @param full   how much of it is left; over 1 when it is stronger than it should be
      */
     public void around(int entity, HaloObject object, float full, boolean first, Runnable body) {
-        Shield s = shields.computeIfAbsent(entity, k -> new Shield());
+        Shield s = shields.computeIfAbsent(dev.halo3mc.client.couch.Seats.mine(entity), k -> new Shield());
         double now = Pictures.clock();
         s.lost *= (float) Math.exp((s.at - now) / FADES);
         s.at = now;

@@ -51,14 +51,14 @@ public final class FxModels {
         }
     }
 
-    private static final Map<String, Drawn> DRAWN = new HashMap<>();
+    private static Map<String, Drawn> DRAWN = new HashMap<>();
     /** The last frame each owner was drawn in. */
-    private static final Map<Integer, Long> SEEN = new HashMap<>();
-    private static final Map<String, Integer> TWICE = new HashMap<>();
+    private static Map<Integer, Long> SEEN = new HashMap<>();
+    private static Map<String, Integer> TWICE = new HashMap<>();
     private static int owner = NOBODY;
     private static int count;
     private static long frame;
-    private static final Matrix3f VIEW = new Matrix3f();
+    private static Matrix3f VIEW = new Matrix3f();
 
     private FxModels() {
     }

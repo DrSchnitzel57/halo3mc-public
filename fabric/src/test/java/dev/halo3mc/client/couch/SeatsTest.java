@@ -17,6 +17,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeSet;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Stream;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
@@ -46,6 +48,29 @@ class SeatsTest {
         }
         assertEquals(new TreeSet<String>(), nobodys, "neither in Seats.OWN nor in Seats.SHARED");
         assertTrue(Seats.OWN.stream().noneMatch(Seats.SHARED::contains), "nothing is both");
+    }
+
+    /**
+     * A final one can change inside as well: with two on a couch every creature once forgot its animation twice a picture. Whoever adds one
+     * says in {@code couch-shared.txt} that it may be everybody's.
+     */
+    @Test
+    void everyFinalThatMayChangeInsideHasBeenLookedAt() throws IOException {
+        Path root = Path.of("src/main/java/dev/halo3mc/client");
+        Pattern made = Pattern.compile("static final ([\\w.]+(?:<[^=;]*>)?(?:\\[])*) (\\w+)\\s*=\\s*new ([\\w.]+)");
+        TreeSet<String> found = new TreeSet<>();
+        try (Stream<Path> all = Files.walk(root)) {
+            for (Path file : all.filter(f -> f.toString().endsWith(".java")).toList()) {
+                String name = root.relativize(file).toString().replace(java.io.File.separatorChar, '.').replaceAll("\\.java$", "");
+                Matcher m = made.matcher(Files.readString(file));
+                while (m.find()) {
+                    found.add(name + "." + m.group(2));
+                }
+            }
+        }
+        TreeSet<String> known = new TreeSet<>(Files.readAllLines(Path.of("src/test/resources/couch-shared.txt")));
+        known.removeIf(line -> line.startsWith("#") || line.isBlank());
+        assertEquals(known, found);
     }
 
     /** What is somebody's own can be changed over; a list that is final could not. */

@@ -66,7 +66,8 @@ final class HaloSuite extends Suite {
             check("couch", Seats.couch(), "our mod knows it is on a couch");
             for (int slot = 0; slot < 2; slot++) {
                 check("spartan-" + Players.tag(slot), Players.is(slot, mc -> HaloSpartanMode.isOn(mc.player)), "his client says so");
-                check("gun-" + Players.tag(slot), state(slot) != null, String.valueOf(state(slot)));
+                var gun = Players.get(slot).player().getMainHandItem();
+                check("gun-" + Players.tag(slot), HaloInputHandler.isHaloHand(gun), String.valueOf(gun));
             }
         });
         this.capture(300L, "halo-1-two-spartans");

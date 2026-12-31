@@ -121,4 +121,26 @@ class HaloAnimPlayersTest {
         Object fresh = players.acquire(6, 2, Object::new);
         assertNotSame(first, fresh);
     }
+
+    /** Two on a couch look in turn, each at a level of his own: neither may make the other's creatures start again. */
+    @Test
+    void twoPairsOfEyesDoNotDisturbEachOther() {
+        HaloAnimPlayers<Object> players = new HaloAnimPlayers<>();
+        Object mine = new Object(), yours = new Object();
+        players.bindLevel(0, mine);
+        Object first = players.acquire(7, 0L, Object::new);
+        players.bindLevel(1, yours);
+        Object second = players.acquire(7, 0L, Object::new);
+        org.junit.jupiter.api.Assertions.assertNotSame(first, second);
+        for (long tick = 1; tick < 100; tick++) {
+            players.bindLevel(0, mine);
+            org.junit.jupiter.api.Assertions.assertSame(first, players.acquire(7, tick, Object::new));
+            players.bindLevel(1, yours);
+            org.junit.jupiter.api.Assertions.assertSame(second, players.acquire(7, tick, Object::new));
+        }
+        players.bindLevel(1, new Object());
+        org.junit.jupiter.api.Assertions.assertNotSame(second, players.acquire(7, 100L, Object::new));
+        players.bindLevel(0, mine);
+        org.junit.jupiter.api.Assertions.assertSame(first, players.acquire(7, 100L, Object::new));
+    }
 }

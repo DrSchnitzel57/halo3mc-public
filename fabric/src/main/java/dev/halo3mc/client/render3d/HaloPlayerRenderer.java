@@ -53,7 +53,7 @@ public final class HaloPlayerRenderer extends AvatarRenderer<AbstractClientPlaye
         Minecraft mc = Minecraft.getInstance();
         var camera = mc.gameRenderer.mainCamera();
         if (mc.player == null || camera.isDetached() || camera.entity() != mc.player || mc.player.isSpectator() || mc.player.isPassenger()
-                || !(mc.getEntityRenderDispatcher().getRenderer(mc.player) instanceof HaloPlayerRenderer own)) {
+                || !(mc.getEntityRenderDispatcher().getRenderer(mc.player) instanceof HaloPlayerRenderer own) || own.mesh == null) {
             return;
         }
         float partial = mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);

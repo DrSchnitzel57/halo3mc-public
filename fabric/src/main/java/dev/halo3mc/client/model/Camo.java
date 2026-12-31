@@ -9,6 +9,7 @@ import com.mojang.renderpearl.api.pipeline.DepthStencilState;
 import com.mojang.renderpearl.api.textures.FilterMode;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
 import dev.halo3mc.client.Pictures;
+import dev.halo3mc.client.couch.Seats;
 import dev.halo3mc.combat.HaloEquipment;
 import java.util.HashMap;
 import java.util.Map;
@@ -28,7 +29,8 @@ public final class Camo {
         double at = Pictures.clock();
     }
 
-    private final Map<Integer, Cover> covers = new HashMap<>();
+    /** By who sees him and by his number. */
+    private final Map<Long, Cover> covers = new HashMap<>();
     private final Reskin hidden = new Reskin();
     private float wearing;
 
@@ -46,26 +48,28 @@ public final class Camo {
      * @param worn whether his camouflage is on
      */
     public float over(int entity, boolean worn) {
-        Cover c = covers.get(entity);
+        long key = Seats.mine(entity);
+        Cover c = covers.get(key);
         if (c == null) {
             if (!worn) {
                 return 0.0f;
             }
-            covers.put(entity, c = new Cover());
+            covers.put(key, c = new Cover());
         }
         double now = Pictures.clock();
         float passed = (float) (now - c.at) * HaloEquipment.CLOAKS_IN;
         c.at = now;
         c.amount = Math.clamp(c.amount + (worn ? passed : -passed * 2.0f), 0.0f, 1.0f);
         if (!worn && c.amount <= 0.0f) {
-            covers.remove(entity);
+            covers.remove(key);
         }
         return c.amount;
     }
 
     /** Somebody has fired. */
     public void shown(int entity, float much) {
-        Cover c = covers.get(entity);
+        long key = Seats.mine(entity);
+        Cover c = covers.get(key);
         if (c != null) {
             c.amount = Math.max(0.0f, c.amount - much);
         }
