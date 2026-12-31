@@ -132,7 +132,10 @@ one-word cues.
   the rings do. He calls the Index the Sacred Icon and Humble Corner an Oracle, and he means both. (Owner's idea.)
 - **Whom he needs.** At first he does not know that only a human can light a ring. Humble Corner tells him, glad to be asked. From then on he
   takes Marines alive, and in the end he comes for Chief. (Approved.)
-- **His twist.** Nobody has told him that Truth is dead and the Covenant is gone. He finds out during the story, and has to choose.
+- **What he is like.** Calm, and frightening. The owner wants him scary. His own Brutes stay out of his reach.
+- **His twist.** He believes the Covenant still stands. His brother told him it was gone, and he killed him for it (draft). He sees proof during the
+  story, and has to choose.
+- **Why he takes many humans.** Everything the Forerunners built opens for a human hand, not only the ring itself.
 - **The ending.** Gorvane dies holding back the Flood. Chief talks Humble Corner out of squaring everything else. (Approved.)
 - **The Flood.** Gorvane's Brutes break into the Nether to look for the Icon, and the Flood comes out behind them. It learns from what it
   infects: animals and villagers first, then monsters, then Brutes.
@@ -180,7 +183,7 @@ Everything else happens while you play. The older citadel and control room come 
 | Act | State |
 |---|---|
 | 1: Wake Me, First Foothold | Read by the owner on December 31: "This is so much better". His two changes are in. Adeyemi comes down in person, Cortana says "John" once, the amount of joking is right |
-| 2: The Builder, Broken Static, Heavy Metal | Draft written, waiting for him |
+| 2: The Builder, Broken Static, Heavy Metal | Draft written; his first notes are in (holes in the logic, a scarier Gorvane). Waiting for the rest |
 
 They are Claude docs called "Halo 3.5 Act 1 script" and "Halo 3.5 Act 2 script". They replace the older lines for the same moments in
 `tools/story`, once he has approved them. Lines do not explain what anybody who played Halo 3 knows, and nobody is surprised by it.
