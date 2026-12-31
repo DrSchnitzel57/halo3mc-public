@@ -63,7 +63,7 @@ void main() {
     // Late and early the sun is gold and the shadows are filled by all of the glowing sky; the moon is weak and blue.
     float low = 1.0 - clamp((SunDirection.y - 0.08) / 0.42, 0.0, 1.0);
     bool night = SunColour.b > SunColour.r;
-    vec3 sun = night ? vec3(0.42, 0.52, 0.80) : mix(vec3(1.26, 1.02, 0.66), vec3(2.05, 1.12, 0.46), low);
+    vec3 sun = night ? vec3(0.42, 0.52, 0.80) : mix(vec3(1.40, 1.13, 0.73), vec3(2.20, 1.20, 0.50), low);
     vec3 sky = night ? vec3(0.60, 0.67, 0.84) : mix(vec3(0.36, 0.42, 0.53), vec3(0.56, 0.50, 0.54), low);
     // Sunlit ground lights what stands on it from below.
     vec3 light = sky * (0.88 + 0.12 * n.y) + sun * (faces * sum.r + 0.13 * (0.5 - 0.5 * n.y) * max(SunDirection.y, 0.0));

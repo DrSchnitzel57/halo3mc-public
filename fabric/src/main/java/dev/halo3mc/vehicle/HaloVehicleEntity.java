@@ -604,8 +604,7 @@ public class HaloVehicleEntity extends Entity implements HullCarrier, Bodies.Fra
     private float wheels;
     /** The last word of the server, for as long as it has not been taken in. */
     private HaloNetworking.VehiclePosePayload heard;
-    private int heardAt = Integer.MIN_VALUE;
-    private boolean flowing;
+    private final Track track = new Track();
     private final HaloPoseSmoother smoother = new HaloPoseSmoother();
     private long smoothedAt;
 
@@ -659,7 +658,7 @@ public class HaloVehicleEntity extends Entity implements HullCarrier, Bodies.Fra
     private void tell(ServerPlayer viewer, float wheels) {
         if (ServerPlayNetworking.canSend(viewer, HaloNetworking.VehiclePosePayload.TYPE)) {
             Vec3 speed = getDeltaMovement();
-            ServerPlayNetworking.send(viewer, new HaloNetworking.VehiclePosePayload(getId(), position(),
+            ServerPlayNetworking.send(viewer, new HaloNetworking.VehiclePosePayload(getId(), level().getGameTime(), position(),
                     speed.toVector3f(), attitude(), wheels));
         }
     }
@@ -674,32 +673,28 @@ public class HaloVehicleEntity extends Entity implements HullCarrier, Bodies.Fra
     public void heard(HaloNetworking.VehiclePosePayload pose) {
         if (pose.turn().isFinite() && Double.isFinite(pose.at().lengthSqr())) {
             heard = pose;
+            track.heard(pose.tick(), pose.at(), new Vec3(pose.speed()), pose.turn(), tickCount + 1); // the tick that takes it in
         }
     }
 
-    /** One tick in a player's game: it goes where the server says, or on as it was while nothing is heard. */
+    /** One tick in a player's game: it goes where the server has it. */
     private void follow() {
         if (heard != null) {
             HaloNetworking.VehiclePosePayload now = heard;
             heard = null;
-            heardAt = tickCount;
-            flowing = true;
-            setPos(now.at());
             setDeltaMovement(new Vec3(now.speed()));
             wheels = now.wheels();
-            before.set(leans ? attitude : now.turn());
-            attitude.set(now.turn()).normalize();
+        }
+        if (track.step(tickCount)) {
+            setPos(track.at);
+            before.set(leans ? attitude : track.turn);
+            attitude.set(track.turn);
             if (before.dot(attitude) < 0.0f) {
                 attitude.mul(-1.0f);
             }
             leans = true;
             Vector3f nose = attitude.transform(new Vector3f(0.0f, 0.0f, -1.0f));
             setYRot((float) Math.toDegrees(Math.atan2(-nose.x, nose.z)));
-        } else if (flowing && tickCount - heardAt <= 2) {
-            setPos(position().add(getDeltaMovement()));
-        } else {
-            before.set(attitude);
-            flowing = false;
         }
         hang();
         smoother.record(tickCount, getX(), getY(), getZ(), getYRot(), 0.0f);

@@ -128,11 +128,12 @@ public final class HaloNetworking {
         }
     }
 
-    /** To everybody who has a machine in sight: where it is, how fast it goes (blocks a tick), how it leans and how far its wheels are turned. */
-    public record VehiclePosePayload(int entityId, Vec3 at, Vector3fc speed, Quaternionfc turn, float wheels) implements CustomPacketPayload {
+    /** To everybody who has a machine in sight: where it was in a tick of the server's, how fast it goes (blocks a tick), how it leans and how far its wheels are turned. */
+    public record VehiclePosePayload(int entityId, long tick, Vec3 at, Vector3fc speed, Quaternionfc turn, float wheels) implements CustomPacketPayload {
         public static final Type<VehiclePosePayload> TYPE = new Type<>(Identifier.fromNamespaceAndPath(Halo3Mod.MOD_ID, "vehicle_pose"));
         public static final StreamCodec<ByteBuf, VehiclePosePayload> CODEC = StreamCodec.composite(
                 ByteBufCodecs.VAR_INT, VehiclePosePayload::entityId,
+                ByteBufCodecs.VAR_LONG, VehiclePosePayload::tick,
                 Vec3.STREAM_CODEC, VehiclePosePayload::at,
                 ByteBufCodecs.VECTOR3F, VehiclePosePayload::speed,
                 ByteBufCodecs.QUATERNIONF, VehiclePosePayload::turn,

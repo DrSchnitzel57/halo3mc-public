@@ -158,7 +158,16 @@ public final class Script implements DedicatedServerModInitializer {
         pictures("together");
     }
 
+    /** Until nobody watches anything any more. */
+    private void free(int seconds) {
+        long until = System.currentTimeMillis() + seconds * 1000L;
+        while (System.currentTimeMillis() < until && !(ask(ONE, "scene").equals("none") && ask(TWO, "scene").equals("none"))) {
+            pause(1.0);
+        }
+    }
+
     private void shooting() {
+        free(150);
         ServerLevel level = server.overworld();
         for (double fast : new double[] {0.0, 0.14, 0.28}) {
             on(() -> {
@@ -178,11 +187,13 @@ public final class Script implements DedicatedServerModInitializer {
                 on(() -> hits = 0);
                 int before = Integer.parseInt(ask(who, "fired"));
                 ask(who, "fire 50");
-                pause(4.0);
+                pause(1.0);
+                String sees = ask(who, "sees " + on(() -> runner.getId()));
+                pause(3.0);
                 int shots = Integer.parseInt(ask(who, "fired")) - before, met = on(() -> hits);
                 ask(who, "aim -1");
                 String what = who + "-hits-" + (fast == 0.0 ? "who-stands" : fast < 0.2 ? "who-walks" : "who-runs");
-                check(what, shots >= 6 && met * 10 >= shots * 7, met + " of " + shots + " shots met him");
+                check(what, shots >= 6 && met * 10 >= shots * 7, met + " of " + shots + " shots met him; " + who + " " + sees + "; here at " + on(() -> runner.position() + " with " + runner.getHealth()));
             }
             on(() -> {
                 runner.discard();
@@ -213,6 +224,10 @@ public final class Script implements DedicatedServerModInitializer {
         double far = on(hog::position).distanceTo(from);
         check("one-drives", far > 8.0, "it went " + far + " blocks");
         smooth("two-is-driven-evenly", even);
+        for (int i = 0; i < 40 && on(() -> hog.getDeltaMovement().length()) > 0.01; i++) {
+            pause(0.25);
+        }
+        pause(0.5);
         for (String who : new String[] {ONE, TWO}) {
             near(who + "-sees-it-where-it-is", ask(who, "where " + hog.getId()), on(hog::position), 0.6);
         }
@@ -241,10 +256,7 @@ public final class Script implements DedicatedServerModInitializer {
             check("at-the-same-moment", Math.abs(Double.parseDouble(one[2]) - Double.parseDouble(two[2])) < 0.04, one[2] + " and " + two[2]);
         }
         pictures("scene");
-        long until = System.currentTimeMillis() + 120_000L;
-        while (System.currentTimeMillis() < until && !(ask(ONE, "scene").equals("none") && ask(TWO, "scene").equals("none"))) {
-            pause(1.0);
-        }
+        free(120);
         check("it-ends-for-both", ask(ONE, "scene").equals("none") && ask(TWO, "scene").equals("none"), "and they are back");
     }
 

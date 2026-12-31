@@ -14,6 +14,6 @@
       "magazines": [{"rounds_loaded_maximum": 40, "rounds_total_initial": 80, "rounds_total_maximum": 80, "rounds_reloaded": 40, "reload_time": 1.0}]
     }
   },
-  "rounds": {"test/round": {"initial_velocity": 60, "final_velocity": 60, "maximum_range": 40, "impact_damage": "test/hit.damage_effect"}},
+  "rounds": {"test/line": {"flags": ["travels_instantaneously"], "initial_velocity": 180, "final_velocity": 180, "maximum_range": 60, "impact_damage": "test/hit.damage_effect"}, "test/round": {"initial_velocity": 60, "final_velocity": 60, "maximum_range": 40, "impact_damage": "test/hit.damage_effect"}},
   "hurts": {"test/hit": {"damage_lower_bound": 5, "damage_upper_bound": [5, 5], "general_damage": "bullet_slow"}}
 }

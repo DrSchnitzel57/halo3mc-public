@@ -33,6 +33,7 @@ public final class Friend implements ClientModInitializer {
     /** Whom he keeps in his sights, and for how many ticks he still pulls. */
     private int aims = -1, pulls;
     private int walks;
+    private int leaves;
     private int waits;
     /** How the thing he watches moves in his own game. */
     private int watched = -1, ticks, halts, leaps;
@@ -64,6 +65,10 @@ public final class Friend implements ClientModInitializer {
             return;
         }
         been = true;
+        if (leaves > 0 && --leaves == 0) {
+            mc.schedule(mc::disconnectWithProgressScreen);
+            return;
+        }
         mc.getFramerateLimitTracker().onInputReceived();
         hold(mc.options.keyUp, walks > 0);
         walks = Math.max(0, walks - 1);
@@ -147,6 +152,12 @@ public final class Friend implements ClientModInitializer {
                 pulls = Integer.parseInt(w[1]);
                 return "";
             }
+            case "sees" -> { // what is in front of his barrel, for when shots go astray
+                Entity e = mc.level.getEntity(Integer.parseInt(w[1]));
+                var c = dev.halo3mc.arms.Paths.of(mc.level, mc.player).meet(null, mc.player.getEyePosition(), mc.player.getEyePosition().add(mc.player.getLookAngle().scale(60.0)));
+                return "stands at " + at(mc.player.position()) + " and looks " + at(mc.player.getLookAngle()) + ", he is " + (e == null ? "gone" : "at " + at(e.position()) + " alive " + e.isAlive())
+                    + ", in the way " + (c == null ? "nothing" : c.entity() == null ? "a wall at " + at(c.at()) : c.entity().getId() + "") + ", screen " + mc.gui.screen() + ", " + mc.getFps() + " pictures a second";
+            }
             case "fired" -> {
                 var state = mc.player.getMainHandItem().get(HaloComponents.WEAPON_STATE);
                 return state == null ? "0" : String.valueOf(state.shots());
@@ -199,7 +210,7 @@ public final class Friend implements ClientModInitializer {
             }
             case "leave" -> {
                 next = System.currentTimeMillis() + 1000L * Integer.parseInt(w[1]);
-                mc.execute(mc::disconnectWithProgressScreen);
+                leaves = 3; // his answer has to get out first
                 return "";
             }
             case "pretend" -> {
