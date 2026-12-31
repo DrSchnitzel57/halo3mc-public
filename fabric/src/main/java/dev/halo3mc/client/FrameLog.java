@@ -94,6 +94,13 @@ public final class FrameLog {
         took(what, System.nanoTime() - from);
     }
 
+    /** Something the picture had to wait for, wherever it was. */
+    public static void note(String what, long nanos) {
+        if (nanos > 2_000_000L && RenderSystem.isOnRenderThread()) {
+            took(what, nanos);
+        }
+    }
+
     private static void took(String what, long t) {
         for (int i = 0; i < JOBS; i++) {
             if (t > jobTook[i]) {
@@ -185,7 +192,7 @@ public final class FrameLog {
             slow.append(String.format(Locale.ROOT, " %s %.1f", job[i], jobTook[i] / 1.0e6));
         }
         line("late %.0f ms:%s  gpu before %.0f  collector %d  entities %d%s", took / 1.0e6, parts(spent, 1), gpuLast, gc - gcSeen, mc.level == null ? 0 : mc.level.getEntityCount(),
-                slow.isEmpty() ? "" : "  in the tick:" + slow);
+                slow.isEmpty() ? "" : "  held up by" + slow);
         gcSeen = gc;
         Stalls.late(took / 1_000_000L);
     }

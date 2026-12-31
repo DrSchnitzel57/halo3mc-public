@@ -39,8 +39,13 @@ public final class Paths implements Flight.Space {
         Entity ridden = owner == null ? null : owner.getRootVehicle();
         // Whoever drives a Scarab shoots with it, not at it.
         Entity driven = ridden instanceof HaloVehicleEntity v && Machines.isHelm(v.vehicleId()) ? v.carrier() : null;
-        return new Paths(level, owner, e -> e != owner && e != ridden && e != driven && Bodies.strikes(e)
+        return new Paths(level, owner, e -> e != owner && e != ridden && e != driven && Bodies.strikes(e) && !within(owner, e)
                 && (owner == null || !owner.isPassengerOfSameVehicle(e)));
+    }
+
+    /** Whether somebody stands right in another player, as friends do who were just brought to one place: he shoots out of him, not at him. */
+    static boolean within(Entity owner, Entity e) {
+        return e instanceof net.minecraft.world.entity.player.Player && owner != null && e.getBoundingBox().contains(owner.getEyePosition());
     }
 
     @Override

@@ -74,7 +74,15 @@ The scripts of all four acts are Claude docs; PLAN.md says which of them the own
 - **Online:** `online.yml` runs a real server and two real games (`fabric/src/online`, `tools/online/play.sh`), once with 40 ms on every way.
   Both slow workflows start by hand (`gh workflow run`), or when their own files change.
 - **Speed:** `tools/dev.ps1 speed` on the owner's computer: fights with 16 and the largest levels, without VSync, at 1080p and on the whole screen. Not run yet.
-- **Next:** read the online results, the speed numbers, then the cutscene engine.
+- **Halo's sun on ordinary worlds** (`client/fx/Daylight`, `halo_day_mask.fsh`, `halo_day.fsh`, switch in Halo Settings kept by `client/Looks`): no block is drawn twice for it. The land is
+  a field of 256 by 256 columns that follows the camera, and shadows are found by walking through it towards the sun. Off under a shader pack.
+- **Shader packs (Iris).** The owner plays with Sodium, Iris and Complementary. Iris hands every body in a second time for its shadows, placed as the sun sees it; whatever keeps
+  the place of a body for later (`Shimmer`, `Camo`, `FxModels`) must ignore that one (`Compat.irisRenderingShadowPass`). `online.yml` has a job with all three, `dev.ps1 live -Shaders`
+  does it with Halo's files. The flashlight and many small particles are still wrong there; that can wait.
+- **Machines over a network** (`vehicle/Track`): each word of the server says which tick it is about, and the machine is shown at an even moment. Bullets are judged by what the
+  shooter saw (`arms/Claims`), so a slow line costs nothing there; slow shots (plasma, rockets) fly on the server and have to be led.
+- **Friends** have a line of their own in the lobby; Minecraft 26.4.1 can only open a game to the same network (scopes OFF and LAN), so a friend elsewhere needs the port or a tool.
+- **Next:** green runs, merge, the owner installs, his computer measures (`dev.ps1 speed`), then the cutscene engine.
 
 ## Local Setup (Windows, i9-9900, TITAN X Pascal, 4K + 1080p)
 

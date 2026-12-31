@@ -55,10 +55,11 @@ public final class Shimmer {
 
     static void register() {
         Optional<BlendFunction> added = Optional.of(new BlendFunction(BlendFactor.ONE, BlendFactor.ONE, BlendFactor.ZERO, BlendFactor.ONE));
-        pipeline = Reskin.pipeline("halo_shimmer", "NoiseOne", "NoiseTwo")
+        pipeline = dev.halo3mc.client.GpuPass.build(Reskin.pipeline("halo_shimmer", "NoiseOne", "NoiseTwo")
                 .withColorTargetState(0, new ColorTargetState(added, ColorTargetState.WRITE_COLOR))
                 .withColorTargetState(1, new ColorTargetState(added, ColorTargetState.WRITE_COLOR))
-                .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false)).build();
+                .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false)));
+        dev.halo3mc.client.GpuPass.expect(pipeline, com.mojang.renderpearl.api.GpuFormat.RGBA8_UNORM, com.mojang.renderpearl.api.GpuFormat.RGBA16_FLOAT, com.mojang.renderpearl.api.GpuFormat.D32_FLOAT);
     }
 
     /** Forgets what the resource packs said. */

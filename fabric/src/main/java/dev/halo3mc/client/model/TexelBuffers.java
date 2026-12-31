@@ -36,8 +36,11 @@ public final class TexelBuffers {
     }
 
     private static GpuBuffer create(int size) {
-        return RenderSystem.getDevice().createBuffer(() -> "halo scene",
+        long from = System.nanoTime();
+        GpuBuffer made = RenderSystem.getDevice().createBuffer(() -> "halo scene",
                 GpuBuffer.USAGE_UNIFORM_TEXEL_BUFFER | GpuBuffer.USAGE_COPY_DST, size);
+        dev.halo3mc.client.FrameLog.note("room for " + size, System.nanoTime() - from);
+        return made;
     }
 
     public void close() {

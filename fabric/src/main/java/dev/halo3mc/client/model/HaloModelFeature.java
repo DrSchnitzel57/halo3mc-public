@@ -239,10 +239,10 @@ public final class HaloModelFeature implements FeatureRenderer<HaloModelFeature.
         if (depth != null) {
             builder.withDepthStencilState(depth);
         }
-        RenderPipeline plain = builder.build();
-        PROBED.put(plain, builder.withLocation(Identifier.fromNamespaceAndPath(Halo3Mod.MOD_ID, "pipeline/" + name + "_probed"))
+        RenderPipeline plain = dev.halo3mc.client.GpuPass.build(builder);
+        PROBED.put(plain, dev.halo3mc.client.GpuPass.build(builder.withLocation(Identifier.fromNamespaceAndPath(Halo3Mod.MOD_ID, "pipeline/" + name + "_probed"))
                 .withShaderDefine("HALO_PROBE").withShaderDefine("HALO_OWN")
-                .withBindGroupLayout(MapMirrors.layout(BindGroupLayout.builder().withUniform("HaloMap", UniformType.UNIFORM_BUFFER)).build()).build());
+                .withBindGroupLayout(MapMirrors.layout(BindGroupLayout.builder().withUniform("HaloMap", UniformType.UNIFORM_BUFFER)).build())));
         return plain;
     }
 

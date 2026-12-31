@@ -142,7 +142,7 @@ public final class FxRenderer {
         shine = screen(picture, "shine", "halo_shine", Optional.of(new BlendFunction(BlendFactor.ONE,
                 BlendFactor.ONE_MINUS_SRC_COLOR, BlendFactor.ZERO, BlendFactor.ONE)));
         BindGroupLayout scene = BindGroupLayout.builder().withUniform("SceneDepth", UniformType.COMBINED_IMAGE_SAMPLER).build();
-        thinDepth = RenderPipeline.builder()
+        thinDepth = dev.halo3mc.client.GpuPass.build(RenderPipeline.builder()
                 .withLocation(id("pipeline/halo_thin_depth"))
                 .withVertexShader(Identifier.withDefaultNamespace("core/screentriangle"))
                 .withFragmentShader(id("core/halo_thin_depth"))
@@ -151,15 +151,14 @@ public final class FxRenderer {
                 .withColorTargetState(0, new ColorTargetState(Optional.empty(), ColorTargetState.WRITE_ALL))
                 .withColorTargetState(1, new ColorTargetState(Optional.empty(), ColorTargetState.WRITE_ALL))
                 .withDepthStencilState(new DepthStencilState(CompareOp.ALWAYS_PASS, true))
-                .withCull(false)
-                .build();
+                .withCull(false));
         BindGroupLayout over = BindGroupLayout.builder()
                 .withUniform("Thin", UniformType.COMBINED_IMAGE_SAMPLER)
                 .withUniform("ThinGlow", UniformType.COMBINED_IMAGE_SAMPLER)
                 .withUniform("ThinDepth", UniformType.COMBINED_IMAGE_SAMPLER)
                 .withUniform("SceneDepth", UniformType.COMBINED_IMAGE_SAMPLER).build();
         Optional<BlendFunction> laid = Optional.of(new BlendFunction(BlendFactor.ONE, BlendFactor.SRC_ALPHA, BlendFactor.ZERO, BlendFactor.ONE));
-        thinOver = RenderPipeline.builder()
+        thinOver = dev.halo3mc.client.GpuPass.build(RenderPipeline.builder()
                 .withLocation(id("pipeline/halo_thin"))
                 .withVertexShader(Identifier.withDefaultNamespace("core/screentriangle"))
                 .withFragmentShader(id("core/halo_thin"))
@@ -169,8 +168,7 @@ public final class FxRenderer {
                 .withColorTargetState(0, new ColorTargetState(laid, ColorTargetState.WRITE_COLOR))
                 .withColorTargetState(1, new ColorTargetState(laid, ColorTargetState.WRITE_COLOR))
                 .withDepthStencilState(Optional.empty())
-                .withCull(false)
-                .build();
+                .withCull(false));
         BindGroupLayout lit = BindGroupLayout.builder().withUniform("HaloFrame", UniformType.UNIFORM_BUFFER)
                 .withUniform("HaloShadow", UniformType.UNIFORM_BUFFER).withUniform("ShadowNear", UniformType.COMBINED_IMAGE_SAMPLER)
                 .withUniform("ShadowWide", UniformType.COMBINED_IMAGE_SAMPLER)
@@ -185,11 +183,28 @@ public final class FxRenderer {
         bend = screen(BindGroupLayout.builder().withUniform("Picture", UniformType.COMBINED_IMAGE_SAMPLER)
                 .withUniform("Bends", UniformType.COMBINED_IMAGE_SAMPLER).build(), "bend", "halo_bend", Optional.empty());
         FxPicture.register();
+        // The first explosion must not wait for any of these.
+        GpuFormat colour = GpuFormat.RGBA8_UNORM, glows = GpuFormat.RGBA16_FLOAT, deep = GpuFormat.D32_FLOAT;
+        PIPELINES.forEach((kind, row) -> row.values().forEach(p -> {
+            if (kind == Kind.THIN) {
+                GpuPass.expect(p, glows, glows, deep);
+            } else if (kind.ordinal() <= Kind.THROUGH.ordinal()) {
+                GpuPass.expect(p, colour, glows, deep);
+            } else {
+                GpuPass.expect(p, glows);
+            }
+        }));
+        GpuPass.expect(thinDepth, glows, glows, deep);
+        GpuPass.expect(thinOver, colour, glows);
+        GpuPass.expect(bend, colour);
+        GpuPass.expect(cast, colour);
+        GpuPass.expect(day, colour);
+        GpuPass.expect(dayMask, colour);
     }
 
     /** Something that goes over the whole picture and has to know how the world is seen. */
     private static RenderPipeline over(String name, BindGroupLayout layout) {
-        return RenderPipeline.builder()
+        return dev.halo3mc.client.GpuPass.build(RenderPipeline.builder()
                 .withLocation(id("pipeline/halo_" + name))
                 .withVertexShader(Identifier.withDefaultNamespace("core/screentriangle"))
                 .withFragmentShader(id("core/halo_" + name))
@@ -199,8 +214,7 @@ public final class FxRenderer {
                 .withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
                 .withColorTargetState(new ColorTargetState(Optional.empty(), ColorTargetState.WRITE_COLOR))
                 .withDepthStencilState(Optional.empty())
-                .withCull(false)
-                .build();
+                .withCull(false));
     }
 
     static GpuBufferSlice block(CommandEncoder encoder, int bytes, java.util.function.Consumer<ByteBuffer> writer) {
@@ -262,7 +276,7 @@ public final class FxRenderer {
     }
 
     static RenderPipeline screen(BindGroupLayout layout, String name, String shader, Optional<BlendFunction> blend) {
-        return RenderPipeline.builder()
+        return dev.halo3mc.client.GpuPass.build(RenderPipeline.builder()
                 .withLocation(id("pipeline/halo_" + name))
                 .withVertexShader(Identifier.withDefaultNamespace("core/screentriangle"))
                 .withFragmentShader(id("core/" + shader))
@@ -270,8 +284,7 @@ public final class FxRenderer {
                 .withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
                 .withColorTargetState(new ColorTargetState(blend, ColorTargetState.WRITE_COLOR))
                 .withDepthStencilState(Optional.empty())
-                .withCull(false)
-                .build();
+                .withCull(false));
     }
 
     private static BlendFunction function(Blend blend) {
@@ -338,7 +351,7 @@ public final class FxRenderer {
         } else if (kind != Kind.FLAT) {
             builder.withVertexBinding(0, CORNER);
         }
-        return builder.build();
+        return dev.halo3mc.client.GpuPass.build(builder);
     }
 
     // ------------------------------------------------------------------ frame
@@ -879,8 +892,11 @@ public final class FxRenderer {
                 v.position(0).limit(Math.max(32, points * 32));
                 x.position(0).limit(Math.max(4, corners * 4));
                 var device = RenderSystem.getDevice();
-                return new Mesh(device.createBuffer(() -> "halo shapes", GpuBuffer.USAGE_VERTEX, v),
+                long from = System.nanoTime();
+                Mesh made = new Mesh(device.createBuffer(() -> "halo shapes", GpuBuffer.USAGE_VERTEX, v),
                         device.createBuffer(() -> "halo shape corners", GpuBuffer.USAGE_INDEX, x), firstVertex, firstIndex, indexCount);
+                dev.halo3mc.client.FrameLog.note("shapes", System.nanoTime() - from);
+                return made;
             } finally {
                 MemoryUtil.memFree(v);
                 MemoryUtil.memFree(x);

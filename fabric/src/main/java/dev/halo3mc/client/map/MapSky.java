@@ -102,7 +102,7 @@ final class MapSky {
     }
 
     static void register() {
-        beyond = RenderPipeline.builder()
+        beyond = dev.halo3mc.client.GpuPass.build(RenderPipeline.builder()
                 .withLocation(Identifier.fromNamespaceAndPath(Halo3Mod.MOD_ID, "pipeline/halo_beyond"))
                 .withVertexShader(Identifier.fromNamespaceAndPath(Halo3Mod.MOD_ID, "core/halo_mist"))
                 .withFragmentShader(Identifier.fromNamespaceAndPath(Halo3Mod.MOD_ID, "core/halo_beyond"))
@@ -113,8 +113,7 @@ final class MapSky {
                 .withColorTargetState(new ColorTargetState(Optional.empty(), ColorTargetState.WRITE_COLOR))
                 .withShaderDefine("HALO_BEYOND")
                 .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false))
-                .withCull(false)
-                .build();
+                .withCull(false));
     }
 
     /** Open water all around, for where a level ends before its sky begins. */

@@ -60,7 +60,7 @@ final class MapEye {
     }
 
     static void register() {
-        small = RenderPipeline.builder()
+        small = dev.halo3mc.client.GpuPass.build(RenderPipeline.builder()
                 .withLocation(Identifier.fromNamespaceAndPath(Halo3Mod.MOD_ID, "pipeline/halo_small"))
                 .withVertexShader(Identifier.withDefaultNamespace("core/screentriangle"))
                 .withFragmentShader(Identifier.fromNamespaceAndPath(Halo3Mod.MOD_ID, "core/halo_small"))
@@ -68,8 +68,7 @@ final class MapEye {
                 .withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
                 .withColorTargetState(new ColorTargetState(Optional.empty(), ColorTargetState.WRITE_ALL))
                 .withDepthStencilState(Optional.empty())
-                .withCull(false)
-                .build();
+                .withCull(false));
     }
 
     /**

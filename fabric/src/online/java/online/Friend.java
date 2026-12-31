@@ -158,6 +158,9 @@ public final class Friend implements ClientModInitializer {
                 return "stands at " + at(mc.player.position()) + " and looks " + at(mc.player.getLookAngle()) + ", he is " + (e == null ? "gone" : "at " + at(e.position()) + " alive " + e.isAlive())
                     + ", in the way " + (c == null ? "nothing" : c.entity() == null ? "a wall at " + at(c.at()) : c.entity().getId() + "") + ", screen " + mc.gui.screen() + ", " + mc.getFps() + " pictures a second";
             }
+            case "pictures" -> {
+                return String.valueOf(mc.getFps());
+            }
             case "fired" -> {
                 var state = mc.player.getMainHandItem().get(HaloComponents.WEAPON_STATE);
                 return state == null ? "0" : String.valueOf(state.shots());

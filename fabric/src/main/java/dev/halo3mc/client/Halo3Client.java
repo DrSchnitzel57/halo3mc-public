@@ -104,16 +104,16 @@ public final class Halo3Client implements ClientModInitializer {
         dev.halo3mc.client.menu.PauseButtons.register();
         LevelRenderEvents.COLLECT_SUBMITS.register(context -> {
             FrameLog.begin(FrameLog.Part.GATHER);
-            dev.halo3mc.client.map.Maps.prepare();
+            FrameLog.watch("maps", dev.halo3mc.client.map.Maps::prepare);
             dev.halo3mc.client.model.Shadows.INSTANCE.begin();
             dev.halo3mc.client.render3d.HaloPlayerRenderer.ownShadow(context.poseStack(), context.submitNodeCollector());
-            FxShots.INSTANCE.draw(context.poseStack(), context.submitNodeCollector());
-            dev.halo3mc.client.loose.Loose.INSTANCE.draw(context.poseStack(), context.submitNodeCollector());
+            FrameLog.watch("shots", () -> FxShots.INSTANCE.draw(context.poseStack(), context.submitNodeCollector()));
+            FrameLog.watch("loose", () -> dev.halo3mc.client.loose.Loose.INSTANCE.draw(context.poseStack(), context.submitNodeCollector()));
             dev.halo3mc.client.loose.Dangles.INSTANCE.draw(context.poseStack(), context.submitNodeCollector());
             dev.halo3mc.client.grapple.Tether.draw(context.poseStack(), context.submitNodeCollector());
             dev.halo3mc.client.fx.FxZone.draw(context.poseStack(), context.submitNodeCollector());
             dev.halo3mc.client.mission.Flocks.INSTANCE.draw(context.poseStack(), context.submitNodeCollector());
-            FxWorld.INSTANCE.update();
+            FrameLog.watch("effects", FxWorld.INSTANCE::update);
             FrameLog.end(FrameLog.Part.GATHER);
         });
         LevelRenderEvents.BEFORE_BLOCK_OUTLINE.register((context, outline) -> {
@@ -135,6 +135,11 @@ public final class Halo3Client implements ClientModInitializer {
 
         ResourceManagerHelper.get(PackType.CLIENT_RESOURCES)
                 .registerReloadListener(new Halo3MeshReloadListener());
+        // Behind the loading screen, once Minecraft has read the shaders.
+        var shaders = net.minecraft.resources.Identifier.fromNamespaceAndPath(dev.halo3mc.Halo3Mod.MOD_ID, "shaders");
+        var loader = net.fabricmc.fabric.api.resource.v1.ResourceLoader.get(PackType.CLIENT_RESOURCES);
+        loader.registerReloadListener(shaders, (net.minecraft.server.packs.resources.ResourceManagerReloadListener) resources -> GpuPass.prepare());
+        loader.addListenerOrdering(net.fabricmc.fabric.api.resource.v1.reloader.ResourceReloaderKeys.Client.SHADERS, shaders);
 
         // Halo owns the crosshair while a Halo weapon is held or a vehicle is ridden: vanilla's
         // white plus would double up with (and hide behind) the CHUD reticle.

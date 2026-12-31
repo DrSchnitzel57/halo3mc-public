@@ -182,9 +182,12 @@ public final class HaloTextures {
                 }
                 sending = new Sending(arrival);
             }
+            long from = System.nanoTime();
+            String name = sending.what.path();
             if (sending.go()) {
                 sending = null;
             }
+            dev.halo3mc.client.FrameLog.note("texture " + name, System.nanoTime() - from);
         }
     }
 

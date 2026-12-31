@@ -13,6 +13,11 @@ FrameLog.took
 FrameLog.used
 FrameLog.whose
 GpuPass.LAYOUTS
+GpuPass.LINES
+GpuPass.NAMES
+GpuPass.ONTO
+GpuPass.OURS
+GpuPass.READY
 HaloActor.PAINTS
 HaloGearRenderer.SHOWN
 HaloScarabRenderer.MACHINES

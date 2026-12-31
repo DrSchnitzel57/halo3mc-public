@@ -38,7 +38,7 @@ public final class Seats {
 
     /** What there is once: files and pictures, the graphics card, the loudspeakers, the title screen, and what only lasts for one drawing. */
     static final List<String> SHARED = List.of(
-            "client.couch.Seats", "client.Halo3Client", "client.Looks", "client.Compat", "client.FrameLog", "client.FramePace", "client.Stalls", "client.hud.HudCanvas",
+            "client.couch.Seats", "client.Halo3Client", "client.Looks", "client.GpuPass", "client.Compat", "client.FrameLog", "client.FramePace", "client.Stalls", "client.hud.HudCanvas",
             "client.hud.HudFile", "client.hud.HudFont", "client.model.BlockMaterials", "client.model.Camo", "client.model.HaloModelDrawer",
             "client.model.HaloModelFeature", "client.model.HaloModels", "client.model.HaloTextures", "client.model.MapLook", "client.model.MapPlants",
             "client.model.Runs", "client.model.Shadows", "client.model.Shimmer", "client.fx.FxLibrary", "client.fx.FxPicture",

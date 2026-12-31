@@ -213,11 +213,13 @@ public final class HaloModel extends HaloBones {
 
     private static GpuBuffer upload(String label, int usage, ByteBuffer data) {
         ByteBuffer direct = MemoryUtil.memAlloc(data.remaining());
+        long from = System.nanoTime();
         try {
             direct.put(data).flip();
             return RenderSystem.getDevice().createBuffer(() -> label, usage, direct);
         } finally {
             MemoryUtil.memFree(direct);
+            dev.halo3mc.client.FrameLog.note(label, System.nanoTime() - from);
         }
     }
 

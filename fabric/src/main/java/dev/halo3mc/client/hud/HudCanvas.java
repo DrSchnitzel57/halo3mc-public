@@ -145,11 +145,11 @@ public final class HudCanvas {
                         how.isEmpty() ? ColorTargetState.WRITE_ALL : ColorTargetState.WRITE_COLOR))
                 .withDepthStencilState(Optional.empty())
                 .withCull(false);
-        return (how.isEmpty() ? builder : builder.withShaderDefine(how)).build();
+        return dev.halo3mc.client.GpuPass.build(how.isEmpty() ? builder : builder.withShaderDefine(how));
     }
 
     private static RenderPipeline screen(String name, BindGroupLayout layout) {
-        return RenderPipeline.builder()
+        return dev.halo3mc.client.GpuPass.build(RenderPipeline.builder()
                 .withLocation(Identifier.fromNamespaceAndPath(Halo3Mod.MOD_ID, "pipeline/" + name))
                 .withVertexShader(Identifier.withDefaultNamespace("core/screentriangle"))
                 .withFragmentShader(Identifier.fromNamespaceAndPath(Halo3Mod.MOD_ID, "core/" + name))
@@ -157,8 +157,7 @@ public final class HudCanvas {
                 .withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
                 .withColorTargetState(new ColorTargetState(Optional.empty(), ColorTargetState.WRITE_COLOR))
                 .withDepthStencilState(Optional.empty())
-                .withCull(false)
-                .build();
+                .withCull(false));
     }
 
     /** Starts an empty sheet for a window of this shape. */

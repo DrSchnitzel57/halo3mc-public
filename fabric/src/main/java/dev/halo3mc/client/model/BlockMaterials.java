@@ -63,7 +63,7 @@ public final class BlockMaterials {
         for (String s : SAMPLERS) {
             look.withUniform(s, UniformType.COMBINED_IMAGE_SAMPLER);
         }
-        pipeline = RenderPipeline.builder()
+        pipeline = dev.halo3mc.client.GpuPass.build(RenderPipeline.builder()
                 .withLocation(Identifier.fromNamespaceAndPath(Halo3Mod.MOD_ID, "pipeline/halo_block"))
                 .withVertexShader(Identifier.fromNamespaceAndPath(Halo3Mod.MOD_ID, "core/halo_block"))
                 .withFragmentShader(Identifier.fromNamespaceAndPath(Halo3Mod.MOD_ID, "core/halo_model"))
@@ -77,8 +77,7 @@ public final class BlockMaterials {
                 .withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
                 .withColorTargetState(ColorTargetState.DEFAULT)
                 .withDepthStencilState(DepthStencilState.DEFAULT)
-                .withCull(true)
-                .build();
+                .withCull(true));
     }
 
     /** Reads what the converter wrote about them; blocks without a material are not drawn. */

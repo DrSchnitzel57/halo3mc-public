@@ -47,7 +47,7 @@ public final class MapMist {
         BindGroupLayout look = BindGroupLayout.builder().withUniform("HaloMap", UniformType.UNIFORM_BUFFER).withUniform("HaloMist", UniformType.UNIFORM_BUFFER)
                 .withUniform("Behind", UniformType.COMBINED_IMAGE_SAMPLER).withUniform("SceneDepth", UniformType.COMBINED_IMAGE_SAMPLER)
                 .withUniform("Patches", UniformType.COMBINED_IMAGE_SAMPLER).build();
-        pipeline = RenderPipeline.builder()
+        pipeline = dev.halo3mc.client.GpuPass.build(RenderPipeline.builder()
                 .withLocation(Identifier.fromNamespaceAndPath(Halo3Mod.MOD_ID, "pipeline/halo_mist"))
                 .withVertexShader(Identifier.fromNamespaceAndPath(Halo3Mod.MOD_ID, "core/halo_mist"))
                 .withFragmentShader(Identifier.fromNamespaceAndPath(Halo3Mod.MOD_ID, "core/halo_mist"))
@@ -57,8 +57,7 @@ public final class MapMist {
                 .withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
                 .withColorTargetState(new ColorTargetState(Optional.empty(), ColorTargetState.WRITE_COLOR))
                 .withDepthStencilState(Optional.empty())
-                .withCull(false)
-                .build();
+                .withCull(false));
     }
 
     static void draw(RenderTarget target, GpuTextureView depth, GpuBufferSlice map, MapThings.Mist mist) {

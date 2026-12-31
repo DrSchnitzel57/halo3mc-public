@@ -150,7 +150,7 @@ public final class Shots implements Flight.Watcher {
         Entity ridden = owner == null ? null : owner.getRootVehicle();
         Predicate<Entity> friends = friends(owner);
         Predicate<Entity> which = e -> e != machine && Bodies.strikes(e) && friends.test(e);
-        Predicate<Entity> outside = e -> e != owner && e != ridden && which.test(e) && (owner == null || !owner.isPassengerOfSameVehicle(e));
+        Predicate<Entity> outside = e -> e != owner && e != ridden && which.test(e) && !Paths.within(owner, e) && (owner == null || !owner.isPassengerOfSameVehicle(e));
         Entity target = v.target() < 0 ? null : level.getEntity(v.target());
         List<Flight> flights = v.flights();
         for (int i = 0; i < flights.size(); i++) {

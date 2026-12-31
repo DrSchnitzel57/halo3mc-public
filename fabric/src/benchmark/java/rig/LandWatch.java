@@ -14,7 +14,7 @@ import net.minecraft.client.Minecraft;
  */
 final class LandWatch {
     /** Something that is done, so many ticks after what came before it; what it returns is measured from then on. */
-    private record Step(int wait, Supplier<Benchmark> what) { }
+    private record Step(int after, Supplier<Benchmark> what) { }
 
     private final Deque<Step> steps = new ArrayDeque<>();
     private int ticks;
@@ -105,7 +105,7 @@ final class LandWatch {
         if (turns) {
             mc.player.setYRot(mc.player.getYRot() + 1.5f);
         }
-        if (++ticks < steps.peek().wait()) {
+        if (++ticks < steps.peek().after()) {
             return null;
         }
         ticks = 0;

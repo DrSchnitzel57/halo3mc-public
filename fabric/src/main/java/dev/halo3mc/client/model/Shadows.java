@@ -96,7 +96,7 @@ public final class Shadows {
                 .withUniform("HaloShadow", UniformType.UNIFORM_BUFFER)
                 .withUniform("HaloThrower", UniformType.UNIFORM_BUFFER)
                 .withUniform("HaloScene", UniformType.TEXEL_BUFFER, GpuFormat.RGBA32_FLOAT).build();
-        outline = RenderPipeline.builder()
+        outline = dev.halo3mc.client.GpuPass.build(RenderPipeline.builder()
                 .withLocation(id("pipeline/halo_shadow"))
                 .withVertexShader(id("core/halo_shadow"))
                 .withFragmentShader(id("core/halo_shadow"))
@@ -105,9 +105,8 @@ public final class Shadows {
                 .withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
                 .withColorTargetState(new ColorTargetState(Optional.empty(), ColorTargetState.WRITE_ALL))
                 .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, true))
-                .withCull(false)
-                .build();
-        soften = RenderPipeline.builder()
+                .withCull(false));
+        soften = dev.halo3mc.client.GpuPass.build(RenderPipeline.builder()
                 .withLocation(id("pipeline/halo_soften"))
                 .withVertexShader(Identifier.withDefaultNamespace("core/screentriangle"))
                 .withFragmentShader(id("core/halo_soften"))
@@ -115,8 +114,7 @@ public final class Shadows {
                 .withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
                 .withColorTargetState(new ColorTargetState(Optional.empty(), ColorTargetState.WRITE_ALL))
                 .withDepthStencilState(Optional.empty())
-                .withCull(false)
-                .build();
+                .withCull(false));
     }
 
     private static Identifier id(String name) {

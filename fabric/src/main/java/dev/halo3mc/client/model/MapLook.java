@@ -214,7 +214,7 @@ public final class MapLook implements AutoCloseable {
         for (String s : WaterMaterial.SAMPLERS) {
             look.withUniform(s, UniformType.COMBINED_IMAGE_SAMPLER);
         }
-        waterPipeline = RenderPipeline.builder()
+        waterPipeline = dev.halo3mc.client.GpuPass.build(RenderPipeline.builder()
                 .withLocation(Identifier.fromNamespaceAndPath(Halo3Mod.MOD_ID, "pipeline/halo_map_water"))
                 .withVertexShader(Identifier.fromNamespaceAndPath(Halo3Mod.MOD_ID, "core/halo_water"))
                 .withFragmentShader(Identifier.fromNamespaceAndPath(Halo3Mod.MOD_ID, "core/halo_water"))
@@ -227,8 +227,7 @@ public final class MapLook implements AutoCloseable {
                 .withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
                 .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT_PREMULTIPLIED_ALPHA))
                 .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false))
-                .withCull(false)
-                .build();
+                .withCull(false));
     }
 
     private static BindGroupLayout.Builder common() {
@@ -256,7 +255,7 @@ public final class MapLook implements AutoCloseable {
         if (cut) {
             b.withShaderDefine("HALO_CUT");
         }
-        return b.build();
+        return dev.halo3mc.client.GpuPass.build(b);
     }
 
     private static RenderPipeline pipeline(String name, String shader, BindGroupLayout look, BindGroupLayout light, boolean mapped, BlendFunction blend,
@@ -283,7 +282,7 @@ public final class MapLook implements AutoCloseable {
         if (depth == AGAIN) {
             b.withShaderDefine("HALO_EARLY");
         }
-        return b.build();
+        return dev.halo3mc.client.GpuPass.build(b);
     }
 
     // ------------------------------------------------------------------ reading

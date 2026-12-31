@@ -94,8 +94,8 @@ public final class HaloSky {
                 .withColorTargetState(new ColorTargetState(Optional.empty(), ColorTargetState.WRITE_COLOR))
                 .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false))
                 .withCull(false);
-        pipeline = base.build();
-        pipelineColorOnly = RenderPipeline.builder()
+        pipeline = dev.halo3mc.client.GpuPass.build(base);
+        pipelineColorOnly = dev.halo3mc.client.GpuPass.build(RenderPipeline.builder()
                 .withLocation(Identifier.fromNamespaceAndPath(Halo3Mod.MOD_ID, "pipeline/halo_sky_color"))
                 .withVertexShader(shader).withFragmentShader(shader)
                 .withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
@@ -105,9 +105,8 @@ public final class HaloSky {
                 .withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
                 .withColorTargetState(new ColorTargetState(Optional.empty(), ColorTargetState.WRITE_COLOR))
                 .withDepthStencilState(Optional.empty())
-                .withCull(false)
-                .build();
-        pipelineRingOverlay = RenderPipeline.builder()
+                .withCull(false));
+        pipelineRingOverlay = dev.halo3mc.client.GpuPass.build(RenderPipeline.builder()
                 .withLocation(Identifier.fromNamespaceAndPath(Halo3Mod.MOD_ID, "pipeline/halo_sky_ring"))
                 .withVertexShader(shader).withFragmentShader(shader)
                 .withShaderDefine("HALO_RING_OVERLAY")
@@ -118,8 +117,7 @@ public final class HaloSky {
                 .withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
                 .withColorTargetState(new ColorTargetState(com.mojang.renderpearl.api.pipeline.BlendFunction.TRANSLUCENT))
                 .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false))
-                .withCull(false)
-                .build();
+                .withCull(false));
     }
 
     // ------------------------------------------------------------------ light

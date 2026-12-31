@@ -400,6 +400,8 @@ final class HaloSuite extends Suite {
             } catch (ReflectiveOperationException e) {
                 not.add(String.valueOf(e));
             }
+            var parts = com.mojang.renderpearl.api.pipeline.RenderPassLayout.class;
+            System.out.println("CHECK a layout has " + java.util.Arrays.stream(parts.getMethods()).filter(m -> m.getDeclaringClass() == parts).map(java.lang.reflect.Method::toString).toList());
             check("shaders", all.size() > 20 && not.isEmpty(), all.size() + " pipelines on " + device.getDeviceInfo().backendName() + ", not built: " + not);
         }
 

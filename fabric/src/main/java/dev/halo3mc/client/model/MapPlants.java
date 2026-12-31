@@ -82,7 +82,7 @@ final class MapPlants implements AutoCloseable {
         BindGroupLayout look = BindGroupLayout.builder().withUniform("HaloMap", UniformType.UNIFORM_BUFFER).withUniform("HaloFrame", UniformType.UNIFORM_BUFFER)
                 .withUniform("HaloPlants", UniformType.UNIFORM_BUFFER).withUniform("Gone", UniformType.TEXEL_BUFFER, GpuFormat.R32_SINT)
                 .withUniform("Picture", UniformType.COMBINED_IMAGE_SAMPLER).build();
-        pipeline = RenderPipeline.builder()
+        pipeline = dev.halo3mc.client.GpuPass.build(RenderPipeline.builder()
                 .withLocation(Identifier.fromNamespaceAndPath(Halo3Mod.MOD_ID, "pipeline/halo_map_plants"))
                 .withVertexShader(Identifier.fromNamespaceAndPath(Halo3Mod.MOD_ID, "core/halo_plants"))
                 .withFragmentShader(Identifier.fromNamespaceAndPath(Halo3Mod.MOD_ID, "core/halo_plants"))
@@ -94,8 +94,7 @@ final class MapPlants implements AutoCloseable {
                 .withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
                 .withColorTargetState(ColorTargetState.DEFAULT)
                 .withDepthStencilState(DepthStencilState.DEFAULT)
-                .withCull(false)
-                .build();
+                .withCull(false));
     }
 
     private static Read read(InputStream in) throws IOException {

@@ -38,8 +38,9 @@ public final class Camo {
     }
 
     static void register() {
-        pipeline = Reskin.pipeline("halo_camo", "Picture").withColorTargetState(ColorTargetState.DEFAULT)
-                .withDepthStencilState(DepthStencilState.DEFAULT).build();
+        pipeline = dev.halo3mc.client.GpuPass.build(Reskin.pipeline("halo_camo", "Picture").withColorTargetState(ColorTargetState.DEFAULT)
+                .withDepthStencilState(DepthStencilState.DEFAULT));
+        dev.halo3mc.client.GpuPass.expect(pipeline, com.mojang.renderpearl.api.GpuFormat.RGBA8_UNORM, com.mojang.renderpearl.api.GpuFormat.D32_FLOAT);
     }
 
     /**
