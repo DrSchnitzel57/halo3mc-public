@@ -585,6 +585,37 @@ public class HaloShotsGameTest {
         helper.succeed();
     }
 
+    /** Over a slow line he sees somebody where he was; that counts, and what nobody ever saw does not. */
+    @GameTest(structure = EMPTY, maxTicks = 60)
+    public void aSlowLineStillHitsWhoRuns(GameTestHelper helper) {
+        HaloMobEntity runner = dummy(helper, "brute", 6.5, 2.0, 1.5);
+        Vec3 start = runner.position(), middle = new Vec3(0.0, runner.getBbHeight() * 0.55, 0.0);
+        ServerPlayer near = armed(helper, "battle_rifle", 36, 0, GameType.SURVIVAL), wrong = armed(helper, "battle_rifle", 36, 0, GameType.SURVIVAL);
+        near.setPos(helper.absoluteVec(new Vec3(0.5, 2.0, 1.5)));
+        wrong.setPos(near.position());
+        for (int t = 1; t <= 14; t++) {
+            int gone = t;
+            helper.runAfterDelay(t, () -> runner.setPos(start.add(0.0, 0.0, gone * 0.4)));
+        }
+        helper.runAfterDelay(16, () -> {
+            float health = runner.getHealth(), shield = runner.shieldFraction();
+            Vec3 seen = start.add(middle).add(0.0, 0.0, 0.4 * 2.0); // fourteen ticks ago
+            claims(wrong, runner, seen.add(0.0, 0.0, -9.0), runner.position().add(middle));
+            helper.assertTrue(hurtBy(runner, health, shield) <= 0.0f, "nine blocks from wherever he was is no hit");
+            claims(near, runner, seen, runner.position().add(middle));
+            helper.assertTrue(hurtBy(runner, health, shield) > 0.0f, "he was there when it was fired, " + runner.position().distanceTo(start) + " blocks ago");
+            helper.succeed();
+        });
+    }
+
+    /** He fires at a point, and says it met somebody at a spot of him. */
+    private static void claims(ServerPlayer p, HaloMobEntity whom, Vec3 at, Vec3 spot) {
+        Weapon own = Guns.of(p.getMainHandItem());
+        Volley v = new Volley(own, 0, Arms.get().rounds.get(own.barrels.getFirst().round), p.getId(), 1, 0, p.getEyePosition(),
+                at.subtract(p.getEyePosition()).normalize(), 0.0f, 0.0f, 1, 1.0f, -1, 0.0f);
+        Guns.receive(p, HandMessage.fire(false, v, new Claims(List.of(new Claims.Claim(0, whom.getId(), Bodies.hold(whom, spot), new Vec3(-1.0, 0.0, 0.0), "", "", ""))), 0.0f));
+    }
+
     @GameTest(structure = EMPTY)
     public void aReloadPutsTheRoundsInWhenTheHandsDo(GameTestHelper helper) {
         ServerPlayer p = armed(helper, "assault_rifle", 5, 40, GameType.SURVIVAL);

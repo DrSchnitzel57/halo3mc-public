@@ -66,6 +66,7 @@ public final class Shots implements Flight.Watcher {
     private final Map<ShotEvents.Event, Integer> known = new java.util.IdentityHashMap<>();
     private final Map<ServerPlayer, List<ShotEvents.Event>> personal = new HashMap<>();
     private final List<Consumer<ShotEvents.Event>> listeners = new java.util.concurrent.CopyOnWriteArrayList<>();
+    private final Map<Entity, Past> pasts = new java.util.WeakHashMap<>();
     private Live current;
     private int count;
 
@@ -190,7 +191,23 @@ public final class Shots implements Flight.Watcher {
 
     // ------------------------------------------------------------------ going on
 
+    /** Keeps in mind where everybody is that can be shot at. */
+    private void remember() {
+        for (Entity e : level.getAllEntities()) {
+            if (e instanceof LivingEntity || e instanceof dev.halo3mc.physics.hull.HullCarrier) {
+                pasts.computeIfAbsent(e, k -> new Past()).add(e.position());
+            }
+        }
+    }
+
+    /** Where a spot of somebody was when a shot came closest to it, within the last second. */
+    Vec3 closest(Entity e, Vec3 at, Vec3 from, Vec3 to) {
+        Past past = pasts.get(e);
+        return past == null ? at : past.closest(e.position(), at, from, to);
+    }
+
     private void tick() {
+        remember();
         live.addAll(fresh);
         fresh.clear();
         for (Iterator<Live> it = live.iterator(); it.hasNext(); ) {

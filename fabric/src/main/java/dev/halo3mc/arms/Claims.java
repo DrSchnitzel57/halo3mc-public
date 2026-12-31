@@ -13,7 +13,7 @@ import net.minecraft.world.phys.Vec3;
  * it; the server only makes sure that such a hit was possible.
  */
 public record Claims(List<Claim> all) {
-    /** How far a body may have moved since, in blocks. */
+    /** How far off a spot of a body may be, in blocks, beyond the way he has gone in the last second. */
     private static final double DRIFT = 2.5;
 
     /**
@@ -71,8 +71,9 @@ public record Claims(List<Claim> all) {
                         continue;
                     }
                     Vec3 at = Bodies.held(e, c.kept, 1.0f);
-                    double share = at.subtract(from).dot(to.subtract(from)) / (length * length);
-                    if (share < 0.0 || share > 1.0 || from.lerp(to, share).distanceTo(at) > DRIFT + e.getDeltaMovement().length() * 6.0
+                    Vec3 then = shots.closest(e, at, from, to); // he has gone on since whoever fired saw him
+                    double share = then.subtract(from).dot(to.subtract(from)) / (length * length);
+                    if (share < 0.0 || share > 1.0 || from.lerp(to, share).distanceTo(then) > DRIFT + e.getDeltaMovement().length() * 6.0
                             || !(e instanceof HullCarrier) && !e.getBoundingBox().inflate(DRIFT + e.getBbWidth() * 0.5).contains(at)
                             || Double.isNaN(at.x) || at.distanceToSqr(e.position()) > 90.0 * 90.0) {
                         continue;
