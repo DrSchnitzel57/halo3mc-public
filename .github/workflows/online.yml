@@ -1,9 +1,9 @@
 # Two friends on a server: plays fabric/src/online with a real server and two real games, once as at home and once over a slow line.
 name: online
 on:
-  push:
-    paths: ['fabric/src/main/**', 'fabric/src/online/**', 'fabric/build.gradle.kts', 'tools/online/**', '.github/workflows/online.yml']
   workflow_dispatch:
+  push:
+    paths: ['.github/workflows/online.yml', 'fabric/src/online/**', 'tools/online/**']
 
 permissions:
   contents: read

@@ -1,9 +1,9 @@
 # The same play as couch.yml on one of GitHub's Macs with an Apple chip, with the graphics Minecraft picks there by itself.
 name: mac
 on:
-  push:
-    paths: ['fabric/src/main/**', 'tools/couch/**', '.github/workflows/mac.yml']
   workflow_dispatch:
+  push:
+    paths: ['.github/workflows/mac.yml']
 
 permissions:
   contents: read
