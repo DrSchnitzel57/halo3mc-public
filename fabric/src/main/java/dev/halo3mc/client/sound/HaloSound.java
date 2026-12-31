@@ -2,6 +2,7 @@ package dev.halo3mc.client.sound;
 
 import dev.halo3mc.client.fx.FxPlace;
 import dev.halo3mc.client.fx.FxSpot;
+import dev.halo3mc.client.couch.Seats;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -33,6 +34,13 @@ public final class HaloSound {
     private static final Map<String, List<Voice>> PLAYING = new HashMap<>();
     private static final List<Going> GOING = new ArrayList<>();
     private static final List<Runnable> READY = new ArrayList<>();
+    private static final Copies COPIES = new Copies();
+    /** Whose sounds are being kept up just now, or -1 for those of whoever's turn it is. */
+    private static int keeping = -1;
+
+    private static int whose() {
+        return keeping >= 0 ? keeping : Seats.turn();
+    }
 
     /** Where a scene without a world is heard from, and which way; null in a world. */
     private static org.joml.Vector3f stageEar;
@@ -71,6 +79,10 @@ public final class HaloSound {
         /** How far off it is still whole and how far it carries, when that is said of the place rather than of the sound. */
         float whole;
         float carries;
+        /** Who on the couch was told of it, in which world, and whether somebody else there has the same one going. */
+        final int whose = whose();
+        private final Object where = Seats.where();
+        private boolean mute;
         private boolean stopped;
         private boolean leaving;
         private boolean gone;
@@ -108,7 +120,7 @@ public final class HaloSound {
 
         private void follow() {
             float level = noise.loud(take, scale) + loud + extra + LOUDER;
-            float heard = share;
+            float heard = mute ? 0.0f : share;
             if (near) {
                 x = 0.0;
                 y = 0.0;
@@ -119,7 +131,7 @@ public final class HaloSound {
                     y = spot.y;
                     z = spot.z;
                 }
-                Vec3 ear = staged() ? new Vec3(stageEar) : Minecraft.getInstance().gameRenderer.mainCamera().position();
+                Vec3 ear = staged() ? new Vec3(stageEar) : Seats.nearest(new Vec3(x, y, z), where);
                 double off = ear.distanceTo(new Vec3(x, y, z));
                 heard *= carries > 0.0f ? Noise.carried(off, whole, carries) : noise.carried(off);
                 if (noise.kind.doppler() > 0.0f && farBefore >= 0.0) {
@@ -177,6 +189,10 @@ public final class HaloSound {
             follow();
         }
 
+        private Vec3 heardAt() {
+            return near ? Seats.ear(whose) : new Vec3(x, y, z);
+        }
+
         /** Makes way for another; it takes a tenth of a second, or it would crack. */
         void leave() {
             leaving = true;
@@ -220,6 +236,13 @@ public final class HaloSound {
     }
 
     private static void play(String path, FxPlace place, float scale, boolean near, int owner, float extra, float share) {
+        if (Seats.several() && owner != AROUND) {
+            FxSpot at = new FxSpot();
+            boolean there = !near && place.find(at);
+            if (COPIES.again(path, there ? new Vec3(at.x, at.y, at.z) : Seats.ear(whose()), Seats.where(), whose(), System.nanoTime())) {
+                return;
+            }
+        }
         CompletableFuture<Noise> coming = Noises.noise(path);
         if (coming.isDone()) {
             start(coming.join(), place, scale, near, owner, extra, share);
@@ -322,6 +345,7 @@ public final class HaloSound {
         private final FxPlace place;
         private final boolean near;
         private final int owner;
+        private final int whose = whose();
         private final List<Strand> strands = new ArrayList<>();
         private Noises.Loop def;
         private float[] details = new float[0];
@@ -498,10 +522,55 @@ public final class HaloSound {
         // While somebody of the story speaks, everything else steps back a little.
         hush += (dev.halo3mc.client.story.Talks.on() ? HUSHED - hush : 1.0f - hush) * 0.15f;
         for (Iterator<Going> it = GOING.iterator(); it.hasNext(); ) {
-            if (!it.next().tick()) {
+            Going g = it.next();
+            keeping = g.whose;
+            if (!g.tick()) {
                 it.remove();
             }
         }
+        keeping = -1;
+        if (Seats.several()) {
+            hushDoubles();
+        }
+    }
+
+    /** What two on the couch have going for the same thing, an engine or a fire, is heard once: in his own ears, if it is in anybody's. */
+    private static void hushDoubles() {
+        List<Voice> all = new ArrayList<>();
+        for (Going g : GOING) {
+            for (Strand s : g.strands) {
+                if (s.voice != null) {
+                    s.voice.mute = false;
+                    all.add(s.voice);
+                }
+            }
+        }
+        for (int i = 0; i < all.size(); i++) {
+            Voice one = all.get(i);
+            for (int k = i + 1; k < all.size() && !one.mute; k++) {
+                Voice two = all.get(k);
+                if (!two.mute && one.whose != two.whose && one.where == two.where && one.noise == two.noise
+                        && one.heardAt().distanceToSqr(two.heardAt()) <= Copies.ASIDE * Copies.ASIDE) {
+                    (two.near && !one.near ? one : two).mute = true;
+                }
+            }
+        }
+    }
+
+    /** Somebody has got up from the couch: what only he was told of ends. */
+    public static void leaves(int who) {
+        for (Going g : GOING) {
+            if (g.whose == who) {
+                g.stop();
+                g.strands.forEach(s -> {
+                    if (s.voice != null) {
+                        s.voice.end();
+                    }
+                });
+            }
+        }
+        GOING.removeIf(g -> g.whose == who);
+        PLAYING.values().forEach(all -> all.stream().filter(v -> v.whose == who).forEach(Voice::leave));
     }
 
     /** Another world, or none. */

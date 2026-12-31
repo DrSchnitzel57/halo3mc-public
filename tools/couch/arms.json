@@ -1,0 +1,19 @@
+{
+  "ids": {"battle_rifle": "test/scoped", "assault_rifle": "test/plain"},
+  "weapons": {
+    "test/scoped": {
+      "weapon_class": "rifle", "weapon_name": "br", "ready_time": 0.2, "magnification_levels": 1, "magnification_range": [2, 2], "weapon_zoom_time": 0.1,
+      "new_triggers": [{"behavior": "spew", "primary_barrel": 0, "secondary_barrel": -1}],
+      "barrels": [{"firing": {"rounds_per_second": [5, 5], "shots_per_fire": [1, 1]}, "magazine": 0, "rounds_per_shot": 1, "projectiles_per_shot": 1, "projectile": "test/round.projectile"}],
+      "magazines": [{"rounds_loaded_maximum": 30, "rounds_total_initial": 90, "rounds_total_maximum": 90, "rounds_reloaded": 30, "reload_time": 1.0}]
+    },
+    "test/plain": {
+      "weapon_class": "rifle", "weapon_name": "ar", "ready_time": 0.2,
+      "new_triggers": [{"behavior": "spew", "primary_barrel": 0, "secondary_barrel": -1}],
+      "barrels": [{"firing": {"rounds_per_second": [8, 8], "shots_per_fire": [1, 1]}, "magazine": 0, "rounds_per_shot": 1, "projectiles_per_shot": 1, "projectile": "test/round.projectile"}],
+      "magazines": [{"rounds_loaded_maximum": 40, "rounds_total_initial": 80, "rounds_total_maximum": 80, "rounds_reloaded": 40, "reload_time": 1.0}]
+    }
+  },
+  "rounds": {"test/round": {"initial_velocity": 60, "final_velocity": 60, "maximum_range": 40, "impact_damage": "test/hit.damage_effect"}},
+  "hurts": {"test/hit": {"damage_lower_bound": 5, "damage_upper_bound": [5, 5], "general_damage": "bullet_slow"}}
+}

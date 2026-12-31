@@ -21,6 +21,8 @@ public final class HudFrontier {
     private static String speaker = "", speech = "";
     /** When that has been read. */
     private static float spoken = -100.0f;
+    /** Which line of the story this one has seen last. */
+    private static int read;
 
     private HudFrontier() {
     }
@@ -43,6 +45,14 @@ public final class HudFrontier {
         speaker = who;
         speech = what;
         spoken = HaloVisor.now() + seconds + 0.6f;
+    }
+
+    /** The line of the story that is being said just now; everybody on a couch reads it on his own visor. */
+    public static void reads(dev.halo3mc.client.story.Talks.Said said) {
+        if (said.number() != read) {
+            read = said.number();
+            says(said.who(), said.what(), said.seconds());
+        }
     }
 
     /** Clears any currently displayed ambient subtitle (used when a cutscene takes over). */

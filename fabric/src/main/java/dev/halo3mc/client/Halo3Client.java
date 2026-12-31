@@ -318,6 +318,8 @@ public final class Halo3Client implements ClientModInitializer {
                     dev.halo3mc.client.render3d.HaloFPRenderer.reset();
                     if (dev.halo3mc.client.couch.Seats.first()) {
                         HaloSound.clear();
+                    } else {
+                        HaloSound.leaves(dev.halo3mc.client.couch.Seats.turn());
                     }
                     dev.halo3mc.client.hud.HudMarks.take(java.util.List.of());
                     HaloCameraOwner.reset();

@@ -13,6 +13,8 @@ import java.util.List;
 import java.util.Map;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.client.Minecraft;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * Several players in one window, with Couchcraft. That mod ticks and draws the game once for everybody on the couch and tells
@@ -50,9 +52,24 @@ public final class Seats {
     }
 
     private static final List<Own> ALL = new ArrayList<>();
-    private static final Map<Object, Object[]> SEATS = new IdentityHashMap<>();
+    private static final Map<Object, Seat> SEATS = new IdentityHashMap<>();
+
+    /** What somebody on the couch has while it is not his turn, and from where he hears. */
+    private static final class Seat {
+        private final Object[] things;
+        private final int number;
+        private Vec3 ear = Vec3.ZERO;
+        private Object where;
+
+        private Seat(Object[] things, int number) {
+            this.things = things;
+            this.number = number;
+        }
+    }
+
     private static boolean couch;
-    private static boolean first = true;
+    /** Whose turn it is; the first one is 0. */
+    private static int turn;
 
     private Seats() {
     }
@@ -65,7 +82,11 @@ public final class Seats {
             try {
                 for (String owner : OWN) {
                     for (Field field : changing(named(owner))) {
-                        ALL.add(new Own(field, field.get(null)));
+                        Own own = new Own(field, field.get(null));
+                        if (alike(own.idle) && another(own.idle) == own.idle) {
+                            Halo3Mod.LOGGER.warn("Halo 3: everybody on the couch has the same {}.{}", owner, field.getName());
+                        }
+                        ALL.add(own);
                     }
                 }
                 join();
@@ -84,7 +105,47 @@ public final class Seats {
 
     /** Whether it is the first player's turn. The loudspeakers are his: what is heard once is heard from where he is. */
     public static boolean first() {
-        return first;
+        return turn == 0;
+    }
+
+    public static int turn() {
+        return turn;
+    }
+
+    /** Whether more than one plays here now. */
+    public static boolean several() {
+        return SEATS.size() > 1;
+    }
+
+    /** What world the one whose turn it is is in. */
+    public static Object where() {
+        var level = Minecraft.getInstance().level;
+        return level == null ? null : level.dimension();
+    }
+
+    /** From where somebody on the couch hears. */
+    public static Vec3 ear(int number) {
+        if (number != turn) {
+            for (Seat s : SEATS.values()) {
+                if (s.number == number) {
+                    return s.ear;
+                }
+            }
+        }
+        return Minecraft.getInstance().gameRenderer.mainCamera().position();
+    }
+
+    /** The ear nearest to a place in a world. */
+    public static Vec3 nearest(Vec3 at, Object where) {
+        Vec3 best = where == where() || where == null ? ear(turn) : null;
+        if (several()) {
+            for (Seat s : SEATS.values()) {
+                if (s.number != turn && s.where == where && (best == null || s.ear.distanceToSqr(at) < best.distanceToSqr(at))) {
+                    best = s.ear;
+                }
+            }
+        }
+        return best == null ? ear(turn) : best;
     }
 
     static Class<?> named(String owner) throws ClassNotFoundException {
@@ -107,16 +168,24 @@ public final class Seats {
     /** Couchcraft tells {@code dev.couchcraft.compat.ContextCompat}s; it is no part of what this is built with. */
     private static void join() throws ReflectiveOperationException {
         Class<?> told = Class.forName("dev.couchcraft.compat.ContextCompat"), seat = Class.forName("dev.couchcraft.context.PlayerContext");
-        Field primary = seat.getField("primary");
+        Field slot = seat.getField("slot");
         Object ours = Proxy.newProxyInstance(told.getClassLoader(), new Class<?>[] {told}, (self, method, with) -> {
             switch (method.getName()) {
-                case "create" -> SEATS.put(with[0], fresh());
-                case "save" -> save(SEATS.computeIfAbsent(with[0], s -> new Object[ALL.size()]));
+                case "create" -> SEATS.put(with[0], new Seat(fresh(), slot.getInt(with[0])));
+                case "save" -> {
+                    Seat his = SEATS.get(with[0]);
+                    if (his == null) {
+                        SEATS.put(with[0], his = new Seat(new Object[ALL.size()], slot.getInt(with[0])));
+                    }
+                    save(his.things);
+                    his.ear = ear(turn);
+                    his.where = where();
+                }
                 case "load" -> {
-                    first = primary.getBoolean(with[0]);
-                    Object[] his = SEATS.get(with[0]);
+                    turn = slot.getInt(with[0]);
+                    Seat his = SEATS.get(with[0]);
                     if (his != null) {
-                        load(his);
+                        load(his.things);
                     }
                 }
                 case "destroy" -> SEATS.remove(with[0]);
@@ -156,7 +225,24 @@ public final class Seats {
         return out;
     }
 
-    /** One like it for somebody else: itself if it never changes inside, or else a new one. */
+    /** Whether it is a thing of ours that may change inside, and none of the constants of its own class. */
+    private static boolean alike(Object idle) throws IllegalAccessException {
+        if (idle == null || idle instanceof Enum<?> || idle instanceof Record || idle.getClass().isHidden() || !idle.getClass().getPackageName().startsWith("dev.halo3mc")) {
+            return false;
+        }
+        Class<?> home = idle.getClass().getEnclosingClass() == null ? idle.getClass() : idle.getClass().getEnclosingClass();
+        for (Field field : home.getDeclaredFields()) {
+            if (Modifier.isStatic(field.getModifiers()) && Modifier.isFinal(field.getModifiers()) && !field.getType().isPrimitive()) {
+                field.setAccessible(true);
+                if (field.get(null) == idle) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    /** One like it for somebody else: itself if it never changes inside or cannot be made again, or else a new one. */
     static Object another(Object idle) throws ReflectiveOperationException {
         if (idle == null || idle instanceof Enum<?> || idle instanceof Record || idle.getClass().isHidden()) {
             return idle;
@@ -178,7 +264,12 @@ public final class Seats {
             if (idle instanceof java.util.Collection<?> c && c.isEmpty() && !Modifier.isPublic(type.getModifiers()) || idle instanceof Map<?, ?> m && m.isEmpty() && !Modifier.isPublic(type.getModifiers())) {
                 return idle; // List.of() and the like
             }
-            Constructor<?> made = type.getDeclaredConstructor();
+            Constructor<?> made;
+            try {
+                made = type.getDeclaredConstructor();
+            } catch (NoSuchMethodException e) {
+                return idle; // one of several it can be, as a pose of the hand is; the log says so if it is not
+            }
             made.setAccessible(true);
             return made.newInstance();
         }

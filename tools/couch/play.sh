@@ -24,6 +24,9 @@ echo 'fabric-api:0.170.1+26.4.1' > config/mods/halo.txt
 game=run/halo
 mkdir -p "$game/mods"
 cp "$jar" "$game/mods/"
+# Two guns with numbers of our own, so that there is something to fire without Halo's files.
+mkdir -p "$game/halo3mc/assets"
+cp "$here/arms.json" "$game/halo3mc/assets/"
 cat > "$game/options.txt" <<EOF
 preferredGraphicsBackend:"${BACKEND:-opengl}"
 pauseOnLostFocus:false

@@ -34,6 +34,16 @@ public final class Talks {
     private record Waiting(Talk talk, long since) {
     }
 
+    /** Everybody on a couch is told of the same talk; it is said once, and everybody can read it. */
+    private static Waiting newest;
+    private static final long SAME = 3_000_000_000L;
+
+    /** What is being said, for the visor of whoever has not read it yet. */
+    public record Said(int number, String who, String what, float seconds) {
+    }
+
+    private static Said said = new Said(0, "", "", 0.0f);
+
     /** Seconds until the next line, and whether there is a sound to wait for. */
     private static float rest;
 
@@ -42,7 +52,7 @@ public final class Talks {
 
     public static void init() {
         ClientPlayNetworking.registerGlobalReceiver(Talk.TYPE, (talk, context) -> {
-            if (!(context.client().gui.screen() instanceof CutsceneScreen)) begins(talk);
+            if (!(context.client().gui.screen() instanceof CutsceneScreen) && !again(talk)) begins(talk);
         });
         CutsceneScreen.register();
         ClientTickEvents.END_CLIENT_TICK.register(Talks::tick);
@@ -79,6 +89,14 @@ public final class Talks {
         begins(new Talk(scene.name(), talk, speakers));
     }
 
+    private static boolean again(Talk talk) {
+        long now = System.nanoTime();
+        boolean same = dev.halo3mc.client.couch.Seats.couch() && newest != null && now - newest.since < SAME
+                && newest.talk.scene().equals(talk.scene()) && newest.talk.talk() == talk.talk();
+        newest = new Waiting(talk, now);
+        return same;
+    }
+
     private static void begins(Talk talk) {
         // Nobody is talked over: what comes in the middle of something waits for its end.
         if (on()) {
@@ -103,6 +121,13 @@ public final class Talks {
     }
 
     private static void tick(Minecraft mc) {
+        if (dev.halo3mc.client.couch.Seats.first()) {
+            goOn(mc);
+        }
+        HudFrontier.reads(said);
+    }
+
+    private static void goOn(Minecraft mc) {
         if (mc.level == null) {
             COMING.clear();
             LATER.clear();
@@ -144,7 +169,7 @@ public final class Talks {
             }
         }
         // Who speaks, and what he says, can always be read: guns are loud.
-        HudFrontier.says(Script.name(next.line.who()), next.line.says(), seconds);
+        said = new Said(said.number + 1, Script.name(next.line.who()), next.line.says(), seconds);
         rest = seconds + BREATH;
     }
 }
