@@ -66,9 +66,8 @@ Work goes in the order below. Nothing is done until it has been watched or playe
    run a self-test of it there on Windows. Take the dead download link out of the README until there is a release.
 2. **Controller.** Every menu, the inventory and the lobby. Walking speed follows the stick. Weapon swap in two-gun mode, rumble, button
    prompts and remapping.
-3. **Split screen.** One game draws every player, built on [Couchcraft](https://github.com/zortos293/Couchcraft) (MIT, credited). The
-   two-window version goes. Our side is the work: 45 client files assume there is one player. Every extra player draws the whole world
-   again, so two players on match maps come first and are measured before anything more.
+3. **Split screen.** With [Couchcraft](https://github.com/JCruzGhy/Couchcraft) (MIT, credited) installed beside the mod: one window, up to four
+   players, no second account. It has the panes, profiles and controllers already. Ours is to keep everybody's guns, visor, seat and view apart.
 4. **Online co-op.** Two real clients through a whole mission: joining late, dying, leaving, coming back, and shared progress.
 5. **Safe worlds.** Scenes never replace blocks a player placed. The double ending goes.
 6. **Honest measurements.** Benchmarks that walk and fight, uncapped, at 1080p and 4K, on Guardian, Valhalla, Floodgate and The Covenant.

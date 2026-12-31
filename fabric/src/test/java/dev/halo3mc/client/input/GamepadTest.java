@@ -5,7 +5,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Verifies CouchCraft gamepad radial deadzone and nonlinear Halo stick response curve. */
+/** How the sticks feel, and what the buttons do. */
 class GamepadTest {
     @Test
     void innerDeadzoneZerosSmallDrift() {

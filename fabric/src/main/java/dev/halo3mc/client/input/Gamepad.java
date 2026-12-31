@@ -43,9 +43,11 @@ public final class Gamepad {
     private static boolean ready;
     private static long pad;
     private static long lookedAt = -LOOK_AGAIN;
-    private static final boolean[] NOW = new boolean[Act.BUTTONS], BEFORE = new boolean[Act.BUTTONS];
+    private static boolean[] now = new boolean[Act.BUTTONS], before = new boolean[Act.BUTTONS];
+    /** What is held already as he takes it up again is not meant for the game. */
+    private static boolean stale;
     /** The keys it holds down just now; those the keyboard holds are not its to let go. */
-    private static final Map<Act, KeyMapping> HELD = new EnumMap<>(Act.class);
+    private static Map<Act, KeyMapping> held = new EnumMap<>(Act.class);
     /** Where the left stick points, as Minecraft has it: left, then forward. Null while it rests. */
     private static Vec2 move;
     private static boolean running;
@@ -86,7 +88,7 @@ public final class Gamepad {
 
     /** True while a button is held that skips a cutscene. */
     public static boolean cutsceneSkipHeld() {
-        return pad != 0L && (NOW[SDLGamepad.SDL_GAMEPAD_BUTTON_SOUTH] || NOW[SDLGamepad.SDL_GAMEPAD_BUTTON_EAST] || NOW[SDLGamepad.SDL_GAMEPAD_BUTTON_START]);
+        return pad != 0L && (now[SDLGamepad.SDL_GAMEPAD_BUTTON_SOUTH] || now[SDLGamepad.SDL_GAMEPAD_BUTTON_EAST] || now[SDLGamepad.SDL_GAMEPAD_BUTTON_START]);
     }
 
     /** Lets it tremble, from 0 to 1: the slow heavy side and the quick light one. */
@@ -173,7 +175,7 @@ public final class Gamepad {
             return; // on the couch Couchcraft hands out the controllers
         }
         if (!find()) {
-            if (move != null || !HELD.isEmpty()) {
+            if (move != null || !held.isEmpty()) {
                 letGo();
                 // It ran out of power or was pulled out in the middle of it.
                 if (mc.level != null && mc.gui.screen() == null) {
@@ -182,16 +184,9 @@ public final class Gamepad {
             }
             return;
         }
-        System.arraycopy(NOW, 0, BEFORE, 0, NOW.length);
-        boolean any = false;
-        for (int i = 0; i < Act.BUTTONS; i++) {
-            NOW[i] = i == Act.LEFT_TRIGGER ? axis(SDLGamepad.SDL_GAMEPAD_AXIS_LEFT_TRIGGER) > TRIGGER
-                    : i == Act.RIGHT_TRIGGER ? axis(SDLGamepad.SDL_GAMEPAD_AXIS_RIGHT_TRIGGER) > TRIGGER : SDLGamepad.SDL_GetGamepadButton(pad, i);
-            any |= NOW[i];
-        }
-        float[] walk = shapeWalk(axis(SDLGamepad.SDL_GAMEPAD_AXIS_LEFTX), axis(SDLGamepad.SDL_GAMEPAD_AXIS_LEFTY));
+        float[] walk = read();
         float[] look = shapeStick(axis(SDLGamepad.SDL_GAMEPAD_AXIS_RIGHTX), axis(SDLGamepad.SDL_GAMEPAD_AXIS_RIGHTY));
-        last |= any || walk[0] != 0.0f || walk[1] != 0.0f || look[0] != 0.0f || look[1] != 0.0f;
+        last |= look[0] != 0.0f || look[1] != 0.0f;
         if (mc.gui.screen() != null || mc.gui.overlay() != null || mc.player == null || mc.level == null) {
             letGo();
             if (mc.gui.screen() != null && mc.gui.overlay() == null && !(mc.gui.screen() instanceof CutsceneScreen)) {
@@ -200,24 +195,62 @@ public final class Gamepad {
             return;
         }
         PadMenu.left();
+        play(mc, walk, look, dt);
+    }
+
+    /** The same for somebody on the couch, who has been given this controller; Couchcraft calls when he is in the world and it is his turn. */
+    public static void couch(Minecraft mc, long his, float dt) {
+        pad = his;
+        float[] walk = read();
+        float[] look = shapeStick(axis(SDLGamepad.SDL_GAMEPAD_AXIS_RIGHTX), axis(SDLGamepad.SDL_GAMEPAD_AXIS_RIGHTY));
+        last |= look[0] != 0.0f || look[1] != 0.0f;
+        play(mc, walk, look, dt);
+    }
+
+    /** He is in a menu, or has no controller any more: this one may be gone the next moment. */
+    public static void couchRests() {
+        letGo();
+        pad = 0L;
+        stale = true;
+    }
+
+    /** @return where the left stick is */
+    private static float[] read() {
+        System.arraycopy(now, 0, before, 0, now.length);
+        boolean any = false;
+        for (int i = 0; i < Act.BUTTONS; i++) {
+            now[i] = i == Act.LEFT_TRIGGER ? axis(SDLGamepad.SDL_GAMEPAD_AXIS_LEFT_TRIGGER) > TRIGGER
+                    : i == Act.RIGHT_TRIGGER ? axis(SDLGamepad.SDL_GAMEPAD_AXIS_RIGHT_TRIGGER) > TRIGGER : SDLGamepad.SDL_GetGamepadButton(pad, i);
+            any |= now[i];
+        }
+        float[] walk = shapeWalk(axis(SDLGamepad.SDL_GAMEPAD_AXIS_LEFTX), axis(SDLGamepad.SDL_GAMEPAD_AXIS_LEFTY));
+        last |= any || walk[0] != 0.0f || walk[1] != 0.0f;
+        if (stale) {
+            stale = false;
+            System.arraycopy(now, 0, before, 0, now.length);
+        }
+        return walk;
+    }
+
+    private static void play(Minecraft mc, float[] walk, float[] look, float dt) {
         look(mc, look, dt);
         walk(mc, walk);
         for (Act act : Act.values()) {
             int button = MINE.button(act);
-            if (NOW[button] && !BEFORE[button]) {
+            if (now[button] && !before[button]) {
                 press(mc, act);
-            } else if (!NOW[button] && act != Act.SPRINT) {
+            } else if (!now[button] && act != Act.SPRINT) {
                 release(act);
             }
         }
     }
 
     static boolean down(int button) {
-        return NOW[button];
+        return now[button];
     }
 
     static boolean pressed(int button) {
-        return NOW[button] && !BEFORE[button];
+        return now[button] && !before[button];
     }
 
     private static void look(Minecraft mc, float[] look, float dt) {
@@ -241,7 +274,7 @@ public final class Gamepad {
         }
         // One press runs until he slows down; in a vehicle it boosts for as long as it is held.
         boolean rides = mc.player.isPassenger();
-        if (running && (rides ? !NOW[MINE.button(Act.SPRINT)] : walk[1] > -0.5f)) {
+        if (running && (rides ? !now[MINE.button(Act.SPRINT)] : walk[1] > -0.5f)) {
             release(Act.SPRINT);
             running = false;
         }
@@ -322,19 +355,19 @@ public final class Gamepad {
         release(act);
         ((KeyClicksAccessor) key).halo3mc$clicks(((KeyClicksAccessor) key).halo3mc$clicks() + 1);
         key.setDown(true);
-        HELD.put(act, key);
+        held.put(act, key);
     }
 
     private static void release(Act act) {
-        KeyMapping key = HELD.remove(act);
+        KeyMapping key = held.remove(act);
         if (key != null) {
             key.setDown(false);
         }
     }
 
     private static void letGo() {
-        HELD.values().forEach(k -> k.setDown(false));
-        HELD.clear();
+        held.values().forEach(k -> k.setDown(false));
+        held.clear();
         running = false;
         if (move != null) {
             move = null;
@@ -381,13 +414,13 @@ public final class Gamepad {
             }
             SDLGamepad.SDL_CloseGamepad(pad);
             pad = 0L;
-            java.util.Arrays.fill(NOW, false);
+            java.util.Arrays.fill(now, false);
         }
-        long now = System.nanoTime();
-        if (now - lookedAt < LOOK_AGAIN) {
+        long time = System.nanoTime();
+        if (time - lookedAt < LOOK_AGAIN) {
             return false;
         }
-        lookedAt = now;
+        lookedAt = time;
         ready = ready || SDLInit.SDL_InitSubSystem(SDLInit.SDL_INIT_GAMEPAD);
         IntBuffer all = ready ? SDLGamepad.SDL_GetGamepads() : null;
         if (all == null) {

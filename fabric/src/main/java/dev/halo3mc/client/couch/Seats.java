@@ -32,7 +32,7 @@ public final class Seats {
             "client.fx.FxRibbon", "client.fx.FxLights", "client.fx.FxWalls", "client.fx.FxZone", "client.loose.Dangles", "client.loose.Loose", "client.loose.Fallen",
             "client.mission.Flocks", "client.forge.ForgeHand", "client.forge.ForgeList", "client.frontier.FrontierClient", "client.match.MatchClient",
             "client.match.DeathCamera", "client.menu.ListScreen", "client.match.LobbyScreen", "client.sky.HaloSky", "client.map.Maps", "client.map.MapEye",
-            "client.map.MapMist", "client.model.MapMirrors", "client.model.HaloLighting", "client.model.Ahead");
+            "client.map.MapMist", "client.model.MapMirrors", "client.model.HaloLighting", "client.model.Ahead", "client.input.Gamepad");
 
     /** What there is once: files and pictures, the graphics card, the loudspeakers, the title screen, and what only lasts for one drawing. */
     static final List<String> SHARED = List.of(
@@ -42,7 +42,7 @@ public final class Seats {
             "client.model.Runs", "client.model.Shadows", "client.model.Shimmer", "client.fx.FxLibrary", "client.fx.FxModels", "client.fx.FxPicture",
             "client.fx.FxRenderer", "client.map.MapSky", "client.sky.Behind", "client.sky.Air", "client.sound.Air", "client.sound.Echo", "client.sound.HaloSound",
             "client.sound.MapAir", "client.sound.Noises", "client.sound.PodWind", "client.sound.Score", "client.match.Announcer", "client.story.Talks",
-            "client.item.Showcase", "client.render3d.Halo3Models", "client.input.Gamepad", "client.input.PadMenu", "client.menu.Board", "client.menu.Loading",
+            "client.item.Showcase", "client.render3d.Halo3Models", "client.input.PadMenu", "client.menu.Board", "client.menu.Loading",
             "client.menu.MainMenu", "client.menu.MenuLetters", "client.menu.Stage");
 
     /** One static, and what it holds when nobody has done anything yet. */
@@ -158,7 +158,7 @@ public final class Seats {
 
     /** One like it for somebody else: itself if it never changes inside, or else a new one. */
     static Object another(Object idle) throws ReflectiveOperationException {
-        if (idle == null || idle instanceof Enum<?> || idle instanceof Record) {
+        if (idle == null || idle instanceof Enum<?> || idle instanceof Record || idle.getClass().isHidden()) {
             return idle;
         }
         Class<?> type = idle.getClass();

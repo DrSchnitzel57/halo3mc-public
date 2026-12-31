@@ -19,7 +19,12 @@ The script for Act 1 is with the owner for approval (a Claude doc called "Halo 3
   scene says (`talks`), so the ending is told one way. `SiteGameTest` has not been run yet.
 - **Controller.** `Gamepad` is read once a picture and works the player's own keys; `PadMenu` drives every screen as mouse and keys; `Act` and
   `PadSettings` have the buttons and `config/halo3mc-controller.json`; `PadRules` is its page in Halo Settings. Nobody has held a controller to it yet.
-- **Next:** split screen on Couchcraft (and then `SplitScreen.java` and `tools/splitscreen.ps1` go), online co-op, benchmarks.
+- **Split screen, first part.** Couchcraft (the fork by JCruzGhy runs on 26.4.1, with Sodium and Iris) has the panes, the profiles, the controllers and one
+  client for everybody. We are only guests in it: `client/couch/Seats.java` changes every static that belongs to a player over when Couchcraft goes from
+  one to the next, and `mixin/couch` gives a Spartan Halo's buttons. `SeatsTest` refuses any new static that is in neither of the two lists.
+  Not run together yet. To look at first: two players in different dimensions with a Halo map in one of them (each loads it for himself), the same
+  spoken line for two who stand together (`Talks` is shared), and what the graphics card keeps for somebody who has left.
+- **Next:** run it with two, then online co-op and benchmarks.
 
 ## Local Setup (Windows, i9-9900, TITAN X Pascal, 4K + 1080p)
 
@@ -90,7 +95,7 @@ The script for Act 1 is with the owner for approval (a Claude doc called "Halo 3
    - Check the landing on varied seeds, low render distance and co-op joins. See [CUTSCENES.md](CUTSCENES.md).
    - Live playtest of **Create New World** toggles (`Halo Campaign: ON/OFF`, `Cutscenes: ON/OFF`) in both Survival & Creative worlds, and **Custom Games / Battle Royale → Rules → Inventory & HUD: Survival hotbar**.
    - Live playtest with real **553/553 voice audio** enabled (the automated `rigClient` run had OpenAL unavailable in background session, so subtitles & timing were verified visually but audio playback/volume needs an in-Prism listen).
-   - Physical USB/Bluetooth **controller feel test** (`Gamepad.java` per-frame look, aim-assist, RS zoom, Scarab controls) & 2-window `tools/splitscreen.ps1` CouchCraft test.
+   - Physical USB/Bluetooth **controller feel test** (`Gamepad.java` per-frame look, aim-assist, RS zoom, Scarab controls).
    - Build & smoke-test the standalone Windows **`halo3mc-setup.exe`** via `.\installer\build_exe.ps1` (PyInstaller).
 2. **Minecraft 26.4 + Vulkan upgrade (Milestone 5):**
    - Owner confirmed no 26.3 worlds need to be preserved — safe to upgrade `fabric/gradle.properties` (`minecraft_version`, `fabric_loader_version`, `fabric_api_version`, Loom) from MC **26.3 → 26.4** as a dedicated isolated commit/branch once Prism is updated to 26.4.
@@ -107,7 +112,7 @@ The script for Act 1 is with the owner for approval (a Claude doc called "Halo 3
   - Fixed native `SDLStdinc.SDL_free(ids)` cleanup on `SDL_GetGamepads()`, moved right-stick camera look to per-frame `Gamepad.lookFrame()` via `Pictures.next()` for smooth 60/120/144 Hz aiming, added Right Stick Click weapon scope zoom on foot, `Start` pause menu, and controller skip (`A`/`B`/`Start`) during cutscenes.
 - **Still pending external / user-gated steps:**
   1. Importing the 152 VoxCPM2 voice files into `.hks` once the owner generates and hands over the batch.
-  2. Physical USB/Bluetooth controller feel test and 2-window `tools/splitscreen.ps1` playtest.
+  2. Physical USB/Bluetooth controller feel test.
   3. Minecraft **26.4** upgrade commit once the owner is ready to move Prism from 26.3 → 26.4.
 
 ## Previous handoff (Milestones 2–5 initial build on MC 26.3)
@@ -121,9 +126,8 @@ The script for Act 1 is with the owner for approval (a Claude doc called "Halo 3
   - Built data-driven live in-world cutscene engine (`cutscenes.json`, `CutsceneSpec`, `Cutscene`, `LiveCamera`, `CutsceneScreen`) with smooth multi-shot camera splines, wall-clipping raycasts, letterbox bars, title card, subtitles, co-op invulnerability, frozen nearby hostile aggro/Creeper fuses, and `"Hold Space or Esc to skip"`.
   - Built data-driven 4-Act Halo 3.5 Campaign director (`campaign.json`, `Campaign.java`) with zero forced day-timers, Marines gated until after Adeyemi's `radio`, early Nether Portal warning (`nether_early_warn`), Nether Index Raid, FOB Scarab recall (`/halo3 campaign scarab`), **"Two Scarabs!"** Citadel push, and optional Draft Void side op.
   - Overhauled dialogue (`Story`, `Moments`, `Talks`): `Rank.STORY` preempts waiting ambient banter, story voices (`chief`, `cortana`, `adeyemi`, `corner`, `arbiter`, `gorvane`) play at full HUD clarity, strict HUD visibility (`dot > 0.74` + unobstructed LoS, no blind `< 2` block bypass), `death` vs `death_nobed` routed by intact bed/respawn config, `pig`/`cow`/`sheep` split cleanly, and all `part8.txt` MC 26.3/26.4 mob sights wired.
-- **Milestone 5 CouchCraft & Overworld Compat (`client/input/Gamepad.java`, `SplitScreen.java`, `tools/splitscreen.ps1`, `Compat.java`).**
+- **Milestone 5 CouchCraft & Overworld Compat (`client/input/Gamepad.java`, `Compat.java`).**
   - Native SDL3 gamepad driver (`Gamepad.java`) with radial deadzone, nonlinear Halo aim curve, subtle hostile aim-assist slowdown, zoom scaling, unfocused-window polling, and full Scarab pilot controls (`LT` or `RS` scope toggle, `Y` or D-pad Up swaps weapons).
-  - Multi-process CouchCraft 2-player split-screen window tiler (`SplitScreen.java` via `-Dhalo3mc.split=top|bottom|left|right`, auto P1 Chief / P2 Arbiter, `pauseOnLostFocus=false`) + [splitscreen.ps1](tools/splitscreen.ps1).
   - Reflection-based Iris & Distant Horizons compat guard (`Compat.java`, `MapFogMixin.java`); `HaloSky` stays ON in Overworld worlds per owner preference.
 - **Still pending live/external steps:**
   1. Live playtest of cutscenes (`CutsceneScreen` not yet visually inspected in a live client; set-piece structures like the *Dawn* wreck and scripted NPC/Pelican choreography are next layer).

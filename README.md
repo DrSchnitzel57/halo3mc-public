@@ -38,7 +38,7 @@ It checks for free space before it starts: about 14 GB for the smallest installa
 - **Halo 3 Campaign Levels:** Explore, build in, and fight through all 9 Halo 3 campaign levels from *Custom Games → Campaign* or `/halo3 map visit <level>`.
 - **Scarab piloting:** Start on the main Focus Cannon with automatic top-turret defense. Switch to the Top Plasma Turret with the scroll wheel or `R` for manual control. Both weapons toggle a **2.2× exterior optic scope** with Halo 3's targeting visor HUD and rangefinder.
 - **Shaders on Vulkan (Optional):** Compatible out of the box with **Sodium (`0.9.4+mc26.4`) + Iris (`1.12.5+mc26.4.1`) + Complementary Unbound (`r5.10.1`)** in ordinary Minecraft worlds — Halo PBR models, dynamic shadows/FX, first-person weapons, and the Halo ring composite seamlessly over shader skies while Halo 3 maps automatically suspend shaders in-memory for pure Halo 3 rendering.
-- **CouchCraft Controllers & Split-Screen:** Native SDL3 gamepad support (works even when a window is unfocused) and 2-player local split-screen via `tools/splitscreen.ps1`.
+- **Controllers and split screen:** every menu and every button works with a controller. Split screen for up to four in one window, without a second account, is being built on [Couchcraft](https://github.com/JCruzGhy/Couchcraft) (MIT, by Zortos and Alomare), which has to be installed beside the mod. It has not been played yet.
 
 ---
 
@@ -96,7 +96,7 @@ Requirements: **JDK 25**, **Python 3.12+** (`pip install -r requirements.txt`), 
 | `fabric/src/main` | Fabric mod source code + 553 original survival story voice lines |
 | `fabric/src/test` | JUnit unit tests (run with or without converted assets) |
 | `fabric/src/gametest` | Live headless-server Fabric GameTests |
-| `tools/` | Repo safety guard (`check.py`), Windows dev helper (`dev.ps1`), split-screen launcher (`splitscreen.ps1`), and story scripts |
+| `tools/` | Repo safety guard (`check.py`), Windows dev helper (`dev.ps1`), and story scripts |
 
 ## License & Credits
 

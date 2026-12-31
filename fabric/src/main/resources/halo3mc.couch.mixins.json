@@ -1,0 +1,9 @@
+{
+  "required": false,
+  "package": "dev.halo3mc.mixin.couch",
+  "compatibilityLevel": "JAVA_25",
+  "client": ["CouchPadAccessor", "CouchPlayMixin"],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
