@@ -80,6 +80,22 @@ jobs:
           not 'halo3mc-0*-all-in-one.jar' maps/narrows/a.json
           has 'halo3mc-maps-0*.jar' maps/narrows/a.json
           has 'halo3mc-the-covenant-0*.jar' maps/the_covenant/a.json
+      - if: runner.os == 'Windows'
+        name: Old things go, and only those
+        run: |
+          mkdir -p old/mods fabric/run/rig/saves/world fabric/run/rig/live fabric/run/resourcepacks/Keep ~/.gradle/caches/fabric-loom/26.3
+          touch fabric/run/rig/saves/world/level.dat fabric/run/rig/live/summary.txt fabric/run/resourcepacks/Keep/a.json ~/.gradle/caches/fabric-loom/26.3/a.jar
+          touch old/mods/halo3mc.jar old/mods/halo3mc-core-assets.jar old/mods/villagernews.jar.disabled
+          touch -d '2 days ago' old/mods/halo3mc-26.3.jar.disabled; touch old/mods/halo3mc.jar.1234.jar.disabled
+          powershell -Command "Stop-Process -Name java -Force -ErrorAction SilentlyContinue; exit 0"
+          powershell -ExecutionPolicy Bypass -File tools/dev.ps1 clean -Force -InstanceDir "$(cygpath -w "$PWD/old")"
+          for gone in fabric/build fabric/run/rig/saves ~/.gradle/caches/fabric-loom/26.3 old/mods/halo3mc-26.3.jar.disabled; do
+            [ ! -e "$gone" ] || { echo "$gone is still there"; exit 1; }
+          done
+          for kept in fabric/src fabric/run/rig/live/summary.txt fabric/run/resourcepacks/Keep/a.json old/mods/halo3mc.jar old/mods/halo3mc-core-assets.jar \
+              old/mods/villagernews.jar.disabled old/mods/halo3mc.jar.1234.jar.disabled; do
+            [ -e "$kept" ] || { echo "$kept is gone"; exit 1; }
+          done
 
   converter:
     runs-on: ubuntu-latest

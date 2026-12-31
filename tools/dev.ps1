@@ -11,12 +11,13 @@
     .\tools\dev.ps1 build -AllInOne -Classifier remaster22
     .\tools\dev.ps1 install -AllInOne -Classifier remaster22
     .\tools\dev.ps1 laptop
+    .\tools\dev.ps1 clean
     .\tools\dev.ps1 logs
 #>
 [CmdletBinding()]
 param(
     [Parameter(Position = 0)]
-    [ValidateSet('check', 'test-converter', 'test', 'gametest', 'test-all', 'client', 'rigClient', 'live', 'build-core-assets', 'build', 'install', 'laptop', 'logs')]
+    [ValidateSet('check', 'test-converter', 'test', 'gametest', 'test-all', 'client', 'rigClient', 'live', 'build-core-assets', 'build', 'install', 'laptop', 'clean', 'logs')]
     [string]$Action = 'check',
 
     [string]$Classifier = 'all-in-one',
@@ -332,6 +333,50 @@ function Invoke-Laptop {
     }
 }
 
+# Throws away what old builds and tests left behind. It shows everything first, and asks. The unpacked Editing Kit, the converted
+# Halo files, the packs in use and anybody's own worlds are never on the list.
+function Invoke-Clean {
+    if (Get-Process java*, javaw* -ErrorAction SilentlyContinue) {
+        throw "Minecraft or a build is running. Close it first."
+    }
+    $old = New-Object System.Collections.Generic.List[object]
+    function Add-Old([string]$Path, [string]$What) {
+        if (Test-Path -LiteralPath $Path) {
+            $size = (Get-ChildItem -LiteralPath $Path -Recurse -Force -File -ErrorAction SilentlyContinue | Measure-Object -Property Length -Sum).Sum
+            $old.Add([PSCustomObject]@{ What = $What; MB = [math]::Round($size / 1MB); Path = $Path })
+        }
+    }
+    Add-Old (Join-Path $FabricDir 'build') 'Old builds and their test worlds. The next build makes what it needs.'
+    Add-Old (Join-Path $FabricDir 'run\rig\saves') 'Worlds of the live test'
+    Add-Old (Join-Path $FabricDir 'run\rig\.fabric') 'Leftovers of the live test'
+    foreach ($cache in @((Join-Path $FabricDir '.gradle\loom-cache\minecraftMaven\net\minecraft'), (Join-Path $HOME '.gradle\caches\fabric-loom'))) {
+        if (Test-Path -LiteralPath $cache) {
+            Get-ChildItem -LiteralPath $cache -Directory -Recurse -Depth 1 | Where-Object { $_.Name -eq '26.3' } | ForEach-Object { Add-Old $_.FullName 'Minecraft 26.3, which the mod has left behind' }
+        }
+    }
+    if ($InstanceDir -and (Test-Path -LiteralPath (Join-Path $InstanceDir 'mods'))) {
+        # The newest one stays, to go back to.
+        Get-ChildItem -LiteralPath (Join-Path $InstanceDir 'mods') -File | Where-Object { $_.Name -match '^halo3mc(-26\.3)?\.jar\..*disabled$|^halo3mc-26\.3\.jar\.disabled$' } |
+            Sort-Object LastWriteTime -Descending | Select-Object -Skip 1 | ForEach-Object { Add-Old $_.FullName 'An older version of the mod, switched off' }
+    }
+    if ($old.Count -eq 0) {
+        Write-Host 'There is nothing left to throw away.'
+        return
+    }
+    foreach ($o in $old) {
+        Write-Host ("{0,7} MB  {1}`n            {2}" -f $o.MB, $o.What, $o.Path)
+    }
+    Write-Host ("{0,7} MB  altogether" -f ($old | Measure-Object -Property MB -Sum).Sum)
+    if (-not $Force -and (Read-Host 'Delete all of this for good? Type yes') -ne 'yes') {
+        Write-Host 'Nothing was deleted.'
+        return
+    }
+    foreach ($o in $old) {
+        Remove-Item -LiteralPath $o.Path -Recurse -Force
+    }
+    Write-Host 'Done.'
+}
+
 # Plays by itself in fabric/run/rig, a folder of its own: matches with bots, then cutscenes. Nothing of the installed game is touched.
 # What came of it is in fabric/run/rig/live: the logs, a line for every part, and the pictures.
 function Invoke-Live {
@@ -423,5 +468,6 @@ switch ($Action) {
     'build'          { Invoke-BuildJar | Out-Null }
     'install'        { Invoke-Install }
     'laptop'         { Invoke-Laptop }
+    'clean'          { Invoke-Clean }
     'logs'           { Invoke-Logs }
 }
