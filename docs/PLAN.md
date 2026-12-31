@@ -122,6 +122,8 @@ one-word cues.
 
 - **The ring.** 16807 Humble Corner was left alone to finish it. His fine tools broke, so he placed everything in one-meter units. He
   sent out a beacon because he wanted visitors. That is what pulled the *Dawn* in.
+- **What is square and what is not.** Only what Humble Corner made is Minecraft: the land, the animals, the villagers, the mobs and his
+  buildings. Everything that came from outside keeps its full Halo 3 model, and so does he himself. (Owner's rule.)
 - **Mobs.** He rebuilt life from damaged records and made mistakes. The creeper is a pig with two numbers swapped. Villagers are his best
   attempt at people. Endermen are old builders that still move units about. Zombies and skeletons are repairs that run when the lights go
   out. He is proud of all of them.

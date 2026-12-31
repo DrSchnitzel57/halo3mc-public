@@ -63,6 +63,7 @@ public class HaloMobRenderer extends EntityRenderer<HaloMobEntity, HaloMobRender
         state.suppressVisual = mob.isVisualSuppressed();
         state.broken = mob.brokenRegions();
         state.ride = null;
+        state.y += mob.drawnOff(partialTick);
         if (mob.getVehicle() instanceof HaloVehicleEntity vehicle) {
             state.seat = vehicle.seatIndexOf(mob);
             state.doing = vehicle.crew().of(mob);

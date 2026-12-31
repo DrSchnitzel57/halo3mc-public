@@ -2,7 +2,7 @@
   "required": false,
   "package": "dev.halo3mc.mixin.couch",
   "compatibilityLevel": "JAVA_25",
-  "client": ["CouchHintsMixin", "CouchMenuMixin", "CouchPadAccessor", "CouchPlayMixin"],
+  "client": ["CouchHintsMixin", "CouchMenuMixin", "CouchPadAccessor", "CouchPlayMixin", "CouchWindowMixin"],
   "injectors": {
     "defaultRequire": 1
   }

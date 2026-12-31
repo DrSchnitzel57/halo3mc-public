@@ -374,7 +374,7 @@ public final class Dangles {
 
     /** A breeze that wanders about, and more of it in the rain. */
     private static Vec3 wind(Level level) {
-        double t = (level.getGameTime() % 72000L) / 20.0;
+        double t = dev.halo3mc.client.Pictures.clock();
         double way = 0.8 + 0.7 * Math.sin(t * 0.07) + 0.3 * Math.sin(t * 0.31);
         double strong = 1.6 + 0.9 * Math.sin(t * 0.23) * Math.sin(t * 0.11) + 3.5 * level.getRainLevel(1.0f) + 3.0 * level.getThunderLevel(1.0f);
         return new Vec3(Math.cos(way) * strong, 0.0, Math.sin(way) * strong);

@@ -138,6 +138,7 @@ public final class HaloEntities {
                         (type, level) -> new HaloMobEntity(type, level, faction),
                         hostile ? MobCategory.MONSTER : MobCategory.CREATURE)
                 .sized(faction.hitboxWidth(), faction.hitboxHeight())
+                .updateInterval(1) // they turn on their heel and leap; every third tick would cut the corners off that
                 .clientTrackingRange(10);
         if (hostile) {
             builder.notInPeaceful();

@@ -68,6 +68,11 @@ public final class Seats {
     }
 
     private static boolean couch;
+    /** Couchcraft's own way to give one of them the whole window for a while, to share it again, and to tell whether somebody is out of sight. */
+    private static Method gives, shares, hides;
+    private static boolean gave;
+    /** Seconds the first player has been playing. Whoever is out of sight draws no pictures, and his own clock stands still. */
+    private static double clock;
     /** Whose turn it is; the first one is 0. */
     private static int turn;
 
@@ -120,6 +125,59 @@ public final class Seats {
     /** Whether more than one plays here now. */
     public static boolean several() {
         return SEATS.size() > 1;
+    }
+
+    /** How many play in this window. */
+    public static int size() {
+        return Math.max(1, SEATS.size());
+    }
+
+    /** Whether the first player has the whole window just now because everybody here looks at the same. */
+    public static boolean oneScreen() {
+        return gave;
+    }
+
+    /** Everybody here looks at the same, or no longer does: one big picture says more than two small ones, as in Halo. */
+    public static void oneScreen(boolean same) {
+        if (!couch || gives == null || !same && !gave) {
+            return;
+        }
+        try {
+            Object host = null, guest = null;
+            for (Map.Entry<Object, Seat> s : SEATS.entrySet()) {
+                if (s.getValue().number == 0) {
+                    host = s.getKey();
+                } else {
+                    guest = s.getKey();
+                }
+            }
+            if (same && host != null && guest != null) {
+                // Somebody who comes or goes has it shared again without asking us.
+                if (!(boolean) hides.invoke(null, guest)) {
+                    gives.invoke(null, host);
+                }
+                gave = true;
+            } else if (gave) {
+                gave = false;
+                shares.invoke(null);
+            }
+        } catch (ReflectiveOperationException e) {
+            gives = null;
+            gave = false;
+            Halo3Mod.LOGGER.warn("Halo 3: everybody on the couch keeps his own part of the window", e);
+        }
+    }
+
+    /** The first player has drawn another picture. */
+    public static void beat(float seconds) {
+        if (turn == 0) {
+            clock += seconds;
+        }
+    }
+
+    /** One clock for all who play here, for what they look at together. */
+    public static double clock() {
+        return clock;
     }
 
     /** What world the one whose turn it is is in. */
@@ -208,6 +266,14 @@ public final class Seats {
         });
         Method register = Class.forName("dev.couchcraft.compat.Compat").getMethod("register", told);
         register.invoke(null, ours);
+        try {
+            Class<?> window = Class.forName("dev.couchcraft.context.ScreenLayout");
+            hides = window.getMethod("isHidden", seat);
+            shares = window.getMethod("share");
+            gives = window.getMethod("giveWindowTo", seat);
+        } catch (NoSuchMethodException | ClassNotFoundException e) {
+            Halo3Mod.LOGGER.warn("Halo 3: this Couchcraft cannot give anybody the whole window; scenes stay in everybody's own part", e);
+        }
     }
 
     private static void save(Object[] into) throws IllegalAccessException {

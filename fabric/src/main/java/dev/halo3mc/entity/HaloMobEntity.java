@@ -514,9 +514,20 @@ public class HaloMobEntity extends Monster implements Bodies.Wounded {
         }
     }
 
+    /** How far below or above his place he is drawn, so that he walks up a step rather than being on it all at once. */
+    private final Steps steps = new Steps();
+
+    public float drawnOff(float partialTick) {
+        return steps.off(partialTick);
+    }
+
     @Override
     public void tick() {
         super.tick();
+        if (level().isClientSide()) {
+            steps.tick(getY() - yo, Math.hypot(getX() - xo, getZ() - zo), onGround() && !flies() && !isPassenger());
+            return;
+        }
         if (!(level() instanceof ServerLevel level) || !isAlive()) {
             return;
         }
@@ -598,6 +609,11 @@ public class HaloMobEntity extends Monster implements Bodies.Wounded {
         if (way.horizontalDistanceSqr() > 1.0e-6) {
             turnTo((float) Math.toDegrees(Math.atan2(-way.x, way.z)));
         }
+    }
+
+    @Override
+    protected net.minecraft.world.entity.InterpolationHandler createInterpolationHandler() {
+        return level().isClientSide() ? new Follows(this, getType().updateInterval()) : super.createInterpolationHandler();
     }
 
     /** Its feet: they go where they are told, straight on, without Minecraft's own idea of when to hop. */

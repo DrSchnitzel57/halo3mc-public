@@ -3,6 +3,7 @@ package dev.couchcraft.dev;
 import static dev.couchcraft.dev.Checks.check;
 
 import dev.couchcraft.context.Couch;
+import dev.couchcraft.context.ScreenLayout;
 import dev.couchcraft.context.TwoPlayerLayout;
 import dev.couchcraft.input.ButtonHints;
 import dev.couchcraft.input.PadButton;
@@ -15,12 +16,20 @@ import dev.halo3mc.client.grapple.Tether;
 import dev.halo3mc.client.hud.HudFrontier;
 import dev.halo3mc.client.story.CutsceneScreen;
 import dev.halo3mc.client.story.Talks;
+import dev.halo3mc.combat.HaloWeapons;
+import dev.halo3mc.entity.HaloMobEntity;
 import dev.halo3mc.story.CutsceneSpec;
 import dev.halo3mc.story.Script;
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.phys.Vec3;
 import org.lwjgl.sdl.SDLGamepad;
 
 /**
@@ -38,6 +47,7 @@ final class HaloSuite extends Suite {
     private static final String SCENE = "spire_meeting";
     private BlockPos home = BlockPos.ZERO;
     private int lines;
+    private Runs runs;
 
     @Override
     boolean usesArena() {
@@ -91,6 +101,7 @@ final class HaloSuite extends Suite {
         this.menus();
         this.dying();
         this.scenes();
+        this.bots();
         this.measure(500L, "two-spartans", 5_000L);
     }
 
@@ -239,7 +250,7 @@ final class HaloSuite extends Suite {
         this.at(1_000L, "he is a Spartan again", () -> check("p2-back", Players.is(1, mc -> HaloSpartanMode.isOn(mc.player)), "his client says so"));
     }
 
-    /** Both watch one scene on a screen of their own, and hear it once. */
+    /** Both watch one scene, on one big picture, and hear it once. */
     private void scenes() {
         this.at(500L, "back in their places", () -> {
             this.stand(0, -3, 0, 180);
@@ -248,8 +259,8 @@ final class HaloSuite extends Suite {
         this.scene("a scene");
         this.at(3_000L, "both watch the same", () -> {
             check("both-watch", watches(0) != null && watches(1) != null, "P1 " + watches(0) + ", P2 " + watches(1));
-            check("same-moment", watches(0) != null && watches(1) != null && Math.abs(watches(0).progress() - watches(1).progress()) < 0.02,
-                watches(0) == null || watches(1) == null ? "nobody watches" : watches(0).progress() + " and " + watches(1).progress());
+            check("same-moment", Math.abs(progress(0) - progress(1)) < 0.02, progress(0) + " and " + progress(1));
+            check("whole-window", whole(), "P1 has " + Players.get(0).viewport() + ", P2 is out of sight: " + ScreenLayout.isHidden(Players.get(1)));
             check("same-words", !words(0).isEmpty() && words(0).equals(words(1)), "'" + words(0) + "' and '" + words(1) + "'");
         });
         this.capture(100L, "halo-9-scene");
@@ -257,6 +268,7 @@ final class HaloSuite extends Suite {
         this.at(1_000L, "but P1 has not", () -> {
             this.guest.button(PadButton.A, false);
             check("p2-voted", watches(1) != null && watches(1).voted(), "P2 wants to get on");
+            check("still-whole-window", whole(), "a button of P2 does not bring his part back");
             check("p1-watches-on", watches(0) != null && !watches(0).voted(), "P1 still watches");
         });
         this.capture(100L, "halo-10-one-wants-to-skip");
@@ -264,7 +276,9 @@ final class HaloSuite extends Suite {
         this.at(1_300L, "it is over for both", () -> {
             this.host.button(PadButton.A, false);
             check("skipped-by-both", watches(0) == null && watches(1) == null, "nobody watches any more");
+            check("window-shared-again", !ScreenLayout.isHidden(Players.get(1)) && area() < Minecraft.getInstance().getWindow().getWidth() * Minecraft.getInstance().getWindow().getHeight(), "P1 has " + Players.get(0).viewport());
         });
+        this.capture(100L, "halo-11-after-the-scene");
         this.at(1_000L, "count lines", () -> this.lines = Talks.count());
         this.scene("the same one to its end");
         this.at(500L, "until it is over", () -> Harness.holdUntil("the scene has ended for both", 90_000L, () -> watches(0) == null && watches(1) == null));
@@ -275,6 +289,82 @@ final class HaloSuite extends Suite {
         });
     }
 
+    /** Somebody runs in a circle on the server, always as fast; nobody may see him halt or jump on the way. */
+    private void bots() {
+        this.at(300L, "somebody runs", () -> {
+            this.stand(0, 0, 0, 180);
+            this.runs = new Runs(this.home);
+        });
+        this.at(3_000L, "he has set out", () -> this.runs.counts = true);
+        this.capture(100L, "halo-12-somebody-runs");
+        this.at(9_000L, "how it looked", () -> {
+            this.runs.counts = false;
+            check("somebody-runs", this.runs.ticks > 60, "seen for " + this.runs.ticks + " ticks at " + this.runs.pace() + " blocks a tick of " + Runs.PACE);
+            check("runs-evenly", this.runs.halts * 100 <= this.runs.ticks * 3 && this.runs.leaps * 100 <= this.runs.ticks * 3,
+                "halted " + this.runs.halts + " times and leapt " + this.runs.leaps + " times in " + this.runs.ticks + " ticks");
+            this.runs.over = true;
+        });
+    }
+
+    /** Whoever runs, and how his way looks to P1. */
+    private static final class Runs {
+        private static final double PACE = 0.3, WIDE = 4.0;
+        private final BlockPos home;
+        private HaloMobEntity who;
+        private int gone;
+        private volatile int id = -1;
+        private volatile boolean counts, over;
+        private double sum, before = -1.0, last = -1.0;
+        private int ticks, halts, leaps;
+
+        private Runs(BlockPos home) {
+            this.home = home;
+            ServerTickEvents.END_SERVER_TICK.register(this::run);
+            ClientTickEvents.END_CLIENT_TICK.register(this::see);
+        }
+
+        private void run(MinecraftServer server) {
+            if (this.over) {
+                if (this.who != null) {
+                    this.who.discard();
+                    this.who = null;
+                }
+                return;
+            }
+            double way = this.gone++ * PACE / WIDE;
+            Vec3 at = new Vec3(this.home.getX() + 0.5 + Math.cos(way) * WIDE, this.home.getY(), this.home.getZ() - 8.0 + Math.sin(way) * WIDE);
+            if (this.who == null) {
+                this.who = HaloWeapons.spawnFaction(server.overworld(), "marine", at);
+                this.who.setNoAi(true);
+                this.id = this.who.getId();
+            }
+            this.who.setPos(at);
+        }
+
+        private void see(Minecraft mc) {
+            if (!this.counts || !Seats.first() || mc.level == null) {
+                return;
+            }
+            Entity seen = mc.level.getEntity(this.id);
+            if (seen == null) {
+                return;
+            }
+            double now = Math.hypot(seen.getX() - seen.xo, seen.getZ() - seen.zo);
+            this.ticks++;
+            this.sum += now;
+            if (this.before >= 0.0) {
+                this.halts += this.last < 0.55 * Math.min(this.before, now) ? 1 : 0;
+                this.leaps += this.last > 1.5 * Math.max(this.before, now) ? 1 : 0;
+            }
+            this.before = this.last;
+            this.last = now;
+        }
+
+        private double pace() {
+            return this.sum / Math.max(1, this.ticks);
+        }
+    }
+
     private void scene(String what) {
         this.at(500L, what, () -> Harness.command("execute as " + Players.name(0) + " at @s run halo3 campaign cutscene " + SCENE));
         this.at(200L, "until both see it", () -> Harness.holdUntil("it has begun for both", 30_000L,
@@ -283,6 +373,18 @@ final class HaloSuite extends Suite {
 
     private static CutsceneScreen watches(int slot) {
         return Players.get(slot).gui.screen() instanceof CutsceneScreen screen ? screen : null;
+    }
+
+    private static double progress(int slot) {
+        return watches(slot) == null ? -1.0 - slot : watches(slot).progress();
+    }
+
+    private static int area() {
+        return Players.get(0).viewport().width() * Players.get(0).viewport().height();
+    }
+
+    private static boolean whole() {
+        return ScreenLayout.isHidden(Players.get(1)) && area() == Minecraft.getInstance().getWindow().getWidth() * Minecraft.getInstance().getWindow().getHeight();
     }
 
     private static String words(int slot) {

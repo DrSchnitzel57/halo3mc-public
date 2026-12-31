@@ -25,6 +25,7 @@ public final class Pictures {
         seconds = mc.isPaused() ? 0.0f : !Float.isNaN(fixed) ? fixed : Math.clamp((now - last) / 1.0e9f, 0.0f, 0.1f) * pace;
         last = now;
         clock += seconds;
+        dev.halo3mc.client.couch.Seats.beat(seconds);
         dev.halo3mc.client.input.Gamepad.frame(mc, seconds);
     }
 

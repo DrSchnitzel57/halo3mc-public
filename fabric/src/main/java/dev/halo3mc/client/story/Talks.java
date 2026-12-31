@@ -1,5 +1,6 @@
 package dev.halo3mc.client.story;
 
+import dev.halo3mc.client.couch.Seats;
 import dev.halo3mc.client.fx.FxPlace;
 import dev.halo3mc.client.hud.HudFrontier;
 import dev.halo3mc.client.sound.HaloSound;
@@ -54,6 +55,9 @@ public final class Talks {
     /** The scene somebody watches just now, how many on this couch do, and what has been said of it. */
     private static UUID scene;
     private static int watching;
+    /** How many of them have a picture by now, and since when each of them holds the button to get on. */
+    private static int showing;
+    private static double[] holds = {Double.NaN, Double.NaN, Double.NaN, Double.NaN};
     private static Set<String> cued = new HashSet<>();
 
     /** Seconds until the next line, and whether there is a sound to wait for. */
@@ -105,6 +109,8 @@ public final class Talks {
         if (!session.equals(scene)) {
             scene = session;
             watching = 0;
+            showing = 0;
+            java.util.Arrays.fill(holds, Double.NaN);
             cued = new HashSet<>();
             clearForCutscene();
         } else {
@@ -113,9 +119,36 @@ public final class Talks {
         watching++;
     }
 
+    /** Somebody sees it now. As soon as everybody on the couch does, one of them has the whole window. */
+    static void shows(UUID session) {
+        if (session.equals(scene)) {
+            showing++;
+        }
+    }
+
+    static void holds(UUID session, double since) {
+        if (session.equals(scene) && Seats.turn() < holds.length) {
+            holds[Seats.turn()] = since;
+        }
+    }
+
+    /** Since when somebody here has been holding the button to get on, or no number. */
+    static double held() {
+        double first = Double.NaN;
+        for (double since : holds) {
+            if (Double.isNaN(first) || since < first) {
+                first = since;
+            }
+        }
+        return first;
+    }
+
     /** Somebody has seen enough; the last one ends what is being said. */
-    static void closes(UUID session) {
+    static void closes(UUID session, boolean shown) {
         HudFrontier.clearSubtitle();
+        if (session.equals(scene) && shown) {
+            showing--;
+        }
         if (session.equals(scene) && --watching <= 0) {
             scene = null;
             clearForCutscene();
@@ -138,7 +171,7 @@ public final class Talks {
 
     private static boolean again(Talk talk) {
         long now = System.nanoTime();
-        boolean same = dev.halo3mc.client.couch.Seats.couch() && newest != null && now - newest.since < SAME
+        boolean same = Seats.couch() && newest != null && now - newest.since < SAME
                 && newest.talk.scene().equals(talk.scene()) && newest.talk.talk() == talk.talk();
         newest = new Waiting(talk, now);
         return same;
@@ -168,7 +201,8 @@ public final class Talks {
     }
 
     private static void tick(Minecraft mc) {
-        if (dev.halo3mc.client.couch.Seats.first()) {
+        if (Seats.first()) {
+            Seats.oneScreen(scene != null && Seats.several() && watching >= Seats.size() && showing >= Seats.size());
             goOn(mc);
         }
         HudFrontier.reads(said);

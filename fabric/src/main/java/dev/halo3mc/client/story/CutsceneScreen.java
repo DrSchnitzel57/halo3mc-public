@@ -3,6 +3,7 @@ package dev.halo3mc.client.story;
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.halo3mc.client.HaloCameraOwner;
 import dev.halo3mc.client.Pictures;
+import dev.halo3mc.client.couch.Seats;
 import dev.halo3mc.client.hud.HudFrontier;
 import dev.halo3mc.client.input.Gamepad;
 import dev.halo3mc.story.Cutscene;
@@ -55,6 +56,7 @@ public final class CutsceneScreen extends Screen implements LiveCamera {
     /** Whether everybody who watches can see it by now, what this one has said of it, and who wants to get on. */
     private boolean going;
     private boolean saidReady;
+    private boolean shows;
     private boolean voted;
     private int votes;
     private int of = 1;
@@ -133,7 +135,7 @@ public final class CutsceneScreen extends Screen implements LiveCamera {
     }
 
     private double elapsed() {
-        return Double.isNaN(startedAt) ? 0.0 : Math.max(0.0, Pictures.clock() - startedAt);
+        return Double.isNaN(startedAt) ? 0.0 : Math.max(0.0, Seats.clock() - startedAt);
     }
 
     public String sceneId() {
@@ -255,7 +257,7 @@ public final class CutsceneScreen extends Screen implements LiveCamera {
     public boolean keyPressed(KeyEvent key) {
         if (heldKey == 0 && (key.key() == InputConstants.KEY_SPACE || key.key() == InputConstants.KEY_ESCAPE)) {
             heldKey = key.key();
-            heldSince = Pictures.clock();
+            heldSince = Seats.clock();
         }
         return true;
     }
@@ -278,7 +280,7 @@ public final class CutsceneScreen extends Screen implements LiveCamera {
         if (padNow && !padHolding) {
             padHolding = true;
             if (heldKey == 0) {
-                heldSince = Pictures.clock();
+                heldSince = Seats.clock();
             }
         } else if (!padNow) {
             padHolding = false;
@@ -287,7 +289,8 @@ public final class CutsceneScreen extends Screen implements LiveCamera {
             onClose();
             return;
         }
-        if (!voted && skipping() && Pictures.clock() - heldSince >= HOLD_SKIP) {
+        Talks.holds(session.session(), skipping() && !voted ? heldSince : Double.NaN);
+        if (!voted && skipping() && Seats.clock() - heldSince >= HOLD_SKIP) {
             voted = true;
             if (!say(Cutscene.SayPayload.SKIP)) {
                 onClose();
@@ -305,7 +308,11 @@ public final class CutsceneScreen extends Screen implements LiveCamera {
             // The server says when everybody is; but nobody waits for ever.
             if (!going && warming < 280) return;
             lastShot = null;
-            startedAt = Pictures.clock();
+            startedAt = Seats.clock();
+            if (!shows) {
+                shows = true;
+                Talks.shows(session.session());
+            }
         }
         if (dialogue != null && nextTalk < def.said().size() && elapsed() >= cueAt) {
             int talk = def.said().get(nextTalk++);
@@ -322,7 +329,8 @@ public final class CutsceneScreen extends Screen implements LiveCamera {
     public void removed() {
         if (!gone) {
             gone = true;
-            Talks.closes(session.session());
+            Talks.holds(session.session(), Double.NaN);
+            Talks.closes(session.session(), shows);
             if (!told) {
                 say(Cutscene.SayPayload.DONE);
             }
@@ -355,15 +363,20 @@ public final class CutsceneScreen extends Screen implements LiveCamera {
         }
 
         // Skip hint tucked cleanly into top-right of the top letterbox bar (never overlaps subtitles!).
-        Component hint = votes > 0 && of > 1 ? Component.literal((voted ? "Waiting for the others to skip: " : "Hold to skip as well: ") + votes + " of " + of) : SKIP_HINT;
+        // Where all look at one picture it speaks to all of them, and shows whoever holds the button.
+        boolean one = Seats.oneScreen();
+        double since = one ? Talks.held() : skipping() && !voted ? heldSince : Double.NaN;
+        boolean holding = !Double.isNaN(since);
+        Component hint = votes > 0 && of > 1 ? Component.literal(one ? votes + " of " + of + " want to skip"
+                : (voted ? "Waiting for the others to skip: " : "Hold to skip as well: ") + votes + " of " + of) : SKIP_HINT;
         boolean roomForHint = font.width(def.title()) + 2 * font.width(hint) + 32 < width;
-        if (topBar >= 16 && (skipping() && !voted || votes > 0 && of > 1 || time < 3.8 && roomForHint)) {
+        if (topBar >= 16 && (holding || votes > 0 && of > 1 || time < 3.8 && roomForHint)) {
             int hintW = font.width(hint);
             int hx = width - hintW - 10;
             int hy = topBar / 2 - 4;
             gui.text(font, hint, hx, hy, 0xFF8FA8BF, false);
-            if (skipping() && !voted) {
-                int len = (int) (Math.clamp((Pictures.clock() - heldSince) / HOLD_SKIP, 0.0, 1.0) * hintW);
+            if (holding) {
+                int len = (int) (Math.clamp((Seats.clock() - since) / HOLD_SKIP, 0.0, 1.0) * hintW);
                 gui.fill(hx, hy + 10, hx + hintW, hy + 12, 0xFF223344);
                 gui.fill(hx, hy + 10, hx + len, hy + 12, 0xFF94DAFF);
             }
