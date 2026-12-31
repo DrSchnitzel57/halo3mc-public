@@ -30,7 +30,7 @@ import org.joml.Vector3f;
 
 /** Everything lying about in this player's game: the dead ({@link Fallen}) and what broke off ({@link Scrap}). */
 public final class Loose {
-    public static final Loose INSTANCE = new Loose();
+    public static Loose INSTANCE = new Loose();
     private static final int MOST_SCRAPS = 220;
 
     private ClientLevel level;

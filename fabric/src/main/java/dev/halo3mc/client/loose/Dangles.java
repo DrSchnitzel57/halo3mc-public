@@ -43,7 +43,7 @@ import org.joml.Vector3f;
  * of vehicles. Each is a net or a string of points; the model bends with them because every point is a bone of it.
  */
 public final class Dangles {
-    public static final Dangles INSTANCE = new Dangles();
+    public static Dangles INSTANCE = new Dangles();
     private static final double STEP = 1.0 / 60.0;
     private static final float THICK = 0.011f;
 

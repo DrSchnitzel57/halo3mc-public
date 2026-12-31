@@ -19,7 +19,7 @@ public final class HudWords {
         }
     }
 
-    private static final List<Line> NEWS = new ArrayList<>();
+    private static List<Line> NEWS = new ArrayList<>();
     private static String prompt = "";
     /** The player's own clock when somebody last had something to say; a slow picture must not make it flicker. */
     private static int prompted = -1000;

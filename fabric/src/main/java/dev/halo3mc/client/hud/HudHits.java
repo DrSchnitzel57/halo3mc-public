@@ -13,7 +13,7 @@ import org.joml.Matrix3x2f;
 public final class HudHits {
     private static final int MOST = 4;
     private static final Matrix3x2f STILL = new Matrix3x2f();
-    private static final List<Hit> HITS = new ArrayList<>();
+    private static List<Hit> HITS = new ArrayList<>();
     private static final HudCanvas.Paint PAINT = new HudCanvas.Paint();
 
     private static final class Hit {

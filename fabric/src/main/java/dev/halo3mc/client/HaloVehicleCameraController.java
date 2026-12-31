@@ -36,7 +36,7 @@ public final class HaloVehicleCameraController {
     private static boolean seen;
     private static long changed = Long.MIN_VALUE;
     /** How far it trails, along the machine's own axes. */
-    private static final float[] trail = new float[3];
+    private static float[] trail = new float[3];
     private static long lastNanos;
     /** Where it hung when he got out, seen from his eyes. */
     private static Vec3 left = Vec3.ZERO;

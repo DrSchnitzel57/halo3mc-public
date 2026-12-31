@@ -21,7 +21,7 @@ import org.joml.Vector3f;
 
 /** Bullet holes, scorch marks and blood: pictures wrapped over the faces of the blocks they land on. */
 final class FxMarks {
-    static final FxMarks INSTANCE = new FxMarks();
+    static FxMarks INSTANCE = new FxMarks();
     private static final int MOST = 512;
     private static final float LONGEST = 120.0f;
     private static final double FARTHEST = 80.0;

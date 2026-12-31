@@ -67,7 +67,7 @@ public final class Tether {
         }
     }
 
-    private static final Map<Integer, Line> LINES = new HashMap<>();
+    private static Map<Integer, Line> LINES = new HashMap<>();
     private static HaloLook look;
     private static Matrix4f[] bones;
     /** Throws he has used up, and ticks until one of them is back, out of how many. */

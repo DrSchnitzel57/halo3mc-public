@@ -6,7 +6,7 @@ import org.joml.Vector3f;
 
 /** The lamps effects have burning this frame. */
 public final class FxLights {
-    public static final FxLights INSTANCE = new FxLights();
+    public static FxLights INSTANCE = new FxLights();
 
     /**
      * @param soft how slowly it gets weaker with distance, in square blocks

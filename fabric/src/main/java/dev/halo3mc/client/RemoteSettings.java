@@ -4,7 +4,7 @@ import dev.halo3mc.HaloNetworking.SettingsPayload;
 
 /** What the server a player is on says about how Halo and Minecraft mix there. */
 public final class RemoteSettings {
-    public static final RemoteSettings INSTANCE = new RemoteSettings();
+    public static RemoteSettings INSTANCE = new RemoteSettings();
 
     // Fabric 6.3.10 supplies the same per-listener addon as JOIN sender and
     // Context.responseSender(). Context.player() instead looks up the current player,

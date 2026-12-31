@@ -37,7 +37,7 @@ public final class HudMatch {
     private record Medal(int sprite, float since) {
     }
 
-    private static final List<Medal> WON = new ArrayList<>();
+    private static List<Medal> WON = new ArrayList<>();
     private static final HudCanvas.Paint PAINT = new HudCanvas.Paint();
     private static final Matrix3x2f TO = new Matrix3x2f();
     private static boolean results;

@@ -43,7 +43,7 @@ import org.joml.Vector3f;
  * moves as smoothly as the picture does; what the server says about it wins.
  */
 public final class FxShots {
-    public static final FxShots INSTANCE = new FxShots();
+    public static FxShots INSTANCE = new FxShots();
     /** How long something that is there at once is seen going there. */
     private static final float DASH = 1.0f / 30.0f;
     /** A shot seen striking somebody waits this long for the server to say the same. */

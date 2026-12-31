@@ -41,8 +41,8 @@ public final class HaloHitReactions {
     }
 
     /** By player: when he was hit, when the jolt was last begun, his health and his shield. */
-    private static final Map<Integer, double[]> STATE = new HashMap<>();
-    private static final Map<Integer, String> SIDE = new HashMap<>();
+    private static Map<Integer, double[]> STATE = new HashMap<>();
+    private static Map<Integer, String> SIDE = new HashMap<>();
     /** What the server said hit him last: who, or -1 for nobody, and where it struck. */
     private static double[] lastSyncedImpact;
 

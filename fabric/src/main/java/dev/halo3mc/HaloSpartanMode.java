@@ -67,8 +67,8 @@ public final class HaloSpartanMode {
         }
     }
 
-    private static final Map<UUID, Boolean> CLIENT = new ConcurrentHashMap<>();
-    private static final Map<UUID, Appearance> APPEARANCE = new ConcurrentHashMap<>();
+    private static Map<UUID, Boolean> CLIENT = new ConcurrentHashMap<>();
+    private static Map<UUID, Appearance> APPEARANCE = new ConcurrentHashMap<>();
     /** What was last told about everybody. */
     private static final Map<UUID, Appearance> TOLD = new java.util.HashMap<>();
     private static final Identifier STRIDE = Identifier.fromNamespaceAndPath("halo3mc", "spartan_stride");

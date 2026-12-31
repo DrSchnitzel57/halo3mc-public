@@ -37,7 +37,7 @@ public final class HudSensor {
         float size;
     }
 
-    private static final Map<Integer, Dot> DOTS = new HashMap<>();
+    private static Map<Integer, Dot> DOTS = new HashMap<>();
     private static long looked = Long.MIN_VALUE;
     private static final HudCanvas.Paint PAINT = new HudCanvas.Paint();
     private static final Matrix3x2f TO = new Matrix3x2f();

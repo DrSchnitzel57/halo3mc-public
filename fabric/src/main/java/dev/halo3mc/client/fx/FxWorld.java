@@ -8,7 +8,7 @@ import org.joml.Matrix3f;
 
 /** Every Halo effect going on around the player. */
 public final class FxWorld {
-    public static final FxWorld INSTANCE = new FxWorld();
+    public static FxWorld INSTANCE = new FxWorld();
     /** Beyond this nobody would see it start. */
     private static final double FARTHEST = 400.0;
     private static final int MOST = 700;

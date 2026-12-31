@@ -50,8 +50,8 @@ public final class Jolts {
         }
     }
 
-    private static final List<Running> RUNNING = new ArrayList<>();
-    private static final List<Tint> TINTS = new ArrayList<>();
+    private static List<Running> RUNNING = new ArrayList<>();
+    private static List<Tint> TINTS = new ArrayList<>();
     /** Degrees the view is turned and blocks it is moved by all of them together. */
     private static float yaw;
     private static float pitch;

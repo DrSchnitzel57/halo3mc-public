@@ -57,7 +57,7 @@ import net.minecraft.world.phys.Vec3;
  * the blow and the throw. The server is told and keeps count.
  */
 public final class Hands {
-    public static final Hands INSTANCE = new Hands();
+    public static Hands INSTANCE = new Hands();
     /** A mouse needs less of the help Halo gives a thumb. */
     private static final float HELP = 0.6f;
 

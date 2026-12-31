@@ -22,7 +22,7 @@ import org.joml.Vector3f;
  */
 public final class Fallen {
     /** Everybody who was drawn alive lately, by entity id, for his body to take over from. */
-    static final Map<Integer, HaloActor> LAST = new LinkedHashMap<>(64, 0.75f, true) {
+    static Map<Integer, HaloActor> LAST = new LinkedHashMap<>(64, 0.75f, true) {
         @Override
         protected boolean removeEldestEntry(Map.Entry<Integer, HaloActor> eldest) {
             return size() > 256;

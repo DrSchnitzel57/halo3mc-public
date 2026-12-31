@@ -4,7 +4,7 @@ import org.joml.Vector3f;
 
 /** Turns a row of points into the ribbon, cross or tube Halo draws through them. */
 final class FxRibbon {
-    static final FxRibbon INSTANCE = new FxRibbon();
+    static FxRibbon INSTANCE = new FxRibbon();
     private static final int STRIDE = 14;
 
     private float[] p = new float[64 * STRIDE];

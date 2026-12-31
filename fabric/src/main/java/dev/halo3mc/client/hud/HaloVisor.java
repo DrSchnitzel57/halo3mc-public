@@ -148,7 +148,7 @@ public final class HaloVisor {
     /** The gun held before this one. */
     private static Weapon last;
     private static Weapon held;
-    private static final Map<String, Integer> CARRIED = new HashMap<>();
+    private static Map<String, Integer> CARRIED = new HashMap<>();
     private static int rounds;
     private static Weapon counted;
     private static float woke;

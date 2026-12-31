@@ -224,6 +224,7 @@ public final class Halo3Client implements ClientModInitializer {
         dev.halo3mc.client.story.Talks.init();
         dev.halo3mc.client.input.Gamepad.init();
         dev.halo3mc.client.input.SplitScreen.init();
+        dev.halo3mc.client.couch.Seats.init();
         ClientTickEvents.END_LEVEL_TICK.register(HaloHullView::endTick);
         ClientTickEvents.END_LEVEL_TICK.register(level -> FrameLog.watch("loose", dev.halo3mc.client.loose.Loose.INSTANCE::tick));
         ClientTickEvents.START_CLIENT_TICK.register(client -> FrameLog.watch("hands", Hands.INSTANCE::tick));
@@ -298,10 +299,12 @@ public final class Halo3Client implements ClientModInitializer {
             // shoulder framing; restores intent when a forced mode settles (no persistent FP lock).
             HaloCameraOwner.onClientTick(client);
             HaloHitReactions.onClientTick(client);
-            FrameLog.watch("music", dev.halo3mc.client.sound.Score::tick);
-            FrameLog.watch("echo", dev.halo3mc.client.sound.Echo::tick);
-            FrameLog.watch("air", dev.halo3mc.client.sound.Air::tick);
-            FrameLog.watch("sound", HaloSound::tick);
+            if (dev.halo3mc.client.couch.Seats.first()) {
+                FrameLog.watch("music", dev.halo3mc.client.sound.Score::tick);
+                FrameLog.watch("echo", dev.halo3mc.client.sound.Echo::tick);
+                FrameLog.watch("air", dev.halo3mc.client.sound.Air::tick);
+                FrameLog.watch("sound", HaloSound::tick);
+            }
         });
 
         // Leaving a world must not leave the score playing over the title screen, and must not
@@ -314,7 +317,9 @@ public final class Halo3Client implements ClientModInitializer {
                         HaloHitReactions.resetBody();
                     }
                     dev.halo3mc.client.render3d.HaloFPRenderer.reset();
-                    HaloSound.clear();
+                    if (dev.halo3mc.client.couch.Seats.first()) {
+                        HaloSound.clear();
+                    }
                     dev.halo3mc.client.hud.HudMarks.take(java.util.List.of());
                     HaloCameraOwner.reset();
                     HaloHullView.clear();

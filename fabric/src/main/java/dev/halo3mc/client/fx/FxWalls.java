@@ -32,7 +32,7 @@ final class FxWalls {
     private record Seen(byte[] far, long at) {
     }
 
-    private static final Map<Long, Seen> KNOWN = new LinkedHashMap<>(64, 0.75f, true) {
+    private static Map<Long, Seen> KNOWN = new LinkedHashMap<>(64, 0.75f, true) {
         @Override
         protected boolean removeEldestEntry(Map.Entry<Long, Seen> e) {
             return size() > 96;
@@ -43,7 +43,7 @@ final class FxWalls {
             net.minecraft.core.Direction.EAST, net.minecraft.core.Direction.DOWN};
     private static GpuTexture texture;
     private static GpuTextureView view;
-    private static final byte[] OPEN = new byte[SIDE * SIDE];
+    private static byte[] OPEN = new byte[SIDE * SIDE];
 
     static {
         Arrays.fill(OPEN, (byte) 255);

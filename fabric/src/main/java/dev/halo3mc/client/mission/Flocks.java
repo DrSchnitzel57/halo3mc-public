@@ -29,7 +29,7 @@ import org.joml.Quaternionf;
 
 /** The war in the distance: Banshees and Hornets that hunt each other over a level, and ships that pass by. Nobody can reach them. */
 public final class Flocks {
-    public static final Flocks INSTANCE = new Flocks();
+    public static Flocks INSTANCE = new Flocks();
     /** Blocks a second, and how quickly they turn, in radians a second. */
     private static final Map<String, float[]> WAYS = Map.of("banshee", new float[] {27.0f, 1.1f}, "hornet", new float[] {24.0f, 1.0f}, "pelican", new float[] {30.0f, 0.35f},
             "phantom", new float[] {24.0f, 0.3f});

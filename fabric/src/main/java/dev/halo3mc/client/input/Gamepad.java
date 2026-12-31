@@ -169,6 +169,9 @@ public final class Gamepad {
 
     /** @param dt seconds since the picture before; none while the game stands still */
     public static void frame(Minecraft mc, float dt) {
+        if (dev.halo3mc.client.couch.Seats.couch()) {
+            return; // on the couch Couchcraft hands out the controllers
+        }
         if (!find()) {
             if (move != null || !HELD.isEmpty()) {
                 letGo();

@@ -9,7 +9,7 @@ import org.joml.Vector3f;
 
 /** What lies under the crosshair, however far off, seen from where the camera is. */
 public final class Aim {
-    public static final Aim INSTANCE = new Aim();
+    public static Aim INSTANCE = new Aim();
     public static final double FAR = 300.0;
 
     private Vec3 at = Vec3.ZERO;
