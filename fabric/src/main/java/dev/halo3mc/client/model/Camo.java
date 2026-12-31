@@ -89,10 +89,11 @@ public final class Camo {
     /**
      * Notes a model that is about to be drawn.
      *
+     * @param submit null when it is only for a shadow
      * @return how far it is hidden
      */
     float hides(HaloModelFeature.Submit submit, boolean hand) {
-        if (wearing > 0.0f) {
+        if (wearing > 0.0f && submit != null) {
             hidden.add(submit, hand, wearing);
         }
         return wearing;

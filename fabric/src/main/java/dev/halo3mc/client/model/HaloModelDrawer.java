@@ -62,6 +62,9 @@ public final class HaloModelDrawer {
 
     private static void submit(HaloLook look, PoseStack poseStack, SubmitNodeCollector collector, int light,
                                Matrix4f[] worlds, Show how, boolean real) {
+        // Iris has everybody handed in once more, placed as the sun sees them. What is drawn over a body later on (its shield, its camouflage,
+        // the fire at its muzzle) goes by where it was handed in, and must never take that for the place where it is seen.
+        boolean cast = dev.halo3mc.client.Compat.irisRenderingShadowPass();
         Show show = near ? how.inHand() : how;
         HaloModel model = look.model;
         int bones = Math.min(model.nodes.length, worlds.length);
@@ -92,12 +95,14 @@ public final class HaloModelDrawer {
             }
             return;
         }
-        if (real) {
+        if (real && !cast) {
             FxModels.drawn(look, palette, show.viewSpace(), show.inputs());
         }
         var whole = new HaloModelFeature.Submit(look, palette, model.nodes.length, block, sky, show.fade(), show.inputs(), false);
-        Shimmer.INSTANCE.wraps(whole, show.viewSpace());
-        float hidden = Camo.INSTANCE.hides(whole, show.viewSpace());
+        if (!cast) {
+            Shimmer.INSTANCE.wraps(whole, show.viewSpace());
+        }
+        float hidden = Camo.INSTANCE.hides(cast ? null : whole, show.viewSpace());
         if (hidden >= 0.999f) {
             return;
         }
