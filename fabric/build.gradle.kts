@@ -55,10 +55,16 @@ tasks.withType<JavaCompile>().configureEach {
     options.release = 25
 }
 
+// From when it is, for two people whose versions do not fit together. Without git it only has a number.
+val build = runCatching {
+    providers.exec { commandLine("git", "log", "-1", "--format=%cs (%h)"); isIgnoreExitValue = true }.standardOutput.asText.get().trim()
+}.getOrDefault("")
+
 tasks.processResources {
     inputs.property("version", project.version)
+    inputs.property("build", build)
     filesMatching("fabric.mod.json") {
-        expand("version" to project.version)
+        expand("version" to project.version, "build" to build)
     }
 }
 

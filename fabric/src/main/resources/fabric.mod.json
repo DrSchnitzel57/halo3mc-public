@@ -11,6 +11,7 @@
     "main": ["dev.halo3mc.Halo3Mod"],
     "client": ["dev.halo3mc.client.Halo3Client"]
   },
+  "custom": {"halo3mc:build": "${build}"},
   "mixins": ["halo3mc.mixins.json", "halo3mc.couch.mixins.json"],
   "accessWidener": "halo3mc.accesswidener",
   "depends": {

@@ -174,6 +174,8 @@ public final class Halo3Client implements ClientModInitializer {
                 .register((entity, level) -> {
                     if (entity instanceof net.minecraft.client.player.LocalPlayer) HaloHitReactions.resetBody();
                 });
+        net.fabricmc.fabric.api.client.networking.v1.ClientConfigurationNetworking.registerGlobalReceiver(dev.halo3mc.net.Hello.TYPE,
+                (theirs, context) -> context.responseSender().sendPacket(dev.halo3mc.net.Hello.mine()));
         ClientPlayNetworking.registerGlobalReceiver(HaloNetworking.ShieldSyncPayload.TYPE,
                 (payload, context) -> {
                     if (!RemoteSettings.INSTANCE.accepts(context.responseSender())) return;

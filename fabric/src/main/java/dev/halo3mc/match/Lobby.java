@@ -335,6 +335,10 @@ public final class Lobby {
 
     /** @return what is wrong, or null */
     private static String start(MinecraftServer server) {
+        String lacks = dev.halo3mc.net.Hello.lacking(here(server), setup.map());
+        if (lacks != null) {
+            return lacks;
+        }
         List<ServerPlayer> all = here(server).stream().map(Lobby::home).toList();
         if (setup.along()) {
             net.minecraft.server.level.ServerLevel level = Arenas.level(server, setup.map());
@@ -390,7 +394,11 @@ public final class Lobby {
     /** Takes somebody into the match that is being played. @return false when there is none */
     public static boolean join(ServerPlayer p) {
         Match m = going(p);
-        if (m == null) {
+        String lacks = m == null ? null : dev.halo3mc.net.Hello.lacking(List.of(p), m.map);
+        if (lacks != null) {
+            p.sendSystemMessage(Component.literal(lacks).withStyle(ChatFormatting.RED));
+        }
+        if (m == null || lacks != null) {
             return false;
         }
         m.join(p, MEMBERS.getOrDefault(p.getUUID(), -1));

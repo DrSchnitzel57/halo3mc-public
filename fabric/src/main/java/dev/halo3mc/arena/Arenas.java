@@ -266,6 +266,11 @@ public final class Arenas {
      * @return false when there is no such map here
      */
     public static boolean visit(ServerPlayer player, String map) {
+        String lacks = dev.halo3mc.net.Hello.lacking(java.util.List.of(player), map);
+        if (lacks != null) {
+            player.sendSystemMessage(net.minecraft.network.chat.Component.literal(lacks));
+            return false;
+        }
         ServerLevel level = level(player.level().getServer(), map);
         MapThings things = level == null ? null : MapThings.get(map);
         if (things == null || dev.halo3mc.match.Matches.of(level) != null) {
