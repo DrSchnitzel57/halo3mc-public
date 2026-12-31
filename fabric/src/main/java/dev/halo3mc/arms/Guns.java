@@ -16,7 +16,6 @@ import java.util.UUID;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -60,7 +59,7 @@ public final class Guns {
         PayloadTypeRegistry.clientboundPlay().register(ShotEvents.TYPE, ShotEvents.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(HandMessage.TYPE, (message, context) -> receive(context.player(), message));
         ServerTickEvents.END_SERVER_TICK.register(server -> server.getPlayerList().getPlayers().forEach(Guns::tick));
-        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> forget(handler.player.getUUID()));
+        net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents.LEAVE.register(p -> forget(p.getUUID()));
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> ALL.clear());
         Shots.register();
     }

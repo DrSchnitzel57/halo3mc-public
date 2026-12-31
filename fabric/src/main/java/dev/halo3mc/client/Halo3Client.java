@@ -309,23 +309,20 @@ public final class Halo3Client implements ClientModInitializer {
         // Leaving a world must not leave the score playing over the title screen, and must not
         // leave the first-person rig holding another world's shot/reload state (its reset() was
         // never called by anything, so fire state persisted across worlds and equips).
-        net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.DISCONNECT
-                .register((handler, client) -> {
-                    if (RemoteSettings.INSTANCE.disconnect(handler)) {
-                        HaloSpartanMode.clearClient();
-                        HaloHitReactions.resetBody();
-                    }
-                    dev.halo3mc.client.render3d.HaloFPRenderer.reset();
-                    if (dev.halo3mc.client.couch.Seats.first()) {
-                        HaloSound.clear();
-                    } else {
-                        HaloSound.leaves(dev.halo3mc.client.couch.Seats.turn());
-                    }
-                    dev.halo3mc.client.hud.HudMarks.take(java.util.List.of());
-                    HaloCameraOwner.reset();
-                    HaloHullView.clear();
-                    Hands.INSTANCE.clear();
-                });
+        Farewell.when(handler -> {
+            if (RemoteSettings.INSTANCE.disconnect(handler)) {
+                HaloSpartanMode.clearClient();
+                HaloHitReactions.resetBody();
+            }
+            dev.halo3mc.client.render3d.HaloFPRenderer.reset();
+            if (dev.halo3mc.client.couch.Seats.first()) {
+                HaloSound.clear();
+            }
+            dev.halo3mc.client.hud.HudMarks.take(java.util.List.of());
+            HaloCameraOwner.reset();
+            HaloHullView.clear();
+            Hands.INSTANCE.clear();
+        });
 
         dev.halo3mc.client.match.MatchClient.register();
         dev.halo3mc.client.frontier.FrontierClient.init();

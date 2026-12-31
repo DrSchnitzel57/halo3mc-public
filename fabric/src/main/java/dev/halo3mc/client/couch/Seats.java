@@ -251,7 +251,12 @@ public final class Seats {
                         load(his.things);
                     }
                 }
-                case "destroy" -> SEATS.remove(with[0]);
+                case "destroy" -> {
+                    Seat gone = SEATS.remove(with[0]);
+                    if (gone != null) {
+                        dev.halo3mc.client.sound.HaloSound.leaves(gone.number);
+                    }
+                }
                 case "equals" -> {
                     return self == with[0];
                 }

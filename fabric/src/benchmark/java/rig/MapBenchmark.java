@@ -57,7 +57,13 @@ public final class MapBenchmark implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
-        ClientLifecycleEvents.CLIENT_STARTED.register(mc -> mc.options.pauseOnLostFocus = false);
+        // In a folder of its own, so these are nobody's settings but the test's. What waits for the screen cannot be measured.
+        ClientLifecycleEvents.CLIENT_STARTED.register(mc -> {
+            mc.options.pauseOnLostFocus = false;
+            mc.options.enableVsync().set(false);
+            mc.options.framerateLimit().set(260);
+            mc.getTutorial().setStep(net.minecraft.client.tutorial.TutorialSteps.NONE);
+        });
         ClientTickEvents.END_CLIENT_TICK.register(this::tick);
     }
 

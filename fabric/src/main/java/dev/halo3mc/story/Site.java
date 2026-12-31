@@ -6,10 +6,13 @@ import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.CollisionContext;
 
 /**
  * Where a scene of the story takes place, and whether it may change blocks there: only on ground nobody built on.
@@ -34,19 +37,51 @@ record Site(float yaw, boolean free) {
             "citadel_two_scarabs", new Plot(36, 13, 15),
             "draft_void_gate", new Plot(14, 3, 6));
 
-    /** The way it was asked for if that is free, or else the nearest that is. */
+    /** The way it was asked for if that is free and can be seen, or else the nearest that is. Where nothing can be seen well, what can be seen best. */
     static Site find(ServerLevel level, String scene, Vec3 anchor, float yaw) {
         Plot plot = PLOTS.get(scene);
         if (plot == null) {
             return new Site(yaw, true);
         }
+        Site best = null;
+        int least = Integer.MAX_VALUE;
         for (float turn : TURNS) {
             Vec3 middle = anchor.add(Vec3.directionFromRotation(0.0f, yaw + turn).scale(plot.ahead));
             if (nobodys(level, BlockPos.containing(middle), plot.around + MARGIN, plot.high)) {
-                return new Site(yaw + turn, true);
+                int hidden = hidden(level, scene, anchor, yaw + turn, plot);
+                if (hidden < least) {
+                    least = hidden;
+                    best = new Site(yaw + turn, true);
+                }
+                if (hidden == 0) {
+                    break;
+                }
             }
         }
-        return new Site(yaw, false);
+        return best == null ? new Site(yaw, false) : best;
+    }
+
+    /** From how many places on the camera's way something is between it and what it looks at: a tree, a hill. */
+    private static int hidden(ServerLevel level, String scene, Vec3 anchor, float yaw, Plot plot) {
+        CutsceneSpec.Definition def = CutsceneSpec.get(scene);
+        if (def == null) {
+            return 0;
+        }
+        Vec3 ahead = Vec3.directionFromRotation(0.0f, yaw), aside = new Vec3(-ahead.z, 0.0, ahead.x);
+        Vec3 middle = anchor.add(ahead.scale(plot.ahead));
+        int ground = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(middle.x), (int) Math.floor(middle.z));
+        Vec3 who = new Vec3(middle.x, ground + 3.2, middle.z).subtract(ahead.scale(3.5));
+        int hidden = 0;
+        for (CutsceneSpec.Shot shot : def.shots()) {
+            for (double t = 0.0; t <= 1.0; t += 0.25) {
+                Vec3 from = shot.from().lerp(shot.to(), t);
+                Vec3 eye = anchor.add(aside.scale(from.x)).add(0.0, from.y, 0.0).add(ahead.scale(from.z));
+                if (level.clip(new ClipContext(eye, who, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, CollisionContext.empty())).getType() != HitResult.Type.MISS) {
+                    hidden++;
+                }
+            }
+        }
+        return hidden;
     }
 
     /** Whether everything from the floor up is as the world made it. Unknown blocks count as built. */

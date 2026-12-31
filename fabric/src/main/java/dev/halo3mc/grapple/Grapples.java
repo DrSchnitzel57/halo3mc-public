@@ -89,9 +89,9 @@ public final class Grapples {
         PayloadTypeRegistry.serverboundPlay().register(Cable.TYPE, Cable.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(Cable.TYPE, Cable.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(Cable.TYPE, (cable, context) -> heard(context.player(), cable));
-        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
-            FETCHES.remove(handler.getPlayer().getUUID());
-            HELD.remove(handler.getPlayer().getUUID());
+        net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents.LEAVE.register(p -> {
+            FETCHES.remove(p.getUUID());
+            HELD.remove(p.getUUID());
         });
         ServerTickEvents.END_SERVER_TICK.register(server -> FETCHES.values().removeIf(f -> !fetch(f)));
     }

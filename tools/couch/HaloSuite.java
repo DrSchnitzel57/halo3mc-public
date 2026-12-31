@@ -3,6 +3,7 @@ package dev.couchcraft.dev;
 import static dev.couchcraft.dev.Checks.check;
 
 import dev.couchcraft.context.Couch;
+import dev.couchcraft.context.Guests;
 import dev.couchcraft.context.ScreenLayout;
 import dev.couchcraft.context.TwoPlayerLayout;
 import dev.couchcraft.input.ButtonHints;
@@ -103,6 +104,7 @@ final class HaloSuite extends Suite {
         this.scenes();
         this.bots();
         this.measure(500L, "two-spartans", 5_000L);
+        this.leaving();
     }
 
     private void walking() {
@@ -287,6 +289,22 @@ final class HaloSuite extends Suite {
             int all = CutsceneSpec.get(SCENE).said().stream().mapToInt(talk -> scene.talks().get(talk).size()).sum();
             check("said-once", Talks.count() - this.lines == all, "said " + (Talks.count() - this.lines) + " lines of " + all);
         });
+    }
+
+    /** P2 goes home. Nothing that is thrown away with him may be P1's. */
+    private void leaving() {
+        this.at(500L, "P2 leaves", () -> {
+            this.shots[0] = fired(0);
+            Guests.requestRemove(Players.get(1));
+        });
+        this.at(2_000L, "P1 is by himself", () -> {
+            check("p2-left", Couch.contexts().size() == 1 && !Seats.several(), Couch.contexts().size() + " on the couch");
+            check("p1-plays-on", Players.is(0, mc -> HaloSpartanMode.isOn(mc.player)) && HaloInputHandler.isHaloHand(Players.get(0).player().getMainHandItem()), "a Spartan with his gun");
+            this.host.trigger(RIGHT_TRIGGER, true);
+        });
+        this.at(500L, "P1 lets go", () -> this.host.trigger(RIGHT_TRIGGER, false));
+        this.at(400L, "and fires", () -> check("p1-fires-on", fired(0) > this.shots[0], this.shots[0] + " -> " + fired(0)));
+        this.capture(100L, "halo-13-p1-alone");
     }
 
     /** Somebody runs in a circle on the server, always as fast; nobody may see him halt or jump on the way. */

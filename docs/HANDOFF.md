@@ -55,6 +55,11 @@ The scripts of all four acts are Claude docs; PLAN.md says which of them the own
   hand (`Follows`); after it, less than one in 100. The same for all Halo creatures and for other players (`OthersTrailMixin`). Two more things twitched:
   animations ran on the world's clock, which the server corrects every second (`HaloAnimClock` counts pictures now), and steps were climbed in one tick
   (`Steps`). `HaloSuite.bots` keeps watch over it. Nobody has seen it on a real screen yet.
+- **First live test on the owner's computer (Dec 31).** `tools/dev.ps1 live` plays by itself and leaves logs and pictures in `fabric/run/rig/live`. Bots run as
+  evenly as on the server, on Guardian and in the savanna. It found a crash: Fabric tells of a disconnect on the thread of the network, and leaving a match
+  took it apart in the middle of a tick. Now `ServerPlayerEvents.LEAVE` and `client/Farewell`; `check.py` refuses the other one. `spire_meeting` had its
+  camera in a tree; `Site` looks for a clear view now. Speed was measured with VSync on, so it says nothing yet. A chat reaches the computer's files, but
+  runs nothing there until virtualization is on in its BIOS.
 - **Next:** online co-op with two games on GitHub, then the benchmarks. The plan for the test: a second suite next to `HaloSuite`, a second client with a
   folder of its own that joins the first over this machine's own network; join late, shoot, one Warthog, a scene and the vote, die, leave and come back.
 

@@ -16,7 +16,6 @@ import dev.halo3mc.vehicle.HaloVehicleEntity;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -85,7 +84,7 @@ public final class Tether {
 
     public static void init() {
         ClientPlayNetworking.registerGlobalReceiver(Cable.TYPE, (cable, context) -> told(cable));
-        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> clear());
+        dev.halo3mc.client.Farewell.when(handler -> clear());
         Grapple.matches = () -> dev.halo3mc.client.match.MatchClient.view() != null;
     }
 

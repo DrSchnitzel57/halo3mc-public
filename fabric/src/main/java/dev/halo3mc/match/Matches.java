@@ -87,11 +87,13 @@ public final class Matches {
                 Rotation.welcomes(p);
             }
         });
-        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
-            Match m = of(handler.player.level());
-            Seat s = m == null ? null : m.seat(handler.player);
+        // While he is still there and before he is saved. The connection's own event comes from the thread of the network, in the
+        // middle of whatever the server is doing.
+        net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents.LEAVE.register(p -> {
+            Match m = of(p.level());
+            Seat s = m == null ? null : m.seat(p);
             if (s != null) {
-                m.leave(s, handler.player, false);
+                m.leave(s, p, false);
                 if (!m.peopled() && !Rotation.runs()) {
                     end(m);
                 }

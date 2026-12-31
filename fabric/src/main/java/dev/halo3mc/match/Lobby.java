@@ -131,7 +131,7 @@ public final class Lobby {
         PayloadTypeRegistry.clientboundPlay().register(View.TYPE, View.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(Act.TYPE, Act.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(Act.TYPE, (act, context) -> act(context.player(), act));
-        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> leave(handler.player));
+        net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents.LEAVE.register(Lobby::leave);
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> server.execute(() -> {
             if (!server.getPlayerList().getPlayers().contains(handler.player)) {
                 return;

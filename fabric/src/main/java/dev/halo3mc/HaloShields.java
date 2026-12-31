@@ -109,8 +109,7 @@ public final class HaloShields {
                 .register(server -> clearAll());
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED
                 .register(server -> clearAll());
-        net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.DISCONNECT
-                .register((handler, server) -> clearImpact(handler.player.getUUID()));
+        net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents.LEAVE.register(p -> clearImpact(p.getUUID()));
         net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.JOIN
                 .register((handler, sender, server) -> syncBody(handler.player));
         net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.AFTER_DAMAGE

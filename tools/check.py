@@ -20,6 +20,8 @@ FOLDERS = re.compile(r"^(data/|private/|tools/rig/)|(^|/)(resourcepacks|run|buil
 OURS = re.compile(r"^fabric/(gradle/wrapper/gradle-wrapper\.jar|src/main/resources/assets/halo3mc/halo/sounds/story/\w+\.hks|src/main/resources/.*\.halomap)$")
 LIBRARY = "/assets/halo3mc/halo/"
 MOST = 2_000_000
+#: Fabric tells of these on the thread of the network, in the middle of a tick. It crashed a server once.
+HASTY = re.compile(rb"\b(Server|Client)PlayConnectionEvents\s*\.\s*DISCONNECT\b")
 
 
 def git(*what: str) -> bytes:
@@ -48,6 +50,8 @@ def faults(name: str, data: bytes, words: list[str]) -> list[str]:
             out.append("is in an ignored local/private path")
     if len(data) > MOST:
         out.append(f"exceeds size limit ({len(data) / 1e6:.1f} MB)")
+    if name.startswith("fabric/src/main/") and not name.endswith("client/Farewell.java") and HASTY.search(data):
+        out.append("hears of a disconnect on the wrong thread: use ServerPlayerEvents.LEAVE, or client/Farewell")
     text = f"{name}\n".encode().lower() + data.lower()
     out += [f"contains blocked private string {w!r}" for w in words if w.lower().encode() in text]
     return out

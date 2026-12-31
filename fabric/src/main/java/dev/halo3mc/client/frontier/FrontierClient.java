@@ -6,7 +6,6 @@ import dev.halo3mc.client.menu.Picker;
 import dev.halo3mc.client.sound.HaloSound;
 import dev.halo3mc.frontier.FrontierNet;
 import java.util.List;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 
 /** The player's side of the places out in the world: what he is told about them, and what he asks for. */
@@ -31,7 +30,7 @@ public final class FrontierClient {
                 Places.open(all.open());
             }
         });
-        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
+        dev.halo3mc.client.Farewell.when(handler -> {
             places = new FrontierNet.Places("", 0L, List.of());
             HudFrontier.clear();
         });

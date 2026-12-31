@@ -40,7 +40,7 @@ public final class MatchClient {
                 context.client().gui.setScreen(new LobbyScreen());
             }
         });
-        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
+        dev.halo3mc.client.Farewell.when(handler -> {
             view = null;
             lobby = null;
             Announcer.clear();
