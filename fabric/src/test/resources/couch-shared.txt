@@ -28,6 +28,7 @@ Stalls.looks
 Stalls.seen
 couch.Seats.ALL
 couch.Seats.SEATS
+film.Reel.READ
 fx.FxBeam.COLOUR
 fx.FxBeam.IN
 fx.FxBeam.V
