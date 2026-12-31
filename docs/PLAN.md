@@ -78,8 +78,8 @@ Work goes in the order below. Nothing is done until it has been watched or playe
 6. **Honest measurements.** Benchmarks that walk and fight, uncapped, at 1080p and 4K, on Guardian, Valhalla, Floodgate and The Covenant.
 7. **What he decided on December 31 besides the story.** Halo's health with a switch (done). `/spawn` with anything, anywhere, that never refuses (done). His own
    Scarab is hurt by heavy weapons only, mends by itself and at a base at once (done). Firefight and Battle Royale begin with the whole inventory, a toggle
-   in the others (done). Halo's light on normal worlds with a switch. Quiet Halo music while exploring, more in fights. A short hint the first time a button is
-   needed. Smarter bots, the medals and announcer lines that are still missing, a simpler lobby.
+   in the others (done). Quiet Halo music while exploring, more in fights (was there already, `sound/Score`). A short hint the first time a button is needed
+   (done, `hud/Hints`). Smarter bots, the medals and announcer lines that are still missing, a simpler lobby.
 8. **Servers.** World opened to friends and dedicated server. Everybody brings a copy of the mod made from his own files. Whoever has another version of the mod or lacks
    a map is told so in plain words. A big fight has to stay playable over the internet. A short guide for whoever sets a server up.
 9. **Mac.** His second laptop is one. The real game plays on GitHub's Mac in `mac.yml`, without Halo's files; how Halo's models look there is still to be seen.
@@ -236,7 +236,8 @@ Everything else happens while you play. The older citadel and control room come 
 
 ## Phase 6: Look, speed and release
 
-- **Our own look for normal worlds.** Halo's sun, shadows, fog and bloom, built in, with no shader pack needed.
+- **Our own look for normal worlds.** Halo's sun, shadows, fog and bloom, built in, with no shader pack needed, and with a switch ("yes halo's light!!!").
+  Sky and haze are there already.
 - **Any shader pack still works.** Halo models are drawn after the pack is finished, with our own light. That is the likely reason lighting
   feels off. They should take the pack's sun, shadow and exposure where it allows that.
 - **Speed.** Fewer things drawn on the big campaign levels, checked with the Phase 1 benchmarks before and after every change.

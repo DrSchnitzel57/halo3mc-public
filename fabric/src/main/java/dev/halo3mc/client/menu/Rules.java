@@ -42,6 +42,10 @@ public final class Rules {
         if (dev.halo3mc.client.input.Gamepad.connected()) {
             out.add(new Choice("Controller", "How fast it turns, and what each button does.", -1, false, List.of(), () -> PadRules.open(mc.gui.screen())));
         }
+        out.add(new Choice("Button hints", "A short line the first time a button would help you, and then never again.", -1, false, List.of(
+                Choice.of("On", dev.halo3mc.client.hud.Hints.on(), () -> dev.halo3mc.client.hud.Hints.on(true)),
+                Choice.of("Off", !dev.halo3mc.client.hud.Hints.on(), () -> dev.halo3mc.client.hud.Hints.on(false)),
+                Choice.of("Show them all again", false, dev.halo3mc.client.hud.Hints::again)), null));
         for (Rule rule : Rule.values()) {
             boolean on = theirs ? says != null && says.is(rule) : HaloSettings.is(rule);
             out.add(new Choice(rule.title, rule.about + whose, -1, false, List.of(either("On", on, theirs, () -> HaloSettings.set(rule, true)),

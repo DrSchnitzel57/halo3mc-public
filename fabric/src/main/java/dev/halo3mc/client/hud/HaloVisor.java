@@ -243,7 +243,9 @@ public final class HaloVisor {
         if (mc.gui.screen() == null) {
             String wants = dev.halo3mc.client.forge.ForgeHand.prompt();
             wants = wants.isEmpty() ? invitation(file, mc, player) : wants;
-            HudWords.prompt(HudKeys.fill(wants.isEmpty() ? HudMatch.prompt(file, mc, player) : wants));
+            wants = HudKeys.fill(wants.isEmpty() ? HudMatch.prompt(file, mc, player) : wants);
+            String hint = Hints.tick(mc, player);
+            HudWords.prompt(wants.isEmpty() ? hint : wants);
         }
         Map<String, Integer> has = new HashMap<>();
         for (int i = 0; i < player.getInventory().getContainerSize(); i++) {

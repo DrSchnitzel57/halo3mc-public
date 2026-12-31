@@ -30,7 +30,7 @@ public final class Seats {
             "client.HaloSteps", "client.HaloVehicleCameraController", "client.Pictures", "client.RemoteSettings", "HaloSpartanMode", "grapple.Grapple",
             "client.grapple.Tether", "client.arms.Aim", "client.arms.Hands", "client.arms.Jolts", "client.render3d.HaloFPRenderer", "client.render3d.HaloGrip",
             "client.hud.HaloVisor", "client.hud.HudFrontier", "client.hud.HudGrapple", "client.hud.HudHits", "client.hud.HudMarks", "client.hud.HudMatch",
-            "client.hud.HudRoyale", "client.hud.HudSensor", "client.hud.HudWords", "client.fx.FxWorld", "client.fx.FxShots", "client.fx.FxMarks",
+            "client.hud.HudRoyale", "client.hud.HudSensor", "client.hud.HudWords", "client.hud.Hints", "client.fx.FxWorld", "client.fx.FxShots", "client.fx.FxMarks",
             "client.fx.FxRibbon", "client.fx.FxModels", "client.fx.FxLights", "client.fx.FxWalls", "client.fx.FxZone", "client.loose.Dangles", "client.loose.Loose", "client.loose.Fallen",
             "client.mission.Flocks", "client.forge.ForgeHand", "client.forge.ForgeList", "client.frontier.FrontierClient", "client.match.MatchClient",
             "client.match.DeathCamera", "client.menu.ListScreen", "client.match.LobbyScreen", "client.sky.HaloSky", "client.map.Maps", "client.map.MapEye",
