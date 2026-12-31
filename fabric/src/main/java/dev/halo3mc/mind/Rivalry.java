@@ -204,6 +204,11 @@ public final class Rivalry {
             this.urgent = urgent;
         }
 
+        @Override
+        String says() {
+            return goal == null ? name : String.format(java.util.Locale.ROOT, "%s %s %.1f off at %.1f %.1f %.1f", name, goal.name(), mob.position().distanceTo(goal.at()), goal.at().x, goal.at().y, goal.at().z);
+        }
+
         private void pick() {
             if (b.now() < next && goal != null && rival.still(goal)) {
                 return;
@@ -260,6 +265,11 @@ public final class Rivalry {
             }
             moves = b.now() + 60 + random.nextInt(120);
             Roads roads = Walk.roads(mob);
+            Vec3 best = roads == null || goal.near() < 2.0f ? null : post(roads, place);
+            if (best != null) {
+                chase(best, 0.7f);
+                return;
+            }
             for (int i = 0; roads != null && i < 6; i++) {
                 double turn = random.nextDouble() * Math.PI * 2.0, off = 1.0 + random.nextDouble() * Math.max(2.0, goal.near() * 1.2);
                 int n = roads.near(place.add(Math.cos(turn) * off, 0.0, Math.sin(turn) * off), 1.5);
@@ -269,6 +279,27 @@ public final class Rivalry {
                 }
             }
             b.legs.halt();
+        }
+
+        /** A place from where he sees what he looks after, none of his own beside him: that is worth more than a circle about it. */
+        private Vec3 post(Roads roads, Vec3 place) {
+            Vec3 best = null;
+            double most = -1.0e9;
+            var friends = Field.of((net.minecraft.server.level.ServerLevel) mob.level()).friends(mob, 24.0f);
+            for (int i = 0; i < 10; i++) {
+                double turn = random.nextDouble() * Math.PI * 2.0, off = 1.0 + random.nextDouble() * goal.near();
+                int n = roads.near(place.add(Math.cos(turn) * off, 0.0, Math.sin(turn) * off), 1.5);
+                Vec3 at = n < 0 ? null : roads.at(n);
+                if (at == null || at.distanceTo(place) > goal.near() + 1.0 || !dev.halo3mc.arms.Paths.clear(mob.level(), at.add(0.0, 1.6, 0.0), place.add(0.0, 1.0, 0.0))) {
+                    continue;
+                }
+                double worth = random.nextDouble() * 2.0 - friends.stream().filter(f -> f.position().distanceTo(at) < 3.0).count() * 3.0 + Math.clamp(at.y - place.y, 0.0, 2.0);
+                if (worth > most) {
+                    most = worth;
+                    best = at;
+                }
+            }
+            return best;
         }
 
         @Override

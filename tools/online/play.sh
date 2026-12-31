@@ -61,8 +61,15 @@ one=$!
 sleep 45 # Two comes late
 timeout 25m ./gradlew --no-daemon runOnlineTwo > "$to/two.txt" 2>&1 &
 two=$!
-wait $server
-echo "the server ended with $?"
+while kill -0 $server 2> /dev/null; do
+    if ! kill -0 $one 2> /dev/null || ! kill -0 $two 2> /dev/null; then
+        sleep 25 # it may just be over
+        kill -0 $server 2> /dev/null && echo "one of the games is gone" && pkill -f 'online/server|onlineServer' ; kill $server 2> /dev/null
+        break
+    fi
+    sleep 3
+done
+echo "the server has ended"
 sleep 5
 kill $one $two 2> /dev/null
 [ -n "${DELAY:-}" ] && sudo tc qdisc del dev lo root

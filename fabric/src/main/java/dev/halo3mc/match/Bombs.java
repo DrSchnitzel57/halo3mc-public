@@ -313,7 +313,9 @@ final class Bombs extends Mode {
         }
         for (Bomb b : bombs) {
             if (b.lit()) {
-                boolean ours = b.base == bot.team;
+                // The two who are nearest see to it, the others keep whoever comes away from them.
+                double far = bot.body.position().distanceToSqr(b.it.at);
+                boolean ours = b.base == bot.team && match.seats.stream().filter(s -> s != bot && s.team == bot.team && s.alive() && s.body.position().distanceToSqr(b.it.at) < far).count() < 2;
                 out.add(new Task(ours ? "disarm" : "guard bomb", b.it.at, ours ? 9.5f : 6.0f, ours ? 0.9f : 5.0f, true));
             } else if (b.it.state == Burden.State.CARRIED) {
                 boolean friend = b.it.holder.friend(bot);

@@ -122,6 +122,10 @@ public final class LobbyScreen extends Screen {
     private List<Choice> games() {
         MatchFile file = MatchFile.get();
         List<Choice> out = new ArrayList<>();
+        List<Choice> quick = quick();
+        if (!quick.isEmpty()) {
+            out.add(new Choice("Quick play", "Game, map and players in one go. All of it can still be changed before you start.", 0, false, quick, null));
+        }
         for (int i = 0; file != null && i < KINDS.size(); i++) {
             String kind = KINDS.get(i);
             List<Choice> in = new ArrayList<>();
@@ -141,6 +145,39 @@ public final class LobbyScreen extends Screen {
     }
 
     private static final String LOOK = "Look around";
+
+    /** Games that are good as they are, for whoever only wants to play; those whose maps are there. */
+    private List<Choice> quick() {
+        List<Choice> out = new ArrayList<>();
+        Setup s = Setup.USUAL;
+        int bots = lobby().setup().skill();
+        quick(out, "Team Slayer", "Four against four in the Pit. Where everybody begins.", s.on("the_pit").playing("slayer", 1).with(8, bots));
+        quick(out, "Free for all", "Eight on Guardian, and none of them is your friend.", s.on("guardian").playing("slayer", 0).with(8, bots));
+        quick(out, "Big team battle", "Eight against eight in Valhalla, with everything that drives and flies.", s.on("valhalla").playing("slayer", 1).with(16, bots));
+        quick(out, "Capture the Flag", "Six against six in Valhalla.", s.on("valhalla").playing("ctf", 0).with(12, bots));
+        quick(out, "Firefight", "You and your friends against one wave after another at Last Resort.", s.on("last_resort").playing("firefight", 0).with(4, bots));
+        quick(out, "Infection", "Whoever dies becomes a zombie. In the Pit.", s.on("the_pit").playing("infection", 0).with(10, bots));
+        quick(out, "Battle Royale", "Fifty fall out of orbit onto land nobody has seen before.", s.playing("royale", 0).with(50, bots));
+        MatchFile file = MatchFile.get();
+        List<String> maps = lobby().maps().stream().filter(m -> Arenas.MAPS.containsKey(m)).toList();
+        if (file != null && !maps.isEmpty()) {
+            out.add(new Choice("Surprise me", "Any game on any map.", 0, false, List.of(), () -> {
+                var random = java.util.concurrent.ThreadLocalRandom.current();
+                List<String> kinds = KINDS.stream().filter(k -> !k.equals("royale") && !file.kinds.getOrDefault(k, List.of()).isEmpty()).toList();
+                List<Variant> some = file.kinds.get(kinds.get(random.nextInt(kinds.size())));
+                Variant v = some.get(random.nextInt(some.size()));
+                String map = maps.get(random.nextInt(maps.size()));
+                change(v.suit(s.on(map).playing(v.kind, v.number).with(BIG.contains(map) ? 12 : 8, bots), lobby().maps()));
+            }));
+        }
+        return out;
+    }
+
+    private void quick(List<Choice> out, String name, String about, Setup s) {
+        if (lobby().maps().contains(s.map())) {
+            out.add(new Choice(name, about, Math.max(0, KINDS.indexOf(s.kind())), false, List.of(), () -> change(s), Wilds.made(s.map()) ? "" : s.map()));
+        }
+    }
 
     /** Whether they only want to be there. */
     private static boolean looks(Setup s) {

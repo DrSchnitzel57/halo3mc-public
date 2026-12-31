@@ -356,6 +356,17 @@ final class HaloSuite extends Suite {
                     }
                 }
                 if (how == null) {
+                    for (var keeper : new Object[] {com.mojang.blaze3d.systems.RenderSystem.class, Minecraft.getInstance().getShaderManager()}) {
+                        Class<?> c = keeper instanceof Class<?> k ? k : keeper.getClass();
+                        for (var m : c.getDeclaredMethods()) {
+                            if (m.toString().contains("ipeline")) {
+                                System.out.println("CHECK can " + m);
+                                for (var n : m.getReturnType().getSimpleName().contains("ipeline") ? m.getReturnType().getDeclaredMethods() : new java.lang.reflect.Method[0]) {
+                                    System.out.println("CHECK can then " + n);
+                                }
+                            }
+                        }
+                    }
                     System.out.println("CHECK nobody can build " + all.size() + " pipelines");
                     return;
                 }

@@ -140,6 +140,11 @@ public final class HaloMatchGameTest {
     /** Every game takes a quarter of an hour; without {@code -Dhalo3mc.matches=all} each map has some, which together are all kinds. */
     private static List<Setup> some(String map) {
         List<Setup> all = all(map);
+        String only = System.getProperty("halo3mc.match"); // assault, say
+        if (only != null) {
+            List<Setup> one = all.stream().filter(s -> s.kind().equals(only)).toList();
+            return java.util.stream.IntStream.range(0, Integer.getInteger("halo3mc.times", 1)).boxed().flatMap(i -> one.stream()).toList();
+        }
         return "all".equals(System.getProperty("halo3mc.matches")) ? all : switch (map) {
             case "guardian" -> List.of(all.get(0), all.get(2), all.get(9));
             case "the_pit" -> List.of(all.get(4), all.get(5), all.get(7));
@@ -156,6 +161,10 @@ public final class HaloMatchGameTest {
     }
 
     private static void everything(GameTestHelper h, String map) {
+        if (!System.getProperty("halo3mc.map", map).equals(map)) {
+            h.succeed();
+            return;
+        }
         play(h, some(map), 14000, (m, w) -> check(h, w.stuck <= 8, w.stuck + " times somebody stood about"));
     }
 

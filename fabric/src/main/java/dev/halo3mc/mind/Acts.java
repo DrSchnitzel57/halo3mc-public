@@ -35,6 +35,11 @@ public final class Acts {
             random = b.random;
         }
 
+        /** What he does, for whoever looks into his head. */
+        String says() {
+            return name;
+        }
+
         abstract boolean wants();
 
         boolean goes() {

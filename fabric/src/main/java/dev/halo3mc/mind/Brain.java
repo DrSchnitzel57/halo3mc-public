@@ -1087,7 +1087,7 @@ public final class Brain {
     public String describe() {
         List<String> parts = new ArrayList<>();
         parts.add(status().name().toLowerCase(java.util.Locale.ROOT));
-        parts.add(doing());
+        parts.add(doing == null ? "" : doing.says());
         parts.add(String.format(java.util.Locale.ROOT, "danger %.1f %s", danger, peril));
         parts.add(target == null ? "nobody" : target.who.getType().toShortString() + (target.seen ? " seen" : " hidden") + String.format(java.util.Locale.ROOT, " %.1f", target.far));
         return String.join(", ", parts);

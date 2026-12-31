@@ -286,7 +286,7 @@ public final class Rival extends HaloMobEntity {
         Goal best = null;
         double most = 0.0;
         for (Mode.Task t : tasks) {
-            if (urgent && t.worth() < 8.0f) {
+            if (urgent && t.worth() < 8.0f || tickCount < hopelessUntil && t.at().distanceToSqr(hopeless) < 4.0) {
                 continue;
             }
             double w = t.worth() * 10.0 - Math.min(40.0, t.at().distanceTo(position()) * 0.12) + (last != null && last.name.equals(t.name()) ? 6.0 : 0.0);
@@ -424,9 +424,16 @@ public final class Rival extends HaloMobEntity {
         return !g.stays;
     }
 
+    /** Where he has just found no way to, and until when he does something else instead of standing about. */
+    private Vec3 hopeless = Vec3.ZERO;
+    private int hopelessUntil;
+
     public void gaveUp(Goal g) {
         if (g.thing != null) {
             noUse.put(g.thing.getId(), tickCount + 600);
+        } else {
+            hopeless = g.at; // there may be a way from somewhere else
+            hopelessUntil = tickCount + 120;
         }
     }
 

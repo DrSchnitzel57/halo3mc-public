@@ -23,6 +23,10 @@ final class Walk {
     private Vec3 was = Vec3.ZERO;
     private int still;
 
+    /** Ticks since the last bit of his way has brought him nearer, -1 once it no longer does; and how near he was. */
+    private int tries = -1;
+    private double nearest;
+
     Walk(HaloMobEntity mob) {
         this.mob = mob;
     }
@@ -45,6 +49,7 @@ final class Walk {
         asked = null;
         askedFor = null;
         goal = null;
+        tries = -1;
         lost = false;
         still = 0;
     }
@@ -64,6 +69,7 @@ final class Walk {
         }
         askedOn = now;
         askedFor = to;
+        tries = -1;
         asked = roads.ask(mob.position(), to, mob.getId() * 31 + now / 600);
     }
 
@@ -77,7 +83,7 @@ final class Walk {
             still = 0;
         }
         if (steps == null) {
-            return false;
+            return last(mob.position(), pace);
         }
         Vec3 here = mob.position();
         if (!mob.onGround() && !mob.isInLiquid()) {
@@ -103,7 +109,8 @@ final class Walk {
         }
         if (at >= steps.size()) {
             steps = null;
-            return false;
+            tries = 0;
+            return last(here, pace);
         }
         Roads.Step next = steps.get(at);
         if (next.how() == Roads.WALK || next.how() == Roads.DROP) {
@@ -130,6 +137,26 @@ final class Walk {
         }
         steer(here, to, pace);
         watch(roads, here);
+        return true;
+    }
+
+    /** The roads end near most things and not at them. What is left he walks straight on, as long as that brings him nearer. */
+    private boolean last(Vec3 here, float pace) {
+        if (goal == null || lost || tries < 0 || !mob.onGround() || Math.abs(goal.y - here.y) > 1.6) {
+            return false;
+        }
+        double left = Legs.flat(here, goal);
+        if (left < 0.3 || left > 4.0) {
+            return false;
+        }
+        nearest = tries == 0 ? left + 1.0 : nearest;
+        tries = left < nearest - 0.05 ? 1 : tries + 1;
+        nearest = Math.min(nearest, left);
+        if (tries > 12) {
+            tries = -1; // as near as it gets
+            return false;
+        }
+        steer(here, goal, Math.min(pace, (float) Math.clamp(left / 1.6, 0.35, 1.0)));
         return true;
     }
 
