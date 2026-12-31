@@ -4,6 +4,11 @@ Everything reported after playtesting, in the owner's words where they matter. K
 
 ## Dec 31
 
+- **Bots "looked a bit like they were lagging, and that wasn't even a lan game"**: right, and fixed (`Trail`, `Steps`, `HaloAnimClock`; numbers in HANDOFF).
+  Waits for his eyes.
+- **"Wouldn't a cutscene just need to play on the whole screen when your doing split screen?"**: done. Over the network everybody still sees it by himself.
+- **"everything other then humble corner's creations all remains the full halo 3d model right? Including humble corner himself?"**: yes, a rule in PLAN now.
+- **"I'd really appreciate you to do live tests on my computer"**: the first thing to do for whoever can reach it.
 - **"I want better grappling hook, faster, or progression idk"**: both. It pulls faster and is ready sooner from the start, and gets better with
   1, 3, 5 and 8 bases taken (`Grapple.REELS`). Waits for his verdict; it still must not whip anybody about.
 

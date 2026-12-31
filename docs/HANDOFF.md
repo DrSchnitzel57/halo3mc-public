@@ -4,6 +4,23 @@ The active Prism build uses **`halo3mc.jar` plus `halo3mc-core-assets.jar`**, th
 
 See [PLAN.md](PLAN.md) for what comes next and what the owner decided.
 
+## Start here (Dec 31)
+
+The owner moved his drive into another computer on December 31. The chat before this one could not reach it, so everything since `28c0bd4b` was made and
+tested away from it. A chat that can reach it does this first:
+
+1. `git pull`, then `tools/dev.ps1 check`. Only one chat works on the repository at a time.
+2. Look at what the computer is (processor, graphics card and its driver, memory, monitors) and correct "Local Setup" below: it still says i9-9900 and
+   TITAN X. The benchmarks and the memory settings depend on it.
+3. Build the current version and **ask before putting it into his game**. He still plays one from before all of Phase 1. Change nothing but the `mods` folder,
+   never his Minecraft settings, never his worlds, and keep the old jar as `.jar.disabled`.
+4. Play it and look at it, in a new world: a match with 11 bots on Guardian (do they run evenly?), split screen with Couchcraft and two controllers, a
+   cutscene with one and with two players, a controller in every menu, the setup's exe from the latest `build` run.
+5. Then the rest of Phase 1: two games over the network, and the benchmarks.
+
+He wants it done from end to end without being asked about details, quality before speed, no helper agents, and short plain messages with pictures.
+All four scripts are approved. Before the cutscene engine and the crash are built he gets a detailed plan to read; he asked for one.
+
 ## Phase 1 so far (Dec 30)
 
 Builds and unit tests pass on GitHub for 26.4.1, and the setup's exe passes its own checks on Windows (`28c0bd4b`). None of it has been tried in
@@ -29,10 +46,18 @@ The scripts of all four acts are Claude docs; PLAN.md says which of them the own
   the visor, muzzle flashes, camouflage, shields, light and announcer were shared. Sounds and story lines are heard once now (`sound/Copies`, `Talks`),
   and everybody hears from where he is. `couch-shared.txt` lists what may stay shared; a test refuses anything new until somebody has looked at it.
   Still to look at, with Halo's files on the owner's computer: how it looks and how fast it is, two players in different dimensions with a Halo map in one of
-  them, cutscenes with two players, and three players (their panes differ in size, so textures of that size are made again for each of them).
-- **Next:** cutscenes with two, then online co-op and benchmarks.
+  them, and three players (their panes differ in size, so textures of that size are made again for each of them).
+- **Scenes with several.** `story/Audience` lets them begin together and end when all have asked to skip. Over the network everybody sees the scene on his
+  own screen; on one couch it has the whole window, as in Halo (`Seats.oneScreen`, `CouchWindowMixin`), and everybody's button still counts.
+- **Bots ran jerkily.** Found with Guardian and 11 bots on 26.3: they moved evenly on the server, but 17 of 100 ticks they were drawn standing still, and 12
+  jumping. They are told of every tick, and for such bodies Minecraft keeps nothing in hand when a tick's news comes late. `entity/Trail` keeps one tick in
+  hand (`Follows`); after it, less than one in 100. The same for all Halo creatures and for other players (`OthersTrailMixin`). Two more things twitched:
+  animations ran on the world's clock, which the server corrects every second (`HaloAnimClock` counts pictures now), and steps were climbed in one tick
+  (`Steps`). `HaloSuite.bots` keeps watch over it. Nobody has seen it on a real screen yet.
+- **Next:** online co-op with two games on GitHub, then the benchmarks. The plan for the test: a second suite next to `HaloSuite`, a second client with a
+  folder of its own that joins the first over this machine's own network; join late, shoot, one Warthog, a scene and the vote, die, leave and come back.
 
-## Local Setup (Windows, i9-9900, TITAN X Pascal, 4K + 1080p)
+## Local Setup (Windows, i9-9900, TITAN X Pascal, 4K + 1080p; the computer before December 31)
 
 | What | Where |
 |---|---|

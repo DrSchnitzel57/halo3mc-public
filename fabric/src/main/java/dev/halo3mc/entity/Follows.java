@@ -8,7 +8,7 @@ import net.minecraft.world.entity.PositionStep;
 import net.minecraft.world.phys.Vec3;
 
 /** Has somebody go along his {@link Trail} in the game that draws him. Minecraft's own way keeps nothing in hand for whoever is told of every tick. */
-final class Follows extends AbstractInterpolationHandler {
+public final class Follows extends AbstractInterpolationHandler {
     private final Trail trail = new Trail();
 
     /** Where he is on his way to. */
@@ -28,7 +28,8 @@ final class Follows extends AbstractInterpolationHandler {
 
     private final End end = new End();
 
-    Follows(Entity who, int every) {
+    /** @param every after how many ticks the server tells of him */
+    public Follows(Entity who, int every) {
         super(who, every);
     }
 
