@@ -6,7 +6,10 @@ See [PLAN.md](PLAN.md) for what comes next and what the owner decided.
 
 ## Phase 1 so far (Dec 30)
 
-Written without a 26.4.1 compiler at hand and pushed while GitHub's builds were still waiting: **look at the builds first**.
+Builds and unit tests pass on GitHub for 26.4.1, and the setup's exe passes its own checks on Windows (`28c0bd4b`). None of it has been tried in
+the game yet, and the game tests have not been run.
+
+The script for Act 1 is with the owner for approval (a Claude doc called "Halo 3.5 Act 1 script"). Nothing of it is built or recorded before he says so.
 
 - **Setup.** The converter runs in a process of its own (`installer/job.py`), tells the window how far it is, and can be stopped and gone on with; files are
   written whole (`converter/h3ek/files.py`). `space.py` checks the disk, `fabric.py` gives the Minecraft Launcher a profile with Fabric and Fabric API, and
