@@ -26,6 +26,8 @@ public final class FxModels {
     /** What the player sees in front of the camera belongs to nobody in the world. */
     public static final int HAND = -2;
     private static final int NOBODY = -1;
+    /** The first of those who are only in a film; the others have the numbers below it. */
+    public static final int FILM = -1000;
 
     /** One model of one owner, as last drawn. */
     private static final class Drawn {
@@ -171,6 +173,9 @@ public final class FxModels {
     private static boolean here(Drawn d) {
         if (d.owner == HAND) {
             return frame - d.frame <= 2;
+        }
+        if (d.owner <= FILM) {
+            return frame - d.frame <= 1;
         }
         var level = Minecraft.getInstance().level;
         Entity entity = level == null ? null : level.getEntity(d.owner);

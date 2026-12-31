@@ -231,6 +231,22 @@ void main() {
         vec3 third = linear(texture(IllumMapA, place(uv, SLOT_ILLUM_A)), SLOT_ILLUM_A).rgb * linear(texture(IllumMapB, place(uv, SLOT_ILLUM_B)), SLOT_ILLUM_B).rgb;
         // Only the first kind shines.
         albedo = vec4((first.rgb * share.r + second * share.g + third * share.b) * DETAIL, first.a * share.r);
+    } else if (kindAlbedo == 12) {
+        // Writing that runs many layers deep under a skin with the lines of a screen across it.
+        vec4 base = linear(texture(BaseMap, place(uv, SLOT_BASE)), SLOT_BASE) * AlbedoColour;
+        vec4 lines = mix(vec4(1.0), linear(texture(MaskMap, place(gl_FragCoord.xy / ChannelA.w, SLOT_MASK)), SLOT_MASK), mix(ChannelA.z, ChannelA.y, base.a));
+        vec2 at = place(uv, SLOT_DETAIL);
+        vec2 deeper = vec2(dot(tangent, toEye), dot(binormal, toEye)) * Xform[SLOT_DETAIL].xy * vec2(ChannelA.x, 1.0) * Thin.x / Thin.z;
+        vec4 inside = vec4(0.0);
+        float left = 1.0;
+        for (int i = 0; i < int(Thin.z); i++) {
+            inside += left * linear(texture(DetailMap, at), SLOT_DETAIL);
+            at -= deeper;
+            left *= Thin.w;
+        }
+        inside /= Thin.z;
+        inside = vec4(pow(inside.rgb, vec3(Thin.y)) * AlbedoColour2.rgb, inside.a * AlbedoColour2.a);
+        albedo = vec4(base.rgb * lines.rgb + (1.0 - base.a) * inside.rgb, clamp(base.a * lines.a + (1.0 - base.a) * inside.a, 0.0, 1.0));
     } else {
         vec4 base = linear(texture(BaseMap, place(uv, SLOT_BASE)), SLOT_BASE);
         vec4 detail = linear(texture(DetailMap, place(uv, SLOT_DETAIL)), SLOT_DETAIL);

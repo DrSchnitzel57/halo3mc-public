@@ -26,8 +26,17 @@ public final class CutsceneSpec {
     /** Local offsets from the prop's permanent resting place, in authored seconds. */
     public record Key(double time, Vec3 offset) {}
 
+    /**
+     * @param film one of Halo's own cutscenes, which brings its own camera, actors and sounds; or empty
+     * @param room the map that one plays in
+     */
     public record Definition(String id, String title, String scene, double duration, double fadeIn, double fadeOut,
-                             List<Shot> shots, List<Key> motion, String next, List<Integer> talks) {
+                             List<Shot> shots, List<Key> motion, String next, List<Integer> talks, String film, String room) {
+        public Definition(String id, String title, String scene, double duration, double fadeIn, double fadeOut,
+                          List<Shot> shots, List<Key> motion, String next, List<Integer> talks) {
+            this(id, title, scene, duration, fadeIn, fadeOut, shots, motion, next, talks, "", "");
+        }
+
         public Definition(String id, String title, String scene, double duration, double fadeIn, double fadeOut,
                           List<Shot> shots, List<Key> motion, String next) {
             this(id, title, scene, duration, fadeIn, fadeOut, shots, motion, next, List.of());
@@ -90,7 +99,11 @@ public final class CutsceneSpec {
             for (JsonElement el : root.getAsJsonArray("cutscenes")) {
                 JsonObject o = el.getAsJsonObject();
                 List<Shot> shots = new ArrayList<>();
-                for (JsonElement sEl : o.getAsJsonArray("shots")) {
+                double duration = o.get("duration").getAsDouble();
+                if (o.has("film")) {
+                    shots.add(new Shot(0.0, duration, Vec3.ZERO, Vec3.ZERO, Vec3.ZERO, Vec3.ZERO, 1.0f));
+                }
+                for (JsonElement sEl : o.has("film") ? new com.google.gson.JsonArray() : o.getAsJsonArray("shots")) {
                     JsonObject s = sEl.getAsJsonObject();
                     shots.add(new Shot(
                             s.get("start").getAsDouble(),
@@ -117,10 +130,11 @@ public final class CutsceneSpec {
                         id,
                         o.has("title") ? o.get("title").getAsString() : "",
                         o.has("scene") ? o.get("scene").getAsString() : "",
-                        o.get("duration").getAsDouble(),
+                        duration,
                         o.has("fadeIn") ? o.get("fadeIn").getAsDouble() : 0.5,
                         o.has("fadeOut") ? o.get("fadeOut").getAsDouble() : 0.6,
-                        List.copyOf(shots), List.copyOf(motion), o.has("next") ? o.get("next").getAsString() : "", List.copyOf(talks)
+                        List.copyOf(shots), List.copyOf(motion), o.has("next") ? o.get("next").getAsString() : "", List.copyOf(talks),
+                        o.has("film") ? o.get("film").getAsString() : "", o.has("room") ? o.get("room").getAsString() : ""
                 ));
             }
         } catch (java.io.IOException e) {

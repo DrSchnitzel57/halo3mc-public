@@ -385,7 +385,8 @@ public final class HaloTextures {
         return switch (slot) {
             case HaloMaterial.BASE -> dark;
             case HaloMaterial.DETAIL, HaloMaterial.DETAIL2 -> neutral;
-            case HaloMaterial.ILLUM, HaloMaterial.ILLUM_A, HaloMaterial.ILLUM_B -> black;
+            case HaloMaterial.ILLUM -> nothing(); // some glow only where it is not see-through
+            case HaloMaterial.ILLUM_A, HaloMaterial.ILLUM_B -> black;
             default -> standIn(slot);
         };
     }

@@ -81,7 +81,7 @@ public final class HaloModel extends HaloBones {
                 if (material < 0 || material >= materials.length || materials[material] == null) {
                     continue;
                 }
-                kept.add(new Part(material, p.get("start").getAsInt(), p.get("count").getAsInt(),
+                kept.add(new Part(material, p.get("start").getAsInt(), p.get("count").getAsInt(), materials[material].hologram ||
                         materials[material].blend != HaloMaterial.Blend.OPAQUE));
             }
             meshes[i] = new Mesh(m.get("vertex").getAsInt(), m.get("vertices").getAsInt(), kept.toArray(Part[]::new),

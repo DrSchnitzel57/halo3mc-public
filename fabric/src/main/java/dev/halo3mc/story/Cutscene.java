@@ -163,6 +163,14 @@ public final class Cutscene {
         return true;
     }
 
+    /** Shows somebody one of Halo's own, in the rooms it plays in, and brings him back afterwards. */
+    public static boolean film(ServerPlayer player, String id) {
+        if (!dev.halo3mc.arena.Arenas.visit(player, CutsceneSpec.get(id).room())) {
+            return false;
+        }
+        return play(player, id, player.position(), player.getYRot(), -1, () -> dev.halo3mc.arena.Arenas.leave(player));
+    }
+
     private static void hears(ServerPlayer player, SayPayload said) {
         UUID uid = player.getUUID();
         Active active = WATCHING.get(uid);

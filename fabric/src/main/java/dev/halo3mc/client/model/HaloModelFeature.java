@@ -145,6 +145,8 @@ public final class HaloModelFeature implements FeatureRenderer<HaloModelFeature.
     private static RenderPipeline add;
     private static RenderPipeline addToPicture;
     private static RenderPipeline multiply;
+    /** Only how far off it is, for what is seen through but not into: it hides its own far side. */
+    private static RenderPipeline veil;
 
     /**
      * One creature, weapon or vehicle this frame.
@@ -212,6 +214,8 @@ public final class HaloModelFeature implements FeatureRenderer<HaloModelFeature.
                 new BlendFunction(BlendFactor.ONE, BlendFactor.ONE_MINUS_SRC_COLOR, BlendFactor.ONE, BlendFactor.ONE_MINUS_SRC_ALPHA), over);
         multiply = pipeline(shared, "halo_model_multiply", new BlendFunction(BlendFactor.DST_COLOR, BlendFactor.ZERO,
                 BlendFactor.ZERO, BlendFactor.ONE), over);
+        veil = pipeline(RenderPipeline.builder(shared).withColorTargetState(new ColorTargetState(java.util.Optional.empty(), ColorTargetState.WRITE_NONE)).buildSnippet(),
+                "halo_model_veil", null, null);
         FeatureRendererRegistry.register(TYPE, HaloModelFeature::new);
         Shadows.register(FORMAT);
         Camo.register();
@@ -317,7 +321,11 @@ public final class HaloModelFeature implements FeatureRenderer<HaloModelFeature.
                     if (volumetricMist && material.name.equals("fog_plane")) {
                         continue;
                     }
-                    if (individual && material.personal) {
+                    if (material.hologram) {
+                        Draw skin = draw(key.model(), mesh, part, material, crowd.getFirst(), first, bases.length, seconds);
+                        draws.add(new Draw(veil, skin.model, skin.mesh, skin.part, skin.material, skin.textures, skin.frames, skin.block, skin.count));
+                        draws.add(skin);
+                    } else if (individual && material.personal) {
                         for (int i = 0; i < bases.length; i++) {
                             draws.add(draw(key.model(), mesh, part, material, crowd.get(i), first + i * RECORD_TEXELS, 1,
                                     seconds));
@@ -330,7 +338,7 @@ public final class HaloModelFeature implements FeatureRenderer<HaloModelFeature.
             }
         }
         // What is solid goes by what it is made of; what is seen through as Bungie laid it over each other.
-        draws.sort(Comparator.comparingInt((Draw d) -> d.material().blend == HaloMaterial.Blend.OPAQUE ? 0 : 1)
+        draws.sort(Comparator.comparingInt((Draw d) -> d.material().blend == HaloMaterial.Blend.OPAQUE ? 0 : d.pipeline() == veil ? 1 : 2)
                 .thenComparingInt(d -> d.material().blend == HaloMaterial.Blend.OPAQUE ? System.identityHashCode(d.pipeline()) : 0)
                 .thenComparingInt(d -> d.material().blend == HaloMaterial.Blend.OPAQUE ? System.identityHashCode(d.model()) : 0)
                 .thenComparingInt(d -> d.material().blend == HaloMaterial.Blend.OPAQUE ? d.part().material() : 0));
@@ -358,7 +366,7 @@ public final class HaloModelFeature implements FeatureRenderer<HaloModelFeature.
     private void record(Submit s, int palette) {
         scene = room(scene, RECORD_TEXELS * 16);
         float[] paint = s.look().paint;
-        scene.putFloat(palette).putFloat(s.blockLight()).putFloat(s.skyLight()).putFloat(s.fade());
+        scene.putFloat(palette).putFloat(s.inputs().mood != null ? -1.0f : s.blockLight()).putFloat(s.skyLight()).putFloat(s.fade());
         scene.putFloat(paint[0]).putFloat(paint[1]).putFloat(paint[2]).putFloat(0.0f);
         scene.putFloat(paint[3]).putFloat(paint[4]).putFloat(paint[5]).putFloat(0.0f);
         scene.putFloat(paint[6]).putFloat(paint[7]).putFloat(paint[8]).putFloat(s.look().stripes);
@@ -369,6 +377,9 @@ public final class HaloModelFeature implements FeatureRenderer<HaloModelFeature.
             java.util.Arrays.fill(probe, 0, 3, even * (float) Math.PI / 0.886227f);
         } else {
             light.at(p[3], p[7], p[11], probe);
+        }
+        if (s.inputs().mood != null) {
+            s.inputs().mood.over(probe);
         }
         for (float v : probe) {
             scene.putFloat(v);

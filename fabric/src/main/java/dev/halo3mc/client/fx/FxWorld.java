@@ -82,6 +82,12 @@ public final class FxWorld {
         return p;
     }
 
+    /** Plays something that goes on until it is stopped. @return what stops it; null as long as its files are not in, when it is to be asked again */
+    public Runnable keep(String path, FxHost host) {
+        FxPlaying p = hang(FxTags.Ref.of(path), host);
+        return p == null ? null : p::stop;
+    }
+
     private FxPlaying begin(FxPlaying p) {
         fresh.add(p);
         return p;

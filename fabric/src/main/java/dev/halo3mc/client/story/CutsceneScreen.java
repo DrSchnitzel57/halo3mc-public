@@ -31,6 +31,11 @@ public final class CutsceneScreen extends Screen implements LiveCamera {
     private final Cutscene.StartPayload session;
     private CutsceneSpec.Definition def;
     private Script.Scene dialogue;
+    /** Halo's own, when it is one of those. */
+    private dev.halo3mc.client.film.Film film;
+    private final org.joml.Vector3f filmed = new org.joml.Vector3f();
+    private final org.joml.Quaternionf turned = new org.joml.Quaternionf();
+    private float wide = 50.0f;
     private int nextTalk;
     private double cueAt;
     private double totalDuration;
@@ -74,7 +79,8 @@ public final class CutsceneScreen extends Screen implements LiveCamera {
 
     private void begin(CutsceneSpec.Definition part) {
         def = part;
-        totalDuration = part.playbackSeconds();
+        film = part.film().isEmpty() ? null : dev.halo3mc.client.film.Film.start(part.film());
+        totalDuration = film == null ? part.playbackSeconds() : film.seconds();
         dialogue = Script.scene(part.scene());
         Talks.prepare(dialogue);
         nextTalk = 0;
@@ -163,6 +169,9 @@ public final class CutsceneScreen extends Screen implements LiveCamera {
     }
 
     private boolean ready() {
+        if (film != null) {
+            return film.reel.room.equals(dev.halo3mc.arena.Arenas.mapOf(minecraft.level)) && film.ready();
+        }
         if (!minecraft.level.isLoaded(BlockPos.containing(anchor))) return false;
         for (var shot : def.shots()) {
             // Aerial shots can see the tracked model beyond a short terrain streaming radius.
@@ -196,6 +205,11 @@ public final class CutsceneScreen extends Screen implements LiveCamera {
 
     @Override
     public Pose camera() {
+        if (film != null) {
+            film.at(elapsed());
+            wide = film.eye(filmed, turned);
+            return new Pose(film.origin().add(filmed.x, filmed.y, filmed.z), new org.joml.Quaternionf(turned));
+        }
         Minecraft mc = Minecraft.getInstance();
         double t = authoredTime();
         CutsceneSpec.Shot shot = def.shot(t);
@@ -231,6 +245,11 @@ public final class CutsceneScreen extends Screen implements LiveCamera {
         float yaw = (float) Math.toDegrees(Math.atan2(-aim.x, aim.z));
         float pitch = (float) Math.toDegrees(Math.atan2(-aim.y, Math.max(1e-4, aim.horizontalDistance())));
         return new Pose(targetPos, yaw, Math.clamp(pitch, -80.0f, 80.0f));
+    }
+
+    @Override
+    public float fov() {
+        return film == null ? Float.NaN : wide;
     }
 
     @Override
@@ -299,14 +318,14 @@ public final class CutsceneScreen extends Screen implements LiveCamera {
         }
         if (Double.isNaN(startedAt)) {
             readyTicks = ready() ? readyTicks + 1 : 0;
-            if (++warming < 160 && readyTicks < 8) return;
+            if (++warming < (film == null ? 160 : 500) && readyTicks < 8) return;
             if (!saidReady) {
                 saidReady = true;
                 if (readyTicks < 8) dev.halo3mc.Halo3Mod.LOGGER.warn("Cutscene {} timed out waiting for stage", def.id());
                 going |= !say(Cutscene.SayPayload.READY);
             }
             // The server says when everybody is; but nobody waits for ever.
-            if (!going && warming < 280) return;
+            if (!going && warming < (film == null ? 280 : 620)) return;
             lastShot = null;
             startedAt = Seats.clock();
             if (!shows) {
@@ -327,6 +346,9 @@ public final class CutsceneScreen extends Screen implements LiveCamera {
 
     @Override
     public void removed() {
+        if (film != null && film == dev.halo3mc.client.film.Film.now()) {
+            dev.halo3mc.client.film.Film.stop();
+        }
         if (!gone) {
             gone = true;
             Talks.holds(session.session(), Double.NaN);
@@ -349,7 +371,9 @@ public final class CutsceneScreen extends Screen implements LiveCamera {
         gui.fill(0, height - botBar, width, height, 0xFF000000);
 
         // Clean black fade at very opening and closing moments.
-        if (time < def.fadeIn() * 0.45) {
+        if (film != null) {
+            gui.fill(0, 0, width, height, Math.round((begun() ? film.black() : 1.0f) * 255.0f) << 24);
+        } else if (time < def.fadeIn() * 0.45) {
             int alpha = (int) (255 * (1.0 - time / Math.max(0.05, def.fadeIn() * 0.45)));
             gui.fill(0, 0, width, height, (Math.clamp(alpha, 0, 255) << 24));
         } else if (totalDuration - time < def.fadeOut() * 0.45) {

@@ -75,7 +75,8 @@ LEVELS = {
 }
 #: Rooms out of a level that are places of their own -> title, level, which section, and in Halo's units their middle, how far they
 #: reach each way, and the flags one comes in by.
-ROOMS = {"control_room": ("Control Room", "levels/solo/120_halo/120_halo", 5, (-118.6, -450.0, 8.0), (40.0, 44.0, 34.0), "control_room_player")}
+ROOMS = {"control_room": ("Control Room", "levels/solo/120_halo/120_halo", 5, (-118.6, -450.0, 8.0), (40.0, 44.0, 34.0), "control_room_player"),
+         "dawn": ("Forward Unto Dawn", "levels/solo/130_epilogue/130_epilogue", 1, (-24.6, 118.7, 1.2), (16.5, 8.0, 4.0), "cin_flag_corridor")}
 #: What the pictures of waves are called when they are all on one.
 SHEET = "_sheet"
 #: What is drawn together is no bigger than this many blocks.
@@ -167,17 +168,37 @@ class Level:
         name = self.scenario["structure bsps"][part]["structure bsp"].path
         self.shell = levels.Shell(kit.read(f"tags/{name}.scenario_structure_bsp"))
         self.root = self.shell.root
+        self._unlit: bool | None = None
         folder, _, own = name.rpartition("/")
         found = [n for n in kit.entries if n.startswith(f"tags/{folder}/") and n.endswith(".scenario_lightmap_bsp_data")]
         found.sort(key=lambda n: not n.endswith(f"/{own}.scenario_lightmap_bsp_data"))
         self.light = TagFile(kit.read(found[0])).root if found else None
+        if self.light is not None and len(self.light["clusters"]) != len(self.root["clusters"]):
+            # In Halo's epilogue each part's light goes by the name of another part.
+            for other in found[1:]:
+                light = TagFile(kit.read(other)).root
+                if light["bsp reference index"] == part and len(light["clusters"]) == len(self.root["clusters"]):
+                    self.light = light
 
     # ------------------------------------------------------------------ what is seen
 
     def _single(self) -> np.ndarray:
         """Light for what the kit has none for: the middle of all it has."""
+        if self.unlit():
+            return np.asarray(_terms(self.light["probes"].array()), float)[self._shining()].mean(0).astype("<f2")
         every = [v for block in self.light["bsp per-vertex data"] for v in _terms(block["lightprobe data"].array())]
         return np.median(np.array(every), 0).astype("<f2") if every else np.zeros(16, "<f2")
+
+    def _shining(self) -> np.ndarray:
+        """Which of the lights for single things are not black."""
+        return np.asarray(_terms(self.light["probes"].array()), float)[:, :3].mean(1) > 1e-3 if len(self.light["probes"]) else np.zeros(0, bool)
+
+    def unlit(self) -> bool:
+        """Whether nobody ever had it lit, as the ship at the end: only lamps that move about shine there, and a few things were left a glimmer."""
+        if self._unlit is None:
+            shining = self._shining()
+            self._unlit = bool(shining.any() and shining.mean() < 0.1 and self.pages()[..., :3].max() <= 0.0)
+        return self._unlit
 
     def warm(self) -> levels.Shell:
         """The level's own meshes as they were cut up for their light."""
@@ -190,13 +211,13 @@ class Level:
         """Every mesh where it stands, with its light."""
         cooked = self.light["imported geometry"]
         warm = self.warm()
-        rest = self._single()
+        rest, dark = self._single(), self.unlit()
         for number, cluster in enumerate(self.root["clusters"]):
             index = cluster["mesh index"]
             found = warm.mesh(index, -1) if index >= 0 else None
             if found is None:
                 continue
-            on = self.light["clusters"][number]["lightprobe texture array index"] >= 0
+            on = not dark and self.light["clusters"][number]["lightprobe texture array index"] >= 0
             places = np.asarray(cooked["per mesh temporary"][index]["raw vertices"].array()["lightmap texcoord"], float)
             yield masonry.Piece(found[0], places if on else None, None if on else np.tile(rest, (len(found[0]), 1)), found[1], found[2], -1)
         maps = cooked["per_instance_lightmap_texcoords"]
@@ -228,7 +249,7 @@ class Level:
                 terms = _terms(blocks[block]["lightprobe data"].array())
             elif 0 <= probe < len(probes):
                 terms = np.tile(probes[probe], (len(vertices), 1))
-            if places is None and terms is None:
+            if dark or places is None and terms is None:
                 terms = np.tile(rest, (len(vertices), 1))
             yield masonry.Piece(vertices, places, terms, indices, parts, number)
 
@@ -803,10 +824,12 @@ def belongs(name: str):
     return lambda at: bool((np.abs(np.array(at) - middle) < reach).all())
 
 
-def entries(kit: H3EKArchive) -> dict[str, tuple[str, str, str]]:
-    """Everything that stands about in the maps or hangs over them, for ``library.describe``."""
+def entries(kit: H3EKArchive, names=None) -> dict[str, tuple[str, str, str]]:
+    """Everything that stands about in the maps or hangs over them, for ``library.describe``; or in some of them."""
     out = {}
     for name, (_title, path, *more) in (MAPS | ROOMS | LEVELS).items():
+        if names is not None and name not in names:
+            continue
         root, own = TagFile(kit.read(f"tags/{path}.scenario")).root, belongs(name)
         for sky in root["skies"]:
             if name not in ROOMS or sky["active on bsps"] >> more[0] & 1:

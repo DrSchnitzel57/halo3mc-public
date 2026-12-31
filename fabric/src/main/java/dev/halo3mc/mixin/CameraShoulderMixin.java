@@ -7,6 +7,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Vector3f;
 import org.joml.Vector3fc;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -36,6 +37,22 @@ public abstract class CameraShoulderMixin {
     @org.spongepowered.asm.mixin.Shadow
     protected abstract void setRotation(float yaw, float pitch);
 
+    @org.spongepowered.asm.mixin.Shadow
+    @org.spongepowered.asm.mixin.Final
+    private org.joml.Quaternionf rotation;
+
+    @org.spongepowered.asm.mixin.Shadow
+    @org.spongepowered.asm.mixin.Final
+    private Vector3f forwards;
+
+    @org.spongepowered.asm.mixin.Shadow
+    @org.spongepowered.asm.mixin.Final
+    private Vector3f up;
+
+    @org.spongepowered.asm.mixin.Shadow
+    @org.spongepowered.asm.mixin.Final
+    private Vector3f left;
+
     /** Running up a step raises the eyes over a moment rather than at once. */
     @Inject(method = "alignWithEntity", at = @At("RETURN"), order = 900)
     private void halo3mc$step(float partialTick, CallbackInfo ci) {
@@ -52,6 +69,12 @@ public abstract class CameraShoulderMixin {
         if (Minecraft.getInstance().gui.screen() instanceof dev.halo3mc.client.story.LiveCamera preview) {
             var pose = preview.camera();
             setRotation(pose.yaw(), pose.pitch());
+            if (pose.turn() != null) {
+                rotation.set(pose.turn());
+                forwards.set(0.0f, 0.0f, -1.0f).rotate(rotation);
+                up.set(0.0f, 1.0f, 0.0f).rotate(rotation);
+                left.set(-1.0f, 0.0f, 0.0f).rotate(rotation);
+            }
             setPosition(pose.position());
             return;
         }

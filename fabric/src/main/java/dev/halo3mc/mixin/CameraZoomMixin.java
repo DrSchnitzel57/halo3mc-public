@@ -30,7 +30,7 @@ public abstract class CameraZoomMixin {
     private void halo3mc$scopeFov(float partialTick, CallbackInfoReturnable<Float> cir) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.gui.screen() instanceof dev.halo3mc.client.story.LiveCamera preview) {
-            cir.setReturnValue(cir.getReturnValueF() * preview.fovScale());
+            cir.setReturnValue(Float.isNaN(preview.fov()) ? cir.getReturnValueF() * preview.fovScale() : preview.fov());
             return;
         }
         float factor = HaloInputHandler.activeZoom(mc);

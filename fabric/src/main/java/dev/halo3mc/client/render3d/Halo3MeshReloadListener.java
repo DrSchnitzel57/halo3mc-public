@@ -35,6 +35,8 @@ public final class Halo3MeshReloadListener implements SimpleSynchronousResourceR
         dev.halo3mc.client.sound.HaloSound.clear();
         dev.halo3mc.client.sky.HaloSky.forget();
         dev.halo3mc.client.menu.Stage.forget();
+        dev.halo3mc.client.film.Film.stop();
+        dev.halo3mc.client.film.Reel.forget();
         dev.halo3mc.arms.Arms.clear();
         dev.halo3mc.arms.Bodies.clear();
         dev.halo3mc.arms.Solid.clear();

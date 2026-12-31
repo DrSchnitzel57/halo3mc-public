@@ -76,7 +76,7 @@ void main() {
     vec3 lamp = sample_lightmap(Sampler2, ivec2(light.x, 0)).rgb;
     both = pow(both, vec3(2.2));
     lamp = pow(lamp, vec3(2.2));
-    vBlockLight = lamp;
+    vBlockLight = head.y < 0.0 ? vec3(0.0) : lamp; // below 0: somebody in a scene with its own light
     vSkyLight = max(both - lamp, vec3(0.0));
 #ifdef HALO_PROBE
     // In one of Halo's maps the light is Bungie's; only lamps are Minecraft's.

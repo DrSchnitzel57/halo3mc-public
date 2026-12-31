@@ -10,6 +10,7 @@ Writes these under ``assets/halo3mc/halo``:
 * ``camps.json``  Bungie's own camps, wrecks and gun positions (``camps.py``)
 * ``widgets.json``  the cloth of flags, antennas and the wall around a hill (``dangles.py``)
 * ``menu.json``  Halo 3's main menu: its scene, its camera flights and its lobbies (``stage.py``)
+* ``films/<name>``  Halo's own cutscenes (``films.py``)
 * ``sky.json``  the pictures and the air of Halo's skies (``sky.py``)
 * ``hulls/<id>.json`` and ``vehicles/<id>.json``  what things are solid as, and how the vehicles drive (``hulls.py``, ``vehicles.py``)
 * ``solids/<kit path>.json``  what shots can hit of each body (``solids.py``)
@@ -37,7 +38,7 @@ from typing import Any
 
 import numpy as np
 
-from converter.h3ek import air, animations, armory, bitmaps, bodies, camps, crews, dangles, effects, files, hud, hulls, journeys, levels, maps, matches, minds, missions, models, objects, screens, sky, solids, sounds, stage, tether, vehicles, waters
+from converter.h3ek import air, animations, armory, bitmaps, bodies, camps, crews, dangles, effects, files, films, hud, hulls, journeys, levels, maps, matches, minds, missions, models, objects, screens, sky, solids, sounds, stage, tether, vehicles, waters
 from converter.h3ek.archive import H3EKArchive, H3EKFolder, NotInKit, open_kit
 from converter.h3ek.materials import ShaderLibrary
 from converter.h3ek.tagfile import TagFile
@@ -323,7 +324,8 @@ class Library:
         start = time.monotonic()
         self.step("Weapons, vehicles and everybody in them", 0, 0)
         played = effects.Effects(self.kit, self.shaders)
-        for kind, path in (*effects.everything(self.kit), *EXTRA_EFFECTS):
+        filmed, heard = films.played(self.kit)
+        for kind, path in (*effects.everything(self.kit), *EXTRA_EFFECTS, *sorted(filmed)):
             played.add(kind, path)
         known = self.out / "camps.json"
         pitched = (json.loads(known.read_text()) if known.exists() and not self.force else camps.build(self.kit)) | camps.nests()
@@ -334,7 +336,7 @@ class Library:
         shots = {f"shot:{path}": (path, "projectile", "") for path in arms["rounds"]}
         loose = {f"loose:{path}": (path, "crate", "") for kind, path in played.objects
                  if kind == "bloc" and not any(n in path for n in NO_DEBRIS)}
-        table = self.describe({**ENTRIES, **stood, **shots, **loose})
+        table = self.describe({**ENTRIES, **stood, **shots, **loose, **films.entries(self.kit)})
         for o in list(table["objects"].values()):
             for kind, path, *_ in o.get("attachments", ()):
                 if kind in effects.WRITTEN:
@@ -364,7 +366,7 @@ class Library:
         wanted |= {p for o in table["objects"].values() for p in o.get("first_person", {}).values()}
         moves = {o["animation"] for o in table["objects"].values() if "animation" in o and "/cinematics/" not in o["animation"]}
         moves |= {p for o in table["objects"].values() for p in o.get("first_person_animation", {}).values()}
-        moves |= set(EXTRA_ANIMATIONS)
+        moves |= set(EXTRA_ANIMATIONS) | films.graphs(self.kit)
         todo_anim = [p for p in sorted(moves) if self.force or not (self.out / "animations" / f"{p}.hka").exists()]
         if self.workers > 1 and len(todo_anim) >= 8:
             self.kit.take([f"tags/{p}.model_animation_graph" for p in todo_anim], hands=self.workers)
@@ -420,6 +422,11 @@ class Library:
                     spoken.add(path)
                 else:
                     noise.want(kind, path)
+        for kind, path in heard:
+            if path.startswith("sound/dialog/"):
+                spoken.add(path)
+            else:
+                noise.want(kind, path)
         noise.want("sound", "sound/weapons/battle_rifle/flashlight")
         for path in sounds.announcer(self.kit):  # his words are in the kit's own bank, unlike everybody else's
             noise.want("sound", path)
@@ -444,7 +451,7 @@ class Library:
         textures |= maps.building(self.kit, self.out, self._material)
         needs: dict[str, set[str]] = collections.defaultdict(set)
         todo_maps = [name for name in (*maps.MAPS, *maps.ROOMS)
-                     if self.force or not all((self.out / "maps" / f"{name}.{end}").exists() for end in ("look", "ground", "light", "green", "mirror", "json"))]
+                     if self.force or not all((self.out / "maps" / f"{name}.{end}").exists() for end in ("look", "ground", "light", "green", "json"))]
         if self.workers > 1 and len(todo_maps) > 1:
             with ProcessPoolExecutor(max_workers=min(self.workers, len(todo_maps)), initializer=_worker_init,
                                      initargs=(self.kit.path, self.kit.cache, self.out)) as pool:
@@ -459,6 +466,7 @@ class Library:
                 maps.export(self.kit, self.out, name, self._material, shaders=self.shaders)
         for name in (*maps.MAPS, *maps.ROOMS):
             needs[_pack(name)] |= maps.pictures(self.out, name)
+        self.films()
         for name in maps.LEVELS:
             if self.force or journeys.pictures(self.out, name) is None:
                 journeys.export(self.kit, self.out, name, self._material, self.shaders,
@@ -506,6 +514,44 @@ class Library:
                     self.texture(path)
                 except Exception as error:  # noqa: BLE001 - told at the end, the rest still builds
                     self._wrong(f"texture {path}", error)
+        return True
+
+
+    def films(self) -> None:
+        for name, (_, room) in films.FILMS.items():
+            films.export(self.kit, self.out, name, json.loads((self.out / "maps" / f"{room}.json").read_text())["shift"])
+
+    def only_films(self) -> bool:
+        """Adds Halo's cutscenes to files that are there already, which takes minutes and not an hour."""
+        played, (filmed, heard) = effects.Effects(self.kit, self.shaders), films.played(self.kit)
+        table = json.loads((self.out / "objects.json").read_text())
+        rooms = {room for _, room in films.FILMS.values()}
+        more = self.describe(films.entries(self.kit) | maps.entries(self.kit, rooms))
+        for kind, path in {*filmed, *((a[0], a[1]) for o in more["objects"].values() for a in o.get("attachments", ()) if a[0] in effects.WRITTEN)}:
+            played.add(kind, path)
+        effects.write(played, self.out)
+        for path in sorted(films.graphs(self.kit) | {o["animation"] for o in more["objects"].values() if "animation" in o}):
+            self.animation(path)
+        textures = {t for t in played.bitmaps if f"tags/{t}.bitmap" in self.kit.entries}
+        for path in sorted({o["model"] for o in more["objects"].values() if "model" in o}):
+            textures |= self.model(path)
+        for room in sorted(rooms):
+            if self.force or not (self.out / "maps" / f"{room}.json").exists():
+                maps.export(self.kit, self.out, room, self._material, shaders=self.shaders)
+            textures |= maps.pictures(self.out, room)
+        self.films()
+        for n, path in enumerate(sorted(textures)):
+            self.step("Pictures", n, len(textures))
+            self.texture(path)
+        noise = sounds.Sounds(self.kit, self.out, self.force, self.voices, self.sfx, self.step)
+        for kind, path in (*played.sounds, *(h for h in heard if not h[1].startswith("sound/dialog/"))):
+            noise.want(kind, path)
+        noise.speech({path for _, path in heard if path.startswith("sound/dialog/")})
+        noise.write()
+        self.problems += played.problems + noise.problems
+        for key in ("ids", "objects"):
+            table[key] |= more[key]
+        files.put(self.out / "objects.json", json.dumps(table, separators=(",", ":")))
         return True
 
 
@@ -654,6 +700,7 @@ def main(argv: list[str] | None = None, say=print, step=lambda what, done, whole
     parser.add_argument("--levels", help="which of the campaign's levels, with commas, such as the_covenant,halo; or none; all by default")
     parser.add_argument("--workers", type=int, default=min(8, os.cpu_count() or 1), help="parallel worker count (default up to 8)")
     parser.add_argument("--force", action="store_true")
+    parser.add_argument("--films", action="store_true", help="only add Halo's cutscenes to files that are there already")
     parser.add_argument("--seconds", type=float, default=1e9, help="stop after this long; run again to continue")
     options = parser.parse_args(argv)
     keep_maps = _chosen(options.maps, maps.MAPS, {"core": set(HOME) & set(maps.MAPS)})
@@ -669,9 +716,12 @@ def main(argv: list[str] | None = None, say=print, step=lambda what, done, whole
         for name in table.keys() - keep:
             del table[name]
     library = Library(kit, options.out, options.force, options.voices, sfx=sfx, workers=options.workers, step=step)
-    taken = kit.take(needed, hands=options.workers, step=step)
-    say(f"{taken} files taken out of the kit")
-    done = library.build(options.seconds)
+    if options.films:
+        done = library.only_films()
+    else:
+        taken = kit.take(needed, hands=options.workers, step=step)
+        say(f"{taken} files taken out of the kit")
+        done = library.build(options.seconds)
     for problem in library.problems:
         say(f"! {problem}")
     for fault in library.failed:

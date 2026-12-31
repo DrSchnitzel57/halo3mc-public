@@ -111,6 +111,7 @@ public final class Halo3Client implements ClientModInitializer {
             FrameLog.watch("loose", () -> dev.halo3mc.client.loose.Loose.INSTANCE.draw(context.poseStack(), context.submitNodeCollector()));
             dev.halo3mc.client.loose.Dangles.INSTANCE.draw(context.poseStack(), context.submitNodeCollector());
             dev.halo3mc.client.grapple.Tether.draw(context.poseStack(), context.submitNodeCollector());
+            dev.halo3mc.client.film.Film.draw(context.poseStack(), context.submitNodeCollector());
             dev.halo3mc.client.fx.FxZone.draw(context.poseStack(), context.submitNodeCollector());
             dev.halo3mc.client.mission.Flocks.INSTANCE.draw(context.poseStack(), context.submitNodeCollector());
             FrameLog.watch("effects", FxWorld.INSTANCE::update);

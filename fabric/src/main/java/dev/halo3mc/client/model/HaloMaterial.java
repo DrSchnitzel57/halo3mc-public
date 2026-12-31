@@ -96,7 +96,7 @@ public final class HaloMaterial {
 
     private static final List<String> ALBEDOS = List.of("default", "detail_blend", "constant_color",
             "two_change_color", "four_change_color", "three_detail_blend", "two_detail_overlay", "two_detail",
-            "color_mask", "two_detail_black_point", "change_color", "ground");
+            "color_mask", "two_detail_black_point", "change_color", "ground", "hologram");
     private static final List<String> ILLUMS = List.of("off", "simple", "3_channel_self_illum", "plasma",
             "from_diffuse", "illum_detail", "meter", "self_illum_times_diffuse", "simple_with_alpha_mask",
             "illum_change_color", "scope_blur", "multilayer_additive");
@@ -115,6 +115,8 @@ public final class HaloMaterial {
     public final boolean personal;
     private final boolean paintsGlow;
     private final boolean ground;
+    /** Cortana's own skin: seen through, with the lines of a screen across it and writing that runs deep inside of her. */
+    public final boolean hologram;
 
     /** @param json as in the files */
     public HaloMaterial(JsonObject json) {
@@ -132,9 +134,10 @@ public final class HaloMaterial {
         boolean halogram = json.get("group").getAsString().equals("rmhg");
         // Bungie's ground shader: up to three kinds of stone or soil laid over each other by a painted picture.
         ground = json.get("group").getAsString().equals("rmtr");
+        hologram = json.get("group").getAsString().equals("rmct");
 
         int f = 0;
-        int kindAlbedo = Math.max(0, ALBEDOS.indexOf(ground ? "ground" : albedo));
+        int kindAlbedo = Math.max(0, ALBEDOS.indexOf(ground ? "ground" : hologram ? "hologram" : albedo));
         slot(maps, "base_map", BASE, false);
         slot(maps, "detail_map", DETAIL, false);
         slot(maps, "detail_map2", DETAIL2, false);
@@ -243,7 +246,7 @@ public final class HaloMaterial {
         colour(vals, "diffuse_tint", DIFFUSE_TINT, 1.0f);
 
         String mask = option(opt, "specular_mask");
-        if (mask.equals("specular_mask_from_diffuse")) {
+        if (mask.equals("specular_mask_from_diffuse") || hologram) {
             f |= FLAG_SPEC_FROM_DIFFUSE;
         } else if (mask.startsWith("specular_mask_from") && slot(maps, "specular_mask_texture", SPECULAR, false)) {
             f |= FLAG_SPEC_FROM_TEXTURE;
@@ -325,6 +328,17 @@ public final class HaloMaterial {
             block[EDGE + 3] = number(vals, "edge_fade_power", 1.0f);
             colour(vals, "edge_fade_center_tint", CENTRE, 1.0f);
         }
+        if (hologram) {
+            slot(maps, "scanline_map", MASK, false);
+            channel(vals, "detail_color", ALBEDO2);
+            block[THIN] = number(vals, "layer_depth", 0.1f);
+            block[THIN + 1] = number(vals, "layer_contrast", 1.0f);
+            block[THIN + 2] = number(vals, "layer_count", 8.0f);
+            block[THIN + 3] = number(vals, "depth_darken", 1.0f);
+            block[CHANNEL_A] = number(vals, "texcoord_aspect_ratio", 1.0f);
+            block[CHANNEL_A + 1] = number(vals, "scanline_amount_opaque", 0.0f);
+            block[CHANNEL_A + 2] = number(vals, "scanline_amount_transparent", 0.0f);
+        }
         int height = kindModel == 3 ? DETAIL2 : OCCLUSION;
         if (!option(opt, "parallax").equals("off") && !option(opt, "parallax").isEmpty() && slots[height] == null
                 && slot(maps, "height_map", height, false)) {
@@ -335,7 +349,7 @@ public final class HaloMaterial {
             case "additive" -> Blend.ADD;
             case "multiply", "double_multiply" -> Blend.MULTIPLY;
             case "alpha_blend", "pre_multiplied_alpha", "inv_alpha_blend" -> Blend.CLEAR;
-            default -> json.get("group").getAsString().equals("rmct") ? Blend.CLEAR : Blend.OPAQUE;
+            default -> hologram ? Blend.CLEAR : Blend.OPAQUE;
         };
         f |= switch (blend) {
             case ADD -> FLAG_ADDITIVE;
@@ -539,6 +553,9 @@ public final class HaloMaterial {
                 case WRITE_SCALE -> scratch[m.at()] = scratch[m.at() + 1] = m.function().value(x, range);
                 default -> scratch[m.at()] = m.function().value(x, range);
             }
+        }
+        if (hologram) {
+            scratch[CHANNEL_A + 3] = 1.5f * net.minecraft.client.Minecraft.getInstance().getWindow().getHeight() / 720.0f;
         }
         int start = out.position();
         for (float v : scratch) {

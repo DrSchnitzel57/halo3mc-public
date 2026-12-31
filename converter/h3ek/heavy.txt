@@ -11866,6 +11866,9 @@ tags/sound/characters/sentinel/sentinel_posing.sound
 tags/sound/characters/sentinel/sentinel_ready.sound
 tags/sound/characters/sentinel/sentinel_welder_impact.sound
 tags/sound/cinematics/070_waste/070ld_pelican_pickup/070ld_pelican_glue/track1/loop.sound
+tags/sound/cinematics/130_epilogue/130lc/130lc_foley_1_1.sound
+tags/sound/cinematics/130_epilogue/130lc/130lc_foley_adrift_1_79.sound
+tags/sound/cinematics/130_epilogue/130lc/130lc_music_1_231.sound
 tags/sound/device_machines/040vc_longsword/crash.sound
 tags/sound/device_machines/040vc_longsword/expl.sound
 tags/sound/device_machines/040vc_longsword/start.sound

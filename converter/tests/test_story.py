@@ -24,7 +24,7 @@ def test_the_old_campaign_has_all_it_asks_for():
     told = script.old_campaign(script.files(script.read()[1]))
     asked = {"control", "end"}
     for name, whole in (("campaign.json", "milestones"), ("cutscenes.json", "cutscenes")):
-        asked |= {one["scene"] for one in json.loads((script.GAME.parent / name).read_text(encoding="utf-8"))[whole]}
+        asked |= {one.get("scene", "") for one in json.loads((script.GAME.parent / name).read_text(encoding="utf-8"))[whole]}
     assert asked - {""} == told.keys()
 
 

@@ -95,8 +95,11 @@ def _bounds(geometry) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
     return low, size, uv_low, uv_size
 
 
-def mesh(temporary, mesh_row, prt: bytes, bones: int, box) -> tuple[np.ndarray, np.ndarray, list[dict[str, Any]]]:
-    """Vertices, indices and parts of one kit mesh."""
+def mesh(temporary, mesh_row, prt: bytes, bones: int, box, own=()) -> tuple[np.ndarray, np.ndarray, list[dict[str, Any]]]:
+    """Vertices, indices and parts of one kit mesh.
+
+    :param own: the bones a mesh counts as its own 0, 1, 2, for models with more of them than one mesh could name
+    """
     raw = temporary["raw vertices"].array()
     count = len(raw)
     out = np.zeros(count, VERTEX)
@@ -121,6 +124,8 @@ def mesh(temporary, mesh_row, prt: bytes, bones: int, box) -> tuple[np.ndarray, 
         index[:], weight[:] = [rigid, 0, 0, 0], [1.0, 0, 0, 0]
     weight[index < 0] = 0.0
     index[index < 0] = 0
+    if len(own):
+        index = np.asarray(own, np.int64)[index]
     if index.size and index.max() >= bones:
         raise ValueError(f"vertex uses bone {index.max()} of {bones}")
     total = weight.sum(1, keepdims=True)
@@ -167,6 +172,7 @@ def convert(tag: bytes, materials, keep=None) -> bytes:
     nodes = [{"name": n["name"], "parent": n["parent node"], "t": _point(n["default translation"]),
               "r": _quaternion(n["default rotation"])} for n in root["nodes"]]
     prt = geometry["per_mesh_prt_data"]
+    named = geometry["per mesh node map"] if "per mesh node map" in geometry else ()
     box = _bounds(geometry)
     vertices, indices, meshes, v0, i0 = [], [], [], 0, 0
     for i, row in enumerate(geometry["meshes"]):
@@ -175,7 +181,8 @@ def convert(tag: bytes, materials, keep=None) -> bytes:
             meshes.append({"vertex": v0, "vertices": 0, "parts": []})
             continue
         light = bytes(prt[i]["mesh pca data"]) if i < len(prt) else b""
-        v, t, parts = mesh(temporary, row, light, max(1, len(nodes)), box)
+        own = [n["node index"] & 0xFF for n in named[i]["node map"]] if i < len(named) else ()
+        v, t, parts = mesh(temporary, row, light, max(1, len(nodes)), box, own)
         for p in parts:
             p["start"] += i0
         low, high = v["position"].min(0), v["position"].max(0)

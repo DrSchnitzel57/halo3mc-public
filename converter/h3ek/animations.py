@@ -303,13 +303,13 @@ def convert(tag: bytes) -> tuple[bytes, list[str]]:
     def packed(a: Struct) -> bytes:
         aims, whole = a["blend screen"] >= 0, a["type" if "type" in a else "animation type"] == 0
         if "animation data" in a:  # older graphs keep each animation's data in place
-            return pack(bytes(a["animation data"]), a["data sizes"], a["frame count"], a["node count"],
+            return pack(bytes(a["animation data"]), a["data sizes"], a["frame count"], a["node count"] & 0xff,
                         a["frame info type"], aims, whole)
         group = a["resource_group"]
         if group not in members:
             members[group] = root["tag resource groups"][group]["tag_resource"]["group_members"]
         m = members[group][a["resource_group_member"]]
-        return pack(bytes(m["animation_data"]), m["data sizes"], m["frame count"], m["node count"],
+        return pack(bytes(m["animation_data"]), m["data sizes"], m["frame count"], m["node count"] & 0xff,
                     m["movement_data_type"], aims, whole)
 
     for a in d["animations"]:

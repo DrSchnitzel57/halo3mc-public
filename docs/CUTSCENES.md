@@ -10,6 +10,18 @@ Edit `fabric/src/main/resources/halo3mc/cutscenes.json`. Each ID identifies one 
 - Optional `next` chains another part at the same anchor. The chain shares a single skip and cleanup. Follow-up parts use their own camera and dialogue without restaging actors. Cycles and missing links are invalid.
 - Set `scene` to a script ID. Each part stretches its shot and motion timing together to accommodate longer dialogue. The client warms the camera chunks and waits for the staged focus before starting dialogue. After eight seconds it logs a warning and uses the available scene. The server bounds protection with a timeout if a viewer disconnects or fails to acknowledge completion.
 
+## Halo's own cutscenes
+
+A cutscene with a `film` and a `room` instead of `shots` is one of Bungie's. `converter/h3ek/films.py` lists them (`FILMS`) and writes `films/<name>.json` and
+`.eye`: the camera of every picture, who is there with which motion, light, sounds, effects and fades. `client/film/Reel` reads it, `client/film/Film` plays
+it: actors are drawn in the world without being entities, each in light of his own (`HaloInputs.Mood`). `/halo3 campaign cutscene halo_epilogue` shows the
+end of Halo 3 in the rooms it plays in, the map `dawn`.
+
+- `python -m converter.h3ek.library --kit <kit> --out <library> --films` adds them to files that are there already. It takes a minute.
+- The rig's step `reel <name> <scene> <seconds>` stands still at a moment. A strip of such pictures is how a scene is looked at in full.
+- An actor's motion in a shot is called `<motion>_<shot>`, and has him where he belongs. Lights go by the camera, or by the marker they hang on.
+- The rooms were never lit; only lamps that move about shine in them. `Level.unlit` gives all of it the same glimmer.
+
 ## Verify
 
 Close Minecraft first. From `fabric` with the project JDK, run these individually.

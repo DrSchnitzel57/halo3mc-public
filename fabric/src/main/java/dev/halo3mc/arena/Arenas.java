@@ -36,7 +36,7 @@ public final class Arenas {
     public static final java.util.Set<String> STORIED = java.util.Set.of("the_covenant");
 
     /** And for rooms the world outside leads to; no list shows them. */
-    public static final Map<String, String> ROOMS = Map.of("control_room", "Control Room");
+    public static final Map<String, String> ROOMS = Map.of("control_room", "Control Room", "dawn", "Forward Unto Dawn");
 
     static {
         MAPS.put("guardian", "Guardian");

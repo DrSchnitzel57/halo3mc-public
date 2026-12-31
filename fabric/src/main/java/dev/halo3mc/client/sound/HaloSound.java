@@ -573,7 +573,14 @@ public final class HaloSound {
         PLAYING.values().forEach(all -> all.stream().filter(v -> v.whose == who).forEach(Voice::leave));
     }
 
-    /** Another world, or none. */
+    /** Ends a sound wherever it is heard. */
+    public static void end(String path) {
+        var voices = PLAYING.get(path);
+        if (voices != null) {
+            voices.forEach(Voice::leave);
+        }
+    }
+
     public static void stopDialogue() {
         PLAYING.forEach((path, voices) -> {
             if (path.contains("story/")) voices.forEach(Voice::leave);

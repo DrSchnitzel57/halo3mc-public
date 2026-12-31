@@ -31,7 +31,43 @@ public final class HaloInputs {
 
     public static final HaloInputs REST = new HaloInputs();
 
+    /** Light of its own for somebody in a scene, over the light of the place he is in. */
+    public static final class Mood {
+        /** How much of the place's light is left. */
+        public float room = 1.0f;
+        /** The same 16 numbers {@code halo_probe.glsl} reads. */
+        final float[] own = new float[16];
+
+        public void reset() {
+            room = 1.0f;
+            java.util.Arrays.fill(own, 0.0f);
+        }
+
+        /**
+         * @param to     towards the light
+         * @param colour as Bungie writes it
+         * @param soft   how much of it comes from everywhere, 0 to 1
+         */
+        public void add(org.joml.Vector3f to, org.joml.Vector3f colour, float soft) {
+            for (int c = 0; c < 3; c++) {
+                float all = colour.get(c) * 0.886227f, straight = all * (1.0f - soft);
+                own[c] += all * soft / 0.886227f + straight * 0.2820948f;
+                own[3 + 4 * c] += straight;
+                for (int i = 0; i < 3; i++) {
+                    own[4 + 4 * c + i] += straight * 0.4886025f * to.get(i);
+                }
+            }
+        }
+
+        void over(float[] probe) {
+            for (int i = 0; i < 16; i++) {
+                probe[i] = probe[i] * room + own[i];
+            }
+        }
+    }
+
     private final Map<String, Float> values = new HashMap<>();
+    Mood mood;
     /** 0..1 place of the object's rank among its variants; drives rank tints. */
     float variant;
     /** Per-object offset so identical objects do not blink together. */
@@ -39,6 +75,12 @@ public final class HaloInputs {
 
     public HaloInputs set(String name, float value) {
         values.put(name, value);
+        return this;
+    }
+
+    /** @param own the light it is seen in from now on; null for that of the place it is in */
+    public HaloInputs mood(Mood own) {
+        mood = own;
         return this;
     }
 

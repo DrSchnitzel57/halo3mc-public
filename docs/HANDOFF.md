@@ -60,6 +60,9 @@ The scripts of all four acts are Claude docs; PLAN.md says which of them the own
   took it apart in the middle of a tick. Now `ServerPlayerEvents.LEAVE` and `client/Farewell`; `check.py` refuses the other one. `spire_meeting` had its
   camera in a tree; `Site` looks for a clear view now. Speed was measured with VSync on, so it says nothing yet. A chat reaches the computer's files, but
   runs nothing there until virtualization is on in its BIOS.
+- **The cutscene engine plays Halo's own scenes (Jan 1).** The end of Halo 3 runs with Bungie's camera, actors, light and rooms; see [CUTSCENES.md](CUTSCENES.md).
+  Files converted before need `--films` once. Models with many bones name them per mesh (`per mesh node map`), which Cortana showed first, and her skin is a
+  shader of its own (`hologram`). Not in it yet: what is mirrored in the visor, Halo's subtitles, and our own scenes, which are to use the same engine.
 - **All voices are new (Dec 31, night).** `tools/story` is what is said, `tools/story/script.py --use` writes it into the game, and all 1,148 lines have
   the owner's recording; the 553 old ones are gone. Send a line anew: `python -m converter.h3ek.recorded <folder>`. `old_campaign.txt` lets the campaign
   that is in the game speak with the new lines until its missions are built; it goes when they are. `Story.Rank.ALERT` is for warnings and great endings, which wait less. Long speeches are paged.
