@@ -13,7 +13,7 @@ tested away from it. A chat that can reach it does this first:
 2. The other computer has the same processor, graphics card and driver as before (i9-9900, TITAN X Pascal, 582.78), so earlier measurements still compare.
    Memory and monitors have not been looked at. **Never restart it, and change nothing in Windows' security**: he is often away and reaches it remotely, and
    its drive is encrypted.
-3. Build the current version and **ask before putting it into his game**. He still plays one from before all of Phase 1. Change nothing but the `mods` folder,
+3. Build the current version and **ask before putting it into his game**. He plays `7e832492` since the evening of December 31. Change nothing but the `mods` folder,
    never his Minecraft settings, never his worlds, and keep the old jar as `.jar.disabled`.
 4. Play it and look at it, in a new world: a match with 11 bots on Guardian (do they run evenly?), split screen with Couchcraft and two controllers, a
    cutscene with one and with two players, a controller in every menu, the setup's exe from the latest `build` run.
@@ -60,8 +60,21 @@ The scripts of all four acts are Claude docs; PLAN.md says which of them the own
   took it apart in the middle of a tick. Now `ServerPlayerEvents.LEAVE` and `client/Farewell`; `check.py` refuses the other one. `spire_meeting` had its
   camera in a tree; `Site` looks for a clear view now. Speed was measured with VSync on, so it says nothing yet. A chat reaches the computer's files, but
   runs nothing there until virtualization is on in its BIOS.
-- **Next:** online co-op with two games on GitHub, then the benchmarks. The plan for the test: a second suite next to `HaloSuite`, a second client with a
-  folder of its own that joins the first over this machine's own network; join late, shoot, one Warthog, a scene and the vote, die, leave and come back.
+- **The open world goes by the new script (Dec 31, evening).** `tools/story/new` is what is said, `tools/story/script.py --use` writes it into the game, and an old
+  recording stands in where the words are still the same. `Story.Rank.ALERT` is for warnings and great endings, which wait less. Long speeches are paged.
+- **Halo's health** (`HaloHealth`, rule `HALO_HEALTH`): no hearts, no hunger, the body mends by itself. In the campaign whoever dies keeps his things and wakes up at the nearest
+  base or in his bed (`story/Together`). Whoever reads where somebody died asks `getLastDeathLocation`: after a respawn the dead one has already been moved.
+- **`/spawn`** (`HaloSpawn`) brings anything anywhere. An owned Scarab is hurt by heavy weapons only and mends (`HaloScarab.heavy`, `mends`).
+- **Before anybody joins** both games compare versions and maps (`net/Hello`). The number is made from the shape of all messages and from the script, so nobody has to
+  think of raising it.
+- **Medals** that were missing: Bulltrue, Hijacker, Skyjacker, Wheelman; and "Sudden death". MCC's own extra medals stay out.
+- **Hints** (`hud/Hints`): one line the first time a button helps. **Quick play** in the lobby.
+- **Bots** walk the last steps to what they want, share the work at a bomb, watch from posts, give up on what they cannot reach, walk out of lifts, and drive their tanks round.
+- **Mac:** `mac.yml` plays the couch suite on GitHub's Mac over Vulkan and MoltenVK, 57 of 57. Without Halo's files hardly any of our shaders is drawn with there.
+- **Online:** `online.yml` runs a real server and two real games (`fabric/src/online`, `tools/online/play.sh`), once with 40 ms on every way.
+  Both slow workflows start by hand (`gh workflow run`), or when their own files change.
+- **Speed:** `tools/dev.ps1 speed` on the owner's computer: fights with 16 and the largest levels, without VSync, at 1080p and on the whole screen. Not run yet.
+- **Next:** read the online results, the speed numbers, then the cutscene engine.
 
 ## Local Setup (Windows, i9-9900, TITAN X Pascal, 4K + 1080p)
 

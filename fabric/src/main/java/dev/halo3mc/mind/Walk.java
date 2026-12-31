@@ -110,6 +110,15 @@ final class Walk {
         Vec3 here = mob.position();
         if (!mob.onGround() && !mob.isInLiquid()) {
             flies++;
+            Vec3 v = mob.getDeltaMovement();
+            if (flies > 30 && Math.abs(v.y) < 0.15) {
+                // A lift holds him up and lets go of nobody who does not walk out of it.
+                Vec3 way = (at < steps.size() ? steps.get(at).at() : goal == null ? here : goal).subtract(here).multiply(1.0, 0.0, 1.0);
+                way = way.lengthSqr() < 0.04 ? Vec3.directionFromRotation(0.0f, mob.getId() * 77.0f) : way.normalize();
+                double fast = HaloChiefMovement.pace().forward();
+                mob.setDeltaMovement(way.x * fast, v.y, way.z * fast);
+                return true;
+            }
             if (at < steps.size() && (steps.get(at).how() == Roads.WALK || steps.get(at).how() == Roads.DROP)) {
                 aim(here, steps.get(at).at());
             }

@@ -4,6 +4,12 @@ Everything reported after playtesting, in the owner's words where they matter. K
 
 ## Dec 31
 
+- **"make it possible to use however many players", then "stick to the minecraft limit"**: 8. Everybody spawns as the Chief, as in Halo CE.
+- **"`/spawn scarab` or anything … and not fight or argue with me"**: done, on every map and in every world.
+- **His Scarab's leg was worn down by small things**: only heavy weapons hurt one of his now, and it mends.
+- **Inventory on in Firefight and Battle Royale, a toggle in the others**: done.
+- **"actually keep cussing out of our custom lines"**, **"That kind of shouting out time feels a little artificial"**: both hold for everything written from now on.
+- **"OK curious, would it work on my m4 macbook pro?"**: the game does, checked on GitHub's Mac. How Halo looks there waits for his.
 - **Bots "looked a bit like they were lagging, and that wasn't even a lan game"**: right, and fixed (`Trail`, `Steps`, `HaloAnimClock`; numbers in HANDOFF).
   Waits for his eyes.
 - **"Wouldn't a cutscene just need to play on the whole screen when your doing split screen?"**: done. Over the network everybody still sees it by himself.
