@@ -1,5 +1,6 @@
 package dev.halo3mc;
 
+import com.google.gson.JsonParser;
 import org.junit.jupiter.api.Test;
 
 import java.io.ByteArrayInputStream;
@@ -25,12 +26,13 @@ class ServerSafetyTest {
     void nothingAServerLoadsNamesTheClient() throws IOException, URISyntaxException {
         Path classes = classesRoot();
         Path ours = classes.resolve("dev/halo3mc");
-        String client;
-        try (var in = Halo3Mod.class.getResourceAsStream("/halo3mc.mixins.json")) {
-            assertNotNull(in, "halo3mc.mixins.json must be on the classpath");
-            client = new String(in.readAllBytes(), StandardCharsets.UTF_8);
+        // Of everything the mod registers, only what stands under "client" may name it.
+        StringBuilder client = new StringBuilder();
+        for (var config : JsonParser.parseString(resource("/fabric.mod.json")).getAsJsonObject().getAsJsonArray("mixins")) {
+            var only = JsonParser.parseString(resource("/" + config.getAsString())).getAsJsonObject().getAsJsonArray("client");
+            assertNotNull(only, config + " has no client part");
+            client.append(only);
         }
-        client = client.substring(client.indexOf("\"client\""));
         List<String> offenders = new ArrayList<>();
         List<Path> files;
         try (Stream<Path> walk = Files.walk(ours)) {
@@ -39,7 +41,7 @@ class ServerSafetyTest {
         assertTrue(files.size() > 300, "it must find the classes: " + files.size());
         for (Path file : files) {
             String name = file.getFileName().toString().replaceAll("[$.].*", "");
-            if (file.startsWith(ours.resolve("mixin")) && client.contains("\"" + name + "\"")) {
+            if (file.startsWith(ours.resolve("mixin")) && client.indexOf("\"" + name + "\"") >= 0) {
                 continue;
             }
             for (String reference : clientReferences(Files.readAllBytes(file))) {
@@ -47,6 +49,13 @@ class ServerSafetyTest {
             }
         }
         assertTrue(offenders.isEmpty(), "a server would die of these: " + offenders);
+    }
+
+    private static String resource(String name) throws IOException {
+        try (var in = Halo3Mod.class.getResourceAsStream(name)) {
+            assertNotNull(in, name + " must be on the classpath");
+            return new String(in.readAllBytes(), StandardCharsets.UTF_8);
+        }
     }
 
     private static Path classesRoot() throws URISyntaxException {
