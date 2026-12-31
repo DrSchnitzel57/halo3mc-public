@@ -30,6 +30,12 @@ It checks for free space before it starts: about 14 GB for the smallest installa
 
 ---
 
+## Playing with Friends
+
+Open your world to the network or run a server; everybody brings the same `halo3mc.jar` and Halo files made from his own copy. How, and what to do when somebody cannot join: [docs/SERVER.md](docs/SERVER.md).
+
+---
+
 ## Features
 
 - **Halo 3.5 Open-World Campaign & Live Cutscenes:** Enabled by default on newly created worlds (both **Survival** and **Creative**) with **`Halo Campaign: ON/OFF`** and **`Cutscenes: ON/OFF`** toggles right on Minecraft's normal **Create New World** screen and in **Halo Settings** (including for existing/imported worlds). Features 4 Acts + an optional Act 5 Side Op, 16 live in-world letterboxed cutscenes using real Halo 3 ships and props, and 553 original voiced dialogue lines.

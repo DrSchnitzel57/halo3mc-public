@@ -100,8 +100,12 @@ public final class Friend implements ClientModInitializer {
             say(says.contains("different versions of Halo 3.5") ? "PASS" : "FAIL", "other-version-is-told", says);
             pretends = false;
         }
-        if (mc.gui.overlay() != null || mc.gui.screen() == null || System.currentTimeMillis() < next) {
+        boolean waits = mc.gui.screen() instanceof ConnectScreen; // whoever asks again throws himself out
+        if (mc.gui.overlay() != null || mc.gui.screen() == null || System.currentTimeMillis() < next + (waits ? 80_000L : 0L)) {
             return;
+        }
+        if (refused) {
+            System.out.println("[online] refused: " + mc.gui.screen().getNarrationMessage().getString().replace('\n', ' '));
         }
         next = System.currentTimeMillis() + 8000L;
         ServerData server = new ServerData("Test", WHERE, ServerData.Type.OTHER);

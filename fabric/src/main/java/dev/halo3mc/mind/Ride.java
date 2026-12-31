@@ -41,6 +41,13 @@ final class Ride extends Acts.Act {
     }
 
     @Override
+    String says() {
+        return machine == null ? name : String.format(java.util.Locale.ROOT, "%s %s %s, way %s, asked %s, waits %d, stalls %s, parked %d", name, wheel == null ? "along" : "drives",
+                goal == null ? "nowhere" : "to " + goal.name() + " " + goal.worth() + " " + Math.round(left()) + " off", way == null ? "none" : at + "/" + way.size(), asked != null, waits - b.now(),
+                wheel == null ? "-" : wheel.stalls() - stalls, parked < 0 ? 0 : b.now() - parked);
+    }
+
+    @Override
     void start() {
         b.legs.halt();
         machine = mob.getVehicle() instanceof HaloVehicleEntity v ? v : null;

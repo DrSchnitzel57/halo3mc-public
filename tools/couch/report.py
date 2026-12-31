@@ -11,7 +11,7 @@ lines = [line for log in logs if log.exists() for line in log.read_text(encoding
 
 print("===== CHECKS")
 for line in lines:
-    if "CHECK " in line or "Script complete" in line or "/dev] Ready" in line or "/dev] FPS" in line or "FRAMES" in line or "[online]" in line:
+    if "CHECK " in line or "Script complete" in line or "/dev] Ready" in line or "/dev] FPS" in line or "FRAMES" in line or "[online]" in line or re.search(r"logged in with|lost connection|joined the game|left the game|Disconnecting|UUID of player|Connecting to|has another Halo|has no Halo", line):
         print(line)
 
 print("===== TROUBLE")
