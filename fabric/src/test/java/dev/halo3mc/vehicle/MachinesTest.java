@@ -38,6 +38,19 @@ class MachinesTest {
     }
 
     @Test
+    void whoeverMayShootHasAGun() {
+        for (List<String> all : List.of(DRIVEN, STANDS)) {
+            for (String id : all) {
+                for (int seat = 0; seat < HaloVehicleSeats.seats(id).length; seat++) {
+                    if (Machines.mayFireTurret(id, seat, 2)) {
+                        assertTrue(dev.halo3mc.arms.Mounted.carries(id), id);
+                    }
+                }
+            }
+        }
+    }
+
+    @Test
     void aDriverAloneWorksTheGunBehindHim() {
         assertTrue(Machines.mayFireTurret("warthog", 0, 1));
         assertFalse(Machines.mayFireTurret("warthog", 0, 2));

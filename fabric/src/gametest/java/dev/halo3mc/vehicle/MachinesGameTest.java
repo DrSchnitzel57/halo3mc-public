@@ -283,4 +283,60 @@ public class MachinesGameTest {
         helper.assertTrue(!spawned.isEmpty(), "elephant entity must be present in world after deploy");
         helper.succeed();
     }
+
+    /** Every gun of every machine shoots for whoever sits at it, out of its own muzzle, and an Elephant's can be reached from its deck. */
+    @GameTest(structure = EMPTY, padding = 60, maxTicks = 900)
+    public void everyGunOnEveryMachineShoots(GameTestHelper helper) {
+        int[] a = flatChunkPad(helper);
+        java.util.List<String> all = java.util.List.of("elephant", "warthog", "gauss_hog", "scorpion", "wraith", "prowler", "ghost", "banshee", "chopper", "hornet", "shade",
+                "warthog_turret", "plasma_turret", "missile_turret");
+        java.util.List<String[]> guns = new java.util.ArrayList<>();
+        for (String id : all) {
+            for (int seat = 0; seat < HaloVehicleSeats.seats(id).length; seat++) {
+                if (Machines.mayFireTurret(id, seat, 2)) {
+                    guns.add(new String[] {id, String.valueOf(seat)});
+                }
+            }
+        }
+        shoots(helper, a, guns, 0);
+    }
+
+    private static void shoots(GameTestHelper helper, int[] pad, java.util.List<String[]> guns, int next) {
+        if (next == guns.size()) {
+            helper.succeed();
+            return;
+        }
+        String id = guns.get(next)[0];
+        int seat = Integer.parseInt(guns.get(next)[1]);
+        HaloVehicleEntity machine = helper.spawn(HaloEntities.vehicles().get(id), pad[0] + 8, 2, pad[1] + 8);
+        HaloSeatRider by = player(helper, "gun" + next, pad[0] + 8, 2, pad[1] + 8);
+        helper.runAfterDelay(5, () -> {
+            if (id.equals("elephant")) {
+                var at = HaloVehicleSeats.seat(id, seat);
+                var beside = machine.attitude().transform(new org.joml.Vector3f(at.x(), at.y() - 0.6f, at.z() + 1.8f));
+                by.setPos(machine.position().add(beside.x, beside.y, beside.z));
+                helper.assertTrue(machine.crew().climb(by) && machine.seatIndexOf(by) == seat, "from the deck one gets to the gun, not to seat " + machine.seatIndexOf(by));
+            } else {
+                helper.assertTrue(machine.crew().take(by, seat, HaloCrew.Act.SIT), "there is room at the gun of a " + id);
+            }
+        });
+        int[] before = new int[1];
+        for (int t = 0; t < 40; t++) {
+            int tick = t;
+            helper.runAfterDelay(6 + t, () -> {
+                if (tick == 0) {
+                    before[0] = machine.shots();
+                }
+                HaloVehicleEntity.heed(by, new dev.halo3mc.HaloNetworking.HelmPayload(machine.getId(), 0.0f, 0.0f, 0.0f, false, false, true, false,
+                        machine.getYRot(), 0.0f, machine.position().add(machine.getLookAngle().scale(60.0)).add(0.0, 12.0, 0.0)));
+            });
+        }
+        helper.runAfterDelay(50, () -> {
+            helper.assertTrue(!machine.gunPath(by).isEmpty(), "seat " + seat + " of a " + id + " has no gun");
+            helper.assertTrue(machine.shots() != before[0], "seat " + seat + " of a " + id + " pulls the trigger and nothing comes of it");
+            by.stopRiding();
+            machine.discard();
+            helper.runAfterDelay(2, () -> shoots(helper, pad, guns, next + 1));
+        });
+    }
 }

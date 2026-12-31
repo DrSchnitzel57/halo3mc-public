@@ -34,6 +34,7 @@ public final class MapBenchmark implements ClientModInitializer {
     private static final List<String> CUTSCENES = parseCutscenes();
     private static Benchmark sampling;
     private final BotWatch bots = BotWatch.wanted() ? new BotWatch() : null;
+    private final LandWatch land = LandWatch.wanted() ? new LandWatch() : null;
     private Phase phase = Phase.START;
     private int index;
     private int ticks;
@@ -92,6 +93,11 @@ public final class MapBenchmark implements ClientModInitializer {
             sampling = now == null ? sampling : now;
             return;
         }
+        if (land != null && phase != Phase.START) {
+            Benchmark now = land.tick(mc);
+            sampling = now == null ? sampling : now;
+            return;
+        }
         if (index == MAPS.size()) {
             return;
         }
@@ -123,7 +129,7 @@ public final class MapBenchmark implements ClientModInitializer {
                 enter(Phase.JOIN);
                 mc.createWorldOpenFlows().createFreshLevel(settings.levelName(), settings,
                         new WorldOptions(20071L, false, false), data -> data.lookupOrThrow(Registries.WORLD_PRESET)
-                                .getOrThrow(WorldPresets.FLAT).value().createWorldDimensions(), mc.gui.screen());
+                                .getOrThrow(land == null ? WorldPresets.FLAT : WorldPresets.NORMAL).value().createWorldDimensions(), mc.gui.screen());
             }
             case JOIN -> {
                 if (mc.player != null && mc.gui.screen() == null && mc.gui.overlay() == null) {

@@ -119,6 +119,7 @@ ENTRIES.update({i: (_same(VEHI, p), "vehicle", v) for i, (p, v) in {
     "wraith_anti_air": ("wraith/turrets/anti_air", ""), "prowler_turret": ("mauler/anti_infantry", ""),
     "phantom_chin_gun": ("phantom/turrets/chin_gun", ""),
     }.items()})
+ENTRIES["elephant_turret"] = ("objects/levels/multi/shrine/behemoth/behemoth_turret", "vehicle", "")
 ENTRIES.update({i: (WEAP + p, "projectile", "") for i, p in {
     "frag_grenade": "grenade/frag_grenade/frag_grenade", "plasma_grenade": "grenade/plasma_grenade/plasma_grenade",
     "spike_grenade": "grenade/claymore_grenade/claymore_grenade",

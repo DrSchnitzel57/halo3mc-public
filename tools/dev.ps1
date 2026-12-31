@@ -26,6 +26,7 @@ param(
     [string]$InstanceDir = '',
     [switch]$AllInOne,
     [switch]$SkipBuild,
+    [switch]$Shaders,
     [switch]$Force
 )
 
@@ -378,6 +379,35 @@ function Invoke-Clean {
     Write-Host 'Done.'
 }
 
+# With -Shaders the test plays with the shader pack, Iris and Sodium of the installed game: copies of them, which are gone again without it.
+function Set-Shaders([string]$RigDir) {
+    $mods = Join-Path $RigDir 'mods'
+    $packs = Join-Path $RigDir 'shaderpacks'
+    $config = Join-Path $RigDir 'config\iris.properties'
+    if (Test-Path -LiteralPath $mods) {
+        Get-ChildItem -LiteralPath $mods -File | Where-Object { $_.Name -match '^(iris|sodium)-.*\.jar$' } | Remove-Item
+    }
+    if (Test-Path -LiteralPath $config) {
+        Remove-Item -LiteralPath $config
+    }
+    if (-not $Shaders) {
+        return
+    }
+    if (-not $InstanceDir) {
+        throw 'Which game has the shaders? Say it with -InstanceDir.'
+    }
+    $settings = Join-Path $InstanceDir 'config\iris.properties'
+    $jars = @(Get-ChildItem -LiteralPath (Join-Path $InstanceDir 'mods') -File | Where-Object { $_.Name -match '^(iris|sodium)-.*\.jar$' })
+    if ($jars.Count -lt 2 -or -not (Test-Path -LiteralPath $settings)) {
+        throw 'The installed game has no Iris and Sodium.'
+    }
+    New-Item -ItemType Directory -Force -Path $mods, $packs, (Split-Path $config) | Out-Null
+    $jars | Copy-Item -Destination $mods -Force
+    Copy-Item -LiteralPath $settings -Destination $config -Force
+    Get-ChildItem -LiteralPath (Join-Path $InstanceDir 'shaderpacks') -File | Copy-Item -Destination $packs -Force
+    Write-Host ("With " + (($jars | ForEach-Object { $_.Name }) -join ', '))
+}
+
 # Plays by itself in fabric/run/rig, a folder of its own: matches with bots, then cutscenes. Nothing of the installed game is touched.
 # What came of it is in fabric/run/rig/live: the logs, a line for every part, and the pictures.
 # Plays a few things by itself in the real game, one after the other, and keeps what came of it in fabric\run\rig\<folder>.
@@ -391,6 +421,7 @@ function Invoke-Rig {
     New-Item -ItemType Directory -Force -Path $to | Out-Null
     $summary = Join-Path $to 'summary.txt'
     Set-Content -LiteralPath $summary -Value ("{0} test of {1} on {2}" -f $Folder, (& git -C $RepoRoot rev-parse --short HEAD), (Get-Date))
+    Set-Shaders $rigDir
     foreach ($part in $Parts.Keys) {
         Write-Host "--- $part"
         $went = 'fine'
@@ -421,6 +452,7 @@ function Invoke-Live {
         'bots'      = @('-Drig.bots=guardian,wilds/savanna')
         'cutscenes' = @('-Drig.cutscene=opening,spire_meeting')
         'maps'      = @('-Drig.walk=true')
+        'land'      = @('-Drig.land=true')
     })
 }
 
@@ -433,6 +465,8 @@ function Invoke-Speed {
         'fights-full'  = $fights + '-Drig.size=full'
         'levels-1080p' = $levels + '-Drig.size=1920x1080'
         'levels-full'  = $levels + '-Drig.size=full'
+        'land-1080p'   = '-Drig.land=true', '-Drig.size=1920x1080'
+        'land-full'    = '-Drig.land=true', '-Drig.size=full'
     })
 }
 

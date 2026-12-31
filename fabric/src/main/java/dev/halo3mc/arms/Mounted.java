@@ -24,12 +24,18 @@ public final class Mounted {
             Map.entry("chopper", new String[] {VEHICLES + "brute_chopper/weapon/chopper_gun"}),
             Map.entry("wraith", new String[] {VEHICLES + "wraith/turrets/mortar/mortar_turret",
                     VEHICLES + "wraith/turrets/anti_infantry/weapon/wraith_anti_infantry_turret"}),
+            Map.entry("elephant", new String[] {"objects/levels/multi/shrine/behemoth/weapon/behemoth_chaingun_turret"}),
             Map.entry("prowler", new String[] {VEHICLES + "mauler/anti_infantry/weapon/anti_infantry"}),
             Map.entry("hornet", new String[] {VEHICLES + "hornet/weapon/hornet_missile"}),
             Map.entry("gear_auto_turret", new String[] {"objects/equipment/autoturret/autoturret_beam"}),
             Map.entry("shade", new String[] {VEHICLES + "shade/weapon/shade_turret"}),
             Map.entry("phantom", new String[] {VEHICLES + "phantom/plasma_turret/weapons/phantom_turret"}),
             Map.entry("pelican", new String[] {VEHICLES + "pelican/pelican_rocket_pod/weapon/pelican_rocket_pod"}));
+
+    /** Files that were converted before the Elephant's gun was among them have the Warthog's, which is the same model. */
+    private static String known(String gun) {
+        return gun.contains("/behemoth/") && Arms.get().weapon(gun) == null ? CARRIED.get("warthog")[0] : gun;
+    }
 
     /** Where a gun's shots leave it and where they go. */
     public interface Aim {
@@ -75,16 +81,21 @@ public final class Mounted {
         this.slot = slot;
     }
 
+    /** Whether a machine has a gun at all. */
+    public static boolean carries(String vehicle) {
+        return CARRIED.containsKey(vehicle);
+    }
+
     /** The kit path of a gun a machine carries, or "". */
     public static String path(String vehicle, int number) {
         String[] guns = CARRIED.get(vehicle);
-        return guns == null || number < 0 || number >= guns.length ? "" : guns[number];
+        return guns == null || number < 0 || number >= guns.length ? "" : known(guns[number]);
     }
 
     /** The gun a machine carries, or null. {@code number} counts guns, {@code trigger} the triggers of one. */
     public static Mounted on(String vehicle, int number, int trigger, RandomSource chance) {
         String[] guns = CARRIED.get(vehicle);
-        Weapon w = guns == null || number >= guns.length ? null : Arms.get().weapon(guns[number]);
+        Weapon w = guns == null || number >= guns.length ? null : Arms.get().weapon(known(guns[number]));
         if (w == null || trigger >= w.triggers.size()) {
             return null;
         }

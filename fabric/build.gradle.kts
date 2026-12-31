@@ -119,6 +119,7 @@ loom.runs.create("rigClient") {
     providers.systemProperty("rig.bots").orNull?.let { property("rig.bots", it) }
     providers.systemProperty("rig.places").orNull?.let { property("rig.places", it) }
     providers.systemProperty("rig.maps").orNull?.let { property("rig.maps", it) }
+    providers.systemProperty("rig.land").orNull?.let { property("rig.land", it) }
     // full: the whole screen, in as many points as it has
     val size = providers.systemProperty("rig.size").orNull ?: "1280x720"
     if (size == "full") programArgs("--fullscreen") else programArgs("--width", size.substringBefore('x'), "--height", size.substringAfter('x'))

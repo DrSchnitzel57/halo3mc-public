@@ -325,7 +325,7 @@ def build(kit: H3EKArchive, entries: dict[str, tuple[str, str, str]],
     for name in kit.entries:
         path, _, kind = name.removeprefix("tags/").rpartition(".")
         if kind == "weapon" and path.startswith(("objects/weapons/", "objects/vehicles/", "objects/giants/", "objects/characters/",
-                                                       "objects/equipment/")):
+                                                       "objects/equipment/", "objects/levels/multi/shrine/behemoth/")):
             a.weapon(path)
     for path, kind, _v in entries.values():
         if kind == "projectile" and path not in a.rounds:

@@ -77,6 +77,8 @@ Everything reported after playtesting, in the owner's words where they matter. K
 | Vehicles slide like sprites, ride hills badly, Ghost shoots off sideways | Done: Jolt with Halo's own masses, wheels and suspension |
 | "Vehicles turn and drift feels too slow"; hard to drive over hills | Done: Halo's own steering; blocks are ridden as slopes. Waits for his verdict |
 | Missing vehicles, "esp tanks" | Done: Scorpion, Wraith, Hornet, Gauss Hog, Prowler, Elephant, Shade and the turrets |
+| Shield glow and camouflage float beside the body and in front of him when he moves | Done (Dec 31): only with a shader pack, whose shadow drawing handed them a second place. Waits for his look |
+| "Elephant machine gun don't worky" | Done (Dec 31): it had no gun at all; a test now fires every gun of every machine |
 | Scorpion shots landed low and left no smoke | Done |
 | Scarab: stood a foot below its deck; wrong landing; legs and core took no shots; walk a bit off; green glow in the wrong place; light flickered | Done |
 | Infection forms get stuck in the ground | Done |
