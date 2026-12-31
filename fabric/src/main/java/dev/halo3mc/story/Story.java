@@ -85,6 +85,7 @@ public final class Story extends SavedData {
         PayloadTypeRegistry.clientboundPlay().register(Talk.TYPE, Talk.CODEC);
         Cutscene.init();
         Campaign.init();
+        Together.init();
         Moments.init();
         Finale.init();
     }

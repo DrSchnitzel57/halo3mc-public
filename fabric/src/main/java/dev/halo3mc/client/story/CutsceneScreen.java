@@ -50,7 +50,14 @@ public final class CutsceneScreen extends Screen implements LiveCamera {
     private boolean padHolding;
     private double heldSince;
     private double reach = 1.0;
-    private boolean notifiedServer;
+    private boolean told;
+    private boolean gone;
+    /** Whether everybody who watches can see it by now, what this one has said of it, and who wants to get on. */
+    private boolean going;
+    private boolean saidReady;
+    private boolean voted;
+    private int votes;
+    private int of = 1;
 
     private CutsceneScreen(CutsceneSpec.Definition def, Cutscene.StartPayload payload) {
         super(Component.literal(def.title().isEmpty() ? "Cutscene" : def.title()));
@@ -79,8 +86,12 @@ public final class CutsceneScreen extends Screen implements LiveCamera {
     }
 
     public static void register() {
-        ClientPlayNetworking.registerGlobalReceiver(Cutscene.StartPayload.TYPE, (payload, ctx) ->
-                ctx.client().execute(() -> open(payload)));
+        ClientPlayNetworking.registerGlobalReceiver(Cutscene.StartPayload.TYPE, (payload, ctx) -> open(payload));
+        ClientPlayNetworking.registerGlobalReceiver(Cutscene.StandsPayload.TYPE, (payload, ctx) -> {
+            if (ctx.client().gui.screen() instanceof CutsceneScreen screen && screen.session.session().equals(payload.session())) {
+                screen.stands(payload);
+            }
+        });
     }
 
     private static void open(Cutscene.StartPayload payload) {
@@ -89,8 +100,36 @@ public final class CutsceneScreen extends Screen implements LiveCamera {
         if (mc.level == null || mc.player == null || def == null || def.shots().isEmpty()) {
             return;
         }
-        Talks.clearForCutscene();
-        mc.gui.setScreen(new CutsceneScreen(def, payload));
+        CutsceneScreen screen = new CutsceneScreen(def, payload);
+        mc.gui.setScreen(screen);
+        Talks.opens(payload.session());
+    }
+
+    private void stands(Cutscene.StandsPayload now) {
+        going |= now.going();
+        votes = now.votes();
+        of = now.of();
+        if (now.over()) {
+            told = true;
+            onClose();
+        }
+    }
+
+    private boolean say(int what) {
+        if (minecraft.getConnection() == null || !ClientPlayNetworking.canSend(Cutscene.SayPayload.TYPE)) {
+            return false;
+        }
+        ClientPlayNetworking.send(new Cutscene.SayPayload(session.session(), what));
+        return true;
+    }
+
+    /** For whoever wants to know how it stands. */
+    public boolean begun() {
+        return !Double.isNaN(startedAt);
+    }
+
+    public boolean voted() {
+        return voted;
     }
 
     private double elapsed() {
@@ -244,21 +283,33 @@ public final class CutsceneScreen extends Screen implements LiveCamera {
         } else if (!padNow) {
             padHolding = false;
         }
-        if (minecraft == null || minecraft.level == null || minecraft.player == null || !minecraft.player.isAlive()
-                || (skipping() && Pictures.clock() - heldSince >= HOLD_SKIP)) {
+        if (minecraft == null || minecraft.level == null || minecraft.player == null || !minecraft.player.isAlive()) {
             onClose();
             return;
+        }
+        if (!voted && skipping() && Pictures.clock() - heldSince >= HOLD_SKIP) {
+            voted = true;
+            if (!say(Cutscene.SayPayload.SKIP)) {
+                onClose();
+                return;
+            }
         }
         if (Double.isNaN(startedAt)) {
             readyTicks = ready() ? readyTicks + 1 : 0;
             if (++warming < 160 && readyTicks < 8) return;
-            if (readyTicks < 8) dev.halo3mc.Halo3Mod.LOGGER.warn("Cutscene {} timed out waiting for stage", def.id());
+            if (!saidReady) {
+                saidReady = true;
+                if (readyTicks < 8) dev.halo3mc.Halo3Mod.LOGGER.warn("Cutscene {} timed out waiting for stage", def.id());
+                going |= !say(Cutscene.SayPayload.READY);
+            }
+            // The server says when everybody is; but nobody waits for ever.
+            if (!going && warming < 280) return;
             lastShot = null;
             startedAt = Pictures.clock();
         }
         if (dialogue != null && nextTalk < def.said().size() && elapsed() >= cueAt) {
             int talk = def.said().get(nextTalk++);
-            Talks.cue(dialogue, talk, focusEntityId);
+            Talks.cue(session.session(), dialogue, talk, focusEntityId);
             cueAt += dialogue.ticks(talk) / 20.0 + 1.0;
         }
         if (elapsed() >= totalDuration) {
@@ -269,11 +320,11 @@ public final class CutsceneScreen extends Screen implements LiveCamera {
 
     @Override
     public void removed() {
-        if (!notifiedServer) {
-            notifiedServer = true;
-            Talks.clearForCutscene();
-            if (minecraft.getConnection() != null && ClientPlayNetworking.canSend(Cutscene.SkipPayload.TYPE)) {
-                ClientPlayNetworking.send(new Cutscene.SkipPayload(session.session()));
+        if (!gone) {
+            gone = true;
+            Talks.closes(session.session());
+            if (!told) {
+                say(Cutscene.SayPayload.DONE);
             }
         }
         super.removed();
@@ -304,13 +355,14 @@ public final class CutsceneScreen extends Screen implements LiveCamera {
         }
 
         // Skip hint tucked cleanly into top-right of the top letterbox bar (never overlaps subtitles!).
-        boolean roomForHint = font.width(def.title()) + 2 * font.width(SKIP_HINT) + 32 < width;
-        if (topBar >= 16 && (skipping() || (time < 3.8 && roomForHint))) {
-            int hintW = font.width(SKIP_HINT);
+        Component hint = votes > 0 && of > 1 ? Component.literal((voted ? "Waiting for the others to skip: " : "Hold to skip as well: ") + votes + " of " + of) : SKIP_HINT;
+        boolean roomForHint = font.width(def.title()) + 2 * font.width(hint) + 32 < width;
+        if (topBar >= 16 && (skipping() && !voted || votes > 0 && of > 1 || time < 3.8 && roomForHint)) {
+            int hintW = font.width(hint);
             int hx = width - hintW - 10;
             int hy = topBar / 2 - 4;
-            gui.text(font, SKIP_HINT, hx, hy, 0xFF8FA8BF, false);
-            if (skipping()) {
+            gui.text(font, hint, hx, hy, 0xFF8FA8BF, false);
+            if (skipping() && !voted) {
                 int len = (int) (Math.clamp((Pictures.clock() - heldSince) / HOLD_SKIP, 0.0, 1.0) * hintW);
                 gui.fill(hx, hy + 10, hx + hintW, hy + 12, 0xFF223344);
                 gui.fill(hx, hy + 10, hx + len, hy + 12, 0xFF94DAFF);

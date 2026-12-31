@@ -52,6 +52,11 @@ public final class HaloStarterKit {
         player.setAttached(LOADED, true);
     }
 
+    /** Whether he has been in this world before. */
+    public static boolean returns(ServerPlayer player) {
+        return player.hasAttached(LOADED);
+    }
+
     static void init() {
         // Fabric calls AFTER_RESPAWN at PlayerList.respawn's tail, after inventory restoration.
         net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents.AFTER_RESPAWN.register((old, player, alive) -> {

@@ -51,7 +51,10 @@ public final class HudFrontier {
     public static void reads(dev.halo3mc.client.story.Talks.Said said) {
         if (said.number() != read) {
             read = said.number();
-            says(said.who(), said.what(), said.seconds());
+            float left = (said.until() - System.nanoTime()) / 1.0e9f;
+            if (left > 0.0f) {
+                says(said.who(), said.what(), left);
+            }
         }
     }
 

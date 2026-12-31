@@ -207,6 +207,12 @@ public final class Gamepad {
         play(mc, walk, look, dt);
     }
 
+    /** He watches a scene: there is no cursor in it, and only one thing to do. */
+    public static void couchWatches(long his) {
+        pad = his;
+        read();
+    }
+
     /** He is in a menu, or has no controller any more: this one may be gone the next moment. */
     public static void couchRests() {
         letGo();

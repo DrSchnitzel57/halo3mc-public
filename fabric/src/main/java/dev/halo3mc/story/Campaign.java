@@ -280,9 +280,13 @@ public final class Campaign extends SavedData {
             story.happened(player, "radio");
         }
         boolean opening = m.id().equals("dawn_awakening") && level.dimension() == Level.OVERWORLD;
+        Vec3 before = player.position();
         CutsceneStage.Staged staged = opening ? CutsceneStage.land(player)
                 : CutsceneStage.stage(level, player, m.cutscene(), player.position(), player.getYRot());
-        if (opening) origin = player.blockPosition();
+        if (opening) {
+            origin = player.blockPosition();
+            Together.follow(player, before);
+        }
         Vec3 anchor = player.position();
         boolean show = cutscenesEnabled(level.getServer());
         Runnable finish = () -> {

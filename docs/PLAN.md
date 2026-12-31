@@ -190,7 +190,7 @@ Everything else happens while you play. The older citadel and control room come 
 |---|---|
 | 1: Wake Me, First Foothold | Approved on December 31: "This is so much better". His two changes are in. Adeyemi comes down in person, Cortana says "John" once, the amount of joking is right |
 | 2: The Builder, Broken Static, Heavy Metal | Approved on December 31, with his notes in it. Gorvane is scary enough. Dunn lives: Chief catches him. The Marines ride out on the Scarab |
-| 3: The Unveiling, Under the Floor, Outbreak | Second draft, waiting for him. His note on the first: parts of it felt like a Marvel movie and less like Halo. The quips and trailer lines are out, Vance's death is new, and only a human can place the Index is said plainly |
+| 3: The Unveiling, Under the Floor, Outbreak | Approved on December 31, after two rounds. Vance's death is new, most of the jokes are back |
 | 4: Two Scarabs, The Control Room, the epilogue, The First Draft | "Looks good" on December 31. His questions are answered in it: the Brutes' own ship was pulled down too, and it is said plainly that the voice is the Flood's |
 
 They are Claude docs called "Halo 3.5 Act 1 script" and so on. They replace the older lines for the same moments in

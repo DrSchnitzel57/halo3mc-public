@@ -12,6 +12,11 @@ import dev.halo3mc.client.HaloClientState;
 import dev.halo3mc.client.HaloInputHandler;
 import dev.halo3mc.client.couch.Seats;
 import dev.halo3mc.client.grapple.Tether;
+import dev.halo3mc.client.hud.HudFrontier;
+import dev.halo3mc.client.story.CutsceneScreen;
+import dev.halo3mc.client.story.Talks;
+import dev.halo3mc.story.CutsceneSpec;
+import dev.halo3mc.story.Script;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import net.minecraft.client.player.LocalPlayer;
@@ -30,7 +35,9 @@ final class HaloSuite extends Suite {
     private final VirtualPad host = new VirtualPad("Virtual Pad A"), guest = new VirtualPad("Virtual Pad B");
     private final Walk first = new Walk(0), second = new Walk(1);
     private final int[] shots = new int[2];
+    private static final String SCENE = "spire_meeting";
     private BlockPos home = BlockPos.ZERO;
+    private int lines;
 
     @Override
     boolean usesArena() {
@@ -51,6 +58,8 @@ final class HaloSuite extends Suite {
         this.at(500L, "P1 goes there", () -> this.stand(0, -3, 0, 180));
         this.padForHost(this.host);
         this.join(this.guest);
+        this.at(0L, "whoever is new comes to the other one", () -> Harness.holdUntil("P2 stands with P1", 15_000L,
+            () -> Players.get(1).player().distanceTo(Players.get(0).player()) < 4.0F));
         this.at(500L, "side by side on the floor", () -> {
             Players.layOut(TwoPlayerLayout.SIDE_BY_SIDE);
             this.stand(0, -3, 0, 180);
@@ -81,6 +90,7 @@ final class HaloSuite extends Suite {
         this.riding();
         this.menus();
         this.dying();
+        this.scenes();
         this.measure(500L, "two-spartans", 5_000L);
     }
 
@@ -227,6 +237,58 @@ final class HaloSuite extends Suite {
         }));
         this.waitForPlayers(2);
         this.at(1_000L, "he is a Spartan again", () -> check("p2-back", Players.is(1, mc -> HaloSpartanMode.isOn(mc.player)), "his client says so"));
+    }
+
+    /** Both watch one scene on a screen of their own, and hear it once. */
+    private void scenes() {
+        this.at(500L, "back in their places", () -> {
+            this.stand(0, -3, 0, 180);
+            this.stand(1, 3, 0, 180);
+        });
+        this.scene("a scene");
+        this.at(3_000L, "both watch the same", () -> {
+            check("both-watch", watches(0) != null && watches(1) != null, "P1 " + watches(0) + ", P2 " + watches(1));
+            check("same-moment", watches(0) != null && watches(1) != null && Math.abs(watches(0).progress() - watches(1).progress()) < 0.02,
+                watches(0) == null || watches(1) == null ? "nobody watches" : watches(0).progress() + " and " + watches(1).progress());
+            check("same-words", !words(0).isEmpty() && words(0).equals(words(1)), "'" + words(0) + "' and '" + words(1) + "'");
+        });
+        this.capture(100L, "halo-9-scene");
+        this.at(200L, "P2 has seen enough", () -> this.guest.button(PadButton.A, true));
+        this.at(1_000L, "but P1 has not", () -> {
+            this.guest.button(PadButton.A, false);
+            check("p2-voted", watches(1) != null && watches(1).voted(), "P2 wants to get on");
+            check("p1-watches-on", watches(0) != null && !watches(0).voted(), "P1 still watches");
+        });
+        this.capture(100L, "halo-10-one-wants-to-skip");
+        this.at(200L, "now P1 has as well", () -> this.host.button(PadButton.A, true));
+        this.at(1_300L, "it is over for both", () -> {
+            this.host.button(PadButton.A, false);
+            check("skipped-by-both", watches(0) == null && watches(1) == null, "nobody watches any more");
+        });
+        this.at(1_000L, "count lines", () -> this.lines = Talks.count());
+        this.scene("the same one to its end");
+        this.at(500L, "until it is over", () -> Harness.holdUntil("the scene has ended for both", 90_000L, () -> watches(0) == null && watches(1) == null));
+        this.at(2_000L, "every line was said once", () -> {
+            var scene = Script.scene(CutsceneSpec.get(SCENE).scene());
+            int all = CutsceneSpec.get(SCENE).said().stream().mapToInt(talk -> scene.talks().get(talk).size()).sum();
+            check("said-once", Talks.count() - this.lines == all, "said " + (Talks.count() - this.lines) + " lines of " + all);
+        });
+    }
+
+    private void scene(String what) {
+        this.at(500L, what, () -> Harness.command("execute as " + Players.name(0) + " at @s run halo3 campaign cutscene " + SCENE));
+        this.at(200L, "until both see it", () -> Harness.holdUntil("it has begun for both", 30_000L,
+            () -> watches(0) != null && watches(1) != null && watches(0).begun() && watches(1).begun()));
+    }
+
+    private static CutsceneScreen watches(int slot) {
+        return Players.get(slot).gui.screen() instanceof CutsceneScreen screen ? screen : null;
+    }
+
+    private static String words(int slot) {
+        String[] out = new String[1];
+        Players.as(slot, mc -> out[0] = HudFrontier.activeSubtitle());
+        return out[0] == null ? "" : out[0];
     }
 
     // ------------------------------------------------------------------ what there is to know

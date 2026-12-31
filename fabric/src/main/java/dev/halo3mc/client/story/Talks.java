@@ -8,6 +8,9 @@ import dev.halo3mc.story.Script;
 import dev.halo3mc.story.Talk;
 import java.util.ArrayDeque;
 import java.util.Deque;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.UUID;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
@@ -38,11 +41,20 @@ public final class Talks {
     private static Waiting newest;
     private static final long SAME = 3_000_000_000L;
 
-    /** What is being said, for the visor of whoever has not read it yet. */
-    public record Said(int number, String who, String what, float seconds) {
+    /**
+     * What is being said, for the visor of whoever has not read it yet.
+     *
+     * @param until when it has been said
+     */
+    public record Said(int number, String who, String what, long until) {
     }
 
-    private static Said said = new Said(0, "", "", 0.0f);
+    private static Said said = new Said(0, "", "", 0L);
+
+    /** The scene somebody watches just now, how many on this couch do, and what has been said of it. */
+    private static UUID scene;
+    private static int watching;
+    private static Set<String> cued = new HashSet<>();
 
     /** Seconds until the next line, and whether there is a sound to wait for. */
     private static float rest;
@@ -77,10 +89,45 @@ public final class Talks {
         HudFrontier.clearSubtitle();
     }
 
+    /** How many lines have been said since the game began. */
+    public static int count() {
+        return said.number;
+    }
+
     static void prepare(Script.Scene scene) {
         if (scene != null) for (var lines : scene.talks()) {
             for (var line : lines) Noises.prepare(FOLDER + line.file());
         }
+    }
+
+    /** Somebody begins to watch a scene: whatever else was being said ends, unless it is said in that scene. */
+    static void opens(UUID session) {
+        if (!session.equals(scene)) {
+            scene = session;
+            watching = 0;
+            cued = new HashSet<>();
+            clearForCutscene();
+        } else {
+            HudFrontier.clearSubtitle();
+        }
+        watching++;
+    }
+
+    /** Somebody has seen enough; the last one ends what is being said. */
+    static void closes(UUID session) {
+        HudFrontier.clearSubtitle();
+        if (session.equals(scene) && --watching <= 0) {
+            scene = null;
+            clearForCutscene();
+        }
+    }
+
+    /** Several on a couch see the same scene, each on his own screen; it is said once. */
+    static void cue(UUID session, Script.Scene told, int talk, int focus) {
+        if (session.equals(scene) && !cued.add(told.name() + talk)) {
+            return;
+        }
+        cue(told, talk, focus);
     }
 
     static void cue(Script.Scene scene, int talk, int focus) {
@@ -169,7 +216,7 @@ public final class Talks {
             }
         }
         // Who speaks, and what he says, can always be read: guns are loud.
-        said = new Said(said.number + 1, Script.name(next.line.who()), next.line.says(), seconds);
+        said = new Said(said.number + 1, Script.name(next.line.who()), next.line.says(), System.nanoTime() + (long) (seconds * 1.0e9f));
         rest = seconds + BREATH;
     }
 }
