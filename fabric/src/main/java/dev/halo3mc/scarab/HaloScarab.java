@@ -852,10 +852,10 @@ public final class HaloScarab extends Entity implements HullCarrier, Bodies.Fram
      * a little, which nobody has to live with for longer than one fight; here a night of small teeth took one down. The owner's rule.
      */
     static boolean heavy(Arms.Hurt hurt) {
-        if (hurt.category.equals("melee") || hurt.category.equals("grenade") || hurt.path.contains("/grenade/") || hurt.path.contains("needler") || hurt.path.contains("/characters/")) {
+        if (hurt.category.equals("melee") || hurt.category.equals("grenade") || hurt.category.equals("falling") || hurt.path.contains("/grenade/") || hurt.path.contains("needler") || hurt.path.contains("/characters/")) {
             return false;
         }
-        return hurt.path.contains("/giants/") || hurt.path.contains("spartan_laser") || hurt.category.equals("high_explosive") || hurt.category.equals("mounted_weapon")
+        return hurt.path.contains("/giants/") || hurt.path.contains("spartan_laser") || hurt.path.contains("gauss") || hurt.category.equals("high_explosive") || hurt.category.equals("mounted_weapon")
                 || hurt.wide() && Math.max(hurt.most, hurt.mostHigh) >= 90.0f;
     }
 

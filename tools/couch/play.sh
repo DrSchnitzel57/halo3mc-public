@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Plays HaloSuite: two Spartans in one window, in the real game, with Couchcraft and our mod. Made for GitHub's Linux machines, which have
-# no screen and no graphics card. Couchcraft is fetched, never kept here.
+# no screen and no graphics card, and for its Macs. Couchcraft is fetched, never kept here.
 #   tools/couch/play.sh <halo3mc.jar> <empty folder>
 set -euo pipefail
 COUCHCRAFT=https://github.com/JCruzGhy/Couchcraft
@@ -16,7 +16,7 @@ git checkout -q FETCH_HEAD
 
 # Our script becomes one more of theirs, and may see our mod.
 cp "$here/HaloSuite.java" src/dev/java/dev/couchcraft/dev/
-sed -i 's|case "session" -> new SessionSuite();|&\n\t\t\tcase "halo" -> new HaloSuite();|' src/dev/java/dev/couchcraft/dev/Suite.java
+perl -pi -e 's|case "session" -> new SessionSuite\(\);|$&\n\t\t\tcase "halo" -> new HaloSuite();|' src/dev/java/dev/couchcraft/dev/Suite.java
 grep -q HaloSuite src/dev/java/dev/couchcraft/dev/Suite.java
 printf '\ndependencies {\n\tdevCompileOnly files("%s")\n\tdevCompileOnly fabricApi.module("fabric-lifecycle-events-v1", project.fabric_api_version)\n}\n' "$jar" >> build.gradle
 echo 'fabric-api:0.170.1+26.4.1' > config/mods/halo.txt
@@ -43,6 +43,7 @@ soundCategory_master:0.0
 EOF
 
 code=0
-timeout "${MINUTES:-14}m" ./gradlew --no-daemon runClient -PwithMods=halo -PcouchDev=halo -PcouchSuite=halo -PcouchFolder=halo -PcouchSize=1280x720 > play.txt 2>&1 || code=$?
+limit=$(command -v timeout || command -v gtimeout || true) # a Mac has none of its own
+${limit:+"$limit" "${MINUTES:-14}m"} ./gradlew --no-daemon runClient -PwithMods=halo -PcouchDev=halo -PcouchSuite=halo -PcouchFolder=halo -PcouchSize=1280x720 > play.txt 2>&1 || code=$?
 echo "The game ended with $code"
 exit $code

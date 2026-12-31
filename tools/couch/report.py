@@ -32,7 +32,10 @@ print("\n".join(line[:300] for line in lines[-60:]))
 
 for picture in sorted(place.glob("run/halo/couchcraft-dev/*.png")):
     small = picture.with_suffix(".jpg")
-    subprocess.run(["convert", str(picture), "-resize", "960x", "-quality", "62", str(small)], check=True)
+    if sys.platform == "darwin":
+        subprocess.run(["sips", "-Z", "960", "-s", "format", "jpeg", "-s", "formatOptions", "62", str(picture), "--out", str(small)], check=True, stdout=subprocess.DEVNULL)
+    else:
+        subprocess.run(["convert", str(picture), "-resize", "960x", "-quality", "62", str(small)], check=True)
     text = base64.b64encode(small.read_bytes()).decode()
     print(f"===== PICTURE {picture.stem}")
     for i in range(0, len(text), 4000):
