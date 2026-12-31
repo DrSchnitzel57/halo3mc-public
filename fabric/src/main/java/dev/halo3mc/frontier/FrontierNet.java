@@ -166,6 +166,9 @@ public final class FrontierNet {
     public static void happens(ServerPlayer p, String what, Site where) {
         send(p, new News(what, where == null ? "" : where.name(), where == null ? "" : where.kind.id()));
         Feats.heard(p, what, where);
+        if (what.equals("called")) {
+            return; // whoever sent it tells what it was
+        }
         dev.halo3mc.story.Moments.heard(p, what, where == null ? "" : where.kind.id(), where != null && !where.ours() && !where.done && where.holder != null);
     }
 
@@ -182,6 +185,7 @@ public final class FrontierNet {
     static void leader(ServerPlayer p, String what, Leaders.Leader who, String more) {
         send(p, new News(what, who.name() + "\n" + who.epithet(), more));
         Feats.heard(p, what, null);
+        dev.halo3mc.story.Moments.heard(p, what, "", true);
     }
 
     static void taking(ServerPlayer p, Site s, float share, boolean contested) {
@@ -230,6 +234,9 @@ public final class FrontierNet {
             case "call" -> {
                 String wrong = Bases.call(p, ask.which);
                 happens(p, wrong == null ? "called" : "call_" + wrong, Bases.here(p));
+                if (wrong == null) {
+                    dev.halo3mc.story.Moments.heard(p, "called", ask.which, false);
+                }
             }
             case "gun" -> Bases.arm(p, ask.which);
             case "supply" -> {

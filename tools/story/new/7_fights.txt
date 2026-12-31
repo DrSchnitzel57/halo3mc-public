@@ -15,6 +15,9 @@ chief | firm | - | It's yours.
 -
 cortana | dry | - | Watchtower ahead, and nobody up there is watching.
 chief | dry | - | Their loss.
+-
+cortana | light | - | There's a watchtower. I'd like to know what they can see from up there.
+chief | flat | - | Us.
 
 ## see_many [always]: More than ten enemies around him
 cortana | dry | - | I stopped counting at ten. It was ruining the mood.
@@ -27,9 +30,15 @@ cortana | dry | - | They brought everybody. I'm almost flattered.
 
 ## two_left [always]: Late in a fight, exactly two enemies are left
 cortana | brisk | - | Two left. They're thinking about running.
+-
+cortana | amused | - | Two. One of them's already looking for the exit.
 
 ## one_left [always]: Late in a fight, exactly one enemy is left
 cortana | amused | - | One more. He thinks he's hiding.
+-
+cortana | amused | - | Last one. He's wishing he'd stayed home.
+-
+cortana | dry | - | One left, and he knows it.
 
 ## taken [always]: Another base has been taken
 cortana | pleased | - | And that's ours. I'll send somebody to change the curtains.
@@ -39,51 +48,80 @@ cortana | pleased | - | Clean work. Commander Adeyemi will pretend she isn't imp
 -
 chief | flat | - | Secure.
 cortana | teasing | - | Such a talker.
+-
+cortana | pleased | - | Another flag on the map. You're going to run out of map.
 
 ## grunts [always]: Everybody fighting him is a Grunt
 cortana | amused | - | Just Grunts. Try to look less terrifying. No, never mind, don't.
 -
 cortana | amused | - | They've seen you. Listen to that. That's the sound of a lot of very short legs.
+-
+cortana | sympathetic | - | Grunts. Only Grunts. I feel a little bad about this.
 
 ## brute [always]: A Brute has lost his temper and charges at him
 cortana | urgent | fast | He's lost his temper! Here he comes!
 -
 cortana | urgent | fast | Big one, coming straight at you!
+-
+cortana | urgent | fast | He's thrown his gun away! That's not good news!
 
 ## chieftain [always]: A Brute with a gravity hammer is close and can be seen
 cortana | urgent | fast | Hammer! Do not let him get close!
 chief | calm | - | I'll get close first.
+-
+cortana | urgent | fast | Chieftain, with a hammer! Keep your distance!
+chief | flat | - | No.
 
 ## chieftain_dead [always]: He killed a Brute Chieftain
 cortana | impressed | - | He was the biggest thing on this field. Well. Second biggest.
+-
+cortana | satisfied | - | That was the one giving the orders. Listen to how quiet it is.
 
 ## hunters [always]: Two Hunters
 cortana | tense | fast | Hunters! It's always two of them. Get behind them!
+-
+cortana | tense | fast | Two Hunters! Don't shoot the shield, shoot what's behind it!
 
 ## hunters_dead [always]: Both Hunters are dead
 cortana | relieved | - | Both down. I think the ground just thanked you.
+-
+cortana | relieved | - | That's both of them. I'd forgotten how loud they fall.
 
 ## sniper [always]: He can see a Jackal sniper
 cortana | urgent | fast | Sniper! Watch for the purple light!
 chief | calm | - | I see him.
+-
+cortana | urgent | fast | Sniper! Get off the open ground!
+-
+cortana | wary | - | There's a Jackal with a long gun out there, and he's looking at you.
 
 ## dropship [always]: A Phantom sets down troops where he can see it
 cortana | tense | - | Phantom inbound. It's bringing friends.
 -
 chief | calm | - | More of them.
 cortana | dry | - | I'd be hurt if they stopped coming.
+-
+cortana | dry | - | Another Phantom. Somebody over there has too many of them.
 
 ## ghosts [always]: Enemy Ghosts
 cortana | urgent | fast | Ghosts, coming in fast!
+-
+cortana | urgent | fast | More Ghosts! Go for the drivers!
 
 ## choppers [always]: Enemy Choppers
 cortana | urgent | fast | Choppers! Don't meet one head-on!
+-
+cortana | urgent | fast | Chopper! Let it pass, then hit it from behind!
 
 ## wraith [always]: An enemy Wraith
 cortana | urgent | fast | Wraith! Keep moving, it can't hit what won't stand still!
+-
+cortana | urgent | fast | Mortar tank! When the sky turns blue, don't be there!
 
 ## banshee [always]: An enemy Banshee
 cortana | wry | - | That's a very nice Banshee. Shame about the pilot.
+-
+cortana | urgent | fast | Banshee above us! It's coming around!
 
 ## scarab_far [always]: He can see an enemy Scarab far away, and it is not after him
 cortana | tense | - | Scarab. It hasn't seen us.
@@ -92,19 +130,29 @@ chief | certain | - | It will.
 cortana | wary | - | Tell me you have a plan for that.
 chief | flat | - | Climb it.
 cortana | exasperated | - | That's not a plan. That's a hobby.
+-
+cortana | wry | - | There's a Scarab out there. I can feel the ground saying hello.
 
 ## scarab_legs [always]: He is close to a Scarab that stands and fights
 cortana | urgent | fast | The legs, Chief! Take out a leg, and it has to kneel!
+-
+cortana | urgent | fast | Keep hitting the legs! It can't walk on three!
 
 ## scarab_down [always]: The Scarab kneels
 cortana | urgent | shouting | It's down! Get aboard, now!
+-
+cortana | urgent | shouting | It's on its knees! Climb!
 
 ## scarab_core [always]: He is aboard while it kneels
 cortana | urgent | - | The core's behind that panel. Once it's glowing, we should be somewhere else.
+-
+cortana | urgent | shouting | That's the core! Shoot it, and then run like I've never asked you to run!
 
 ## scarab_dead [always]: The Scarab blows up
 cortana | satisfied | - | I never get tired of that.
 chief | satisfied | - | Neither do I.
+-
+cortana | impressed | - | Well. That's one way to clear a hill.
 
 ## shields [always]: His shields are gone
 cortana | urgent | fast | Shields are down! Cover!
@@ -112,59 +160,113 @@ cortana | urgent | fast | Shields are down! Cover!
 cortana | urgent | fast | You're hit! Get behind something!
 -
 cortana | urgent | fast | That's your armor taking it now! Move!
+-
+cortana | urgent | fast | No shields! Down, down!
+-
+cortana | urgent | fast | You're wide open, Chief!
 
 ## shields_up [always]: His shields come back in a fight
 cortana | relieved | - | Shields are back. Don't make a habit of that.
+-
+cortana | relieved | - | And we're back. Shields are up.
+-
+cortana | wry | - | Shields are charged. Shall we try that again?
 
 ## ammo [always]: The last magazine is in his gun
 cortana | wary | - | That's your last magazine. Somebody over there has more.
 chief | dry | - | I'll ask him.
+-
+cortana | wary | - | Almost empty. Make them count.
+-
+cortana | dry | - | That gun's about to be a club.
+chief | flat | - | I've used worse.
 
 ## streak [always]: Six kills in quick succession
 cortana | amused | - | Somebody's in a good mood.
 -
 cortana | teasing | - | You could leave some for the rest of us.
 chief | flat | - | No.
+-
+cortana | impressed | - | You're making this look easy.
+-
+cortana | dry | - | I've stopped keeping score. It was getting rude.
 
 ## longshot [always]: A kill from more than 85 meters
 cortana | impressed | - | I did the math on that shot. It didn't want to work.
 chief | dry | - | Guess the math was wrong.
+-
+cortana | impressed | - | He never heard that one.
+-
+cortana | proud | - | I'd like to show that one to somebody.
 
 ## stick [always]: His plasma grenade sticks to somebody
 cortana | gleeful | - | Ooh. He's going to notice that in a second.
+-
+cortana | dry | - | That's going to leave a mark. On everything.
+-
+cortana | amused | - | He's looking at it. He's still looking at it.
 
 ## splat [always]: He ran somebody over
 cortana | dry | - | He was in the road.
 chief | flat | - | There is no road.
+-
+cortana | startled | - | I felt that one.
+-
+cortana | dry | - | That was a bump. Let's agree that was a bump.
 
 ## sword [always]: A kill with the energy sword or the gravity hammer
 cortana | impressed | - | You know, that suits you.
+-
+cortana | dry | - | That's one way to save ammunition.
+-
+cortana | impressed | - | Very traditional.
 
 ## flood_fight [always]: Three or more Flood around him
 cortana | tense | fast | Combat forms, all around! Don't stop moving!
+-
+cortana | urgent | fast | They're everywhere! Keep your back to something!
+-
+cortana | urgent | fast | Don't let them surround us!
 
 ## flood_carrier [always]: He can see a carrier form close by
 cortana | urgent | fast | Carrier! Shoot it before it falls over next to you!
+-
+cortana | urgent | fast | That one's full of little ones! Keep it away from you!
 
 ## flood_human [always]: He can see a human combat form close by
 cortana | somber | - | That one used to be one of ours. Make it quick.
 chief | grim | - | I will.
+-
+cortana | somber | quiet | He was a Marine. Let him rest.
 
 ## flood_over [always]: The last Flood of a fight is dead
 cortana | relieved | - | That's the last of them. For tonight.
+-
+cortana | uneasy | - | It's quiet again. I don't want to know for how long.
 
 ## enemies_fight [always]: The Covenant and the Flood fight each other
 cortana | light | - | They're fighting each other. We could wait.
 chief | dry | - | We could.
 cortana | resigned | - | You're not going to wait.
+-
+cortana | impressed | - | Flood and Covenant, shooting at each other. I couldn't have planned it better.
+chief | calm | - | Let them.
 
 ## creeper_patrol [always]: A creeper walks up to Brutes or Grunts, and he can see it
 cortana | amused | - | Chief, look. A creeper just walked into their patrol. I don't think they know what it's about to do.
 chief | flat | - | Give it a second.
+-
+cortana | amused | - | There's a creeper walking up to that patrol. Should we say something?
+chief | flat | - | No.
 
 ## ally_down [always]: A Marine or an Elite beside him dies
 cortana | somber | quiet | We lost one.
 chief | grim | quiet | I know.
+-
+cortana | somber | quiet | That was one of ours.
+chief | grim | - | Keep moving.
+-
+chief | somber | quiet | We'll remember.
 
 ## calm [always]: A big fight is over
 cortana | relieved | - | Clear. I'd say take a breath, but I know you won't.
@@ -173,6 +275,10 @@ cortana | dry | - | Nothing left moving out there but the wildlife.
 -
 chief | flat | - | Done here.
 cortana | light | - | Then pick a direction. I'll come along.
+-
+cortana | relieved | - | All clear. We're still here, and they're not.
+-
+cortana | brisk | - | That's everybody. Let's see what they left behind.
 
 = NOW AND THEN. A remark every ten minutes or more, when nothing else is going on. With the campaign on or off.
 
@@ -190,20 +296,42 @@ chief | dry | - | It grows on you.
 -
 cortana | warm | - | I'm glad it's you I got stranded with.
 chief | warm | - | Wouldn't want to do this with anyone else.
+-
+cortana | puzzled | - | That hill has stairs. Nobody built the stairs. It's just like that.
+-
+cortana | playful | - | I've named a mountain after you. It's blunt, and it doesn't talk much.
+-
+cortana | determined | - | Somewhere on this ring there's a round pebble. I'm going to find it.
+-
+cortana | gentle | - | You haven't said a word for an hour.
+chief | content | - | Enjoying the view.
+-
+cortana | curious | - | Do you ever wonder what they're all doing back home?
+chief | quiet | - | Sometimes.
 
 ## idle_sun [always]: The same, when he looks toward the sun in a clear sky
 cortana | confiding | - | The sun is square. I've been trying not to mention it.
 chief | flat | - | I noticed.
+-
+cortana | resigned | - | It even goes down at a right angle.
 
 ## idle_quiet [always]: Nothing has attacked him for ten minutes
 cortana | uneasy | - | No war for ten whole minutes. I don't quite know what to do with myself.
+-
+cortana | wary | - | Nobody's shooting at us. Should we be worried?
+chief | certain | - | Always.
 
 ## idle_dirt [always]: He carries at least a stack of dirt
 cortana | curious | - | You're carrying an awful lot of dirt. Is there a plan for the dirt?
 chief | certain | - | There's always a plan for the dirt.
+-
+cortana | resigned | - | More dirt.
+chief | certain | - | You can never have enough.
 
 ## idle_water [always]: He stands and looks out over a lake or the sea
 cortana | wry | - | I tried to work out the area of that water. Easiest thing I've ever done.
+-
+cortana | bewildered | - | The water has corners, Chief. Water.
 
 ## idle_flowers [always]: Flowers beside him
 cortana | teasing | - | You could take the helmet off, you know. Smell the flowers.
@@ -212,24 +340,39 @@ chief | flat | - | Helmet stays on.
 ## idle_stars [always]: A clear night under the open sky
 cortana | wistful | - | Those aren't our stars. I looked for one we know. I'm still looking.
 chief | certain | - | We'll find one.
+-
+cortana | wistful | - | It's a clear night. You could almost forget there's a war on.
 
 ## idle_door [always]: Night, in a room with a door, and zombies outside
 cortana | amused | - | Listen to them out there. Groaning at the door. You'd think they'd learn to knock.
 -
 cortana | fond | - | Get some rest. I'll watch the door.
+-
+cortana | wry | - | They're still out there. You have to admire the patience.
 
 ## idle_cave [always]: Deep underground
 cortana | uneasy | - | It's dark, it's quiet, and I don't trust either of them. I vote we light another torch.
 -
 cortana | warm | - | It's a long way up from here, and you haven't complained once.
 chief | dry | - | Beats waiting around in cryo.
+-
+cortana | wary | - | I can hear water, or it's lava. Let's hope for water.
 
 ## idle_build [always]: He has placed more than 120 blocks in a short time
 cortana | playful | - | A little to the left. No. My left. Perfect.
 -
 cortana | encouraging | - | That's really taking shape. I mean, it's a cube. But it's becoming a very nice cube.
+-
+cortana | teasing | - | Is that a window, or did you run out of wall?
+chief | certain | - | It's a window.
+-
+cortana | fond | - | I could work out the perfect proportions for you. But you seem to be having fun.
 
 ## idle_idle [always]: He has not moved for three minutes
 cortana | teasing | - | Take your time. I'm only capable of a few trillion thoughts a second.
 -
 cortana | gentle | - | Chief? ...Just checking.
+-
+cortana | teasing | - | Thinking, or asleep?
+chief | flat | - | Thinking.
+cortana | fond | - | Of course.

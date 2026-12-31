@@ -34,9 +34,9 @@ public final class StoryTalkGameTest {
         h.assertTrue(!story.once(p, "table", Story.Rank.FIRST), Component.literal("and never again"));
         h.assertTrue(!story.quiet(p, 0), Component.literal("she is talking now"));
         h.assertTrue(!story.some(p, "grunts", Story.Rank.FIGHT, 0), Component.literal("nobody talks into it"));
-        h.assertTrue(story.once(p, "firstbase", Story.Rank.STORY), Component.literal("what matters waits"));
+        h.assertTrue(story.once(p, "first_base", Story.Rank.STORY), Component.literal("what matters waits"));
         int long_ = Script.scene("table").ticks(0);
-        h.runAtTickTime(long_ + 100, () -> h.assertTrue(!story.quiet(p, 0), Component.literal("its turn has come")));
+        h.runAtTickTime(long_ + 60, () -> h.assertTrue(!story.quiet(p, 0), Component.literal("its turn has come")));
         h.runAtTickTime(560, () -> {
             story.forget(p);
             p.discard();
@@ -44,33 +44,31 @@ public final class StoryTalkGameTest {
         });
     }
 
-    /** One is the Chief, and whoever comes along is the Arbiter, who hears nothing that is meant for the Chief alone. */
-    @GameTest(structure = EMPTY, maxTicks = 300)
-    public void friendsAreTheArbiter(GameTestHelper h) {
+    /** Everybody is the Chief, and Cortana talks to each of them. In the campaign nobody else can be the Arbiter. */
+    @GameTest(structure = EMPTY, maxTicks = 40)
+    public void everybodyIsTheChief(GameTestHelper h) {
         ServerPlayer host = somebody(h, new Vec3(4.0, 90.0, 4.0)), friend = somebody(h, new Vec3(4.0, 90.0, 90.0));
         Story story = Story.of(h.getLevel().getServer());
         story.chief = host.getUUID();
-        h.assertTrue(HaloSpartanMode.who(host) == Appearance.SPARTAN && HaloSpartanMode.who(friend) == Appearance.ARBITER, Component.literal("the Chief and the Arbiter"));
-        h.assertTrue(!story.once(friend, "pig", Story.Rank.FIRST) && !story.knows(friend, "pig"), Component.literal("Cortana is with the Chief"));
+        story.forget(friend);
+        h.assertTrue(HaloSpartanMode.who(host) == Appearance.SPARTAN && HaloSpartanMode.who(friend) == Appearance.SPARTAN, Component.literal("both are the Chief"));
+        h.assertTrue(story.once(friend, "pig", Story.Rank.FIRST) && story.knows(friend, "pig"), Component.literal("Cortana talks to him too"));
         HaloSpartanMode.choose(host, Appearance.ELITE);
         h.assertTrue(HaloSpartanMode.who(host) == Appearance.ELITE, Component.literal("whoever chooses is what he chose"));
-        h.runAtTickTime(200, () -> {
-            h.assertTrue(story.some(friend, "e_ask", Story.Rank.FIRST, 0, l -> friend.getId()), Component.literal("he has words of his own"));
-            story.forget(host);
-            story.forget(friend);
-            host.discard();
-            friend.discard();
-            h.succeed();
-        });
+        HaloSpartanMode.choose(friend, Appearance.ARBITER);
+        h.assertTrue(HaloSpartanMode.who(friend) == (Campaign.active(h.getLevel().getServer()) ? Appearance.SPARTAN : Appearance.ARBITER), Component.literal("the story needs the Arbiter itself"));
+        story.forget(host);
+        story.forget(friend);
+        host.discard();
+        friend.discard();
+        h.succeed();
     }
 
     /** All that is asked for by name is there, and whoever is to say it has a voice. */
     @GameTest(structure = EMPTY)
     public void everySceneIsWritten(GameTestHelper h) {
-        for (String s : new String[] {"wake", "needgun", "firstgun", "radio", "firstbase", "monitor", "tour", "secret", "control", "end", "after", "death", "house", "hook", "shields", "calm",
-                "m_chief", "g_talk", "b_talk", "h_tree", "h_view", "idle", "idle_cave", "new_lookout", "new_drop",
-                "friend", "e_arbiter", "e_meet", "e_talk", "e_night", "e_villager", "e_house", "e_follow", "e_stay", "e_fight", "e_flood", "e_scarab", "e_won", "e_ask", "m_follow", "m_stay",
-                "m_mobs", "m_won", "m_creeperbang", "g_seen", "g_flee", "b_seen", "b_taunt", "b_dying", "ammo", "stick", "flood_warning", "h_boom", "h_flood", "h_hit", "h_night"}) {
+        for (String s : new String[] {"wake", "control", "end", "monitor", "s_wake", "s_radio", "s_corner", "first_base", "death", "house", "hook", "shields", "calm", "m_chief", "g_talk", "b_talk",
+                "h_tree", "idle", "new_lookout", "new_drop", "e_talk", "m_follow", "e_stay", "scarab_core", "hunters_dead", "call_vehicle", "village"}) {
             h.assertTrue(Script.scene(s) != null && !Script.scene(s).talks().isEmpty(), Component.literal(s));
         }
         h.succeed();
@@ -93,6 +91,87 @@ public final class StoryTalkGameTest {
         before.discard();
         p.discard();
         h.succeed();
+    }
+
+    private static boolean said(Story story, ServerPlayer p, String scene) {
+        return story.knows(p, scene) || story.said(p, scene);
+    }
+
+    private static dev.halo3mc.entity.HaloMobEntity foe(GameTestHelper h, ServerPlayer p, String id, Vec3 at) {
+        var who = dev.halo3mc.combat.HaloWeapons.spawnFaction(h.getLevel(), id, h.absoluteVec(at));
+        who.removeFreeWill();
+        who.setNoGravity(true);
+        who.setTarget(p);
+        return who;
+    }
+
+    /** A wolf in the wild has followed nobody home. */
+    @GameTest(structure = EMPTY, maxTicks = 200, padding = 40)
+    public void aWildWolfIsNobodysYet(GameTestHelper h) {
+        ServerPlayer p = somebody(h, new Vec3(4.0, 60.0, 4.0));
+        p.setNoGravity(true);
+        Story story = Story.of(h.getLevel().getServer());
+        story.forget(p);
+        story.note(p, "*");
+        var wolf = h.spawnWithNoFreeWill(EntityTypes.WOLF, new Vec3(4.0, 60.5, 9.0));
+        wolf.setNoGravity(true);
+        h.runAtTickTime(60, () -> {
+            h.assertTrue(!said(story, p, "wolf"), Component.literal("it is a wild one"));
+            wolf.tame(p);
+        });
+        h.runAtTickTime(180, () -> {
+            h.assertTrue(said(story, p, "wolf"), Component.literal("it is his now"));
+            wolf.discard();
+            p.discard();
+            h.succeed();
+        });
+    }
+
+    /** Whoever rides a chicken is told of as somebody who rides a chicken. */
+    @GameTest(structure = EMPTY, maxTicks = 100, padding = 40)
+    public void theOneOnTheChicken(GameTestHelper h) {
+        ServerPlayer p = somebody(h, new Vec3(4.0, 60.0, 4.0));
+        p.setNoGravity(true);
+        Story story = Story.of(h.getLevel().getServer());
+        story.forget(p);
+        story.note(p, "*");
+        var chicken = h.spawnWithNoFreeWill(EntityTypes.CHICKEN, new Vec3(4.0, 60.5, 9.0));
+        var small = h.spawnWithNoFreeWill(EntityTypes.ZOMBIE, new Vec3(4.0, 60.5, 9.0));
+        chicken.setNoGravity(true);
+        small.setNoGravity(true);
+        small.setBaby(true);
+        small.startRiding(chicken, true, true);
+        h.runAtTickTime(60, () -> {
+            h.assertTrue(said(story, p, "chickenjockey") && !said(story, p, "babyzombie") && !said(story, p, "chicken"), Component.literal("it rides a chicken"));
+            small.discard();
+            chicken.discard();
+            p.discard();
+            h.succeed();
+        });
+    }
+
+    /** Hunters are down when they are down, and not when the first of them comes. */
+    @GameTest(structure = EMPTY, maxTicks = 1200, padding = 80)
+    public void hunters(GameTestHelper h) {
+        ServerPlayer p = somebody(h, new Vec3(4.0, 60.0, 4.0));
+        p.setNoGravity(true);
+        p.setPermanentlyInvulnerable(true);
+        Story story = Story.of(h.getLevel().getServer());
+        story.forget(p);
+        story.note(p, "*");
+        var one = foe(h, p, "hunter", new Vec3(2.0, 60.0, 16.0));
+        var other = foe(h, p, "hunter", new Vec3(8.0, 60.0, 16.0));
+        h.startSequence()
+                .thenWaitUntil(() -> h.assertTrue(said(story, p, "hunters"), Component.literal("nobody has a word for two Hunters")))
+                .thenExecute(() -> h.assertTrue(!said(story, p, "hunters_dead"), Component.literal("they are alive")))
+                .thenIdle(80)
+                .thenExecute(() -> one.hurtServer(h.getLevel(), h.getLevel().damageSources().playerAttack(p), 1.0e6f))
+                .thenIdle(80)
+                .thenExecute(() -> h.assertTrue(!said(story, p, "hunters_dead"), Component.literal("one is still there")))
+                .thenExecute(() -> other.hurtServer(h.getLevel(), h.getLevel().damageSources().playerAttack(p), 1.0e6f))
+                .thenWaitUntil(() -> h.assertTrue(said(story, p, "hunters_dead"), Component.literal("now both are down")))
+                .thenExecute(p::discard)
+                .thenSucceed();
     }
 
     /** The way into the control room comes up, its gate opens, and the Monitor can be talked out of it. */

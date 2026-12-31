@@ -102,8 +102,13 @@ final class ScarabMind {
             head.tick(level, by, scarab, true, Mounted.Aim.fixed(eye, Vec3.directionFromRotation(-s.headPitch, s.yaw + s.headYaw)), null);
             s.beam = head.gun.firing() ? 2.0f : Math.max(head.gun.charge, shot >= CHARGE_TICKS ? 2.0f : 0.01f);
         }
-        if (main) gun(level, null, null, false);
-        else if (by != null) gun(level, by, at, firing);
+        if (main) {
+            if (gun(level, null, null, false) > 0 && by instanceof net.minecraft.server.level.ServerPlayer p) {
+                dev.halo3mc.story.Moments.does(p, "scarab_autoturret");
+            }
+        } else if (by != null) {
+            gun(level, by, at, firing);
+        }
     }
 
     /** Turns the head towards something. @return whether it can point there at all */
@@ -283,7 +288,7 @@ final class ScarabMind {
     private static final float GUN_LOW = -50.0f, GUN_HIGH = 40.0f;
 
     /** @param by whoever aims it himself, or null for it to look out for itself */
-    private void gun(ServerLevel level, LivingEntity by, Vec3 at, boolean pull) {
+    private int gun(ServerLevel level, LivingEntity by, Vec3 at, boolean pull) {
         ScarabStance s = scarab.stance;
         double[] origin = new double[3];
         var frame = scarab.frame(origin);
@@ -291,20 +296,22 @@ final class ScarabMind {
             back = Battery.of(level, "scarab", "gun", 1, 4, "objects/giants/scarab/turrets/main_turret/main_turret");
         }
         if (back == null || frame == null) {
-            return;
+            return 0;
         }
         Vec3 rest = Vec3.directionFromRotation(-4.0f, s.yaw);
+        int shots;
         if (by != null) {
-            back.hold(level, by, scarab, frame, origin, rest, at, pull, GUN_LOW, GUN_HIGH);
+            shots = back.hold(level, by, scarab, frame, origin, rest, at, pull, GUN_LOW, GUN_HIGH);
         } else {
-            back.tick(level, scarab, frame, origin, rest, e -> fightable(e) && !scarab.aboard(e) && low(e), true);
+            shots = back.tick(level, scarab, frame, origin, rest, e -> fightable(e) && !scarab.aboard(e) && low(e), true);
         }
         Vec3 way = back.way();
         if (way == null) {
-            return;
+            return shots;
         }
         s.gunYaw = Mth.wrapDegrees((float) Math.toDegrees(Math.atan2(-way.x, way.z)) - s.yaw);
         s.gunPitch = (float) Math.toDegrees(Math.asin(Math.clamp(way.y, -1.0, 1.0)));
+        return shots;
     }
 
     /** Whether somebody is where the gun on its back can point at all. */

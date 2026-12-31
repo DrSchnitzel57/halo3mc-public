@@ -12,6 +12,7 @@ import dev.halo3mc.entity.HaloMobEntity;
 import dev.halo3mc.physics.hull.Hulls;
 import dev.halo3mc.vehicle.HaloVehicleEntity;
 import dev.halo3mc.war.Wars;
+import dev.halo3mc.story.Campaign;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.HashMap;
@@ -196,7 +197,7 @@ public final class Patrols {
     /** No night passes without the Flood for whoever is out in it: it comes early on, and other things after. */
     private boolean floodDue(Frontier f, ServerPlayer p) {
         long hour = level.getOverworldClockTime() % Frontier.DAY;
-        return level.dimension() == Level.OVERWORLD && level.isDarkOutside() && hour > DUSK && hour < DAWN && haunted.getOrDefault(p.getUUID(), -1L) != night()
+        return level.dimension() == Level.OVERWORLD && level.isDarkOutside() && Campaign.floodAllowed(level.getServer()) && hour > DUSK && hour < DAWN && haunted.getOrDefault(p.getUUID(), -1L) != night()
                 && level.getGameTime() - fights.getOrDefault(p.getUUID(), -RESPITE) >= RESPITE && level.getBrightness(LightLayer.SKY, p.blockPosition()) > 0
                 && !quiet(f, p.position());
     }
@@ -246,7 +247,7 @@ public final class Patrols {
             return quiet(f, at) ? null : Kind.PARTY;
         }
         if (level.dimension() == Level.END) {
-            return at.horizontalDistance() < 500.0 || quiet(f, at) ? null : Kind.FLOOD;
+            return at.horizontalDistance() < 500.0 || quiet(f, at) || !Campaign.floodAllowed(level.getServer()) ? null : Kind.FLOOD;
         }
         if (level.dimension() != Level.OVERWORLD) {
             return null;
@@ -255,22 +256,28 @@ public final class Patrols {
         int stage = stage(f);
         double deep = Pitch.ground(level, at.x, at.z) - at.y;
         if (deep > 14.0 && level.getBrightness(LightLayer.SKY, p.blockPosition()) == 0) {
-            return stage >= 1 && !quiet(f, at) && random.nextInt(3) == 0 ? Kind.NEST : null;
+            return stage >= 1 && !quiet(f, at) && random.nextInt(3) == 0 && Campaign.floodAllowed(level.getServer()) ? Kind.NEST : null;
         }
         odds.put(Kind.PASS, 12);
         if (!quiet(f, at)) {
             boolean dark = level.isDarkOutside();
             odds.put(Kind.SQUAD, dark ? 18 : 30);
-            odds.put(Kind.MARINES, dark ? 5 : 13);
-            odds.put(Kind.SCOUTS, dark ? 3 : 8);
-            odds.put(Kind.ELITES, day == 0 && f.taken == 0 ? 0 : dark ? 5 : 9);
-            if (dark) {
+            if (Campaign.marinesAllowed(level.getServer())) {
+                odds.put(Kind.MARINES, dark ? 5 : 13);
+                odds.put(Kind.SCOUTS, dark ? 3 : 8);
+            }
+            if ((day > 0 || f.taken > 0) && Campaign.elitesAllowed(level.getServer())) {
+                odds.put(Kind.ELITES, dark ? 5 : 9);
+            }
+            if (dark && Campaign.floodAllowed(level.getServer())) {
                 odds.put(Kind.FLOOD, day == 0 ? 14 : 42);
             }
             if (day > 0 || f.taken > 0) {
                 odds.put(Kind.WHEELS, dark ? 6 : 14);
                 odds.put(Kind.SHIP, dark ? 8 : 14);
-                odds.put(Kind.SKIRMISH, 14);
+                if (Campaign.marinesAllowed(level.getServer())) {
+                    odds.put(Kind.SKIRMISH, 14);
+                }
                 if (!dark && raid == null && village(at) != null) {
                     odds.put(Kind.RAID, 18);
                 }
@@ -379,9 +386,9 @@ public final class Patrols {
     }
 
     private boolean skirmish(ServerPlayer p, int stage) {
-        boolean flood = level.isDarkOutside() && random.nextInt(3) > 0;
+        boolean flood = level.isDarkOutside() && Campaign.floodAllowed(level.getServer()) && random.nextInt(3) > 0;
         List<String> one = (flood ? FLOOD : COVENANT).get(stage), two = flood && random.nextBoolean() ? COVENANT.get(stage)
-                : stage > 0 && random.nextInt(3) == 0 ? elites() : OURS.get(random.nextInt(OURS.size()));
+                : stage > 0 && random.nextInt(3) == 0 && Campaign.elitesAllowed(level.getServer()) ? elites() : OURS.get(random.nextInt(OURS.size()));
         for (int i = 0; i < 12; i++) {
             double a = random.nextDouble() * Math.PI * 2.0, far = Math.min(reach() - 14.0, 62.0 + random.nextDouble() * 22.0), b = random.nextDouble() * Math.PI;
             Vec3 mid = ground(p.getX() + Math.cos(a) * far, p.getZ() + Math.sin(a) * far);

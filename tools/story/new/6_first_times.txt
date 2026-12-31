@@ -188,6 +188,35 @@ cortana | thrilled | shouting | You're flying! With no engine! Chief, this is a 
 ## mace [always]: He falls on somebody with the mace
 cortana | impressed | - | It hits harder the higher you fall. Somebody designed that with you in mind.
 
+## eat [always]: He eats something for the first time. In Halo's way it does nothing for him
+cortana | baffled | - | How did you eat that? You're wearing a helmet.
+chief | flat | - | Practice.
+
+## eat_again [always]: He eats, now and then. One of these
+cortana | puzzled | - | You know that does nothing for you, right?
+chief | content | - | It was good.
+-
+cortana | amused | - | Third course, or fourth? I've lost track.
+-
+cortana | teasing | - | You're not hungry. You've never been hungry. You just like it.
+chief | flat | - | Yes.
+
+## eat_raw [always]: He eats raw meat
+cortana | disgusted | - | That was raw.
+chief | flat | - | I noticed.
+
+## eat_rotten [always]: He eats rotten flesh
+cortana | horrified | slow | Chief. That was a piece of zombie.
+chief | deadpan | - | Chewy.
+
+## eat_gold [always]: He eats a golden apple
+cortana | stunned | - | That was solid gold. You ate solid gold.
+chief | thoughtful | - | Crunchy.
+
+## eat_cake [always]: He eats cake
+cortana | warm | - | Cake. What's the occasion?
+chief | calm | - | Cake.
+
 ## rain [always]: The first thunderstorm out in the open
 cortana | wry | - | Lightning. And you're the tallest piece of metal for a kilometer. No pressure.
 
@@ -221,6 +250,10 @@ chief | content | - | So have I.
 
 ## ownscarab [always]: He stands at the helm of a Scarab for the first time, outside of a mission
 cortana | gleeful | - | Chief. We own a Scarab. I'd like to be the one who parks it.
+
+## scarab_armor [always]: Right after he has taken a Scarab's helm for the first time, in a mission or out in the world
+cortana | focused | - | I'm sending everything it has into the armor. Nothing small is going to scratch this thing now.
+chief | satisfied | - | Good.
 
 ## scarab_zoom [always]: He zooms with a Scarab's main gun for the first time
 cortana | brisk | - | I've linked your visor to the main gun. You see what it sees.

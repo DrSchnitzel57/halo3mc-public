@@ -310,6 +310,11 @@ public class HaloVehicleEntity extends Entity implements HullCarrier, Bodies.Fra
                     his.entityData.set(DATA_HORN, payload.action().equals("horn"));
                 }
             }
+            case "scope" -> {
+                if (his != null && Machines.isHelm(his.vehicleId)) {
+                    dev.halo3mc.story.Moments.does(player, "scarab_zoom");
+                }
+            }
             case "secondary" -> {
                 if (his != null && his.crew.working(HaloVehicleSeats.SEAT_DRIVER) == player) {
                     his.pull(0, 1);

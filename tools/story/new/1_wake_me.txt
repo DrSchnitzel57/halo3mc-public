@@ -19,8 +19,8 @@ cortana | tense | fast | It's bringing us in to dock. It doesn't seem to know we
 chief | alert | - | Weapons?
 cortana | urgent | - | Locker, end of the corridor. Go.
 
-## m01_way [campaign]: RECORD LATER. You run, and the floor ahead is gone. Depends on how Halo's corridor is built
-cortana | urgent | fast | Left here. No, there's no floor there anymore. Right.
+## m01_way [campaign]: You run, and the floor ahead is gone
+cortana | urgent | fast | Straight ahead. No, there's no floor there anymore. Go around!
 
 ## m01_locker [campaign]: At the locker, one rifle is still on the rack
 cortana | dry | - | Take it. We don't know who else got the invitation.
@@ -33,6 +33,9 @@ cortana | apologetic | - | I know.
 cortana | scared | quiet | Chief? ...John?
 chief | steady | low | I'm here.
 cortana | relieved | - | Okay. ...Okay. Then let's see what's left.
+
+## m01_exit [campaign]: Goal. He is in control inside the wreck
+cortana | focused | - | Let's find a way out. Take your time, and take everything that isn't bolted down.
 
 ## m01_armory [campaign]: In the wreck, if you look into the armory
 cortana | dry | - | Take what you can carry. Nobody's left to make you sign for it.
@@ -53,7 +56,7 @@ cortana | baffled | - | Dirt doesn't do that.
 cortana | stunned | slow | Chief, are you seeing this?
 chief | calm | - | Yes.
 cortana | relieved | - | Good. I ran the diagnostic twice.
-cortana | awed | - | Everything is cut to one meter. The trees. The hills. That cloud.
+cortana | awed | - | Everything is cut to one meter. The ground. The hills. That cloud.
 chief | thoughtful | - | Somebody built this.
 cortana | awed | - | Somebody built it one piece at a time. Do you know how long that would take?
 chief | alert | - | Later.
@@ -70,6 +73,16 @@ flup | resigned | - | Is Demon.
 cortana | curious | - | That's strange. Old armor, patched twice. No fleet, no orders coming down from anybody.
 chief | calm | - | Stragglers.
 cortana | somber | - | The Covenant's been gone for seven months. I don't think anyone told them.
+
+## m01_cell [campaign]: Goal, after the first fight. Get a power cell from the reactor
+cortana | focused | - | There's an antenna on top of this wreck. If the reactor still has one good cell, I can make some noise with it.
+chief | calm | - | Where's the reactor?
+cortana | wry | - | Down, and toward the dark part. Naturally.
+
+## m01_carry [campaign]: Goal. He picks the power cell up
+cortana | tense | - | That's it. It's heavy, it's warm, and please don't drop it.
+chief | calm | - | Which way?
+cortana | brisk | - | Up. All the way up.
 
 ## m01_radio [campaign]: The power cell is in, and the antenna on the wreck comes to life
 adeyemi | urgent | - | Any station on this channel, this is Commander Adeyemi of the UNSC Level Best. If you can hear this, do not land. I repeat, do not land.
@@ -89,6 +102,10 @@ cortana | fond | - | This is him taking a minute.
 
 = MISSION 2: FIRST FOOTHOLD. Act 1, campaign only.
 
+## m02_goal [campaign]: Goal, after the radio. The base is on the map
+cortana | relaxed | - | It's marked. It's a long way, and nobody says we have to hurry.
+chief | calm | - | We'll look around.
+
 ## m02_marines [campaign]: You meet Vance and Dunn, behind a crashed Pelican on the way. If you go around them, they come to the base by themselves
 vance | shouting | - | Friendlies! Hold your... Is that a Spartan?
 dunn | awed | - | Is that the Spartan?
@@ -99,9 +116,24 @@ dunn | embarrassed | - | It was a very square hole, sir. You don't see them comi
 ## m02_gun [campaign]: Right after that, as long as the anti-air gun still stands
 vance | crisp | - | There's a big gun on that ridge keeping our birds away. Take it out, and the Commander can land.
 
+## m02_statue [campaign]: Vance and Dunn come along, on a quiet stretch
+dunn | curious | whispered | Sarge? If he's alive, do we have to take the memorial down?
+vance | gruff | - | Eyes on the hill, Private.
+
+## m02_asleep [campaign]: The same, a little later
+vance | curious | - | Where have you been all this time, sir?
+chief | flat | - | Asleep.
+vance | dry | - | Must be nice.
+
 ## m02_captain [campaign]: You come to the base, and the Brute captain shouts at his men
 captain | shouting | - | Keep the sky empty! Nothing lands on the Chieftain's ring!
 cortana | skeptical | - | His ring?
+
+## m02_guns [campaign]: Goal. The gun, then the captain
+cortana | brisk | - | The gun first. Then whoever is doing all that shouting.
+
+## m02_talking [campaign]: Goal. The captain is dead, and the beacon still sends
+cortana | alert | - | There's a beacon in there, still talking. Switch it off, and I'll see who it's talking to.
 
 ## m02_beacon [campaign]: You switch off the beacon, and Gorvane's recorded voice comes out of it. He is calm
 gorvane | calm | slow | Brothers. We were cast out, and called unworthy. And the gods answered with this: a Sacred Ring no Prophet has ever seen. When I light it, the Covenant will open its gates to us again. Until that day, nothing lands. And nothing leaves.
@@ -113,6 +145,28 @@ cortana | tense | - | No walls, no cover, and about three minutes.
 chief | calm | - | There's dirt.
 cortana | disbelieving | - | ...You're going to build a wall. Out of dirt.
 chief | certain | - | It'll hold.
+
+## m02_front [campaign]: A wave comes from where he is looking
+cortana | urgent | fast | Here they come! Straight ahead!
+-
+cortana | urgent | fast | Right in front of you! Lots of them!
+
+## m02_behind [campaign]: A wave comes from behind him
+cortana | urgent | fast | They're landing behind us!
+-
+cortana | urgent | fast | Behind you, Chief! Turn around!
+
+## m02_left [campaign]: A wave comes from his left
+cortana | urgent | fast | Left side! They're coming in on the left!
+
+## m02_right [campaign]: A wave comes from his right
+cortana | urgent | fast | On the right! More of them on the right!
+
+## m02_through [campaign]: Brutes break through his wall
+dunn | panicking | shouting | They're breaking the dirt! Can they do that? They can do that!
+
+## m02_last [campaign]: The last Phantom comes in
+cortana | tense | - | That's the last ship they have. Let's make it a short visit.
 
 ## m02_held [campaign]: The last wave is beaten, and you built something
 cortana | impressed | - | All right. It was a good wall.

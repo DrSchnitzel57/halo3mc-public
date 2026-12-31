@@ -496,6 +496,9 @@ public final class Frontier extends SavedData {
     }
 
     private void near(ServerLevel level, Site s, List<ServerPlayer> all, double far) {
+        if (s.kind == Kind.NEST && !dev.halo3mc.story.Campaign.floodAllowed(level.getServer())) {
+            return; // not in this part of the story
+        }
         if (!s.built) {
             build(level, s);
             return;

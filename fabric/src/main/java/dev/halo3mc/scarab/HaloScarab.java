@@ -376,6 +376,7 @@ public final class HaloScarab extends Entity implements HullCarrier, Bodies.Fram
             stance.drop = Math.max(0.0f, stance.drop - 0.05f);
         }
         heal(level);
+        mends(level);
         arm(level);
         travelled = new Vec3(stance.x - getX(), stance.y - getY(), stance.z - getZ());
         setPos(stance.x, stance.y, stance.z);
@@ -841,12 +842,53 @@ public final class HaloScarab extends Entity implements HullCarrier, Bodies.Fram
         return from instanceof dev.halo3mc.entity.HaloMobEntity ? HELPERS : 1.0f;
     }
 
+    /** When something last did it harm, in ticks of its own; and how long one of ours is left alone before it mends, and how long all of a leg takes then. */
+    private int harmed = -100_000;
+    private static final int LEFT_ALONE = 20 * 20;
+    private static final float MENDS = 90.0f;
+
+    /**
+     * What gets through to one that somebody has taken: rockets, tanks, mortars, beams and other Scarabs. In Halo everything wears a leg down
+     * a little, which nobody has to live with for longer than one fight; here a night of small teeth took one down. The owner's rule.
+     */
+    static boolean heavy(Arms.Hurt hurt) {
+        if (hurt.category.equals("melee") || hurt.category.equals("grenade") || hurt.path.contains("/grenade/") || hurt.path.contains("needler") || hurt.path.contains("/characters/")) {
+            return false;
+        }
+        return hurt.path.contains("/giants/") || hurt.path.contains("spartan_laser") || hurt.category.equals("high_explosive") || hurt.category.equals("mounted_weapon")
+                || hurt.wide() && Math.max(hurt.most, hurt.mostHigh) >= 90.0f;
+    }
+
+    /** One of ours that is left alone mends by itself, and at a base of ours at once. */
+    private void mends(ServerLevel level) {
+        if (!taken() || tickCount % 20 != 0 || stage() != Stage.WALKING || tickCount - harmed < LEFT_ALONE) {
+            return;
+        }
+        boolean home = dev.halo3mc.frontier.Frontier.of(level).nearest(position(), 60.0, dev.halo3mc.frontier.Site::ours) != null;
+        boolean better = false;
+        for (Section s : Section.values()) {
+            int part = wounds.body.part(s.part);
+            float left = s.leg() ? wounds.share(part) : 1.0f;
+            if (left < 1.0f) {
+                wounds.set(part, home ? 1.0f : Math.min(1.0f, left + 1.0f / MENDS));
+                better = true;
+            }
+        }
+        if (better) {
+            showHealth();
+        }
+    }
+
     /** Takes a blow where it landed: a leg, a door, the shield over the engine or the engine itself. */
     @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
         if (!(source instanceof Blow blow) || !(amount > 0.0f) || !Float.isFinite(amount) || !hurts(source.getEntity())) {
             return false;
         }
+        if (taken() && !heavy(blow.hurt)) {
+            return false;
+        }
+        harmed = tickCount;
         float scale = (blow.points <= 0.0f ? 1.0f : amount / (blow.points * Arms.HEALTH)) * share(source.getEntity());
         if (blow.skin.name().startsWith(INSIDE)) {
             return strain(level, blow, scale);
@@ -919,9 +961,10 @@ public final class HaloScarab extends Entity implements HullCarrier, Bodies.Fram
         float reach = Math.max(hurt.outer, hurt.spikeReach);
         double[] origin = new double[3];
         Frame f = hurts(who) && position().distanceTo(centre) < reach + 80.0 ? frame(origin) : null;
-        if (f == null) {
+        if (f == null || taken() && !heavy(hurt)) {
             return;
         }
+        harmed = tickCount;
         scale *= share(who);
         double[] nearest = new double[wounds.body.sections.size()];
         java.util.Arrays.fill(nearest, Double.MAX_VALUE);

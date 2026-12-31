@@ -21,6 +21,8 @@ from pathlib import Path
 from converter.h3ek.sounds import SETUPS
 
 SCRIPT = Path(__file__).parents[2] / "fabric/src/main/resources/halo3mc/story.json"
+#: What the new script needs to know: which of its lines have been spoken, and the step that has the game say them.
+STORY = Path(__file__).parents[2] / "tools/story"
 KINDS = (".wav", ".mp3", ".ogg", ".flac", ".m4a", ".aac", ".opus")
 #: As loud as Halo's mission talk is on average, and what its tags say about playing it.
 LOUD, GAIN = -16.0, -3.0
@@ -115,6 +117,11 @@ def main(argv: list[str] | None = None) -> int:
             print(f"? {file.name}: {seconds:.1f} seconds for {words} words; is it the right one?")
     left = [n for n in known if not (to / f"{n}.hks").exists()]
     print(f"{len(done)} lines taken, {bad} not, {len(left)} of {len(known)} still to come")
+    if done and to.resolve().is_relative_to(STORY.parents[1].resolve()):
+        anew = STORY / "new/recorded.txt"
+        names = done.keys() | set(anew.read_text(encoding="utf-8").split() if anew.is_file() else [])
+        anew.write_text("\n".join(sorted(names)) + "\n", encoding="utf-8")
+        subprocess.run([sys.executable, str(STORY / "script.py"), "--use"], check=True)
     return 1 if bad else 0
 
 

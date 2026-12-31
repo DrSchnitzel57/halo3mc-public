@@ -2,77 +2,123 @@
 
 ## new_lookout [always]: She marks a watchtower near him
 adeyemi | dry | - | Spartan, there's a Covenant watchtower near you. As long as it stands, they see everything we do. I'd like it not to stand.
+-
+adeyemi | dry | - | Another watchtower, right by you. They do love a view.
 
 ## new_camp [always]: She marks a camp near him
 adeyemi | brisk | - | We've spotted a Covenant camp near you. Tents, crates, a lot of Grunts. You know what to do.
+-
+adeyemi | dry | - | Another camp near you. They're getting comfortable. I'd rather they didn't.
 
 ## new_battery [always]: She marks an anti-air gun near him
 adeyemi | stern | - | One of their big guns is in range of my dropships. Nothing of mine flies there until that gun is scrap.
+-
+adeyemi | stern | - | I've got another gun pointed at my sky, Spartan. It's near you.
 
 ## new_firebase [always]: She marks a lost UNSC position near him
 adeyemi | bitter | - | That position used to be ours. I want it back.
+-
+adeyemi | dry | - | One of our old positions is close by. They've moved in. Kindly move them out.
 
 ## new_wreck [always]: She marks a crashed Pelican near him
 adeyemi | urgent | - | One of our Pelicans went down near you. I'm still getting a signal. Somebody may be alive in there. Hurry.
+-
+adeyemi | somber | - | Another Pelican down, not far from you. I can't hear them, but that doesn't mean nobody's there.
 
 ## new_hulk [always]: She marks a crashed Phantom near him
 adeyemi | wary | - | There's a downed Phantom close by, and nothing on it is answering anybody, not even the Brutes. Go in slowly.
+-
+adeyemi | wary | - | There's a Phantom on the ground near you. They didn't land it like that on purpose.
 
 ## new_drop [always]: She marks a supply pod near him that nobody picked up
 adeyemi | dry | - | One of our supply pods came down near you, and nobody was left to pick it up. Help yourself.
+-
+adeyemi | dry | - | You're close to one of our pods. It has been waiting for somebody to open it.
 
 ## new_nest [always]: She marks a Flood nest near him. In a campaign world only after mission 7
 adeyemi | grim | - | We're reading Flood under the ground near you. That's a nest. Burn it, all of it.
+-
+adeyemi | grim | - | Another nest, Spartan, right by you. You know how I feel about those.
 
 ## new_leader [always]: The place she marks belongs to one of the named enemies
 adeyemi | wary | - | One more thing. Whoever runs that place has a name, and even the Brutes say it quietly. Be careful.
 
 ## nest_dead [always]: A Flood nest is burned out
 adeyemi | relieved | - | That nest is gone. I'll sleep better. Slightly.
+-
+adeyemi | sincere | - | Burned out. Thank you. I mean that.
 
 ## saved [always]: The survivors at a crash site are safe
 adeyemi | moved | - | They're alive. All of them who could be. Thank you, Spartan.
+-
+adeyemi | moved | - | I have survivors on the line, and one of them is crying. The good kind. Well done.
 
 ## gun_dead [always]: An anti-air gun has been taken
 adeyemi | satisfied | - | That gun is silent. The sky's open again.
+-
+adeyemi | dry | - | One gun less. My pilots want to buy you a drink. It will be milk.
 
 ## under_attack [always]: One of his bases is attacked
 adeyemi | urgent | - | One of our positions is under attack! They're asking for you by number!
 -
 adeyemi | urgent | - | Brutes at the wire! If you're anywhere near that base, now would be good!
+-
+adeyemi | urgent | - | They're hitting one of our bases. I need whoever's closest, Spartan, and I'm looking at you.
 
 ## base_held [always]: The attack is beaten off
 adeyemi | dry | - | They're running. The Marines would like you to know they had it under control.
+-
+adeyemi | proud | - | They've had enough. So have we, but we're still standing there.
 
 ## base_lost [always]: A base is lost
 adeyemi | somber | - | We've lost that position. We got most of them out. We'll take it back.
+-
+adeyemi | weary | - | That base is gone. I've had better days.
 
 ## village [always]: Brutes land at a village near him
 adeyemi | urgent | - | Phantoms over that village, Spartan. I'm sending a Pelican, but you're closer.
+-
+adeyemi | urgent | - | Brutes are landing at a village near you. Those people won't fight back. I don't think they know how.
 
 ## village_saved [always]: The village is safe
 adeyemi | warm | - | That village is still standing. They won't know how to thank you. They really won't. They have one word.
+-
+adeyemi | amused | - | The village is safe. One of them just tried to pay my pilot in wheat.
 
 ## village_lost [always]: Nobody is left in the village
 adeyemi | somber | - | There's nobody left down there. I'm sorry, Spartan. We were too slow.
 
 ## flood_warning [always]: It gets dark, and the Flood is about. In a campaign world only after mission 7
 adeyemi | stern | - | All stations, it's getting dark, and we're seeing Flood on the move. Stay in the light, and stay behind something.
+-
+adeyemi | stern | - | It's getting dark, everybody. Doors shut, lights on, and nobody goes out alone. Spartans excepted.
 
 ## morning [always]: Sunrise
 adeyemi | tired | - | Good morning, everybody still down there. Breakfast is bread. It is always bread.
+-
+adeyemi | relieved | - | It's morning. I counted twice, and we're all still here.
+-
+adeyemi | dry | - | Sun's up. Square as ever. Carry on.
 
 ## call_troops [always]: He calls for Marines or ODSTs at one of his bases
 adeyemi | brisk | - | They're on their way, and they volunteered. Bring some of them back.
+-
+adeyemi | dry | - | Troops inbound. Try to be nice to them.
 
 ## call_vehicle [always]: He calls for a vehicle at one of his bases
 adeyemi | dry | - | Your vehicle's on its way down. Please don't stand under it.
+-
+adeyemi | dry | - | One vehicle, as ordered. No returns.
 
 ## supplied [always]: He gives supplies to one of his bases
 adeyemi | dry | - | The engineers say thank you. They also say, bring more.
+-
+adeyemi | amused | - | Supplies received. Somebody down there just hugged a crate.
 
 ## scarab_warning [always]: A Scarab attacks one of his bases
 adeyemi | alarmed | - | Spartan, there's a Scarab walking toward one of our bases. It's stepping over the trees.
+-
+adeyemi | alarmed | - | Scarab! It's heading for one of our bases, and it isn't going around things!
 
 = MARINES. Their own Halo 3 voices stay, and these come on top. With the campaign on, only the real Vance and the real Dunn say their lines, while they are at your base.
 
@@ -92,10 +138,17 @@ ruiz | excited | - | Dibs on the bed! There's one bed? Why is there one bed?
 vance | ready | - | On you, Chief.
 ruiz | resigned | - | He's walking toward the explosions. Of course he is. Coming!
 dunn | nervous | - | Yes, sir. Right behind you, sir. Quite far behind you.
+-
+vance | brisk | - | Lead the way, sir.
+ruiz | cheerful | - | I was getting bored anyway.
+dunn | nervous | - | Coming, sir!
 
 ## m_stay [always]: He tells them to hold a place
 vance | calm | - | We'll hold it. Go do your thing.
 dunn | doubtful | - | Stay here. Got it. Just... here.
+-
+vance | firm | - | Nobody gets past us.
+dunn | doubtful | - | We'll be right here, sir. Hopefully.
 
 ## m_tree [always]: Near a tree that floats without its trunk
 dunn | disturbed | - | Sarge. The tree's still up. There's no trunk, and the tree's still up.
@@ -110,6 +163,9 @@ vance | flat | - | Denied. Everybody go say hello to the cow.
 dunn | panicking | - | Green one! Green one! It's looking at me!
 vance | shouting | - | Do not let it hug anybody! Fire!
 ruiz | panicking | - | Nope! Nope, nope, nope!
+-
+dunn | terrified | whispered | It's so quiet! Why is it so quiet?
+vance | shouting | - | Because it's polite! Shoot it!
 
 ## m_creeperbang [always]: A creeper has gone off among them
 ruiz | heartbroken | - | I liked that wall.
@@ -119,10 +175,16 @@ vance | grim | - | Anybody missing anything? Count your fingers.
 dunn | scared | whispered | They're just standing out there. Groaning. What do they want?
 vance | calm | - | Us, Private. Shut the door.
 ruiz | cheerful | - | Ten minutes till sunrise. I love this place. I love how short the bad part is.
+-
+dunn | scared | whispered | Sarge, one of them's knocking.
+vance | flat | - | Nobody's home.
 
 ## m_villager [always]: A villager close to them
 ruiz | proud | - | I traded that guy my boots for a green stone. No idea what it's for. Feels like I won.
 dunn | uneasy | - | He won't stop looking at me. He just says "hm." Is that good?
+-
+vance | dry | - | He wants to trade, Private. Be polite.
+dunn | alarmed | - | He wants my rifle, Sarge!
 
 ## m_sand [always]: On sand or gravel
 vance | stern | - | Listen up. Rock stays put. Sand does not. We learned that yesterday. Poor Hopkins.
@@ -136,6 +198,8 @@ ruiz | content | - | You hold the meat near the hot box and wait ten seconds. Be
 ruiz | thrilled | shouting | Yes! Ramp! Take the ramp! Why are they all ramps?
 dunn | terrified | shouting | Sir, there's a cliff. Sir. Sir!
 vance | gruff | - | Eyes front, Private. He does this.
+-
+ruiz | thrilled | shouting | Faster! No, wait, slower! No, faster!
 
 ## m_mobs [always]: They fight zombies or skeletons
 dunn | outraged | shouting | The skeleton shot me! The skeleton shot me with an arrow!
@@ -154,14 +218,21 @@ ruiz | cocky | - | Gray guys with crossbows? Finally, somebody we outgun!
 ## m_scarab [always]: They can see a Scarab
 dunn | hollow | - | That's as tall as the mountain. It's walking over the mountain.
 vance | shouting | - | Spread out! Give the Chief some room!
+-
+ruiz | hopeful | - | Is that one ours? Please say that one's ours!
 
 ## m_won [always]: A big fight is won
 ruiz | jubilant | shouting | We're alive! Somebody dig a hole and put a flower in it, we're alive!
 vance | proud | - | Not bad. Nobody write home about it, there's no mail.
 dunn | amazed | - | I got one. Sarge, I got one!
+-
+vance | satisfied | - | That's how it's done. Reload.
+ruiz | excited | - | Did anybody see that? Somebody tell me they saw that!
 
 ## m_house [always]: In a house he built
 vance | impressed | - | Four walls and a roof. That's more than Command ever built us.
+-
+ruiz | impressed | - | This is nicer than my apartment.
 
 ## m_windows [always]: In a house he built, with glass in the walls
 ruiz | curious | - | Chief, did you do the windows yourself?
@@ -179,6 +250,11 @@ flup | grumpy | - | Go to sleep.
 flup | sulky | - | I sit on round rock whole life. Here, no round rock. Everything has edge.
 -
 flup | miserable | - | Boss say dig hole. I dig hole. Boss fall in hole. Now I in trouble.
+-
+yaptik | homesick | - | When we go home?
+flup | sleepy | - | What is home? Is it round?
+-
+flup | sleepy | - | I find good place for nap. Everything here have edge. Nap have no edge.
 
 ## g_chicken [always]: The same, with a chicken near them
 yaptik | suspicious | whispered | Bird look at me. White bird, red chin. It know things.
@@ -203,6 +279,9 @@ flup | bitter | - | Brutes never say dirt fights back.
 ## g_seen [always]: They notice him
 yaptik | terrified | screaming | Demon! Demon!
 flup | despairing | - | No, no, no! I just sat down!
+-
+yaptik | terrified | screaming | It look at me! It look at me!
+flup | panicking | - | Then don't look back!
 
 ## g_seen_tool [always]: They notice him, and he has a pickaxe, axe or shovel in his hand
 yaptik | terrified | screaming | Demon! And he brought tools!
@@ -211,6 +290,8 @@ flup | despairing | - | I don't want to know what tools are for!
 ## g_flee [always]: They run away
 yaptik | panicking | screaming | Run round the corner! There so many corners!
 flup | desperate | - | Wait for me! Legs too short for the stairs!
+-
+flup | panicking | screaming | Every Grunt for himself! I am Grunt!
 
 ## b_talk [always]: Brutes who have not noticed him
 brute | bitter | - | This ring insults me. I struck a tree, and it did not fall. It only waited.
@@ -218,11 +299,17 @@ brute | bitter | - | This ring insults me. I struck a tree, and it did not fall.
 brute | grave | - | The green ones are not to be challenged. We have lost four captains to pride and one small green thing.
 -
 brute | bored | - | I have guarded this crate for days. Nobody has told me what is in it.
+-
+brute | uneasy | - | The sheep do not fear us. It is bad for the pack.
+-
+brute | content | hushed | We have been here a long time. The bread is good. Do not tell the others I said it.
 
 ## b_seen [always]: A Brute notices him
 brute | furious | shouting | The Demon! Even here!
 -
 brute | eager | - | At last, something on this ring worth killing!
+-
+brute | commanding | shouting | It is him! Hold your ground!
 
 ## b_wall [always]: A Brute fights him, and he has just put blocks between them
 brute | mocking | - | You hide behind dirt, Demon? You brought your own dirt?
@@ -231,6 +318,8 @@ brute | furious | shouting | Stop building walls and fight me!
 
 ## b_dying [always]: He kills a Brute Captain close by
 captain | dying | - | So many... corners...
+-
+captain | dying | - | This ring... was not... worth it...
 
 = ELITES AND THE ARBITER. Their own Halo 3 voices stay, and these come on top. With the campaign on, only after mission 4, and only the real ones say them.
 
@@ -238,6 +327,11 @@ captain | dying | - | So many... corners...
 kesh | bitter | - | This tree has no honor. I cut it down, and it refused to fall.
 -
 orna | dry | - | I have fought on two of these rings. Neither of them had hills made of stairs.
+-
+kesh | proud | - | Commander, I have counted the edges of this rock. There are twelve.
+orna | dry | - | A fine use of your training.
+-
+orna | respectful | - | The sun here is square, and still it rises. I can respect that.
 
 ## e_chicken [always]: The same, with a chicken near them
 kesh | proud | - | Commander. I challenged the white bird. It did not yield.
@@ -259,6 +353,9 @@ orna | dry | - | Then shoot them in the ribs, Kesh. There is plenty of room.
 ## e_night [always]: Night, with zombies near
 kesh | scornful | - | The dead groan at the gate like Grunts at mealtime.
 orna | calm | - | Leave them. The sun will settle it. This sun has a temper.
+-
+orna | calm | - | Sleep, Kesh. I will take the first watch.
+kesh | solemn | - | I will take it with you. The dead are very loud.
 
 ## e_villager [always]: A villager close to them
 kesh | solemn | - | He says one word, and then he waits. It is a test of patience.
@@ -271,9 +368,13 @@ orna | respectful | - | A warrior who can build is rare. Say nothing about the r
 ## e_follow [always]: He asks them to come along
 orna | proud | - | Lead on, Spartan. My blade goes where you go.
 arbiter | warm | - | Together, then. As before.
+-
+orna | firm | - | At your side, Spartan.
 
 ## e_stay [always]: He tells them to hold a place
 orna | firm | - | We hold here. Nothing will pass. Not even the sheep.
+-
+kesh | proud | - | We shall stand like stone! It is good stone here.
 
 ## e_fight [always]: They fight the Covenant beside him
 orna | commanding | shouting | To the Spartan! Let the Brutes learn to fear us both!
@@ -282,6 +383,8 @@ kesh | eager | shouting | For the... Commander, what do we fight for here?
 orna | fierce | shouting | The high ground!
 -
 arbiter | fierce | - | The Brutes broke our people. Here, we break them.
+-
+kesh | eager | shouting | Behind me, Commander! No, that one is mine!
 
 ## e_flood [always]: They see the Flood
 orna | fierce | shouting | The Parasite! Burn everything it has touched!
@@ -294,6 +397,9 @@ kesh | thrilled | - | A Scarab! At last, something on this ring that was built p
 kesh | jubilant | - | A worthy battle! I would like another.
 orna | respectful | - | You fight well, Spartan.
 arbiter | calm | - | It is done. Let us find the next.
+-
+arbiter | warm | - | Well fought.
+kesh | hopeful | - | Is that all of them? Truly all of them?
 
 ## e_ask [always]: The Arbiter in a quiet moment, once Humble Corner is known
 arbiter | thoughtful | - | The ring's keeper made all of this with one tool. I have known Prophets with less conviction.
@@ -304,26 +410,40 @@ arbiter | wry | - | When this is over, I will go home, and I will tell them of t
 
 ## h_tree [always]: He has cut down many trees
 corner | startled | - | Oh, you are using the trees. That is what they are for. I just was not ready.
+-
+corner | cheerful | - | That was a nice one. I have more. I have so many more.
 
 ## h_dig [always]: He has dug more than 700 blocks
 corner | worried | - | That is quite a deep hole. You will put it back, won't you? Reclaimer?
+-
+corner | curious | - | If you reach the bottom, do tell me what color it is. I have forgotten.
 
 ## h_build [always]: He builds something big
 corner | thoughtful | - | Hm! Bold. Very bold. I would not have put a wall there. But I see now that I was wrong.
 -
 corner | moved | - | You built something! With my blocks! I had so hoped somebody would!
+-
+corner | excited | - | Is it finished? No, don't tell me. I like not knowing.
 
 ## h_boom [always]: He has blown up a lot of land
 corner | horrified | - | The hill! Not the hill! I had just finished the hill!
+-
+corner | exasperated | - | I will fix it. I always fix it. Please stop while I fix it.
 
 ## h_smooth [always]: He drives a Warthog fast over grass
 corner | scandalized | - | Are those wheels? Round ones? On my grass?
+-
+corner | dizzy | - | There it goes again, round and round. It makes me quite dizzy.
 
 ## h_cow [always]: He kills a cow or a pig
 corner | wistful | - | That one had a name. No matter. I will make another. They are quite simple inside.
+-
+corner | sad | - | Oh. That was Fourteen. Fourteen was very calm.
 
 ## h_view [always]: He stands on a high mountain
 corner | shy | - | You climbed it. Nobody climbs it. Is it not something? You do not have to answer. Is it not, though?
+-
+corner | pleased | - | You are up there again. I can tell that you like it.
 
 ## h_house [always]: He sleeps in a house he built, after a few nights
 corner | fond | quiet | You stay every night now. I have started leaving a light on. It is the moon. I leave the moon on.
@@ -336,6 +456,12 @@ corner | embarrassed | - | Do excuse the noise. It is only the storage. I am loo
 
 ## h_hit [always]: Somebody shoots at him
 corner | shocked | - | Ow! I felt that! I have not felt anything in years! Please do not do it again.
+-
+corner | offended | - | That is not how one knocks.
 
 ## h_night [always]: Late at night
 corner | shy | quiet | I do enjoy the company. I thought I should mention it. Good night.
+-
+corner | shy | whispered | Are you asleep? I only wanted to say that the sunrise will be in the usual place.
+-
+corner | content | quiet | It is very quiet tonight. I used to like that less.

@@ -77,12 +77,19 @@ public final class Scarabs {
      * @return why not, or an empty text
      */
     public static String drop(ServerLevel level, Vec3 at, float yaw, boolean own) {
+        var match = dev.halo3mc.match.Matches.of(level);
+        return match != null && !match.setup.along() ? "Scarabs do not come to matches." : call(level, at, yaw, own);
+    }
+
+    /** One with its crew, for whoever asks for it by command: that is never refused, not in a match either. */
+    public static String call(ServerLevel level, Vec3 at, float yaw) {
+        return call(level, at, yaw, false);
+    }
+
+    private static String call(ServerLevel level, Vec3 at, float yaw, boolean own) {
         String missing = missing();
         if (!missing.isEmpty()) {
             return missing;
-        }
-        if (dev.halo3mc.match.Matches.of(level) != null) {
-            return "Scarabs do not come to matches.";
         }
         double ground = ScarabGround.height(level, at.x, at.z);
         if (Double.isNaN(ground)) {

@@ -15,7 +15,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Spartan mode: the player is Master Chief by default (3D first/third-person body), or the Arbiter in the world of a
+ * Spartan mode: everybody is Master Chief until he chooses otherwise (3D first/third-person body), also in the world of a
  * friend. He jumps like a Spartan and is immune to fall damage in Mjolnir armour.
  *
  * <p>Server-authoritative with one boolean per player (default ON), synced to the client through
@@ -124,8 +124,8 @@ public final class HaloSpartanMode {
     }
 
     /**
-     * Who somebody is: what he chose, or else the Chief if the world is his and the Arbiter if he came to somebody
-     * else's. In a match everybody is one of many.
+     * Who somebody is: what he chose, or else the Chief, however many of him there are. In the campaign the Arbiter is somebody the
+     * story needs, so nobody plays him there. In a match everybody is one of many.
      */
     public static Appearance who(Player player) {
         if (!(player instanceof ServerPlayer p)) {
@@ -135,7 +135,7 @@ public final class HaloSpartanMode {
         if (dev.halo3mc.match.Matches.plays(p)) {
             return chosen != null && chosen.elite() ? Appearance.ELITE : Appearance.SPARTAN;
         }
-        return chosen != null ? chosen : dev.halo3mc.story.Story.isChief(p) ? Appearance.SPARTAN : Appearance.ARBITER;
+        return chosen == null || chosen == Appearance.ARBITER && dev.halo3mc.story.Campaign.active(p.level().getServer()) ? Appearance.SPARTAN : chosen;
     }
 
     public static boolean isElite(Player player) {

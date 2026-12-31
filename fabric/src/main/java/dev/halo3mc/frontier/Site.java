@@ -74,6 +74,11 @@ public final class Site {
         holder = kind.first;
     }
 
+    /** Whether the Covenant is there and has not lost it yet. */
+    public boolean held() {
+        return holder == Team.COVENANT && manned && !done;
+    }
+
     public String name() {
         String own = NAMES[Math.floorMod(name, NAMES.length)];
         return switch (kind) {

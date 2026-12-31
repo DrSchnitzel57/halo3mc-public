@@ -5,17 +5,34 @@ It lies in ``new/`` until it has been recorded. Until then the game goes on with
 that nobody hears one thing and reads another.
 
     python tools/story/script.py FOLDER
+    python tools/story/script.py --use
+
+The second writes what the game reads. The open world already goes by the new script. A line nobody has recorded yet is told with
+the old recording that says the same, in the old words, and without a sound where there is none. The old campaign keeps its old lines
+until its missions are built anew.
 
 A scene begins with ``## name [where]: when``. Where is ``campaign``, ``no campaign`` or ``always``. Then come lines, ``who | mood |
 how | says``; a ``-`` parts one talk from the next. The mood is one word: more made the voices sound wrong.
 """
 import csv
+import json
 import re
 import sys
 from collections import Counter, defaultdict
+from difflib import SequenceMatcher
 from pathlib import Path
 
 HERE = Path(__file__).parent / "new"
+MAIN = HERE.parents[2] / "fabric/src/main"
+GAME, SOUNDS = MAIN / "resources/halo3mc/story.json", MAIN / "resources/assets/halo3mc/halo/sounds/story"
+#: Whose old recordings somebody new can borrow until he has his own.
+WAS = {"brute": "gorvane", "captain": "gorvane"}
+#: What waits for something that is not in the game yet: Flood that takes villagers.
+WAITS = {"flood_villager", "m_flood"}
+#: Whose old words would be wrong where the new ones are said.
+APART = {"nether"}
+#: What has been recorded anew, by the names of its files; ``converter/h3ek/recorded.py`` adds to it.
+ANEW = HERE / "recorded.txt"
 WHERE = {"campaign": "Campaign", "no campaign": "Campaign off", "always": "Always"}
 SCENE = re.compile(r"## (\w+) \[(campaign|no campaign|always)\]: (.+)")
 #: What nobody may speak of in a world without the campaign, or before he has got that far in one.
@@ -93,6 +110,62 @@ def wrong(voices, scenes) -> list[str]:
     return out
 
 
+def unheard(scenes) -> list[str]:
+    """What the open world never says, because nothing in the code asks for it."""
+    code = "\n".join(p.read_text(encoding="utf-8") for p in (MAIN / "java/dev/halo3mc").rglob("*.java"))
+    built = {f"{who}_{what}" for who in "em" for what in ("follow", "stay")} | {s["name"] for s in scenes if s["name"].startswith("new_")}
+    return [s["name"] for s in scenes if s["where"] != "campaign" and s["name"] not in WAITS | built and f'"{s["name"]}"' not in code]
+
+
+def old() -> tuple[dict[str, str], dict[str, list]]:
+    """The names and the scenes of the script before this one."""
+    import sheet
+    scenes = {}
+    for _, sections in list(sheet.parts()):
+        for slug, _, talks in sections:
+            scenes[slug] = [[(who, says) for who, _, _, says in talk] for talk in talks]
+    names = [l.split("|") for l in (HERE.parent / "voices.txt").read_text(encoding="utf-8").splitlines() if l.strip()]
+    return {n[0].strip(): n[1].split(",")[0].strip() for n in names}, scenes
+
+
+def use() -> None:
+    voices, scenes = read()
+    if found := wrong(voices, scenes) + [f"{name} is never said" for name in unheard(scenes)]:
+        raise SystemExit("\n".join(found))
+    names, before = old()
+    recorded, anew = {p.stem for p in SOUNDS.glob("*.hks")}, set(ANEW.read_text(encoding="utf-8").split()) if ANEW.is_file() else set()
+    lines = [(who, says, f"{who}_{slug}_{chr(97 + t)}{n}") for slug, talks in before.items() for t, talk in enumerate(talks) for n, (who, says) in enumerate(talk, 1)]
+    words = {file: says.lower().split() for _, says, file in lines}
+    out, count = {}, Counter()
+    for s in scenes:
+        out[s["name"]] = talks = []
+        for t, talk in enumerate(s["talks"]):
+            talks.append([])
+            for n, (who, _, _, says) in enumerate(talk, 1):
+                line = {"who": who, "says": says}
+                if f"{who}_{s['name']}_{chr(97 + t)}{n}" in recorded & anew:
+                    count["recorded"] += 1
+                else:
+                    like = max(((SequenceMatcher(None, words[file], says.lower().split()).ratio() + 0.01 * (f"_{s['name']}_" in file), old_says, file)
+                                for he, old_says, file in lines if he == WAS.get(who, who) and file in recorded - anew), default=(0.0, "", ""))
+                    if s["where"] != "campaign" and s["name"] not in APART and like[0] > 0.74:
+                        line = {"who": who, "says": like[1], "sound": like[2]}
+                        count["told as before"] += 1
+                    else:
+                        count["words only"] += 1
+                talks[-1].append(line)
+    # What the old campaign still tells.
+    asked = {"wake", "control", "end"}
+    for name in ("campaign.json", "cutscenes.json"):
+        asked |= set(re.findall(r'"scene": "(\w+)"', (GAME.parent / name).read_text(encoding="utf-8")))
+    for name in sorted(asked - out.keys()):
+        out[name] = [[{"who": who, "says": says} for who, says in talk] for talk in before[name]]
+    names |= {v[0]: v[1] for v in voices}
+    GAME.write_text(json.dumps({"names": names, "scenes": out}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    kept = {l.get("sound", f"{l['who']}_{name}_{chr(97 + t)}{n}") for name, talks in out.items() for t, talk in enumerate(talks) for n, l in enumerate(talk, 1)}
+    print(dict(count), len(recorded - kept), "old sounds are used by nothing any more")
+
+
 def main(to: Path) -> None:
     voices, scenes = read()
     if found := wrong(voices, scenes):
@@ -125,4 +198,5 @@ def main(to: Path) -> None:
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]))
+    sys.path.insert(0, str(HERE.parent))
+    use() if sys.argv[1] == "--use" else main(Path(sys.argv[1]))

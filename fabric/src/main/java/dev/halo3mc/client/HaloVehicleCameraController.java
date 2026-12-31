@@ -52,6 +52,9 @@ public final class HaloVehicleCameraController {
 
     public static void toggleScope() {
         scoped = !scoped;
+        if (scoped) {
+            net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new dev.halo3mc.HaloNetworking.VehicleActionPayload("scope", 0));
+        }
     }
 
     /** True while the Scarab pilot is actively looking through a mounted weapon optic. */

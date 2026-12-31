@@ -8,6 +8,21 @@ corner | excited | - | Come to my workshop. It's under the big hill. Do wipe you
 chief | wary | - | Did you feel the ground shake?
 corner | puzzled | - | Yes. That was strange. Nothing here has moved in a very long time.
 
+## m06_goal [campaign]: Goal. The workshop is on the map
+adeyemi | wary | - | Under a hill, with a machine that talks to Brutes. Go and see what he wants, Chief. Carefully.
+
+## m06_wipe [campaign]: Brutes are already in the workshop
+corner | indignant | radio | Oh! The tall ones are here already. They did not wipe their feet.
+
+## m06_shelves [campaign]: They fight in his halls. One of these at a time
+corner | horrified | radio | Not the shelves! Please, not the shelves!
+-
+corner | heartbroken | radio | That was a floor! I was very fond of that floor!
+-
+corner | pleading | radio | Do shoot around the lamps, if you can.
+-
+corner | baffled | radio | They keep asking what is under it. More floor! It is more floor!
+
 ## m06_builders [campaign]: In the workshop, in the hall where Endermen carry blocks about
 cortana | curious | - | Who are they?
 corner | fond | - | The old builders. They have been with me from the start.
@@ -71,12 +86,19 @@ arbiter | wary | - | What is on the other side?
 chief | grim | - | Flood.
 corner | ashamed | quiet | Mind the step.
 
+## m07_goal [campaign]: Goal. The first look at the Nether fortress
+cortana | tense | - | The Index is somewhere past that fortress. So is Gorvane.
+
 ## m07_nobody [campaign]: In the fortress. Gorvane's weapons and broken walls, but not one body
 cortana | uneasy | - | He brought three hundred Brutes down here. That hole is still fresh. Where is everybody?
 arbiter | grim | - | No bodies. I know what that means.
 
 ## m07_guards [campaign]: The first piglins on the bridges
 corner | helpful | radio | Those are the guards. I pay them in gold. It is the only thing they ever asked for.
+
+## m07_late [campaign]: On a long bridge, between two fights
+chief | calm | - | You don't have to come.
+arbiter | wry | - | I was sent to die once. I have been late for it ever since.
 
 ## m07_corridor [campaign]: The growth covers the walls, and Cortana has gone quiet
 chief | concerned | - | Cortana?
@@ -101,10 +123,27 @@ chief | firm | - | Tomorrow he'll bring somebody else's hand.
 ## m07_thanks [campaign]: Cutscene. Chief takes the Index, and something heavy drags across the stone behind him
 gorvane | calm | slow | Thank you.
 
+## m07_fight [campaign]: Gorvane fights him, and speaks now and then. One of these at a time
+gorvane | calm | quiet | You do not have to fall, Demon. Give it to me.
+-
+gorvane | calm | slow | This floor is old. So are the gods.
+-
+gorvane | calm | quiet | You are tired. I am not.
+-
+gorvane | sad | quiet | My brother fought like you. Quickly.
+-
+gorvane | calm | quiet | Enough.
+
 ## m07_always [campaign]: Cutscene, after the fight. Chief lets the Index go and pulls the Arbiter up. Gorvane has it
 gorvane | calm | quiet | Always.
 arbiter | rueful | - | You should have taken the Index.
 chief | firm | - | No.
+
+## m07_run [campaign]: Goal. The way out
+cortana | urgent | shouting | The way he came in! Take those Choppers! Go!
+
+## m07_back [campaign]: Halfway across the bridge
+cortana | alarmed | fast | Don't look back. I'm looking back. Don't look back!
 
 ## m07_out [campaign]: You come out in Gorvane's cave, and the Flood comes out behind you
 cortana | urgent | - | Commander, the Flood is out. The portal is wide open, and we can't close it from here.
@@ -137,6 +176,36 @@ cortana | dry | - | The pink ones or the green ones?
 corner | eager | - | The green ones.
 chief | flat | - | Send all of them.
 
+## m08_contact [campaign]: The first wave reaches the gate
+vance | shocked | shouting | Contact! Pigs! What happened to those pigs?!
+
+## m08_holding [campaign]: The gate holds. One of these at a time
+vance | steely | shouting | Gate's holding!
+-
+vance | proud | shouting | Gate's still holding! I'm going to hang a sign on it!
+-
+vance | urgent | shouting | They're climbing! Shoot the ones that climb!
+-
+vance | dry | shouting | We could use a Spartan over here, if there's one free!
+
+## m08_first [campaign]: The first Pelican leaves
+adeyemi | brisk | - | First Pelican's away. Fifteen out, forty-five to go.
+
+## m08_second [campaign]: The second Pelican leaves
+adeyemi | tense | - | That's thirty. We're halfway, Chief.
+
+## m08_bread [campaign]: Villagers board the third Pelican
+dunn | exasperated | shouting | That's everybody from the bakery, sir! He won't leave without the bread!
+
+## m08_third [campaign]: The third Pelican leaves
+adeyemi | tense | - | Third one's away. One more trip. Hold on.
+
+## m08_armor [campaign]: The first wave with armor on
+cortana | horrified | - | Those were Brutes. They've still got their armor.
+
+## m08_cave [campaign]: Late in the defense
+arbiter | resolute | radio | The cave is ahead of me. Hold a little longer, Spartan.
+
 ## m08_bought [campaign]: Hundreds of creepers have walked into the Flood
 cortana | brisk | - | That bought us a few minutes. Reload while you can.
 
@@ -159,3 +228,10 @@ gorvane | calm | slow | The Great Journey gives back everyone who was lost. That
 brute | fearful | - | What do we do, Chieftain?
 gorvane | calm | slow | We light it. And then he can tell me himself that he was right.
 gorvane | calm | quiet | The Demon will come for the Icon. Let him come.
+
+## m08_dunn [campaign]: Dunn at your base, between missions, after her death. One of these at a time
+dunn | quiet | - | I keep waiting for her to tell me to shut the door.
+-
+dunn | rueful | quiet | I really did owe her twenty dollars, sir.
+-
+dunn | quiet | - | The helmet's too big. Everybody says I'll grow into it.

@@ -96,14 +96,15 @@ public final class Story extends SavedData {
 
     /** Whether anybody talks to him at all: in a world that is lived in, and not in a match or one of Halo's levels. */
     static boolean hears(ServerPlayer p) {
-        boolean allowMode = !p.isSpectator() && (!p.isCreative() || Campaign.active(p.level().getServer()));
+        var mode = p.gameMode.getGameModeForPlayer();
+        boolean allowMode = mode != net.minecraft.world.level.GameType.SPECTATOR && (mode != net.minecraft.world.level.GameType.CREATIVE || Campaign.active(p.level().getServer()));
         return !Cutscene.watching(p) && HaloSettings.is(HaloSettings.Rule.STORY) && p.isAlive() && allowMode && (!Arenas.apart(p.level()) || Arenas.mapOf(p.level()) != null && Arenas.ROOMS.containsKey(Arenas.mapOf(p.level())))
                 && !dev.halo3mc.match.Matches.plays(p) && !dev.halo3mc.match.Lobby.holds(p);
     }
 
     /**
-     * Whether somebody is the Chief: he whose world it is. On a server of its own it is who came first of all, or while he
-     * is away another, who then stays it until he leaves. Everybody else is the Arbiter.
+     * Whether the story waits for him: he whose world it is. On a server of its own it is who came first of all, or while he
+     * is away another, who then stays it until he leaves. Everybody looks like the Chief.
      */
     public static boolean isChief(ServerPlayer p) {
         MinecraftServer server = p.level().getServer();
@@ -124,15 +125,11 @@ public final class Story extends SavedData {
     }
 
     /**
-     * Whether a talk can be had with him at all, and with those who are there. Cortana is with the Chief, so whatever the
-     * two say, and what is said to the Chief himself, the Arbiter only hears when he is near him.
+     * Whether a talk can be had with him at all, and with those who are there. Everybody is the Chief, and has Cortana with him.
      */
     private static boolean suits(ServerPlayer p, List<Script.Line> talk, Function<Script.Line, Integer> by) {
-        return talk.stream().anyMatch(l -> by.apply(l) != Talk.LEFT_OUT)
-                && (isChief(p) || talk.stream().noneMatch(l -> l.who().equals("chief") || l.who().equals("cortana") || HIM.matcher(l.says()).find()));
+        return talk.stream().anyMatch(l -> by.apply(l) != Talk.LEFT_OUT);
     }
-
-    private static final java.util.regex.Pattern HIM = java.util.regex.Pattern.compile("Spartan|Chief|Demon");
 
     // ------------------------------------------------------------------ what has been
 
@@ -325,6 +322,12 @@ public final class Story extends SavedData {
             ear.queue.remove(next);
             begin(p, ear, next.scene, next.talk, next.by, next.rank, now);
         }
+    }
+
+    /** Whether he has heard any of it since he came. */
+    boolean said(ServerPlayer p, String scene) {
+        Ear ear = ears.get(p.getUUID());
+        return ear != null && ear.used.containsKey(scene);
     }
 
     /** Whether it is quiet enough for something new. */

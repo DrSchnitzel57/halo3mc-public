@@ -13,6 +13,9 @@ cortana | dry | - | And the switch with it.
 adeyemi | grave | slow | If one infected ship gets off this ring, it doesn't stop here. So nothing takes off until this is over. If it reaches my own ship, I'll scuttle her myself. My crew knows.
 arbiter | resolute | - | Then we go now.
 
+## m09_goal [campaign]: Goal. The road to the citadel
+adeyemi | steely | - | Everything I have that drives is behind you, Chief. Follow the road. It ends at his front door.
+
 ## m09_speech [campaign]: On the road to the citadel. The Arbiter speaks on every channel
 arbiter | commanding | - | Brutes of this ring. I am the Arbiter. The Prophets are dead, and the Covenant died with them. This ring pulled your ship out of the sky, as it did ours, and no other is coming for you. What is in those trees does not care what you believe. Lay down your weapons, and you will leave this place alive. You have my word.
 
@@ -21,8 +24,23 @@ adeyemi | dry | radio | Arbiter. You just promised them a place on my ship.
 arbiter | calm | - | I did.
 adeyemi | resigned | - | ...I'll find room.
 
+## m09_spoke [campaign]: Gorvane on the radio, on the road
+gorvane | calm | slow | He speaks well, your Arbiter. My brother spoke well too.
+
+## m09_brutes [campaign]: Brutes who have given up, when he comes close. One of these at a time
+brute | wary | - | I do not fight for you, Demon. I fight that.
+-
+brute | grim | - | I put down my rifle once today. Do not make me sorry.
+
+## m09_home [campaign]: The same, once
+brute | uncertain | - | He said we would leave this place alive. Is it true?
+chief | firm | - | He gave his word.
+
 ## m09_scarabs [campaign]: Two Scarabs stand in front of the citadel
 cortana | tense | fast | They'll try to get on both sides of you. Keep them both in front of us, and they can't.
+
+## m09_one [campaign]: The first of the two Scarabs falls
+cortana | thrilled | shouting | One down! Don't stop now, the other one's angry!
 
 ## m09_thinks [campaign]: Cutscene. A portal opens in the hill, and the Flood splits in two and goes around
 cortana | alarmed | - | It's going for the gunners first. Chief, it's starting to think.
@@ -39,6 +57,9 @@ adeyemi | steely | - | We'll keep this door open as long as we can. Go.
 corner | fond | - | That was the first one. It took me nine years.
 cortana | amazed | - | Nine years? For one block?
 corner | matter-of-fact | - | The second was faster.
+
+## m10_pass [campaign]: On the stairs, past Gorvane's guards
+arbiter | grave | hushed | They let us pass. They have seen what is behind us.
 
 ## m10_question [campaign]: Cutscene. Gorvane waits beside the core with the Index
 gorvane | calm | slow | Come, Demon. Put your hand where it belongs. My brother has waited long enough.
@@ -78,6 +99,10 @@ cortana | gentle | - | If you do that to Earth, they'll all hum. There won't be 
 corner | fragile | slow | If I leave it the way it is. All of it, with the curves. Would somebody still come?
 chief | certain | - | Yes.
 corner | resolute | - | Then put it in, please. I will close the doors.
+
+## m10_hold [campaign]: Goal. Hold the platform while he counts
+cortana | brisk | - | Keep them off the platform. If he's interrupted, he loses count.
+corner | indignant | - | I do not!
 
 ## m10_count [campaign]: He counts the doors out loud as he closes them, while you hold the platform. One file for each number
 corner | focused | - | One.
@@ -125,8 +150,15 @@ corner | exhausted | slow | Forty-one. That is all of them.
 ## m10_brother [campaign]: At twenty-nine everything stops, and behind the door the Flood speaks with his brother's voice
 hestus | gentle | slow | Brother.
 cortana | horrified | quiet | That's not him. That's the Flood. They buried his brother here, and it found the body. It has his voice, and everything he knew.
-hestus | gentle | slow | You were right. Everyone comes back. Put it down, and come and see.
+hestus | gentle | quiet | Demon. They all talk about you in here.
+hestus | gentle | slow | You were right, brother. Everyone comes back. Put it down, and come and see.
 gorvane | calm | slow | My brother never once told me I was right.
+
+## m10_run [campaign]: Goal. The floor begins to sink
+cortana | urgent | shouting | The whole hill's going down! Run!
+
+## m10_car [campaign]: Dunn has driven a Warthog into the hall
+dunn | breathless | shouting | Sir! I brought the car inside! I hope that's all right!
 
 ## m10_road [campaign]: The road ends in the air, and you are driving at it
 cortana | alarmed | fast | Chief, there's no road.
@@ -139,6 +171,10 @@ corner | wistful | - | It was always a little crooked.
 arbiter | solemn | quiet | Hestus.
 
 ## m10_names [campaign]: Epilogue. Adeyemi reads the names at the wall
+adeyemi | solemn | slow | Corporal Reyes.
+adeyemi | solemn | slow | Private First Class Osei.
+adeyemi | solemn | slow | Private Lindqvist.
+adeyemi | solemn | slow | Private Tanaka.
 adeyemi | solemn | - | Sergeant Vance.
 
 ## m10_room [campaign]: Epilogue. The landing field
@@ -165,6 +201,38 @@ corner | embarrassed | - | It was meant to be a bird.
 
 ## m11_stop [campaign]: The dragon is dead, and he goes from one old builder to the next
 corner | tender | slow | You can stop now. We finished. It came out well.
+
+= AFTER THE ENDING. When he plays on in a finished campaign.
+
+## a_home [campaign]: Once, on a quiet evening some days after the ending
+cortana | gentle | - | We could go home, you know.
+chief | calm | - | One of these days.
+
+## a_corner [campaign]: Humble Corner on the radio. One of these at a time
+corner | proud | - | I have had eleven visitors this week. Eleven! One of them said "huh."
+-
+corner | content | - | I am building the hill again. It will be a little crooked. I have decided that I like it that way.
+-
+corner | delighted | - | Somebody put up a fence. A crooked one! I have gone to look at it four times.
+-
+corner | shy | quiet | I have stopped writing down the days without visitors. There weren't any.
+
+## a_dunn [campaign]: Dunn at his base. One of these at a time
+dunn | embarrassed | - | They made me a corporal, sir. I keep looking around for who they mean.
+-
+dunn | proud | - | I've got a squad now. They keep asking me about the trees. I tell them not to look.
+-
+dunn | warm | - | The new ones think the cows are strange. I told them all to go say hello.
+
+## a_arbiter [campaign]: The Arbiter at the village gate. One of these at a time
+arbiter | thoughtful | - | My people ask when I will come home. I tell them there is a gate here that needs standing at.
+-
+arbiter | puzzled | - | The one who sells bread gave me two loaves today. I do not know what I have agreed to.
+
+## a_stayed [campaign]: The Arbiter, once
+arbiter | quiet | - | You never asked why I stayed.
+chief | calm | - | No.
+arbiter | warm | - | Thank you.
 
 = ANY MISSION. For whoever walks away from one in the middle and comes back later. Campaign only.
 

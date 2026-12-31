@@ -35,7 +35,7 @@ public final class Rules {
         List<Choice> out = new ArrayList<>();
         if (mc.player != null) {
             var who = HaloSpartanMode.who(mc.player);
-            out.add(new Choice("Who you are", "All are as strong as each other. Until you choose, you are the Chief in your own world and the Arbiter in a friend's.",
+            out.add(new Choice("Who you are", "All are as strong as each other. Everybody is the Chief until he chooses. In the campaign nobody is the Arbiter: the story needs him.",
                     -1, false, java.util.stream.Stream.of(HaloSpartanMode.Appearance.values()).map(a -> Choice.of(a.title(), a == who,
                     () -> mc.player.connection.sendCommand("halo3 spartan species " + a.id()))).toList(), null));
         }

@@ -18,7 +18,7 @@ Work goes in the order below. Nothing is done until it has been watched or playe
 | Tone | Serious Halo with dry humor. The square-world premise and the Minecraft jokes stay |
 | Story | Needs a full plot, better lore for the Covenant and Flood, and characters that sound like themselves |
 | Crossover | Mobs join the war, the Flood infects them, Minecraft places matter to the story, building helps in missions. Mobs exist because the Monitor's work is full of mistakes |
-| Voices | Everything may be recorded again, with one-word style cues |
+| Voices | Everything is recorded again from the new script, `tools/story/new`, with one-word style cues |
 | New worlds | The campaign is on by default in survival and creative |
 | Scripts | A draft for each act, approved by the owner before anything is built |
 | Split screen | One game, one window, no second account, the way Couchcraft does it |
@@ -108,6 +108,21 @@ With it:
 
 The scar is made only in a new world, before the player sees it. A campaign switched on in an existing world picks land nobody has built on.
 
+**Decided with the owner on December 31**, in six rounds of questions:
+
+- Halo's own ship at full size, leaning about 20 degrees. It stays for good, as a landmark and as a base that looks and sounds like Halo. It cannot be broken and is never attacked.
+- Halo's real rooms, without a break if they fit into the hull, and else behind a door with a short fade.
+- Waking up is seen from outside first, then through his eyes.
+- The run cannot be dawdled through: 40 seconds from the locker to the tube. There is no clock and nobody counts down; the ground in the torn hull, the wind and the
+  metal tell him. Too slow: the impact, a white flash, and again from the locker. Tilting and shaking are heavy, not sickening.
+- With friends everybody runs, and everybody has to make it.
+- The campaign and cutscene switches decide whether the opening plays. With both on it plays in full in every new world.
+- He leaves with the rifle and whatever he has found. The first fight is small (about 2 Brutes and 6 Grunts on Heroic), and nobody notices him until he acts.
+- Any land but the sea, in the morning. A trench of about 300 blocks that stays. No longer loading: the land gets ready while the first scenes play, and the screen stays black
+  a little longer if it has to. Then 20 quiet seconds, and the Phantom. Night comes when Minecraft says so.
+- Thin black bars, Halo 3's own music. Picture strips of every scene go to him before he plays it.
+- It begins after the online test and the measurements of Phase 1.
+
 *Main risk:* the wreck needs collision made from its visible shape, and Halo's rooms may not fit inside its hull. If they do not, they
 become a place of their own behind a door.
 
@@ -157,9 +172,23 @@ one-word cues.
 Regions with bases, targets and side fights, as in Halo Infinite, and main missions of 40 to 60 minutes. A step ends when the thing has been
 done: enemies beaten, device used, object carried, vehicle taken. Every mission has checkpoints and works in co-op.
 
-**Who plays whom.** Everybody plays a Spartan, each in his own color, and does the same mission in the same place. The Arbiter is always a character, never a
-player: the story needs him to be lost until mission 4 and to leave with the Scarab in mission 8. Cutscenes play for everybody and show only the Chief, as Halo 3
-did with players three and four. (The owner is fine with this. Today whoever joins still gets the Arbiter's body; that changes with the campaign.)
+**Who plays whom.** Everybody is the Chief, online and on the couch, as in the first Halo, and does the same mission in the same place. (Owner, December 31.)
+The Arbiter is always a character, never a player: the story needs him to be lost until mission 4 and to leave with the Scarab in mission 8. Cutscenes
+play for everybody and show one Chief. A world opened to friends takes as many as Minecraft lets in, which is 8.
+
+**The sandbox stays.** Missions happen in the ordinary world, at places on the map, whenever he likes. He can walk away from one in the middle and comes back to
+the last checkpoint. Only the cutscenes, the crash and short stretches such as the way out of the control room hold on to him. Nothing he built is touched. The
+campaign can be left off when a world is made; then a short beginning says who is on the radio and whose ring it is, and the talk of the open world plays as ever.
+
+**What the script needs from the game** (`tools/story/new`, every scene says when it plays):
+
+- Before mission 4 no Elites are about, and before mission 7 no Flood, no Flood nests and nobody who speaks of them. (Done for the old campaign's steps.)
+- With the campaign on, only the real Vance and Dunn say their lines, at his base and while the story has them there. Everybody else has Halo's own voices and Ruiz.
+- The Nether can be entered early and is only Minecraft's own. The wall that keeps the Flood in breaks at the end of mission 6. The old lock on portals goes.
+- Vance and Dunn come to the base by themselves if he goes around them. What he built for the defense is counted: mostly dirt, something else, or nothing.
+- Whether he has ever driven a Scarab, and whether he was in the Nether before, is remembered.
+- Mission 7 goes straight on into 8. Dusk and sunrise in scenes set the world's clock. No line says how many days have passed.
+- The last scene needs a wall at his base, whatever has become of the first one.
 
 | # | Mission | What it is |
 |---|---|---|

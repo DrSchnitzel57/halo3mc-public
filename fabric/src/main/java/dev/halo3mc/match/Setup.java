@@ -58,7 +58,14 @@ public record Setup(String map, String kind, int number, int score, int minutes,
         return new Setup(map, kind, number, score, minutes, places, skill, teams, hurts, breaks, bases, survival);
     }
 
+    /** Whether a game is one of finding things and building with them: it begins with Minecraft's whole inventory, all others with two guns. */
+    public static boolean gathers(String kind) {
+        return kind.equals("firefight") || kind.equals(Royale.KIND);
+    }
+
     public Setup playing(String kind, int number) {
+        // Whoever plays another variant of the same game keeps what he chose.
+        boolean survival = kind.equals(this.kind) ? this.survival : gathers(kind);
         if (kind.equals(Royale.KIND) != this.kind.equals(Royale.KIND)) {
             boolean wide = kind.equals(Royale.KIND);
             return new Setup(wide && !dev.halo3mc.arena.Wilds.is(map) ? "wilds/anywhere" : map, kind, number, 0, 0, wide ? 50 : USUAL.places, skill, teams, hurts, breaks, bases, survival);

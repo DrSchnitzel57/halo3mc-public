@@ -143,6 +143,16 @@ public final class Campaign extends SavedData {
         return c.done("first_contact") || Story.of(server).since("radio") >= 0;
     }
 
+    /** Elites come after the Arbiter has been found. */
+    public static boolean elitesAllowed(MinecraftServer server) {
+        return !active(server) || of(server).done("arbiter_rally");
+    }
+
+    /** There is no Flood about before the wall in the Nether has been broken. */
+    public static boolean floodAllowed(MinecraftServer server) {
+        return !active(server) || of(server).done("vault_breach");
+    }
+
     public static List<Milestone> milestones() {
         if (spec != null) {
             return spec;
@@ -278,6 +288,8 @@ public final class Campaign extends SavedData {
         story.happened(player, m.id());
         if (m.id().equals("first_contact")) {
             story.happened(player, "radio");
+        } else if (m.id().equals("spire_meeting")) {
+            story.happened(player, "monitor");
         }
         boolean opening = m.id().equals("dawn_awakening") && level.dimension() == Level.OVERWORLD;
         Vec3 before = player.position();

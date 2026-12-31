@@ -38,6 +38,7 @@ public final class HaloCommands {
             "  map leave                         back to where you were",
             "  map reset                         put the map you are in back as it was",
             "  arena                             flat platform + one of each base faction around you",
+            "/spawn <anything> [how many]        a Scarab, a vehicle, a gun or somebody, where you look, in every world and level",
             "  spawn <faction> [count 1-32]      spawn Halo units at you (roster tab-completes)",
             "  vehicle <type>                    spawn a Halo vehicle (types tab-complete)",
             "  weapon <id>                       give yourself a Halo weapon (ids tab-complete)",
@@ -152,7 +153,7 @@ public final class HaloCommands {
      * A completion source over one accessor's live value set. The lambda defers the read to
      * completion time, so suggestions ALWAYS read the same list the execute path accepts.
      */
-    private static SuggestionProvider<CommandSourceStack> suggest(Supplier<Iterable<String>> values) {
+    static SuggestionProvider<CommandSourceStack> suggest(Supplier<Iterable<String>> values) {
         return SuggestionProviders.serverOnly(new net.minecraft.commands.suggestions.ServerOnlyCustomSuggestion() {
             @Override
             public java.util.concurrent.CompletableFuture<com.mojang.brigadier.suggestion.Suggestions> generate(

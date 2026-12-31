@@ -65,8 +65,10 @@ public final class Halo3Mod implements ModInitializer {
         registerCreativeTab();
         registerBlocksTab();
 
-        CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) ->
-                HaloCommands.register(dispatcher));
+        CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> {
+            HaloCommands.register(dispatcher);
+            HaloSpawn.register(dispatcher);
+        });
 
         net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.JOIN
                 .register((handler, sender, server) -> {

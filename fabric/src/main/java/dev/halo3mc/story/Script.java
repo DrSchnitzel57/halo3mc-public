@@ -71,7 +71,9 @@ public final class Script {
                     for (JsonElement one : (JsonArray) talk) {
                         JsonObject l = one.getAsJsonObject();
                         String who = l.get("who").getAsString();
-                        lines.add(new Line(who, l.get("says").getAsString(), who + "_" + e.getKey() + "_" + (char) ('a' + talks.size()) + (lines.size() + 1)));
+                        // Until it has been recorded anew, an earlier recording of the same words stands in.
+                        lines.add(new Line(who, l.get("says").getAsString(), l.has("sound") ? l.get("sound").getAsString()
+                                : who + "_" + e.getKey() + "_" + (char) ('a' + talks.size()) + (lines.size() + 1)));
                     }
                     talks.add(List.copyOf(lines));
                 }

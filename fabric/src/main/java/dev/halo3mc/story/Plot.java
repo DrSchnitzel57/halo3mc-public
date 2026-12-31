@@ -12,7 +12,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.phys.Vec3;
 
-/** The thread of the story itself: each moment comes when what it speaks of has happened, and none has to be sought. */
+/** The short beginning of a world without the campaign: who is on the radio, and whose ring it is. None of it has to be sought. */
 final class Plot {
     private static final long MINUTE = 20 * 60, DAY = 24000;
 
@@ -56,35 +56,21 @@ final class Plot {
         if (level.dimension() != Level.OVERWORLD || !Story.isChief(p) || !story.quiet(p, 5 * 20)) {
             return;
         }
-        if (!story.knows(p, "needgun") && !story.knows(p, "firstgun") && now - joined > 2 * MINUTE && !Moments.carriesGun(p)) {
-            story.once(p, "needgun", Rank.STORY);
-        } else if (story.since("radio") < 0 && (fought > joined && now - fought < 2 * MINUTE || now - joined > 12 * MINUTE)) {
+        if (story.since("radio") < 0 && (fought > joined && now - fought < 2 * MINUTE || now - joined > 12 * MINUTE)) {
             story.happened(p, "radio");
-            story.once(p, "radio", Rank.STORY);
-        } else if (story.since("control") < 0 && passed(story, "secret", now, DAY / 2) && day(level)) {
-            Finale.call(story, p);
-        } else if (story.since("end") >= 0 ? story.since("after") < 0 && passed(story, "end", now, DAY) && day(level) : story.since("monitor") < 0 ? passed(story, "base1", now, DAY / 4) && morning(level) : story.since("tour") < 0 ? passed(story, "monitor", now, DAY + DAY / 4) && day(level)
-                : story.since("secret") < 0 && passed(story, "tour", now, DAY) && story.since("base3") >= 0 && day(level)) {
-            String scene = story.since("end") >= 0 ? "after" : story.since("monitor") < 0 ? "monitor" : story.since("tour") < 0 ? "tour" : "secret";
+            story.once(p, "s_radio", Rank.STORY);
+        } else if (story.since("monitor") < 0 && passed(story, "base1", now, DAY / 4) && morning(level)) {
             HaloMobEntity who = appears(p);
             if (who != null) {
-                story.happened(p, scene);
-                story.once(p, scene, Rank.STORY, l -> l.who().equals("corner") ? who.getId() : Talk.NOBODY);
-                int all = 0;
-                for (int i = 0; i < Script.scene(scene).talks().size(); i++) {
-                    all += Script.scene(scene).ticks(i) + 6 * 20;
-                }
-                VISITS.put(p.getUUID(), new Visit(who, now + all));
+                story.happened(p, "monitor");
+                story.once(p, "s_corner", Rank.STORY, l -> l.who().equals("corner") ? who.getId() : Talk.NOBODY);
+                VISITS.put(p.getUUID(), new Visit(who, now + Script.scene("s_corner").ticks(0) + 6 * 20));
             }
         }
     }
 
     private static boolean passed(Story story, String what, long now, long ticks) {
         return story.since(what) >= 0 && now - story.since(what) > ticks;
-    }
-
-    private static boolean day(ServerLevel level) {
-        return !level.isDarkOutside();
     }
 
     private static boolean morning(ServerLevel level) {
