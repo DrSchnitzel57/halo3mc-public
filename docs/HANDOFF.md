@@ -10,8 +10,9 @@ The owner moved his drive into another computer on December 31. The chat before 
 tested away from it. A chat that can reach it does this first:
 
 1. `git pull`, then `tools/dev.ps1 check`. Only one chat works on the repository at a time.
-2. Look at what the computer is (processor, graphics card and its driver, memory, monitors) and correct "Local Setup" below: it still says i9-9900 and
-   TITAN X. The benchmarks and the memory settings depend on it.
+2. The other computer has the same processor, graphics card and driver as before (i9-9900, TITAN X Pascal, 582.78), so earlier measurements still compare.
+   Memory and monitors have not been looked at. **Never restart it, and change nothing in Windows' security**: he is often away and reaches it remotely, and
+   its drive is encrypted.
 3. Build the current version and **ask before putting it into his game**. He still plays one from before all of Phase 1. Change nothing but the `mods` folder,
    never his Minecraft settings, never his worlds, and keep the old jar as `.jar.disabled`.
 4. Play it and look at it, in a new world: a match with 11 bots on Guardian (do they run evenly?), split screen with Couchcraft and two controllers, a
@@ -57,7 +58,7 @@ The scripts of all four acts are Claude docs; PLAN.md says which of them the own
 - **Next:** online co-op with two games on GitHub, then the benchmarks. The plan for the test: a second suite next to `HaloSuite`, a second client with a
   folder of its own that joins the first over this machine's own network; join late, shoot, one Warthog, a scene and the vote, die, leave and come back.
 
-## Local Setup (Windows, i9-9900, TITAN X Pascal, 4K + 1080p; the computer before December 31)
+## Local Setup (Windows, i9-9900, TITAN X Pascal, 4K + 1080p)
 
 | What | Where |
 |---|---|
