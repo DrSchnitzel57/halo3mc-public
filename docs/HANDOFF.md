@@ -9,7 +9,7 @@ See [PLAN.md](PLAN.md) for what comes next and what the owner decided.
 Builds and unit tests pass on GitHub for 26.4.1, and the setup's exe passes its own checks on Windows (`28c0bd4b`). None of it has been tried in
 the game yet, and the game tests have not been run.
 
-The script for Act 1 is with the owner for approval (a Claude doc called "Halo 3.5 Act 1 script"). Nothing of it is built or recorded before he says so.
+The scripts of all four acts are Claude docs; PLAN.md says which of them the owner has approved. Nothing is built or recorded before he says so.
 
 - **Setup.** The converter runs in a process of its own (`installer/job.py`), tells the window how far it is, and can be stopped and gone on with; files are
   written whole (`converter/h3ek/files.py`). `space.py` checks the disk, `fabric.py` gives the Minecraft Launcher a profile with Fabric and Fabric API, and
@@ -22,9 +22,15 @@ The script for Act 1 is with the owner for approval (a Claude doc called "Halo 3
 - **Split screen, first part.** Couchcraft (the fork by JCruzGhy runs on 26.4.1, with Sodium and Iris) has the panes, the profiles, the controllers and one
   client for everybody. We are only guests in it: `client/couch/Seats.java` changes every static that belongs to a player over when Couchcraft goes from
   one to the next, and `mixin/couch` gives a Spartan Halo's buttons. `SeatsTest` refuses any new static that is in neither of the two lists.
-  Not run together yet. To look at first: two players in different dimensions with a Halo map in one of them (each loads it for himself), the same
-  spoken line for two who stand together (`Talks` is shared), and what the graphics card keeps for somebody who has left.
-- **Next:** run it with two, then online co-op and benchmarks.
+  **It runs.** `.github/workflows/couch.yml` plays `tools/couch/HaloSuite.java` in the real game with two virtual controllers on every push: walking, shooting,
+  scopes, hooks, one Warthog, the bag, dying. No Halo files there, so it says nothing about how anything of Halo's looks; `tools/couch/arms.json` has two
+  invented guns. Read a run with `gh run view --log`: the pictures are in it as text (`tools/couch/report.py`).
+  What it found: joining crashed the game. Found by reading after that, not seen in the game: all animations would have begun again twice a picture, and
+  the visor, muzzle flashes, camouflage, shields, light and announcer were shared. Sounds and story lines are heard once now (`sound/Copies`, `Talks`),
+  and everybody hears from where he is. `couch-shared.txt` lists what may stay shared; a test refuses anything new until somebody has looked at it.
+  Still to look at, with Halo's files on the owner's computer: how it looks and how fast it is, two players in different dimensions with a Halo map in one of
+  them, cutscenes with two players, and three players (their panes differ in size, so textures of that size are made again for each of them).
+- **Next:** cutscenes with two, then online co-op and benchmarks.
 
 ## Local Setup (Windows, i9-9900, TITAN X Pascal, 4K + 1080p)
 

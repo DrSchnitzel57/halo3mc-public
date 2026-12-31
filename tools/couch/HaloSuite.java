@@ -4,6 +4,7 @@ import static dev.couchcraft.dev.Checks.check;
 
 import dev.couchcraft.context.Couch;
 import dev.couchcraft.context.TwoPlayerLayout;
+import dev.couchcraft.input.ButtonHints;
 import dev.couchcraft.input.PadButton;
 import dev.halo3mc.HaloComponents;
 import dev.halo3mc.HaloSpartanMode;
@@ -67,6 +68,8 @@ final class HaloSuite extends Suite {
             for (int slot = 0; slot < 2; slot++) {
                 check("spartan-" + Players.tag(slot), Players.is(slot, mc -> HaloSpartanMode.isOn(mc.player)), "his client says so");
                 var gun = Players.get(slot).player().getMainHandItem();
+                int who = slot;
+                Players.as(slot, mc -> check("no-wrong-buttons-" + Players.tag(who), ButtonHints.of(mc, Players.get(who)).isEmpty(), "Couchcraft says nothing about buttons he does not have"));
                 check("gun-" + Players.tag(slot), HaloInputHandler.isHaloHand(gun), String.valueOf(gun));
             }
         });
