@@ -15,8 +15,16 @@ public final class StoryTalkGameTest {
     private static final String EMPTY = "fabric-gametest-api-v1:empty";
 
     private static ServerPlayer somebody(GameTestHelper h, Vec3 at) {
-        ServerPlayer p = h.makeMockServerPlayerInLevel();
+        // The mock player of Minecraft's own always reports Creative, and nobody ever goes for one like that.
+        var server = h.getLevel().getServer();
+        var profile = new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "Talker");
+        var cookie = net.minecraft.server.network.CommonListenerCookie.createInitial(profile, false);
+        ServerPlayer p = new ServerPlayer(server, h.getLevel(), profile, cookie.clientInformation());
+        var connection = new net.minecraft.network.Connection(net.minecraft.network.protocol.PacketFlow.SERVERBOUND);
+        new io.netty.channel.embedded.EmbeddedChannel(connection);
+        server.getPlayerList().placeNewPlayer(connection, p, cookie);
         p.setGameMode(GameType.SURVIVAL);
+        p.setNoGravity(true); // there is nothing under the test's places, and a fall would end them
         Vec3 to = h.absoluteVec(at);
         p.snapTo(to.x, to.y, to.z, 0.0f, 0.0f);
         return p;
@@ -27,17 +35,22 @@ public final class StoryTalkGameTest {
     public void everybodyIsHeardOut(GameTestHelper h) {
         ServerPlayer p = somebody(h, new Vec3(4.0, 40.0, 4.0));
         Story story = Story.of(h.getLevel().getServer());
-        story.forget(p);
-        story.note(p, "*");
-        story.chief = p.getUUID();
-        h.assertTrue(story.once(p, "table", Story.Rank.FIRST), Component.literal("said the first time"));
-        h.assertTrue(!story.once(p, "table", Story.Rank.FIRST), Component.literal("and never again"));
-        h.assertTrue(!story.quiet(p, 0), Component.literal("she is talking now"));
-        h.assertTrue(!story.some(p, "grunts", Story.Rank.FIGHT, 0), Component.literal("nobody talks into it"));
-        h.assertTrue(story.once(p, "first_base", Story.Rank.STORY), Component.literal("what matters waits"));
+        int begins = 130; // nobody says a word in the first seconds of a server
+        h.runAtTickTime(begins, () -> {
+            story.forget(p);
+            story.note(p, "*");
+            story.chief = p.getUUID();
+            h.assertTrue(story.once(p, "table", Story.Rank.FIRST), Component.literal("said the first time"));
+            h.assertTrue(story.said(p, "table"), Component.literal("and at once"));
+            h.assertTrue(!story.once(p, "table", Story.Rank.FIRST), Component.literal("and never again"));
+            h.assertTrue(!story.quiet(p, 0), Component.literal("she is talking now"));
+            h.assertTrue(!story.some(p, "grunts", Story.Rank.FIGHT, 0), Component.literal("nobody talks into it"));
+            h.assertTrue(story.soon(p, "hunters_dead", 0) && !story.said(p, "hunters_dead"), Component.literal("the end of somebody great waits a little"));
+            h.assertTrue(story.once(p, "first_base", Story.Rank.STORY), Component.literal("what matters waits, and nothing small goes before it"));
+        });
         int long_ = Script.scene("table").ticks(0);
-        h.runAtTickTime(long_ + 60, () -> h.assertTrue(!story.quiet(p, 0), Component.literal("its turn has come")));
-        h.runAtTickTime(560, () -> {
+        h.runAtTickTime(begins + long_ + 100, () -> h.assertTrue(story.said(p, "first_base") && !story.said(p, "hunters_dead"), Component.literal("its turn has come")));
+        h.runAtTickTime(590, () -> {
             story.forget(p);
             p.discard();
             h.succeed();

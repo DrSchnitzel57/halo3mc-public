@@ -608,21 +608,21 @@ public final class Moments {
             return seen;
         }
         if (hammer != null && hammer.distanceTo(p) < 26.0 && sees(p, hammer)) {
-            story.some(p, "chieftain", Rank.FIGHT, 6 * MINUTE);
+            story.some(p, "chieftain", Rank.ALERT, 6 * MINUTE);
         } else if (hunters > 1) {
-            story.some(p, "hunters", Rank.FIGHT, 8 * MINUTE);
+            story.some(p, "hunters", Rank.ALERT, 8 * MINUTE);
         } else if (carrier != null && sees(p, carrier)) {
-            story.some(p, "flood_carrier", Rank.FIGHT, 6 * MINUTE);
+            story.some(p, "flood_carrier", Rank.ALERT, 6 * MINUTE);
         } else if (flood >= 3 && story.some(p, "flood_fight", Rank.FIGHT, 6 * MINUTE)) {
             return seen;
         } else if (human != null && sees(p, human)) {
             story.some(p, "flood_human", Rank.FIGHT, 25 * MINUTE);
         } else if (sniper != null && sees(p, sniper)) {
-            story.some(p, "sniper", Rank.FIGHT, 8 * MINUTE);
+            story.some(p, "sniper", Rank.ALERT, 8 * MINUTE);
         } else if (ship != null && sees(p, ship)) {
-            story.some(p, "dropship", Rank.FIGHT, 6 * MINUTE);
+            story.some(p, "dropship", Rank.ALERT, 6 * MINUTE);
         } else if (!rides.isEmpty()) {
-            story.some(p, RIDES.get(rides), Rank.FIGHT, 6 * MINUTE);
+            story.some(p, RIDES.get(rides), Rank.ALERT, 6 * MINUTE);
         } else if (apart) {
             story.some(p, "enemies_fight", Rank.FIGHT, 10 * MINUTE);
         } else if (foes.size() > 10) {
@@ -725,11 +725,11 @@ public final class Moments {
             return;
         }
         if (id.equals("brute_chieftain")) {
-            story.some(p, "chieftain_dead", Rank.FIGHT, 6 * MINUTE);
+            story.soon(p, "chieftain_dead", 6 * MINUTE);
         } else if (id.equals("hunter") && eyes.hunters > 1
                 && p.level().getEntitiesOfClass(HaloMobEntity.class, p.getBoundingBox().inflate(FIGHTS), o -> o != m && o.isAlive() && o.faction().id().equals("hunter")).isEmpty()) {
             eyes.hunters = 0;
-            story.some(p, "hunters_dead", Rank.FIGHT, 6 * MINUTE);
+            story.soon(p, "hunters_dead", 6 * MINUTE);
         } else if (how.equals("crash")) {
             story.some(p, "splat", Rank.FIGHT, 6 * MINUTE);
         } else if (eyes.streak >= 6) {

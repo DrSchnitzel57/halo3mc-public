@@ -20,7 +20,7 @@ public final class HudFrontier {
     private static float life, guard, lag;
     private static String speaker = "", speech = "";
     /** When that has been read. */
-    private static float spoken = -100.0f;
+    private static float spoken = -100.0f, begun;
     /** Which line of the story this one has seen last. */
     private static int read;
 
@@ -44,7 +44,8 @@ public final class HudFrontier {
     public static void says(String who, String what, float seconds) {
         speaker = who;
         speech = what;
-        spoken = HaloVisor.now() + seconds + 0.6f;
+        begun = HaloVisor.now();
+        spoken = begun + seconds + 0.6f;
     }
 
     /** The line of the story that is being said just now; everybody on a couch reads it on his own visor. */
@@ -70,7 +71,39 @@ public final class HudFrontier {
         if (speech.isEmpty() || HaloVisor.now() > spoken) {
             return "";
         }
-        return speaker.isEmpty() ? speech : speaker + ": " + speech;
+        return page((speaker.isEmpty() ? "" : speaker + ": ") + speech, (HaloVisor.now() - begun) / Math.max(0.1f, spoken - 0.6f - begun));
+    }
+
+    /** As much as anybody reads at a glance: three lines. */
+    private static final int PAGE = 200;
+
+    /** What a long speech is at after such a share of its time: whole sentences, never more than fits on one page. */
+    static String page(String all, float share) {
+        java.util.List<String> pages = pages(all);
+        float at = Math.clamp(share, 0.0f, 0.9999f) * pages.stream().mapToInt(String::length).sum();
+        for (String page : pages) {
+            at -= page.length();
+            if (at < 0.0f) {
+                return page;
+            }
+        }
+        return pages.getLast();
+    }
+
+    static java.util.List<String> pages(String all) {
+        int many = (all.length() + PAGE - 1) / PAGE;
+        java.util.List<String> out = new java.util.ArrayList<>();
+        StringBuilder page = new StringBuilder();
+        for (String sentence : all.split("(?<=[.?!])\\s+")) {
+            // Pages of about the same length, so that none is gone before it is read.
+            if (!page.isEmpty() && (page.length() + 1 + sentence.length() > PAGE || many > 1 && page.length() >= all.length() / many)) {
+                out.add(page.toString());
+                page.setLength(0);
+            }
+            page.append(page.isEmpty() ? "" : " ").append(sentence);
+        }
+        out.add(page.toString());
+        return out;
     }
 
     /** Whether there is something large to read, which everything else makes room for. */
@@ -153,8 +186,7 @@ public final class HudFrontier {
         }
         if (now < spoken) {
             float alpha = Math.min(1.0f, (spoken - now) / 0.3f);
-            String all = (speaker.isEmpty() ? "" : speaker + ": ") + speech;
-            java.util.List<String> lines = broken(all);
+            java.util.List<String> lines = broken(activeSubtitle());
             for (int i = 0; i < lines.size(); i++) {
                 canvas.text(HudFont.of("subtitle"), lines.get(i), middle, HudFile.HIGH * 0.79f + (i - lines.size() + 1) * 15.0f, 1.0f, 0.0f, 0.0f, 0xFFFFFF, alpha);
             }

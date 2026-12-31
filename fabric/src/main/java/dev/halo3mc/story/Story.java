@@ -32,14 +32,15 @@ import net.minecraft.world.level.saveddata.SavedDataType;
  */
 public final class Story extends SavedData {
     /** How much a talk matters: what matters more waits for its turn, what matters less is left out when somebody is talking. */
-    public enum Rank { IDLE, FIGHT, FIRST, STORY }
+    /** ALERT is what he has to know now: who comes, and that somebody great has fallen. */
+    public enum Rank { IDLE, FIGHT, ALERT, FIRST, STORY }
 
     /** Blocks within which others hear a talk along with whom it is for. */
     private static final double ALONG = 40.0;
     /** Ticks a talk waits for its turn at most, by its rank. */
-    private static final long[] WAITS = {0, 0, 20 * 40, 20 * 240};
+    private static final long[] WAITS = {0, 0, 20 * 8, 20 * 40, 20 * 240};
     /** Ticks of quiet between two talks, by the rank of the later one. */
-    private static final long[] QUIET = {20 * 60, 20 * 18, 20 * 6, 20 * 4};
+    private static final long[] QUIET = {20 * 60, 20 * 18, 20 * 4, 20 * 6, 20 * 4};
 
     private static final Codec<Story> CODEC = RecordCodecBuilder.create(i -> i.group(
             Codec.unboundedMap(UUIDUtil.STRING_CODEC, Codec.STRING.listOf()).fieldOf("heard").forGetter(s -> {
@@ -216,9 +217,17 @@ public final class Story extends SavedData {
     boolean some(ServerPlayer p, String scene, Rank rank, long rests, Function<Script.Line, Integer> by) {
         Ear ear = ears.computeIfAbsent(p.getUUID(), u -> new Ear());
         long now = p.level().getServer().getTickCount();
-        if (now - ear.used.getOrDefault(scene, -1_000_000L) < rests || busy(ear, rank, now)) {
-            return false;
-        }
+        return now - ear.used.getOrDefault(scene, -1_000_000L) >= rests && !busy(ear, rank, now) && freshest(p, ear, scene, rank, by);
+    }
+
+    /** Something great is over: said now, or as soon as whoever is talking has done, if that is soon enough. */
+    boolean soon(ServerPlayer p, String scene, long rests) {
+        Ear ear = ears.computeIfAbsent(p.getUUID(), u -> new Ear());
+        return p.level().getServer().getTickCount() - ear.used.getOrDefault(scene, -1_000_000L) >= rests && ear.queue.stream().noneMatch(d -> d.scene.equals(scene))
+                && freshest(p, ear, scene, Rank.ALERT, UNSEEN);
+    }
+
+    private boolean freshest(ServerPlayer p, Ear ear, String scene, Rank rank, Function<Script.Line, Integer> by) {
         List<List<Script.Line>> talks = Script.scene(scene).talks();
         int best = -1;
         double oldest = Double.MAX_VALUE;
