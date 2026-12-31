@@ -18,7 +18,7 @@ git checkout -q FETCH_HEAD
 cp "$here/HaloSuite.java" src/dev/java/dev/couchcraft/dev/
 sed -i 's|case "session" -> new SessionSuite();|&\n\t\t\tcase "halo" -> new HaloSuite();|' src/dev/java/dev/couchcraft/dev/Suite.java
 grep -q HaloSuite src/dev/java/dev/couchcraft/dev/Suite.java
-printf '\ndependencies {\n\tdevCompileOnly files("%s")\n}\n' "$jar" >> build.gradle
+printf '\ndependencies {\n\tdevCompileOnly files("%s")\n\tdevCompileOnly fabricApi.module("fabric-lifecycle-events-v1", project.fabric_api_version)\n}\n' "$jar" >> build.gradle
 echo 'fabric-api:0.170.1+26.4.1' > config/mods/halo.txt
 
 game=run/halo
