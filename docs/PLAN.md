@@ -175,6 +175,16 @@ Everything else happens while you play. The older citadel and control room come 
 - **Speed.** Fewer things drawn on the big campaign levels, checked with the Phase 1 benchmarks before and after every change.
 - **Release** only when the owner says so, with the code jar and the installer and never a jar with Halo's files.
 
+### Scripts
+
+| Act | State |
+|---|---|
+| 1: Wake Me, First Foothold | Read by the owner on December 31: "This is so much better". His two changes are in. Adeyemi comes down in person, Cortana says "John" once, the amount of joking is right |
+| 2: The Builder, Broken Static, Heavy Metal | Draft written, waiting for him |
+
+They are Claude docs called "Halo 3.5 Act 1 script" and "Halo 3.5 Act 2 script". They replace the older lines for the same moments in
+`tools/story`, once he has approved them. Lines do not explain what anybody who played Halo 3 knows, and nobody is surprised by it.
+
 ## Still open
 
 1. The rest of the draft lore above: told to the owner on December 30, and he had nothing against it. Each act's script is still his to approve.
