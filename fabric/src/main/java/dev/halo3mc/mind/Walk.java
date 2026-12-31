@@ -26,6 +26,8 @@ final class Walk {
     /** Ticks since the last bit of his way has brought him nearer, -1 once it no longer does; and how near he was. */
     private int tries = -1;
     private double nearest;
+    /** How often in a row there was no way at all from where he stands, and ticks he still goes without one. */
+    private int stranded, wild;
 
     Walk(HaloMobEntity mob) {
         this.mob = mob;
@@ -78,9 +80,29 @@ final class Walk {
         if (asked != null && asked.isDone()) {
             steps = asked.isCompletedExceptionally() ? null : asked.join();
             asked = null;
+            stranded = steps == null ? stranded + 1 : 0;
+            if (stranded >= 5) {
+                // From here no road leads anywhere: on top of something a cannon has thrown him onto. He goes where he wants to, and falls.
+                stranded = 0;
+                wild = 70;
+            }
             lost = steps == null || goal != null && steps.getLast().at().distanceTo(goal) > Math.max(6.0, 0.8 * mob.position().distanceTo(goal));
             at = steps == null || steps.size() < 2 ? 0 : 1;
             still = 0;
+        }
+        if (wild > 0 && goal != null) {
+            wild--;
+            if (mob.onGround()) {
+                Vec3 way = goal.subtract(mob.position()).multiply(1.0, 0.0, 1.0);
+                if (wild % 20 == 0 && way.lengthSqr() > 1.0) {
+                    HaloChiefMovement.Pace p = HaloChiefMovement.pace();
+                    Vec3 leap = way.normalize().scale(p.forward());
+                    mob.leap(new Vec3(leap.x, p.jump() * 0.8, leap.z), null);
+                } else {
+                    steer(mob.position(), goal, 1.0f);
+                }
+            }
+            return true;
         }
         if (steps == null) {
             return last(mob.position(), pace);

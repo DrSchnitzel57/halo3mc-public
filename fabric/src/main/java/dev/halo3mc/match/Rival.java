@@ -377,6 +377,12 @@ public final class Rival extends HaloMobEntity {
      * Somewhere people are likely to be. On a small map that is around the next corner; on a large one it is where the fight
      * is, and whoever has nothing to do goes there.
      */
+    /** Somewhere else on the map, for whoever has stood in one place for long enough. */
+    public Goal round() {
+        Goal g = roam();
+        return g == null ? null : new Goal(g.name, g.at, 5.0f, 14.0f, false, null);
+    }
+
     private Goal roam() {
         List<Spawns.Place> all = match.spawns.all();
         // How far off the nearest of the others is: everybody has some idea of that, from the shooting and the dying.

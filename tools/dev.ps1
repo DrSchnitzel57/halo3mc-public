@@ -12,12 +12,13 @@
     .\tools\dev.ps1 install -AllInOne -Classifier remaster22
     .\tools\dev.ps1 laptop
     .\tools\dev.ps1 clean
+    .\tools\dev.ps1 speed
     .\tools\dev.ps1 logs
 #>
 [CmdletBinding()]
 param(
     [Parameter(Position = 0)]
-    [ValidateSet('check', 'test-converter', 'test', 'gametest', 'test-all', 'client', 'rigClient', 'live', 'build-core-assets', 'build', 'install', 'laptop', 'clean', 'logs')]
+    [ValidateSet('check', 'test-converter', 'test', 'gametest', 'test-all', 'client', 'rigClient', 'live', 'speed', 'build-core-assets', 'build', 'install', 'laptop', 'clean', 'logs')]
     [string]$Action = 'check',
 
     [string]$Classifier = 'all-in-one',
@@ -379,38 +380,60 @@ function Invoke-Clean {
 
 # Plays by itself in fabric/run/rig, a folder of its own: matches with bots, then cutscenes. Nothing of the installed game is touched.
 # What came of it is in fabric/run/rig/live: the logs, a line for every part, and the pictures.
-function Invoke-Live {
+# Plays a few things by itself in the real game, one after the other, and keeps what came of it in fabric\run\rig\<folder>.
+function Invoke-Rig {
+    param([string]$Folder, [System.Collections.Specialized.OrderedDictionary]$Parts)
     if (Get-Process java*, javaw* -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowTitle }) {
         throw "A game is open. Close it first, so that both do not share the graphics card."
     }
     $rigDir = Join-Path $FabricDir 'run\rig'
-    $live = Join-Path $rigDir 'live'
-    New-Item -ItemType Directory -Force -Path $live | Out-Null
-    $summary = Join-Path $live 'summary.txt'
-    Set-Content -LiteralPath $summary -Value ("live test of {0} on {1}" -f (& git -C $RepoRoot rev-parse --short HEAD), (Get-Date))
-    $parts = [ordered]@{
-        'bots'      = @('-Drig.bots=guardian,wilds/savanna', '-Drig.shots=live/bots')
-        'cutscenes' = @('-Drig.cutscene=opening,spire_meeting', '-Drig.shots=live/cutscenes')
-        'maps'      = @('-Drig.walk=true', '-Drig.shots=live/maps')
-    }
-    foreach ($part in $parts.Keys) {
+    $to = Join-Path $rigDir $Folder
+    New-Item -ItemType Directory -Force -Path $to | Out-Null
+    $summary = Join-Path $to 'summary.txt'
+    Set-Content -LiteralPath $summary -Value ("{0} test of {1} on {2}" -f $Folder, (& git -C $RepoRoot rev-parse --short HEAD), (Get-Date))
+    foreach ($part in $Parts.Keys) {
         Write-Host "--- $part"
         $went = 'fine'
         try {
-            Invoke-Gradle (@('rigClient', '-PrigMaps') + $parts[$part])
+            Invoke-Gradle (@('rigClient', '-PrigMaps', "-Drig.shots=$Folder/$part") + $Parts[$part])
         }
         catch {
             $went = "stopped: $($_.Exception.Message)"
         }
         Add-Content -LiteralPath $summary -Value "$part $went"
+        foreach ($name in 'latest.log', 'halo3mc-frames.log') {
+            $log = Join-Path $rigDir "logs\$name"
+            if (Test-Path -LiteralPath $log) {
+                Copy-Item -LiteralPath $log -Destination (Join-Path $to "$part-$name") -Force
+            }
+        }
         $log = Join-Path $rigDir 'logs\latest.log'
         if (Test-Path -LiteralPath $log) {
-            Copy-Item -LiteralPath $log -Destination (Join-Path $live "$part.log") -Force
             Get-Content -LiteralPath $log | Where-Object { $_ -match '\[rig\]' } | ForEach-Object { Add-Content -LiteralPath $summary -Value $_ }
         }
     }
     Get-Content -LiteralPath $summary
-    Write-Host "Done. Everything is in $live"
+    Write-Host "Done. Everything is in $to"
+}
+
+function Invoke-Live {
+    Invoke-Rig 'live' ([ordered]@{
+        'bots'      = @('-Drig.bots=guardian,wilds/savanna')
+        'cutscenes' = @('-Drig.cutscene=opening,spire_meeting')
+        'maps'      = @('-Drig.walk=true')
+    })
+}
+
+# How fast it really is: without VSync, in fights with many bots and on the largest levels, at 1080p and on the whole screen.
+function Invoke-Speed {
+    $fights = '-Drig.bots=guardian,valhalla,wilds/savanna', '-Drig.places=16'
+    $levels = '-Drig.walk=true', '-Drig.maps=floodgate,the_covenant'
+    Invoke-Rig 'speed' ([ordered]@{
+        'fights-1080p' = $fights + '-Drig.size=1920x1080'
+        'fights-full'  = $fights + '-Drig.size=full'
+        'levels-1080p' = $levels + '-Drig.size=1920x1080'
+        'levels-full'  = $levels + '-Drig.size=full'
+    })
 }
 
 function Invoke-Logs {
@@ -457,6 +480,7 @@ switch ($Action) {
     'rigClient'      { Invoke-Gradle @('rigClient', '-PrigMaps') }
     'client'         { Invoke-Gradle @('runClient') }
     'live'           { Invoke-Live }
+    'speed'          { Invoke-Speed }
     'build-core-assets' {
         Invoke-Gradle @('localCoreAssetsJar')
         $core = Get-JarInfo -JarPath (Join-Path $FabricDir 'build\libs\halo3mc-core-assets.jar')

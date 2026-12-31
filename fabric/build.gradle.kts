@@ -118,7 +118,10 @@ loom.runs.create("rigClient") {
     providers.systemProperty("rig.cutscene").orNull?.let { property("rig.cutscene", it) }
     providers.systemProperty("rig.bots").orNull?.let { property("rig.bots", it) }
     providers.systemProperty("rig.places").orNull?.let { property("rig.places", it) }
-    programArgs("--width", "1280", "--height", "720")
+    providers.systemProperty("rig.maps").orNull?.let { property("rig.maps", it) }
+    // full: the whole screen, in as many points as it has
+    val size = providers.systemProperty("rig.size").orNull ?: "1280x720"
+    if (size == "full") programArgs("--fullscreen") else programArgs("--width", size.substringBefore('x'), "--height", size.substringAfter('x'))
 }
 
 // A server of its own and two games that play on it, for tools/online/play.sh. None of it goes into any jar.

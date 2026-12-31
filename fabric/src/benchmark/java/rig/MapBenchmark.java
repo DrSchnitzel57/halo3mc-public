@@ -30,7 +30,7 @@ public final class MapBenchmark implements ClientModInitializer {
     private enum Phase { START, JOIN, LOAD, WARM, CAPTURE, SETTLE, MEASURE, MOVE }
 
     private static final boolean PILOT = Boolean.getBoolean("rig.pilot");
-    private static final List<String> MAPS = List.of("floodgate", "guardian");
+    private static final List<String> MAPS = List.of(System.getProperty("rig.maps", "floodgate,guardian").split(","));
     private static final List<String> CUTSCENES = parseCutscenes();
     private static Benchmark sampling;
     private final BotWatch bots = BotWatch.wanted() ? new BotWatch() : null;

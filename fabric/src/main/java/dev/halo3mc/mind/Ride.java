@@ -25,6 +25,8 @@ final class Ride extends Acts.Act {
     private int waits;
     private int idle;
     private int stalls;
+    /** Since when he has stood in a tank and looked after something, or -1. */
+    private int parked = -1;
     private Vec3 beat;
     private int beats;
 
@@ -50,6 +52,7 @@ final class Ride extends Acts.Act {
         next = 0;
         idle = b.now();
         stalls = 0;
+        parked = -1;
         // Whoever has room for friends gives them a moment.
         waits = b.now() + (wheel != null && friend(16.0) ? 70 : 0);
     }
@@ -213,9 +216,17 @@ final class Ride extends Acts.Act {
         boolean gun = !machine.gunPath(mob).isEmpty();
         if (must && !(gun && machine.vehicleId().matches("scorpion|wraith"))) {
             out(300);
-        } else {
-            wheel.park();
+            return;
         }
+        parked = parked < 0 ? b.now() : parked;
+        if (must && b.now() - parked > 140 + mob.getId() % 5 * 20) {
+            // A tank that only stands in its own base helps nobody: once round, and back.
+            goal = rival.round();
+            next = b.now() + 300;
+            parked = -1;
+            return;
+        }
+        wheel.park();
     }
 
     /** With somebody else at the wheel, or nobody. */
