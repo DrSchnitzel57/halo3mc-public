@@ -1,0 +1,272 @@
+package dev.couchcraft.dev;
+
+import static dev.couchcraft.dev.Checks.check;
+
+import dev.couchcraft.context.Couch;
+import dev.couchcraft.context.TwoPlayerLayout;
+import dev.couchcraft.input.PadButton;
+import dev.halo3mc.HaloComponents;
+import dev.halo3mc.HaloSpartanMode;
+import dev.halo3mc.client.HaloClientState;
+import dev.halo3mc.client.HaloInputHandler;
+import dev.halo3mc.client.couch.Seats;
+import dev.halo3mc.client.grapple.Tether;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.BlockPos;
+import org.lwjgl.sdl.SDLGamepad;
+
+/**
+ * Two Spartans on the couch, with virtual controllers, in the real game: whatever one does must never happen to the other.
+ * {@code play.sh} puts this next to Couchcraft's own scripts, which it is one more of. Without Halo's files there is nothing of Halo to
+ * see, but everything here works without them.
+ */
+final class HaloSuite extends Suite {
+    private static final int LEFT_X = SDLGamepad.SDL_GAMEPAD_AXIS_LEFTX, LEFT_Y = SDLGamepad.SDL_GAMEPAD_AXIS_LEFTY;
+    private static final int RIGHT_X = SDLGamepad.SDL_GAMEPAD_AXIS_RIGHTX, RIGHT_TRIGGER = SDLGamepad.SDL_GAMEPAD_AXIS_RIGHT_TRIGGER;
+
+    private final VirtualPad host = new VirtualPad("Virtual Pad A"), guest = new VirtualPad("Virtual Pad B");
+    private final Walk first = new Walk(0), second = new Walk(1);
+    private final int[] shots = new int[2];
+    private BlockPos home = BlockPos.ZERO;
+
+    @Override
+    boolean usesArena() {
+        return true;
+    }
+
+    @Override
+    void write() {
+        this.at(0L, "a floor to stand on", () -> {
+            Arena.prepareWorld();
+            Arena.clear();
+            try {
+                this.home = TestWorld.arenaOrigin();
+            } catch (IOException e) {
+                throw new UncheckedIOException(e);
+            }
+        });
+        this.at(500L, "P1 goes there", () -> this.stand(0, -3, 0, 180));
+        this.padForHost(this.host);
+        this.join(this.guest);
+        this.at(500L, "side by side on the floor", () -> {
+            Players.layOut(TwoPlayerLayout.SIDE_BY_SIDE);
+            this.stand(0, -3, 0, 180);
+            this.stand(1, 3, 0, 180);
+            for (int slot = 0; slot < 2; slot++) {
+                Harness.command("gamemode survival " + Players.name(slot));
+                Harness.command("clear " + Players.name(slot));
+                Harness.command("item replace entity " + Players.name(slot) + " hotbar.0 with halo3mc:battle_rifle");
+                Harness.command("item replace entity " + Players.name(slot) + " hotbar.1 with halo3mc:assault_rifle");
+            }
+        });
+        this.at(1_500L, "wait until it is calm", () -> Harness.holdUntilStable("two Spartans on the floor", 60_000L));
+        this.at(500L, "both are Spartans, each with a gun of his own", () -> {
+            check("couch", Seats.couch(), "our mod knows it is on a couch");
+            for (int slot = 0; slot < 2; slot++) {
+                check("spartan-" + Players.tag(slot), Players.is(slot, mc -> HaloSpartanMode.isOn(mc.player)), "his client says so");
+                check("gun-" + Players.tag(slot), state(slot) != null, String.valueOf(state(slot)));
+            }
+        });
+        this.capture(300L, "halo-1-two-spartans");
+        this.walking();
+        this.shooting();
+        this.scopes();
+        this.hooks();
+        this.riding();
+        this.menus();
+        this.dying();
+        this.measure(500L, "two-spartans", 5_000L);
+    }
+
+    private void walking() {
+        this.at(300L, "remember where they are", this::remember);
+        this.push(0L, this.guest, LEFT_Y, 1.0F, 1_000L, "P2 walks back");
+        this.at(100L, "only P2 moved", () -> {
+            this.second.checkMoved("p2-walks");
+            check("p1-stays", this.first.blocks() < 0.1, "P1 moved " + this.first.blocks());
+        });
+        this.at(200L, "both at once", this::remember);
+        this.at(0L, "P1 walks left", () -> this.host.axis(LEFT_X, -1.0F));
+        this.push(0L, this.guest, LEFT_X, 1.0F, 900L, "P2 walks right");
+        this.at(0L, "P1 stops", () -> this.host.axis(LEFT_X, 0.0F));
+        this.at(200L, "both moved", () -> {
+            this.first.checkMoved("both-walk-p1");
+            this.second.checkMoved("both-walk-p2");
+        });
+        this.at(200L, "remember where they look", this::remember);
+        this.push(0L, this.host, RIGHT_X, 0.8F, 500L, "P1 looks right");
+        this.at(100L, "only P1 turned", () -> {
+            check("p1-looks", this.first.degrees() > 10.0F, "P1 turned " + this.first.degrees());
+            check("p2-looks-on", this.second.degrees() < 0.5F, "P2 turned " + this.second.degrees());
+        });
+        this.at(300L, "back in their places", () -> {
+            this.stand(0, -3, 0, 180);
+            this.stand(1, 3, 0, 180);
+        });
+    }
+
+    private void shooting() {
+        this.fires(1, this.guest);
+        this.fires(0, this.host);
+        this.tap(500L, this.guest, PadButton.Y, "P2 takes his other gun");
+        this.at(400L, "only P2 changed guns", () ->
+            check("own-hands", Players.hotbarSlot(1) == 1 && Players.hotbarSlot(0) == 0, "P1 has slot " + Players.hotbarSlot(0) + ", P2 has " + Players.hotbarSlot(1)));
+        this.fires(1, this.guest);
+        this.capture(100L, "halo-2-after-shooting");
+        this.tap(200L, this.guest, PadButton.Y, "and back");
+    }
+
+    private void fires(int who, VirtualPad pad) {
+        this.at(700L, "count shots", () -> {
+            for (int slot = 0; slot < 2; slot++) {
+                this.shots[slot] = fired(slot);
+            }
+            pad.trigger(RIGHT_TRIGGER, true);
+        });
+        this.at(500L, Players.tag(who) + " lets go", () -> pad.trigger(RIGHT_TRIGGER, false));
+        this.at(400L, "whose gun went off", () -> {
+            check("fires-" + Players.tag(who), fired(who) > this.shots[who], this.shots[who] + " -> " + fired(who));
+            check("quiet-" + Players.tag(1 - who), fired(1 - who) == this.shots[1 - who], this.shots[1 - who] + " -> " + fired(1 - who));
+        });
+    }
+
+    private void scopes() {
+        this.tap(500L, this.guest, PadButton.R3, "P2 looks through his scope");
+        this.at(700L, "only P2 sees closer", () -> {
+            check("p2-zooms", zoom(1) > 1.5F, "P2 sees " + zoom(1) + " times as close");
+            check("p1-does-not", zoom(0) < 1.01F, "P1 sees " + zoom(0) + " times as close");
+        });
+        this.capture(100L, "halo-3-scope");
+        for (int press = 0; press < 3; press++) {
+            this.tap(300L, this.guest, PadButton.R3, "P2 goes on through the steps of the scope");
+        }
+        this.at(300L, "the gun is changed, which ends every scope", () -> Harness.command("item replace entity " + Players.name(1) + " hotbar.0 with halo3mc:battle_rifle"));
+    }
+
+    private void hooks() {
+        this.at(300L, "a wall in front of them", () -> {
+            this.build(-12, 0, -16, 12, 10, -16);
+            this.stand(0, -3, 0, 180);
+            this.stand(1, 3, 0, 180);
+        });
+        this.at(1_200L, "remember where they are", this::remember);
+        this.tap(0L, this.host, PadButton.DPAD_UP, "P1 throws his hook");
+        this.at(150L, "only P1's is out", () -> {
+            check("p1-hook", Players.is(0, mc -> Tether.out()), "P1's hook is out");
+            check("p2-no-hook", !Players.is(1, mc -> Tether.out()), "P2 has his on his arm");
+        });
+        this.capture(50L, "halo-4-hook");
+        this.at(900L, "only P1 was pulled", () -> {
+            check("p1-pulled", this.first.blocks() > 5.0, "P1 came " + this.first.blocks() + " blocks");
+            check("p2-not", this.second.blocks() < 0.5, "P2 came " + this.second.blocks() + " blocks");
+        });
+    }
+
+    private void riding() {
+        this.at(500L, "a Warthog between them", () -> {
+            this.build(-12, 0, -16, 12, 10, -16, "air");
+            this.stand(0, -3, 2, 180);
+            this.stand(1, 3, 2, 180);
+            Harness.command("execute positioned " + this.at(0, 1, 2) + " rotated 180 0 run summon halo3mc:warthog ~ ~ ~");
+        });
+        this.tap(2_000L, this.host, PadButton.X, "P1 gets in");
+        this.tap(1_200L, this.guest, PadButton.X, "P2 gets in");
+        this.at(1_500L, "each has his own seat", () -> {
+            int one = seat(0), two = seat(1);
+            check("both-ride", one >= 0 && two >= 0 && one != two, "P1 sits on " + one + ", P2 on " + two);
+            this.remember();
+        });
+        this.capture(100L, "halo-5-warthog");
+        this.push(100L, this.host, LEFT_Y, -1.0F, 1_500L, "P1 drives");
+        this.at(100L, "both went along", () -> {
+            this.first.checkMoved("drives-p1");
+            this.second.checkMoved("rides-p2");
+        });
+        this.capture(100L, "halo-6-driving");
+        this.tap(1_500L, this.guest, PadButton.X, "P2 gets out");
+        this.at(1_000L, "only P2 is on foot", () -> check("only-p2-out", seat(0) >= 0 && seat(1) < 0, "P1 sits on " + seat(0) + ", P2 on " + seat(1)));
+        this.tap(200L, this.host, PadButton.X, "P1 gets out");
+        this.at(1_000L, "the Warthog goes", () -> {
+            Harness.command("kill @e[type=halo3mc:warthog]");
+            this.stand(0, -3, 0, 180);
+            this.stand(1, 3, 0, 180);
+        });
+    }
+
+    private void menus() {
+        this.tap(1_000L, this.guest, PadButton.BACK, "P2 opens his bag");
+        this.at(500L, "only P2 has a screen", () -> {
+            check("p2-bag", Players.get(1).gui.screen() != null, "P2 has " + Players.get(1).gui.screen());
+            Players.checkNoScreen("p1-no-bag", 0);
+        });
+        this.fires(0, this.host);
+        this.capture(100L, "halo-7-one-in-his-bag");
+        this.tap(200L, this.guest, PadButton.B, "P2 closes it");
+        this.at(500L, "it is closed", () -> Players.checkNoScreen("p2-bag-closed", 1));
+        this.fires(1, this.guest);
+    }
+
+    private void dying() {
+        this.at(500L, "P2 dies", () -> Harness.command("kill " + Players.name(1)));
+        this.at(1_500L, "P1 is well", () -> {
+            check("p2-dead", Players.get(1).player().isDeadOrDying(), "P2 is dead");
+            check("p1-lives", Players.get(0).player().isAlive(), "P1 lives");
+        });
+        this.capture(100L, "halo-8-p2-dead");
+        this.fires(0, this.host);
+        this.at(500L, "P2 comes back", () -> Players.as(1, mc -> {
+            if (mc.player.isDeadOrDying()) {
+                mc.player.respawn();
+            }
+        }));
+        this.waitForPlayers(2);
+        this.at(1_000L, "he is a Spartan again", () -> check("p2-back", Players.is(1, mc -> HaloSpartanMode.isOn(mc.player)), "his client says so"));
+    }
+
+    // ------------------------------------------------------------------ what there is to know
+
+    private void remember() {
+        this.first.start();
+        this.second.start();
+    }
+
+    private String at(int x, int y, int z) {
+        return this.home.getX() + x + " " + (this.home.getY() + y) + " " + (this.home.getZ() + z);
+    }
+
+    private void stand(int slot, int x, int z, int yaw) {
+        Harness.command("tp " + Players.name(slot) + " " + (this.home.getX() + x + 0.5) + " " + this.home.getY() + " " + (this.home.getZ() + z + 0.5) + " " + yaw + " 0");
+    }
+
+    private void build(int x, int y, int z, int x2, int y2, int z2) {
+        this.build(x, y, z, x2, y2, z2, "stone");
+    }
+
+    private void build(int x, int y, int z, int x2, int y2, int z2, String of) {
+        Harness.command("fill " + this.at(x, y, z) + " " + this.at(x2, y2, z2) + " " + of);
+    }
+
+    private static HaloComponents.WeaponState state(int slot) {
+        LocalPlayer player = Players.get(slot).player();
+        return player.getMainHandItem().get(HaloComponents.WEAPON_STATE);
+    }
+
+    private static int fired(int slot) {
+        HaloComponents.WeaponState state = state(slot);
+        return state == null ? 0 : state.shots();
+    }
+
+    private static float zoom(int slot) {
+        float[] out = new float[1];
+        Players.as(slot, mc -> out[0] = HaloClientState.zoomFactor);
+        return out[0];
+    }
+
+    private static int seat(int slot) {
+        int[] out = new int[1];
+        Players.as(slot, mc -> out[0] = HaloInputHandler.seatIndex(mc));
+        return out[0];
+    }
+}
