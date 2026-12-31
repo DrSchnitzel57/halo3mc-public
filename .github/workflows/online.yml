@@ -1,0 +1,40 @@
+# Two friends on a server: plays fabric/src/online with a real server and two real games, once as at home and once over a slow line.
+name: online
+on:
+  push:
+    paths: ['fabric/src/main/**', 'fabric/src/online/**', 'fabric/build.gradle.kts', 'tools/online/**', '.github/workflows/online.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: online-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  play:
+    strategy:
+      fail-fast: false
+      matrix:
+        delay: ['', '40']
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
+      - name: Something to draw with
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -yq xvfb imagemagick libgl1-mesa-dri libglx-mesa0 libegl1 libxcursor1 libxi6 libxrandr2 libxss1 libxinerama1 libxkbcommon0 libxkbcommon-x11-0
+          sudo modprobe sch_netem || sudo apt-get install -yq "linux-modules-extra-$(uname -r)"
+      - name: Play
+        env:
+          DELAY: ${{ matrix.delay }}
+        run: xvfb-run -a -s "-screen 0 1280x720x24" tools/online/play.sh /tmp/online
+      - name: How it went
+        if: always()
+        run: python3 tools/couch/report.py /tmp/online

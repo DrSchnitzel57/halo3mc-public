@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "halo3mc_online",
+  "version": "1",
+  "name": "Halo 3.5 online test",
+  "environment": "*",
+  "entrypoints": { "main": ["online.Words"], "server": ["online.Script"], "client": ["online.Friend"] },
+  "mixins": ["online.mixins.json"],
+  "depends": { "halo3mc": "*" }
+}

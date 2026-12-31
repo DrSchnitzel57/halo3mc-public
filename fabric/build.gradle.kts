@@ -121,6 +121,30 @@ loom.runs.create("rigClient") {
     programArgs("--width", "1280", "--height", "720")
 }
 
+// A server of its own and two games that play on it, for tools/online/play.sh. None of it goes into any jar.
+val online = sourceSets.create("online") {
+    compileClasspath += sourceSets.main.get().output + sourceSets.main.get().compileClasspath
+    runtimeClasspath += sourceSets.main.get().runtimeClasspath
+}
+
+loom.runs.create("onlineServer") {
+    server()
+    source(online)
+    runDir("run/online/server")
+    vmArg("-Xmx3G")
+    programArgs("nogui")
+}
+
+for (who in listOf("One", "Two")) {
+    loom.runs.create("online$who") {
+        client()
+        source(online)
+        runDir("run/online/$who")
+        vmArg("-Xmx3G")
+        programArgs("--username", who, "--width", "640", "--height", "360")
+    }
+}
+
 tasks.register("rigClient") {
     group = "fabric"
     dependsOn("runRigClient")

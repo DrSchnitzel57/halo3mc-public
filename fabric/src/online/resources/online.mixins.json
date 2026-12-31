@@ -1,0 +1,1 @@
+{ "required": true, "package": "online.mixin", "compatibilityLevel": "JAVA_25", "mixins": ["OtherVersionMixin"], "injectors": { "defaultRequire": 1 } }
