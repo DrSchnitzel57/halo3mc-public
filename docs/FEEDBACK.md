@@ -2,6 +2,11 @@
 
 Everything reported after playtesting, in the owner's words where they matter. Keep what was liked as it is. **Done** means changed and checked in the test rig; whether it feels right waits on playtesting.
 
+## Dec 31
+
+- **"I want better grappling hook, faster, or progression idk"**: both. It pulls faster and is ready sooner from the start, and gets better with
+  1, 3, 5 and 8 bases taken (`Grapple.REELS`). Waits for his verdict; it still must not whip anybody about.
+
 ## Dec 28 playtest follow-up
 
 - **Done (verified on live TITAN X rig):** The opening now uses the intact *Forward Unto Dawn* frigate (`trench_frigate`), its hangar deck, and three lift platforms; `dawn_orbit` descends from the sky and chains into `dawn_interior` so Chief wakes on the real solid deck and walks cleanly out of the bay. Keep ship interiors asset-based; reserve visible Minecraft construction for the world and the monitor's work. See [CUTSCENES.md](CUTSCENES.md).

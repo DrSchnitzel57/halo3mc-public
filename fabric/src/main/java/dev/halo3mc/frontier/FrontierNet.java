@@ -169,6 +169,11 @@ public final class FrontierNet {
         dev.halo3mc.story.Moments.heard(p, what, where == null ? "" : where.kind.id(), where != null && !where.ours() && !where.done && where.holder != null);
     }
 
+    /** His grappling hook is a better one now. */
+    static void hook(ServerPlayer p, String better) {
+        send(p, new News("hook", better, ""));
+    }
+
     static void foe(ServerPlayer p, String name, String epithet, float health, float shield) {
         send(p, new Foe(name, epithet, health, shield));
     }

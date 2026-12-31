@@ -18,20 +18,38 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * <p>All its numbers are here. Lengths in blocks, times in ticks.</p>
  */
 public final class Grapple {
-    /** How far it reaches, and how fast the hook flies. */
-    public static final double REACH = 32.0, FLIES = 6.5;
+    /**
+     * How good a hook is; every base that is taken in a world brings everybody there nearer to a better one.
+     *
+     * @param bases how many it takes
+     * @param reach how far it goes
+     * @param jerk  speed along the cable it begins with, {@code gain} what it wins every tick, {@code most} the most it makes
+     * @param rest  until it can be thrown again after it has held
+     * @param held  how many throws there are before it has to rest
+     * @param news  what is new about it
+     */
+    public record Reel(int bases, double reach, double jerk, double gain, double most, int rest, int held, String news) {
+    }
+
+    public static final java.util.List<Reel> REELS = java.util.List.of(
+            new Reel(0, 32.0, 0.50, 0.15, 1.5, 30, 1, ""),
+            new Reel(1, 32.0, 0.60, 0.19, 1.8, 22, 1, "a stronger winch pulls faster and is ready sooner"),
+            new Reel(3, 44.0, 0.60, 0.19, 1.8, 22, 1, "a longer cable reaches 44 blocks"),
+            new Reel(5, 44.0, 0.60, 0.19, 1.8, 22, 2, "you can throw it twice in a row"),
+            new Reel(8, 52.0, 0.70, 0.22, 2.1, 18, 2, "as fast and as long as it gets"));
+
+    /** How fast the hook flies. */
+    public static final double FLIES = 10.0;
     /** How near something to be fetched has to be to the way it flies. */
     public static final double CATCH = 0.75;
-    /** Until it can be thrown again after it has held, and after it has not. */
-    public static final int REST = 42, MISSED = 8;
+    /** Until it can be thrown again when it has not held, and at the very least between two throws. */
+    public static final int MISSED = 8, GAP = 4;
     /** The longest it pulls. */
     static final int LONGEST = 80;
-    /** Speed along the cable: what it begins with, what it gains, and the most it makes. */
-    static final double JERK = 0.32, GAIN = 0.105, MOST = 1.2;
     /** What leaning does, what is left of swinging after a tick, and how much he still weighs on the cable. */
     static final double LEAN = 0.035, SWINGS = 0.985, WEIGHS = 0.3;
     /** From so near on he goes straight in, and is let go once he gets no nearer: nobody is whipped about on a short cable. */
-    static final double SHORT = 5.0, STEADIES = 0.72;
+    static final double SHORT = 5.0, STEADIES = 0.66;
     /** How much of his speed is his to keep once he is there, beside what he holds on to and over an edge; and what a jump off the cable adds. */
     static final double KEEPS = 0.92, BESIDE = 0.3, OVER = 0.5, LEAPS = 0.3;
     /** How high over where it holds there may still be an edge that he is helped over. */
@@ -41,6 +59,20 @@ public final class Grapple {
     public static volatile Pull mine;
 
     private Grapple() {
+    }
+
+    /** How good the one is that so many bases have brought. */
+    static int step(int bases) {
+        int at = 0;
+        while (at + 1 < REELS.size() && REELS.get(at + 1).bases <= bases) {
+            at++;
+        }
+        return at;
+    }
+
+    /** The one somebody has; for either side. */
+    public static Reel reel(Player p) {
+        return REELS.get(Math.clamp(Grapples.step(p), 0, REELS.size() - 1));
     }
 
     /** Whether somebody has one on his wrist just now. */
@@ -73,6 +105,7 @@ public final class Grapple {
     /** One pull, from when the hook takes hold until it lets go. */
     public static final class Pull {
         final Player who;
+        private final Reel reel;
         /** What it holds on to, or null for the world. */
         final Entity what;
         private final Vec3 at;
@@ -92,6 +125,7 @@ public final class Grapple {
 
         public Pull(Player who, Entity what, Vec3 at, Vec3 normal) {
             this.who = who;
+            this.reel = reel(who);
             this.what = what;
             this.at = what == null ? at : on(what, at);
             this.normal = normal;
@@ -140,7 +174,7 @@ public final class Grapple {
                 return;
             }
             Vec3 from = chest(who), to = place(1.0f);
-            Vec3 v = speed(who.getDeltaMovement(), to.subtract(from), keys, who.getYRot(), age == 0);
+            Vec3 v = speed(reel, who.getDeltaMovement(), to.subtract(from), keys, who.getYRot(), age == 0);
             who.setDeltaMovement(v);
             who.fallDistance = 0.0;
             Vec3 before = who.position();
@@ -158,7 +192,7 @@ public final class Grapple {
                 end("there");
             } else if (turns(far, was, age)) {
                 end(far < close + 0.8 ? "there" : "past");
-            } else if (far > nearest + 2.5 && age > 6 || age > LONGEST || hidden > 14 || far > REACH * 1.6) {
+            } else if (far > nearest + 2.5 && age > 6 || age > LONGEST || hidden > 14 || far > reel.reach * 1.6) {
                 end("past");
             } else if (still > 4) {
                 end("stuck");
@@ -207,13 +241,14 @@ public final class Grapple {
      * @param off  from his chest to where it holds
      * @param keys left, up, ahead
      */
-    static Vec3 speed(Vec3 now, Vec3 off, Vec3 keys, float yaw, boolean first) {
+    static Vec3 speed(Reel reel, Vec3 now, Vec3 off, Vec3 keys, float yaw, boolean first) {
         double far = Math.max(1.0e-4, off.length());
         Vec3 way = off.scale(1.0 / far);
         double along = now.dot(way);
         Vec3 aside = now.subtract(way.scale(along));
-        along = Math.max(along, first ? JERK : 0.0);
-        along = along >= MOST ? along : Math.min(MOST, along + GAIN);
+        along = Math.max(along, first ? reel.jerk : 0.0);
+        along = along >= reel.most ? along : Math.min(reel.most, along + reel.gain);
+        along = Math.min(along, Math.max(far, reel.jerk)); // never past what it holds on to
         double sin = Math.sin(Math.toRadians(yaw)), cos = Math.cos(Math.toRadians(yaw));
         Vec3 lean = new Vec3(keys.x * cos - keys.z * sin, 0.0, keys.z * cos + keys.x * sin);
         lean = lean.lengthSqr() > 1.0 ? lean.normalize() : lean;

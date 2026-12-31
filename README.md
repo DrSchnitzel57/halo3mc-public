@@ -58,6 +58,8 @@ It checks for free space before it starts: about 14 GB for the smallest installa
 | `E` / `Esc` | View / Menu | Inventory / pause |
 | `M` / `O` / `N` | | Waypoints / Halo settings / Forge (creative) |
 
+The grappling hook gets better as you take bases, for everybody in the world: a stronger winch after 1, a longer cable after 3, two throws in a row after 5, and the best of all of it after 8.
+
 A controller works on every screen: the left stick moves the pointer, the D-pad goes from one thing to the next, `A` takes, `B` goes back. In a chest, `X` takes half and `Y` sends a stack across. Every button, the turning speed, help with aiming and rumble can be changed under **Halo Settings → Controller**.
 
 ---

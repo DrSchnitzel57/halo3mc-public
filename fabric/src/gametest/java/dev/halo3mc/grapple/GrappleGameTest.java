@@ -57,7 +57,7 @@ public class GrappleGameTest {
         BlockPos at = wall(helper, 14, 12);
         ServerPlayer p = player(helper, new Vec3(at.getX() + 0.5, at.getY(), at.getZ() - 16.0));
         Vec3 eye = p.getEyePosition(), aim = new Vec3(at.getX() + 0.5, at.getY() + 10.9, at.getZ());
-        Flight.Contact hit = Paths.of(level, p).meet(null, eye, eye.add(aim.subtract(eye).normalize().scale(Grapple.REACH)));
+        Flight.Contact hit = Paths.of(level, p).meet(null, eye, eye.add(aim.subtract(eye).normalize().scale(Grapple.REELS.getFirst().reach())));
         helper.assertTrue(hit != null && hit.entity() == null && hit.normal().z < -0.9, "it hits the wall: " + (hit == null ? "nothing" : hit.entity() + " " + hit.normal() + " " + hit.at().subtract(Vec3.atLowerCornerOf(at)) + " " + level.getBlockState(BlockPos.containing(hit.at()))));
         Grapple.Pull pull = new Grapple.Pull(p, null, hit.at(), hit.normal());
         int ticks = 0;
@@ -68,7 +68,7 @@ public class GrappleGameTest {
             ticks++;
         }
         helper.assertTrue(ticks > 8 && ticks < 60, "a second or two, not " + ticks + " ticks");
-        helper.assertTrue(fastest > 0.8 && fastest < 1.4, "fast, but no cannonball: " + fastest);
+        helper.assertTrue(fastest > 1.0 && fastest < Grapple.REELS.getFirst().most() + 0.2, "fast, but no cannonball: " + fastest);
         helper.assertTrue(p.getY() > at.getY() + 11.9 && p.getZ() > at.getZ() - 0.2, "he stands on top: " + pull.over() + " " + p.position().subtract(Vec3.atLowerCornerOf(at)));
         level.getServer().getPlayerList().remove(p);
         helper.succeed();
@@ -128,7 +128,7 @@ public class GrappleGameTest {
                 Vec3 deck = scarab.place(0.0f, 17.2f, 4.0f), from = deck.add(scarab.getForward().multiply(1.0, 0.0, 1.0).normalize().yRot(1.4f).scale(22.0)).add(0.0, -6.0, 0.0);
                 p.teleportTo(from.x, from.y, from.z);
                 Vec3 eye = p.getEyePosition();
-                Flight.Contact hit = Paths.of(level, p).meet(null, eye, eye.add(deck.subtract(eye).normalize().scale(Grapple.REACH)));
+                Flight.Contact hit = Paths.of(level, p).meet(null, eye, eye.add(deck.subtract(eye).normalize().scale(Grapple.REELS.getFirst().reach())));
                 helper.assertTrue(hit != null && hit.entity() == scarab, "the hook bites into the Scarab: " + (hit == null ? null : hit.entity()));
                 pull[0] = new Grapple.Pull(p, scarab, hit.at(), hit.normal());
             } else if (pull[0] != null && pull[0].over() == null) {

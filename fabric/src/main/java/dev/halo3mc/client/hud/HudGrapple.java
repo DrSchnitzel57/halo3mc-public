@@ -27,7 +27,7 @@ final class HudGrapple {
         for (int side = -1; side <= 1; side += 2) {
             float at = x + side * off;
             bar(canvas, at, y - HIGH * 0.5f, y + HIGH * 0.5f, colour, shown * 0.28f);
-            bar(canvas, at, y + HIGH * (0.5f - Math.clamp(ready, 0.0f, 1.0f)), y + HIGH * 0.5f, colour, shown * (ready < 1.0f ? 0.6f : 0.95f));
+            bar(canvas, at, y + HIGH * (0.5f - Math.clamp(ready, 0.0f, 1.0f)), y + HIGH * 0.5f, colour, shown * (Tether.throwable() ? 0.95f : 0.6f));
         }
     }
 

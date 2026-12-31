@@ -90,6 +90,7 @@ public final class FrontierClient {
             case "leader" -> {
                 HudFrontier.title(at.split("\n")[0], at.split("\n")[1] + ", with something nobody else has");
             }
+            case "hook" -> HudWords.news("Your grappling hook is better now: " + at + ".");
             case "leader_known" -> HudWords.news(at.split("\n")[0] + " has been found: " + n.kind() + " is on your map.");
             case "leader_down" -> {
                 HudFrontier.title(at.split("\n")[0] + " is dead", n.kind().isEmpty() ? "" : "He had the " + n.kind());

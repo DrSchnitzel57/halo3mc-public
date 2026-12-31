@@ -70,9 +70,12 @@ public final class Tether {
     private static final Map<Integer, Line> LINES = new HashMap<>();
     private static HaloLook look;
     private static Matrix4f[] bones;
-    /** Ticks until it can be thrown again, out of how many. */
+    /** Throws he has used up, and ticks until one of them is back, out of how many. */
+    private static int used;
     private static int rest;
     private static int rests = 1;
+    /** Ticks until he may throw again, however many he has left. */
+    private static int pause;
     private static boolean inReach;
     private static Vec3 eye = Vec3.ZERO;
     private static double flown;
@@ -90,7 +93,7 @@ public final class Tether {
         LINES.values().forEach(Tether::quiet);
         LINES.clear();
         Grapple.mine = null;
-        rest = 0;
+        rest = used = pause = 0;
         look = null;
     }
 
@@ -104,10 +107,10 @@ public final class Tether {
             if (Grapple.mine != null) {
                 Grapple.mine.end("told");
             }
-            loose(p, mine, Grapple.REST);
+            loose(p, mine, rest(p));
             return;
         }
-        if (rest > 0 || !Grapple.ready(p) || Minecraft.getInstance().gui.screen() != null) {
+        if (!throwable() || !Grapple.ready(p) || Minecraft.getInstance().gui.screen() != null) {
             return;
         }
         Line l = new Line(p.getId());
@@ -141,7 +144,23 @@ public final class Tether {
         if (Grapple.mine != null && !Grapple.mine.vaults()) {
             Grapple.mine = null;
         }
-        rest = rests = wait;
+        pause = wait == Grapple.MISSED ? wait : Grapple.GAP;
+        if (wait != Grapple.MISSED) {
+            used++;
+            if (rest == 0) {
+                rest = rests = wait;
+            }
+        }
+    }
+
+    private static int rest(LocalPlayer p) {
+        return Grapple.reel(p).rest();
+    }
+
+    /** Whether he has a throw left. */
+    public static boolean throwable() {
+        LocalPlayer p = Minecraft.getInstance().player;
+        return p != null && pause == 0 && used < Grapple.reel(p).held();
     }
 
     private static void quiet(Line l) {
@@ -163,7 +182,10 @@ public final class Tether {
         if (mc.isPaused()) {
             return;
         }
-        if (rest > 0 && --rest == 0 && rests >= Grapple.REST) {
+        pause = Math.max(0, pause - 1);
+        if (rest > 0 && --rest == 0) {
+            used = Math.max(0, used - 1);
+            rest = used > 0 ? rests = rest(p) : 0;
             HaloSound.play(BACK, HERE, 0.35f, true, p.getId());
         }
         Line mine = LINES.get(p.getId());
@@ -175,14 +197,14 @@ public final class Tether {
                 if (Grapple.mine != null) {
                     Grapple.mine.end("gone");
                 }
-                loose(p, mine, Grapple.REST);
+                loose(p, mine, rest(p));
             } else if (mine.does == Grapples.FLIES) {
                 flies(p, mine);
             } else {
                 holds(p, mine);
             }
         }
-        inReach = rest == 0 && (mine == null || mine.does == Grapples.LOOSE) && Grapple.ready(p) && aims(p);
+        inReach = throwable() && (mine == null || mine.does == Grapples.LOOSE) && Grapple.ready(p) && aims(p);
         for (Line l : LINES.values()) {
             if (l.who != p.getId() && l.does == Grapples.FLIES) {
                 l.was = l.at;
@@ -192,7 +214,7 @@ public final class Tether {
     }
 
     private static boolean aims(LocalPlayer p) {
-        Vec3 from = p.getEyePosition(), to = from.add(p.getLookAngle().scale(Grapple.REACH));
+        Vec3 from = p.getEyePosition(), to = from.add(p.getLookAngle().scale(Grapple.reel(p).reach()));
         return fetchable(p, from, to) != null || Paths.of(p.level(), p).meet(null, from, to) != null;
     }
 
@@ -214,7 +236,8 @@ public final class Tether {
     }
 
     private static void flies(LocalPlayer p, Line l) {
-        Vec3 from = eye.add(l.way.scale(flown)), to = eye.add(l.way.scale(Math.min(Grapple.REACH, flown + Grapple.FLIES)));
+        double reach = Grapple.reel(p).reach();
+        Vec3 from = eye.add(l.way.scale(flown)), to = eye.add(l.way.scale(Math.min(reach, flown + Grapple.FLIES)));
         ItemEntity thing = fetchable(p, from, to);
         Flight.Contact hit = Paths.of(p.level(), p).meet(null, from, to);
         if (thing != null && (hit == null || thing.position().distanceTo(from) < hit.at().distanceTo(from) + 0.5)) {
@@ -228,7 +251,7 @@ public final class Tether {
         l.was = l.at;
         l.at = to;
         flown += Grapple.FLIES;
-        if (flown >= Grapple.REACH || hit != null && hit.liquid()) {
+        if (flown >= reach || hit != null && hit.liquid()) {
             loose(p, l, Grapple.MISSED);
         }
     }
@@ -265,13 +288,13 @@ public final class Tether {
     private static void holds(LocalPlayer p, Line l) {
         if (l.what instanceof ItemEntity item) {
             if (item.isRemoved() || l.held > 3.0f) {
-                loose(p, l, Grapple.REST / 2);
+                loose(p, l, rest(p) / 2);
             }
             return;
         }
         Grapple.Pull pull = Grapple.mine;
         if (pull == null) {
-            loose(p, l, Grapple.REST);
+            loose(p, l, rest(p));
             return;
         }
         if (p.input != null && p.input.keyPresses.jump() && l.held > 0.12f) {
@@ -283,7 +306,7 @@ public final class Tether {
             ClientPlayNetworking.send(new HaloNetworking.VehicleActionPayload("mount", v.getId()));
         }
         if (pull.over() != null || pull.vaults()) {
-            loose(p, l, l.what != null && !(l.what instanceof HaloVehicleEntity) ? Grapple.REST / 2 : Grapple.REST);
+            loose(p, l, l.what != null && !(l.what instanceof HaloVehicleEntity) ? rest(p) / 2 : rest(p));
         }
     }
 
@@ -323,7 +346,11 @@ public final class Tether {
     /** How far it is ready again, 1 when it is; less than 0 when he has none. */
     public static float ready() {
         LocalPlayer p = Minecraft.getInstance().player;
-        return !Grapple.ready(p) ? -1.0f : rest <= 0 ? 1.0f : 1.0f - rest / (float) rests;
+        if (!Grapple.ready(p)) {
+            return -1.0f;
+        }
+        int held = Grapple.reel(p).held();
+        return Math.clamp((held - used + (rest > 0 ? 1.0f - rest / (float) rests : 0.0f)) / held, 0.0f, 1.0f);
     }
 
     /** Whether what he looks at is near enough. */

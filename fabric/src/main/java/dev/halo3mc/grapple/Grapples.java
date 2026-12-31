@@ -2,15 +2,20 @@ package dev.halo3mc.grapple;
 
 import dev.halo3mc.Halo3Mod;
 import dev.halo3mc.entity.HaloMobEntity;
+import dev.halo3mc.frontier.Frontier;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
@@ -18,6 +23,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 
 /** The server's side of grappling hooks: it tells everybody else, fetches what is to be fetched, and shakes whoever is hit. */
@@ -51,10 +57,35 @@ public final class Grapples {
     /** When somebody's hook last took hold. */
     private static final Map<UUID, Long> HELD = new HashMap<>();
 
+    /** How good somebody's hook is; both sides have to go by the same. */
+    private static final class Seen {
+        static final AttachmentType<Integer> STEP = AttachmentRegistry.<Integer>builder().syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all())
+                .copyOnDeath().buildAndRegister(Identifier.fromNamespaceAndPath(Halo3Mod.MOD_ID, "hook"));
+
+        static void init() {
+        }
+    }
+
     private Grapples() {
     }
 
+    static int step(Player p) {
+        Integer step = p.getAttached(Seen.STEP);
+        return step == null ? 0 : step;
+    }
+
+    /** So many bases have been taken in his world by now. @return what is new about his hook, or null */
+    public static String earned(ServerPlayer p, int bases) {
+        int before = step(p), now = Grapple.step(bases);
+        if (now != before) {
+            p.setAttached(Seen.STEP, now);
+        }
+        return now > before ? Grapple.REELS.get(now).news() : null;
+    }
+
     public static void init() {
+        Seen.init();
+        ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> earned(handler.getPlayer(), Frontier.of(server.overworld()).taken()));
         PayloadTypeRegistry.serverboundPlay().register(Cable.TYPE, Cable.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(Cable.TYPE, Cable.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(Cable.TYPE, (cable, context) -> heard(context.player(), cable));
@@ -80,7 +111,7 @@ public final class Grapples {
             long now = level.getGameTime(), last = HELD.getOrDefault(p.getUUID(), Long.MIN_VALUE / 2);
             Entity what = c.what < 0 ? null : level.getEntity(c.what);
             Vec3 at = what == null ? c.at : Grapple.off(what, c.at, 1.0f);
-            if (!Grapple.ready(p) || c.what >= 0 && what == null || at.distanceTo(p.getEyePosition()) > Grapple.REACH + 8.0 || now >= last && now - last < Grapple.MISSED) {
+            if (!Grapple.ready(p) || c.what >= 0 && what == null || at.distanceTo(p.getEyePosition()) > Grapple.reel(p).reach() + 8.0 || now >= last && now - last < Grapple.GAP) {
                 return;
             }
             HELD.put(p.getUUID(), now);

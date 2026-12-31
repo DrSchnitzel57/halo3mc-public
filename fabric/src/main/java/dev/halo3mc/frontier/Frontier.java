@@ -175,6 +175,11 @@ public final class Frontier extends SavedData {
         }
     }
 
+    /** How many places have ever been taken. */
+    public int taken() {
+        return taken;
+    }
+
     public Collection<Site> sites() {
         return sites.values();
     }
@@ -701,6 +706,12 @@ public final class Frontier extends SavedData {
         taken++;
         setDirty();
         Bases.dress(level, s);
+        for (ServerPlayer p : level.getServer().getPlayerList().getPlayers()) {
+            String better = dev.halo3mc.grapple.Grapples.earned(p, taken);
+            if (better != null) {
+                FrontierNet.hook(p, better);
+            }
+        }
         for (ServerPlayer p : level.players()) {
             if (s.far(p.position()) < MAN) {
                 s.known.add(p.getUUID());
