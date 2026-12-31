@@ -30,6 +30,37 @@ jobs:
           $wrong = $null
           [System.Management.Automation.Language.Parser]::ParseFile("$pwd\tools\dev.ps1", [ref]$null, [ref]$wrong) | Out-Null
           if ($wrong) { $wrong | Out-String; exit 1 }
+      # The zip for another computer, made of an instance that only looks like one, and as big as a real one is.
+      - if: runner.os == 'Windows'
+        name: Zip for a laptop
+        run: |
+          python - <<'E'
+          import json, os, zipfile
+          mods = "fake/minecraft/mods"
+          os.makedirs(mods); os.makedirs("fake/minecraft/shaderpacks"); os.makedirs("fake/minecraft/saves/world")
+          open("fake/mmc-pack.json", "w").write('{"formatVersion": 1}')
+          open("fake/minecraft/shaderpacks/some.zip", "w").write("x"); open("fake/minecraft/saves/world/level.dat", "w").write("x")
+          open(mods + "/old.jar.disabled", "w").write("x")
+          os.makedirs("fake/minecraft/logs"); open("fake/minecraft/logs/latest.log", "w").write("Stopping!\nDestroying pipeline\n")
+          with zipfile.ZipFile(mods + "/halo3mc-core-assets.jar", "w") as z:
+              z.writestr("fabric.mod.json", json.dumps({"id": "halo3mc_core_assets"})); z.writestr("assets/halo3mc/halo/objects.json", "{}")
+          for n in range(3):
+              with zipfile.ZipFile(f"{mods}/level{n}.jar", "w") as z, z.open("noise", "w", force_zip64=True) as f:
+                  for _ in range(1500): f.write(os.urandom(1 << 16) * 16)
+          E
+          powershell -Command "Stop-Process -Name java -Force -ErrorAction SilentlyContinue; exit 0"
+          powershell -ExecutionPolicy Bypass -File tools/dev.ps1 laptop -SkipBuild -InstanceDir "$(cygpath -w "$PWD/fake/minecraft")"
+          python - <<'E'
+          import os, zipfile
+          with zipfile.ZipFile(os.path.expanduser("~/Downloads/halo3mc-laptop.zip")) as z:
+              names = sorted(z.namelist()); print(*names, sep="\n")
+              assert z.testzip() is None
+              assert names == sorted(["instance.cfg", "mmc-pack.json", "minecraft/shaderpacks/some.zip"]
+                  + ["minecraft/mods/" + n for n in ("halo3mc.jar", "halo3mc-core-assets.jar", "level0.jar", "level1.jar", "level2.jar")])
+              assert "MaxMemAlloc=8192" in z.read("instance.cfg").decode().splitlines()
+          assert os.path.getsize(os.path.expanduser("~/Downloads/halo3mc-laptop.zip")) > 1 << 32
+          E
+          rm -rf fake ~/Downloads/halo3mc-laptop.zip
       # Verify localAllInOneJar and localPacks packaging using empty placeholder files.
       - name: Verify local pack jars
         working-directory: fabric

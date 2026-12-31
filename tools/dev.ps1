@@ -10,12 +10,13 @@
     .\tools\dev.ps1 test-all
     .\tools\dev.ps1 build -AllInOne -Classifier remaster22
     .\tools\dev.ps1 install -AllInOne -Classifier remaster22
+    .\tools\dev.ps1 laptop
     .\tools\dev.ps1 logs
 #>
 [CmdletBinding()]
 param(
     [Parameter(Position = 0)]
-    [ValidateSet('check', 'test-converter', 'test', 'gametest', 'test-all', 'client', 'rigClient', 'live', 'build-core-assets', 'build', 'install', 'logs')]
+    [ValidateSet('check', 'test-converter', 'test', 'gametest', 'test-all', 'client', 'rigClient', 'live', 'build-core-assets', 'build', 'install', 'laptop', 'logs')]
     [string]$Action = 'check',
 
     [string]$Classifier = 'all-in-one',
@@ -179,9 +180,9 @@ function Invoke-Install {
     }
     $latestLog = Join-Path $InstanceDir 'logs\latest.log'
     if (Test-Path -LiteralPath $latestLog) {
-        $tail = Get-Content -LiteralPath $latestLog -Tail 1
-        if ($tail -notmatch 'Stopping!') {
-            throw "logs\latest.log does not end with 'Stopping!' (found: $tail). Ensure Minecraft exited cleanly before installing."
+        # Other mods still have a word or two to say after it.
+        if (-not (Get-Content -LiteralPath $latestLog -Tail 20 | Where-Object { $_ -match 'Stopping!' })) {
+            throw "logs\latest.log does not end with 'Stopping!'. Start Minecraft once and quit it, then try again."
         }
     }
 
@@ -263,6 +264,72 @@ function Invoke-Install {
         }
     }
     Write-Output ("Installed: {0} ({1} MB, {2} entries) -> {3}" -f $jarInfo.Name, $jarInfo.SizeMB, $jarInfo.Entries, $modsDir)
+}
+
+# Installs, then packs the instance into one zip that Prism Launcher on another computer of the same owner takes in with
+# Add Instance > Import. It holds the mods and the shader, not the worlds, nor what fits only this computer.
+function Invoke-Laptop {
+    if (-not $InstanceDir) {
+        throw "InstanceDir not set. Pass -InstanceDir or configure private/local.json."
+    }
+    $pack = Join-Path (Split-Path -Parent $InstanceDir) 'mmc-pack.json'
+    if (-not (Test-Path -LiteralPath $pack)) {
+        throw "This is no Prism Launcher instance: $pack is missing."
+    }
+    Invoke-Install
+
+    $files = [ordered]@{ 'mmc-pack.json' = $pack }
+    foreach ($jar in (Get-ChildItem -LiteralPath (Join-Path $InstanceDir 'mods') -Filter '*.jar' -File | Where-Object { $_.Extension -eq '.jar' })) {
+        $files["minecraft/mods/$($jar.Name)"] = $jar.FullName
+    }
+    $shaders = Join-Path $InstanceDir 'shaderpacks'
+    if (Test-Path -LiteralPath $shaders) {
+        foreach ($shader in (Get-ChildItem -LiteralPath $shaders -File)) {
+            $files["minecraft/shaderpacks/$($shader.Name)"] = $shader.FullName
+        }
+    }
+    $iris = Join-Path $InstanceDir 'config\iris.properties'
+    if (Test-Path -LiteralPath $iris) {
+        $files['minecraft/config/iris.properties'] = $iris
+    }
+    $settings = @('[General]', 'ConfigVersion=1.3', 'InstanceType=OneSix', 'name=halo3mc', 'iconKey=default', 'OverrideJavaArgs=true',
+        'JvmArgs=-XX:+UseZGC', 'OverrideMemory=true', 'MinMemAlloc=512', 'MaxMemAlloc=8192', '') -join "`n"
+
+    $to = Join-Path $HOME 'Downloads'
+    New-Item -ItemType Directory -Force -Path $to | Out-Null
+    $zipPath = Join-Path $to 'halo3mc-laptop.zip'
+    $need = ($files.Values | ForEach-Object { (Get-Item -LiteralPath $_).Length } | Measure-Object -Sum).Sum
+    $free = (New-Object System.IO.DriveInfo([IO.Path]::GetPathRoot($to))).AvailableFreeSpace
+    if (Test-Path -LiteralPath $zipPath) {
+        $free += (Get-Item -LiteralPath $zipPath).Length
+    }
+    if ($free -lt $need + 1GB) {
+        throw ("There is not enough room: the zip needs {0:N1} GB, and {1:N1} GB are free." -f ($need / 1GB), ($free / 1GB))
+    }
+    if (Test-Path -LiteralPath $zipPath) {
+        Remove-Item -LiteralPath $zipPath
+    }
+    # Jars are packed already, so nothing is squeezed again; that would only take long.
+    $plain = [System.IO.Compression.CompressionLevel]::NoCompression
+    $done = $false
+    $zip = [System.IO.Compression.ZipFile]::Open($zipPath, [System.IO.Compression.ZipArchiveMode]::Create)
+    try {
+        $writer = New-Object System.IO.StreamWriter($zip.CreateEntry('instance.cfg').Open())
+        try { $writer.Write($settings) } finally { $writer.Dispose() }
+        foreach ($name in $files.Keys) {
+            Write-Host "  $name"
+            [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, $files[$name], $name, $plain) | Out-Null
+        }
+        $done = $true
+    }
+    finally {
+        $zip.Dispose()
+        if (-not $done) { Remove-Item -LiteralPath $zipPath -ErrorAction SilentlyContinue }
+    }
+    Write-Host ("Done: {0} ({1:N1} GB). On the laptop: Prism Launcher, Add Instance, Import, and pick it." -f $zipPath, ((Get-Item -LiteralPath $zipPath).Length / 1GB))
+    if (-not $env:CI) {
+        & explorer.exe "/select,$zipPath"
+    }
 }
 
 # Plays by itself in fabric/run/rig, a folder of its own: matches with bots, then cutscenes. Nothing of the installed game is touched.
@@ -355,5 +422,6 @@ switch ($Action) {
     }
     'build'          { Invoke-BuildJar | Out-Null }
     'install'        { Invoke-Install }
+    'laptop'         { Invoke-Laptop }
     'logs'           { Invoke-Logs }
 }
