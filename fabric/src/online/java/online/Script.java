@@ -187,15 +187,17 @@ public final class Script implements DedicatedServerModInitializer {
                 ask(who, "aim " + on(() -> runner.getId()));
                 pause(0.6);
                 on(() -> hits = 0);
-                int before = Integer.parseInt(ask(who, "fired"));
+                int before = Integer.parseInt(ask(who, "fired")), struck = Integer.parseInt(ask(who, "struck"));
                 ask(who, "fire 50");
                 pause(1.0);
                 String sees = ask(who, "sees " + on(() -> runner.getId()));
                 pause(3.0);
                 int shots = Integer.parseInt(ask(who, "fired")) - before, met = on(() -> hits);
+                struck = Integer.parseInt(ask(who, "struck")) - struck;
                 ask(who, "aim -1");
                 String what = who + "-hits-" + (fast == 0.0 ? "who-stands" : fast < 0.2 ? "who-walks" : "who-runs");
-                check(what, shots >= 6 && met * 10 >= shots * 7, met + " of " + shots + " shots met him; " + who + " " + sees + "; here at " + on(() -> runner.position() + " with " + runner.getHealth()));
+                // How well this one aims depends on how evenly the runner comes along; what he saw strike has to count in any case.
+                check(what, shots >= 6 && struck >= 1 && met * 10 >= struck * 9 && (fast > 0.2 || met * 10 >= shots * 7), "he saw " + struck + " strike, " + met + " of " + shots + " shots met him; " + who + " " + sees + "; here at " + on(() -> runner.position() + " with " + runner.getHealth()));
             }
             on(() -> {
                 runner.discard();

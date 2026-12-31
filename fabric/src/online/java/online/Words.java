@@ -12,6 +12,8 @@ import net.minecraft.resources.Identifier;
 public final class Words implements ModInitializer {
     /** Whether this game says that its Halo 3.5 is another one. Here, because a server has no {@link Friend}. */
     public static volatile boolean pretends;
+    /** Shots he has seen strike somebody. */
+    public static volatile int struck;
 
     /** @param number which question it is, for the answer */
     public record Ask(int number, String what) implements CustomPacketPayload {
