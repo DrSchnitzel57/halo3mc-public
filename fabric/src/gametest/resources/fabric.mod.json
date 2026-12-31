@@ -45,6 +45,7 @@
       "dev.halo3mc.scarab.HaloScarabGameTest",
       "dev.halo3mc.dropship.HaloDropshipGameTest",
       "dev.halo3mc.war.HaloWarGameTest",
+      "dev.halo3mc.HaloSpawnGameTest",
       "dev.halo3mc.WorldsGameTest"
     ]
   },
