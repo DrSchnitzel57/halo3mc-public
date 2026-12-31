@@ -1,0 +1,341 @@
+= COMMANDER ADEYEMI ON THE RADIO. Only after she has found him. With the campaign on or off.
+
+## new_lookout [always]: She marks a watchtower near him
+adeyemi | dry | - | Spartan, there's a Covenant watchtower near you. As long as it stands, they see everything we do. I'd like it not to stand.
+
+## new_camp [always]: She marks a camp near him
+adeyemi | brisk | - | We've spotted a Covenant camp near you. Tents, crates, a lot of Grunts. You know what to do.
+
+## new_battery [always]: She marks an anti-air gun near him
+adeyemi | stern | - | One of their big guns is in range of my dropships. Nothing of mine flies there until that gun is scrap.
+
+## new_firebase [always]: She marks a lost UNSC position near him
+adeyemi | bitter | - | That position used to be ours. I want it back.
+
+## new_wreck [always]: She marks a crashed Pelican near him
+adeyemi | urgent | - | One of our Pelicans went down near you. I'm still getting a signal. Somebody may be alive in there. Hurry.
+
+## new_hulk [always]: She marks a crashed Phantom near him
+adeyemi | wary | - | There's a downed Phantom close by, and nothing on it is answering anybody, not even the Brutes. Go in slowly.
+
+## new_drop [always]: She marks a supply pod near him that nobody picked up
+adeyemi | dry | - | One of our supply pods came down near you, and nobody was left to pick it up. Help yourself.
+
+## new_nest [always]: She marks a Flood nest near him. In a campaign world only after mission 7
+adeyemi | grim | - | We're reading Flood under the ground near you. That's a nest. Burn it, all of it.
+
+## new_leader [always]: The place she marks belongs to one of the named enemies
+adeyemi | wary | - | One more thing. Whoever runs that place has a name, and even the Brutes say it quietly. Be careful.
+
+## nest_dead [always]: A Flood nest is burned out
+adeyemi | relieved | - | That nest is gone. I'll sleep better. Slightly.
+
+## saved [always]: The survivors at a crash site are safe
+adeyemi | moved | - | They're alive. All of them who could be. Thank you, Spartan.
+
+## gun_dead [always]: An anti-air gun has been taken
+adeyemi | satisfied | - | That gun is silent. The sky's open again.
+
+## under_attack [always]: One of his bases is attacked
+adeyemi | urgent | - | One of our positions is under attack! They're asking for you by number!
+-
+adeyemi | urgent | - | Brutes at the wire! If you're anywhere near that base, now would be good!
+
+## base_held [always]: The attack is beaten off
+adeyemi | dry | - | They're running. The Marines would like you to know they had it under control.
+
+## base_lost [always]: A base is lost
+adeyemi | somber | - | We've lost that position. We got most of them out. We'll take it back.
+
+## village [always]: Brutes land at a village near him
+adeyemi | urgent | - | Phantoms over that village, Spartan. I'm sending a Pelican, but you're closer.
+
+## village_saved [always]: The village is safe
+adeyemi | warm | - | That village is still standing. They won't know how to thank you. They really won't. They have one word.
+
+## village_lost [always]: Nobody is left in the village
+adeyemi | somber | - | There's nobody left down there. I'm sorry, Spartan. We were too slow.
+
+## flood_warning [always]: It gets dark, and the Flood is about. In a campaign world only after mission 7
+adeyemi | stern | - | All stations, it's getting dark, and we're seeing Flood on the move. Stay in the light, and stay behind something.
+
+## morning [always]: Sunrise
+adeyemi | tired | - | Good morning, everybody still down there. Breakfast is bread. It is always bread.
+
+## call_troops [always]: He calls for Marines or ODSTs at one of his bases
+adeyemi | brisk | - | They're on their way, and they volunteered. Bring some of them back.
+
+## call_vehicle [always]: He calls for a vehicle at one of his bases
+adeyemi | dry | - | Your vehicle's on its way down. Please don't stand under it.
+
+## supplied [always]: He gives supplies to one of his bases
+adeyemi | dry | - | The engineers say thank you. They also say, bring more.
+
+## scarab_warning [always]: A Scarab attacks one of his bases
+adeyemi | alarmed | - | Spartan, there's a Scarab walking toward one of our bases. It's stepping over the trees.
+
+= MARINES. Their own Halo 3 voices stay, and these come on top. With the campaign on, only the real Vance and the real Dunn say their lines, while they are at your base.
+
+## m_chief [always]: He walks up to them for the first time
+dunn | awed | whispered | That's him. That's actually him. Do I look normal? Act normal.
+vance | respectful | - | Good to see you, sir. We were starting to think you were a story.
+ruiz | cheerful | - | Hey, Chief! Tell them it's round back home. They're starting to forget.
+
+## m_arrive [always]: At one of his bases, not long after they landed there
+dunn | nervous | - | Okay. Okay. So it's really all like this. The whole thing.
+vance | gruff | - | Boots on the ground, people. Yes, the ground is square. Move.
+
+## m_bed [always]: At a base, with a single bed close to them
+ruiz | excited | - | Dibs on the bed! There's one bed? Why is there one bed?
+
+## m_follow [always]: He asks them to come along
+vance | ready | - | On you, Chief.
+ruiz | resigned | - | He's walking toward the explosions. Of course he is. Coming!
+dunn | nervous | - | Yes, sir. Right behind you, sir. Quite far behind you.
+
+## m_stay [always]: He tells them to hold a place
+vance | calm | - | We'll hold it. Go do your thing.
+dunn | doubtful | - | Stay here. Got it. Just... here.
+
+## m_tree [always]: Near a tree that floats without its trunk
+dunn | disturbed | - | Sarge. The tree's still up. There's no trunk, and the tree's still up.
+vance | weary | - | Don't look at it, Private.
+
+## m_cow [always]: Near a cow
+ruiz | fond | - | I had a cow like that growing up. Same eyes. Fewer edges.
+dunn | pleading | - | Sarge, the cow's a box. Requesting permission to go home.
+vance | flat | - | Denied. Everybody go say hello to the cow.
+
+## m_creeper [always]: They can see a creeper
+dunn | panicking | - | Green one! Green one! It's looking at me!
+vance | shouting | - | Do not let it hug anybody! Fire!
+ruiz | panicking | - | Nope! Nope, nope, nope!
+
+## m_creeperbang [always]: A creeper has gone off among them
+ruiz | heartbroken | - | I liked that wall.
+vance | grim | - | Anybody missing anything? Count your fingers.
+
+## m_night [always]: Night at a base, with zombies outside
+dunn | scared | whispered | They're just standing out there. Groaning. What do they want?
+vance | calm | - | Us, Private. Shut the door.
+ruiz | cheerful | - | Ten minutes till sunrise. I love this place. I love how short the bad part is.
+
+## m_villager [always]: A villager close to them
+ruiz | proud | - | I traded that guy my boots for a green stone. No idea what it's for. Feels like I won.
+dunn | uneasy | - | He won't stop looking at me. He just says "hm." Is that good?
+
+## m_sand [always]: On sand or gravel
+vance | stern | - | Listen up. Rock stays put. Sand does not. We learned that yesterday. Poor Hopkins.
+dunn | horrified | - | What happened to Hopkins?
+vance | flat | - | He's fine. He's very sandy.
+
+## m_food [always]: At a campfire or a furnace
+ruiz | content | - | You hold the meat near the hot box and wait ten seconds. Best chow I've had in years.
+
+## m_ride [always]: They ride in his Warthog, and he drives fast
+ruiz | thrilled | shouting | Yes! Ramp! Take the ramp! Why are they all ramps?
+dunn | terrified | shouting | Sir, there's a cliff. Sir. Sir!
+vance | gruff | - | Eyes front, Private. He does this.
+
+## m_mobs [always]: They fight zombies or skeletons
+dunn | outraged | shouting | The skeleton shot me! The skeleton shot me with an arrow!
+vance | shouting | - | Then shoot it with a rifle! We're ahead here!
+
+## m_burn [always]: A zombie burns in the morning sun beside them
+ruiz | delighted | - | They burn in the sun! Oh, that is the nicest thing about this place!
+
+## m_golem [always]: An iron golem throws an enemy into the air in front of them
+ruiz | amazed | shouting | Did you see that iron guy throw him over the trees?! Somebody get that big guy a rifle!
+vance | gruff | - | Shut up and shoot, Ruiz. He's doing our job for us.
+
+## m_raid [always]: They see pillagers attack a village
+ruiz | cocky | - | Gray guys with crossbows? Finally, somebody we outgun!
+
+## m_scarab [always]: They can see a Scarab
+dunn | hollow | - | That's as tall as the mountain. It's walking over the mountain.
+vance | shouting | - | Spread out! Give the Chief some room!
+
+## m_won [always]: A big fight is won
+ruiz | jubilant | shouting | We're alive! Somebody dig a hole and put a flower in it, we're alive!
+vance | proud | - | Not bad. Nobody write home about it, there's no mail.
+dunn | amazed | - | I got one. Sarge, I got one!
+
+## m_house [always]: In a house he built
+vance | impressed | - | Four walls and a roof. That's more than Command ever built us.
+
+## m_windows [always]: In a house he built, with glass in the walls
+ruiz | curious | - | Chief, did you do the windows yourself?
+
+## m_flood [always]: The Flood has taken a villager in front of them. In a campaign world only after mission 7
+dunn | horrified | - | Sarge, it got the blacksmith! He's still wearing his apron!
+vance | steely | shouting | Then he won't mind! Fire!
+
+= GRUNTS AND BRUTES. Their own Halo 3 voices stay, and these come on top. With the campaign on or off.
+
+## g_talk [always]: Two Grunts who have not noticed him, by day
+yaptik | baffled | - | Why sun is square? Nobody say anything. I say something. Why sun is square?
+flup | grumpy | - | Go to sleep.
+-
+flup | sulky | - | I sit on round rock whole life. Here, no round rock. Everything has edge.
+-
+flup | miserable | - | Boss say dig hole. I dig hole. Boss fall in hole. Now I in trouble.
+
+## g_chicken [always]: The same, with a chicken near them
+yaptik | suspicious | whispered | Bird look at me. White bird, red chin. It know things.
+flup | grumpy | - | Is chicken. Go to sleep.
+
+## g_pig [always]: The same, with a pig near them
+yaptik | proud | - | I make friend today! Pink friend, four legs. I call him Lunch.
+flup | approving | - | Good name.
+
+## g_creeper [always]: A creeper walks up to them
+yaptik | panicking | - | It have no arms. It hiss. Why it hiss?!
+flup | screaming | - | It explode worse than us!
+
+## g_zombie [always]: A zombie near them at night
+yaptik | scared | - | Dead human at the gate! It walk!
+flup | firm | - | I am on break.
+
+## g_skeleton [always]: A skeleton shoots at them
+yaptik | outraged | - | Bone man shoot us! Why he shoot us?! He not even have meat!
+flup | bitter | - | Brutes never say dirt fights back.
+
+## g_seen [always]: They notice him
+yaptik | terrified | screaming | Demon! Demon!
+flup | despairing | - | No, no, no! I just sat down!
+
+## g_seen_tool [always]: They notice him, and he has a pickaxe, axe or shovel in his hand
+yaptik | terrified | screaming | Demon! And he brought tools!
+flup | despairing | - | I don't want to know what tools are for!
+
+## g_flee [always]: They run away
+yaptik | panicking | screaming | Run round the corner! There so many corners!
+flup | desperate | - | Wait for me! Legs too short for the stairs!
+
+## b_talk [always]: Brutes who have not noticed him
+brute | bitter | - | This ring insults me. I struck a tree, and it did not fall. It only waited.
+-
+brute | grave | - | The green ones are not to be challenged. We have lost four captains to pride and one small green thing.
+-
+brute | bored | - | I have guarded this crate for days. Nobody has told me what is in it.
+
+## b_seen [always]: A Brute notices him
+brute | furious | shouting | The Demon! Even here!
+-
+brute | eager | - | At last, something on this ring worth killing!
+
+## b_wall [always]: A Brute fights him, and he has just put blocks between them
+brute | mocking | - | You hide behind dirt, Demon? You brought your own dirt?
+-
+brute | furious | shouting | Stop building walls and fight me!
+
+## b_dying [always]: He kills a Brute Captain close by
+captain | dying | - | So many... corners...
+
+= ELITES AND THE ARBITER. Their own Halo 3 voices stay, and these come on top. With the campaign on, only after mission 4, and only the real ones say them.
+
+## e_talk [always]: Elites among themselves
+kesh | bitter | - | This tree has no honor. I cut it down, and it refused to fall.
+-
+orna | dry | - | I have fought on two of these rings. Neither of them had hills made of stairs.
+
+## e_chicken [always]: The same, with a chicken near them
+kesh | proud | - | Commander. I challenged the white bird. It did not yield.
+orna | patient | - | That is a chicken, Kesh.
+kesh | solemn | - | It fought well.
+
+## e_sheep [always]: The same, with a sheep near them
+kesh | curious | - | Commander, what is the purpose of the square sheep?
+orna | dry | - | Beds.
+
+## e_creeper [always]: A creeper has gone off among them
+kesh | embarrassed | - | It came to me unarmed. I let it pass. That was a mistake.
+orna | dry | - | We heard the mistake from here.
+
+## e_skeleton [always]: Skeletons shoot at them
+kesh | outraged | - | The pale archers fire upon us! They have no flesh, no shields, and no fear!
+orna | dry | - | Then shoot them in the ribs, Kesh. There is plenty of room.
+
+## e_night [always]: Night, with zombies near
+kesh | scornful | - | The dead groan at the gate like Grunts at mealtime.
+orna | calm | - | Leave them. The sun will settle it. This sun has a temper.
+
+## e_villager [always]: A villager close to them
+kesh | solemn | - | He says one word, and then he waits. It is a test of patience.
+orna | dry | - | It is a man selling bread.
+
+## e_house [always]: In a house he built
+kesh | impressed | - | He raised this hall with his own hands.
+orna | respectful | - | A warrior who can build is rare. Say nothing about the roof.
+
+## e_follow [always]: He asks them to come along
+orna | proud | - | Lead on, Spartan. My blade goes where you go.
+arbiter | warm | - | Together, then. As before.
+
+## e_stay [always]: He tells them to hold a place
+orna | firm | - | We hold here. Nothing will pass. Not even the sheep.
+
+## e_fight [always]: They fight the Covenant beside him
+orna | commanding | shouting | To the Spartan! Let the Brutes learn to fear us both!
+-
+kesh | eager | shouting | For the... Commander, what do we fight for here?
+orna | fierce | shouting | The high ground!
+-
+arbiter | fierce | - | The Brutes broke our people. Here, we break them.
+
+## e_flood [always]: They see the Flood
+orna | fierce | shouting | The Parasite! Burn everything it has touched!
+arbiter | grim | - | Even here. Is there no corner of creation it has not found?
+
+## e_scarab [always]: They see a Scarab
+kesh | thrilled | - | A Scarab! At last, something on this ring that was built properly!
+
+## e_won [always]: A big fight is won
+kesh | jubilant | - | A worthy battle! I would like another.
+orna | respectful | - | You fight well, Spartan.
+arbiter | calm | - | It is done. Let us find the next.
+
+## e_ask [always]: The Arbiter in a quiet moment, once Humble Corner is known
+arbiter | thoughtful | - | The ring's keeper made all of this with one tool. I have known Prophets with less conviction.
+-
+arbiter | wry | - | When this is over, I will go home, and I will tell them of this place. They will not believe me about the pigs.
+
+= HUMBLE CORNER WATCHES. Over the radio, now and then. Only after he has introduced himself. With the campaign on or off.
+
+## h_tree [always]: He has cut down many trees
+corner | startled | - | Oh, you are using the trees. That is what they are for. I just was not ready.
+
+## h_dig [always]: He has dug more than 700 blocks
+corner | worried | - | That is quite a deep hole. You will put it back, won't you? Reclaimer?
+
+## h_build [always]: He builds something big
+corner | thoughtful | - | Hm! Bold. Very bold. I would not have put a wall there. But I see now that I was wrong.
+-
+corner | moved | - | You built something! With my blocks! I had so hoped somebody would!
+
+## h_boom [always]: He has blown up a lot of land
+corner | horrified | - | The hill! Not the hill! I had just finished the hill!
+
+## h_smooth [always]: He drives a Warthog fast over grass
+corner | scandalized | - | Are those wheels? Round ones? On my grass?
+
+## h_cow [always]: He kills a cow or a pig
+corner | wistful | - | That one had a name. No matter. I will make another. They are quite simple inside.
+
+## h_view [always]: He stands on a high mountain
+corner | shy | - | You climbed it. Nobody climbs it. Is it not something? You do not have to answer. Is it not, though?
+
+## h_house [always]: He sleeps in a house he built, after a few nights
+corner | fond | quiet | You stay every night now. I have started leaving a light on. It is the moon. I leave the moon on.
+
+## h_nether [always]: He comes back from the Nether, outside of a mission. In a campaign world only after mission 7
+corner | fretful | - | You went downstairs, didn't you? It isn't finished. Please wipe your boots.
+
+## h_flood [no campaign]: The Flood was out at night
+corner | embarrassed | - | Do excuse the noise. It is only the storage. I am looking for a better door.
+
+## h_hit [always]: Somebody shoots at him
+corner | shocked | - | Ow! I felt that! I have not felt anything in years! Please do not do it again.
+
+## h_night [always]: Late at night
+corner | shy | quiet | I do enjoy the company. I thought I should mention it. Good night.

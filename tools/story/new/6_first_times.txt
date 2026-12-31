@@ -1,0 +1,298 @@
+= FIRST TIMES. Each plays once, the first time it happens. With the campaign on or off.
+
+## needgun [always]: Two minutes in, and still no gun
+cortana | uneasy | - | You're unarmed. I don't love that. We need iron, and there's stone just under the grass.
+chief | flat | - | I'll dig.
+cortana | resigned | - | With your hands. Of course you will.
+
+## firstgun [always]: He makes his first gun at a crafting table
+cortana | baffled | - | You just made a gun on a wooden table. With no tools. Where did you learn that?
+chief | flat | - | Training.
+cortana | skeptical | - | They did not teach that in training.
+
+## tree [always]: He knocks down a tree without an axe, and the top half still hangs there
+cortana | baffled | - | You just knocked down a tree with your fist.
+chief | flat | - | It was in the way.
+cortana | bewildered | - | The top half is still floating, Chief.
+
+## table [always]: The first crafting table
+cortana | fascinated | - | You put four planks in a square, and it became a table. I watched it happen, and I'd still like to see it again.
+chief | flat | - | It works.
+cortana | wry | - | That's what worries me.
+
+## pig [always]: He looks at a pig up close
+cortana | puzzled | - | That's a pig. I'm fairly sure that's a pig. It has the right number of legs and none of the right shapes.
+chief | uneasy | - | It's staring at us.
+
+## cow [always]: He looks at a cow up close
+cortana | dry | - | Cows have eight corners here. I looked it up. They usually have none.
+
+## sheep [always]: He looks at a sheep up close
+cortana | amused | - | A fluffy box on four sticks. I'd bet you it's square under the wool, too.
+chief | flat | - | Not taking that bet.
+
+## chicken [always]: He looks at a chicken up close
+cortana | tense | whispered | Chief. Don't move. It's a chicken.
+chief | deadpan | - | I see it.
+
+## bee [always]: He looks at a bee
+cortana | uneasy | - | Chief, that bee is the size of your boot.
+chief | calm | - | Leave them alone, and they leave us alone.
+
+## axolotl [always]: He looks at an axolotl
+cortana | charmed | - | Okay, I take back half my complaints about this ring. That tiny pink salamander is adorable.
+
+## night [always]: The first sunset out in the open
+cortana | surprised | - | Sun's going down already. By my clock, a whole day here takes twenty minutes.
+chief | alert | - | Then we don't have long.
+
+## zombie [always]: He sees the first zombie
+chief | alert | - | Flood?
+cortana | puzzled | - | No. No spores, no infection. It's more like somebody tried to make a person from a bad description.
+
+## zombie_burns [always]: He sees a zombie catch fire in the morning sun
+cortana | startled | - | That wasn't you, was it?
+chief | flat | - | No.
+
+## babyzombie [always]: He sees a small zombie on foot
+cortana | alarmed | fast | That one's tiny. Why is the tiny one so fast?
+chief | flat | - | Small target.
+
+## chickenjockey [always]: He sees a small zombie riding a chicken
+cortana | bewildered | - | It's small. It's fast. And it's... riding a chicken.
+chief | flat | - | I'm shooting it.
+
+## skeleton [always]: He sees the first skeleton
+cortana | impressed | - | That's a skeleton. With a bow. It has no eyes, and it's a better shot than half the Marines I know.
+chief | dry | - | Don't tell the Marines.
+
+## creeper [always]: He sees the first creeper
+cortana | puzzled | - | Four legs, no arms, no weapon. I don't have anything like it on file.
+
+## creeperbang [always]: The first creeper goes off near him
+cortana | shocked | - | Don't let those get close.
+
+## enderman [always]: He sees the first Enderman
+cortana | uneasy | - | Tall, thin, purple eyes. Chief, I don't think it likes being looked at.
+chief | calm | - | Then stop looking.
+cortana | indignant | - | I'm not the one with the helmet!
+
+## spider [always]: He sees the first spider
+cortana | disgusted | - | Eight legs, eight eyes, and nearly the size of a Mongoose. I am so glad I don't have skin.
+
+## slime [always]: He sees the first slime
+cortana | amused | - | It's a giant green cube of jelly. I give it even odds that shooting it only makes more of them.
+chief | flat | - | Still dies.
+
+## magma_cube [always]: He sees the first magma cube
+cortana | resigned | - | Great. Same bouncing jelly, except this one is made of lava.
+
+## witch [always]: He sees the first witch
+cortana | wary | - | Tall hat, throwing bottles. Your sensors don't know what's in them, and neither do I. Don't get splashed.
+
+## pillager [always]: He sees the first pillager
+cortana | wary | - | Gray skin, crossbows, bad attitudes. Definitely not friendly.
+chief | dry | - | Crossbows.
+cortana | amused | - | Try not to laugh while they're reloading.
+
+## ravager [always]: He sees the first ravager
+cortana | alarmed | fast | Contact! Giant armored bull, and it's charging! Watch the horns, Chief!
+
+## village_raid [always]: Pillagers attack the village he is in
+cortana | alarmed | - | That horn wasn't Covenant. The ones with the crossbows are hitting this village, and nobody here has a weapon.
+chief | firm | - | We do.
+
+## skyphantom [always]: He has not slept for days, and a phantom circles in the night sky
+cortana | uneasy | - | Something's circling above us, and it isn't one of theirs. When did you last sleep?
+chief | deadpan | - | What year is it?
+
+## silverfish [always]: Silverfish come out of the stone
+cortana | disgusted | - | There are bugs inside the rocks. Chief, there are bugs inside the rocks.
+
+## deepdark [always]: He meets the Warden, deep down
+cortana | tense | whispered | Don't shoot. Don't run. It can't see us. It's listening.
+chief | hushed | whispered | How big?
+cortana | tense | whispered | Remember the Hunters? It would eat one.
+
+## breeze [always]: He sees the first breeze
+cortana | impressed | - | That's wind. It has a face, it has a room to itself, and it hits back.
+
+## bogged [always]: He sees the first bogged
+cortana | brisk | - | Mossy skeleton, poisoned arrows. Worse aim than a Jackal, nastier sting. Drop it quick.
+
+## creaking [always]: He sees the first creaking
+cortana | tense | hushed | Chief, that tree has eyes. It stops whenever you look at it, and your shots aren't scratching it. Something inside one of these trees is keeping it alive.
+chief | alert | - | Keep it in front of us. We'll find it.
+
+## ocean_guardian [always]: He sees the first guardian under water
+cortana | alarmed | - | Spiked fish, one giant eye, and it's locking a laser onto your visor! That feels uncomfortably familiar, Chief!
+
+## cavein [always]: Sand or gravel falls beside him
+cortana | wry | - | So the trees float, but the sand falls. I'm starting a list.
+
+## water [always]: He fills a bucket, and the water closes up again behind it
+cortana | outraged | - | You took a bucket of water out, and it filled itself back up. Chief, that's not plumbing. That's a crime.
+
+## lava [always]: He looks at lava up close
+cortana | wary | - | That's lava. Your shields will hold for a moment. Please don't find out how long a moment is.
+
+## diamond [always]: He mines his first diamond
+cortana | impressed | - | Diamond. A lot of it, just sitting in the wall.
+chief | curious | - | Good for armor?
+cortana | fond | - | You're already wearing half a ton of armor. But I like that you asked.
+
+## bed [always]: The first night he sleeps in a bed
+cortana | amazed | hushed | You're lying down. In a bed. In full armor. I didn't know you could do that.
+chief | content | low | Neither did I.
+
+## house [always]: He stands in the first room with a roof and a door that he built
+cortana | touched | - | You built a house. All these years of blowing things up, and it turns out you're good at this.
+chief | flat | - | It has a door.
+cortana | fond | - | It's a very good door.
+
+## farm [always]: He harvests his first wheat
+cortana | teasing | - | Super soldier. Savior of Earth. Wheat farmer.
+chief | content | - | It's quiet.
+
+## wolf [always]: He has tamed a wolf or a cat, and it is beside him
+cortana | delighted | - | It followed you home. Chief, look at it.
+chief | warm | - | It can stay.
+
+## horse [always]: He rides a horse for the first time
+cortana | amused | - | A Spartan on a horse. If only somebody were here to take a picture.
+
+## boat [always]: He sits in a boat for the first time
+cortana | baffled | - | Half a ton of Spartan in a wooden boat. And it floats. Add it to the list.
+
+## villager [always]: He looks at the first villager up close
+cortana | curious | - | They're people. I think. They have one word, and it's "hm."
+chief | flat | - | Hm.
+cortana | delighted | - | I believe you just made a friend.
+
+## trade [always]: His first trade with a villager
+cortana | amused | - | You just closed a deal with a man who only says "hm." And you both nodded.
+
+## golem [always]: He sees the first iron golem
+cortana | impressed | - | Three meters of solid iron, and the people here aren't worried about it at all. Let's stay on its good side.
+chief | calm | - | Agreed. It's nearly the size of a Hunter.
+
+## copper_golem [always]: He sees the first copper golem
+cortana | charmed | - | A little copper machine, sorting boxes all day. Everybody needs a purpose.
+
+## wandering_trader [always]: He looks at the first wandering trader
+cortana | impressed | - | Blue robe, two llamas, and no idea where he came from. He'd like to sell us dirt. I respect the nerve.
+
+## elytra [always]: His first real flight on wings
+cortana | thrilled | shouting | You're flying! With no engine! Chief, this is a terrible idea. Go faster!
+
+## mace [always]: He falls on somebody with the mace
+cortana | impressed | - | It hits harder the higher you fall. Somebody designed that with you in mind.
+
+## rain [always]: The first thunderstorm out in the open
+cortana | wry | - | Lightning. And you're the tallest piece of metal for a kilometer. No pressure.
+
+## death [always]: He died, and wakes up in his bed
+cortana | shaken | - | You were gone. Then you were back in the bed. Chief, we are never going to talk about how that works.
+chief | calm | - | Fine by me.
+cortana | stern | - | Don't do it again, though.
+
+## death_nobed [always]: He died without a bed, and wakes up where he began
+cortana | shaken | - | You went down. And then you were standing right back where we started. I don't know how, and I don't want to test it twice.
+chief | flat | - | Wasn't planning on it.
+
+## fall [always]: He survives a fall of more than 26 blocks
+cortana | dry | - | Next time, may I suggest the stairs?
+chief | flat | - | This was faster.
+
+## hook [always]: He throws the grappling hook for the first time
+cortana | surprised | - | A grappling hook. Since when do we have a grappling hook?
+chief | flat | - | Since now.
+
+## warthog [always]: He drives his first Warthog
+cortana | delighted | - | Oh, finally. Something here with round wheels.
+chief | dry | - | Hold on.
+
+## flying [always]: He flies his first Hornet or Banshee
+cortana | content | - | We have wings. It looks better from up here. You can almost forget about the corners.
+
+## tank [always]: He drives his first Scorpion tank
+cortana | delighted | - | A tank. Oh, I've missed these.
+chief | content | - | So have I.
+
+## ownscarab [always]: He stands at the helm of a Scarab for the first time, outside of a mission
+cortana | gleeful | - | Chief. We own a Scarab. I'd like to be the one who parks it.
+
+## scarab_zoom [always]: He zooms with a Scarab's main gun for the first time
+cortana | brisk | - | I've linked your visor to the main gun. You see what it sees.
+chief | satisfied | - | Makes it harder to miss.
+
+## scarab_autoturret [always]: The Scarab's top turret starts firing by itself for the first time
+cortana | pleased | - | The top turret can look after itself for now. If you want it, just take the trigger.
+chief | satisfied | - | Good. Keeps my hands on the big gun.
+
+## portal [always]: He lights a Nether portal himself
+cortana | exasperated | - | You built a door frame, set it on fire, and now it goes somewhere. I'd like it noted that I said wait.
+chief | flat | - | Noted.
+
+## nether [always]: His first steps in the Nether, outside of a mission
+cortana | tense | - | No sky. No signal. Everything's on fire, including the ground.
+chief | flat | - | Could be worse.
+
+## ghast [always]: He sees the first ghast
+cortana | conflicted | - | It's enormous, it's crying, and it's spitting fire at us. I feel bad about this. Shoot it anyway.
+
+## happy_ghast [always]: He rides a happy ghast for the first time
+cortana | amazed | - | You put a harness on one of the crying ones, and now it's happy, and we're flying it. I have no more questions.
+chief | content | - | Handles better than a Banshee.
+
+## piglin [always]: He sees the first piglins
+cortana | wary | - | They're staring at your visor. Chief, I think they want the gold.
+chief | firm | - | They're not getting the visor.
+
+## hoglin [always]: He sees the first hoglin
+cortana | wary | - | Giant angry boar. Built like a truck, and it hates everything.
+
+## strider [always]: He sees the first strider
+cortana | charmed | - | Look at that little guy. Just walking across open lava like it's a puddle.
+
+## blaze [always]: He sees the first blaze
+cortana | alarmed | - | Burning head, floating rods, throwing fireballs. That has to break at least one treaty.
+chief | calm | - | Shoot the head.
+
+## wither_skeleton [always]: He sees the first wither skeleton
+cortana | tense | - | Taller skeleton, black bones, and that sword leaves something behind that eats at you. Keep your distance!
+
+## wither [always]: The Wither has been built, and it wakes up
+cortana | furious | shouting | Three skulls on a pile of screaming sand, and now it flies and shoots back! Chief, why did you build that?!
+chief | deadpan | - | Wanted to see what it did.
+
+## wither_dead [always]: The Wither falls
+cortana | awed | - | It dropped a star. A small, glowing star. Nobody is ever going to believe my reports.
+
+## dragon [always]: He sees the Ender Dragon
+cortana | awed | - | That's a dragon. An actual dragon.
+chief | calm | - | Where do I aim?
+cortana | urgent | - | The crystals first! They're healing it!
+
+## dragondead [always]: The dragon falls
+cortana | awed | - | You killed a dragon. I'm going to need a bigger service record.
+
+## shulker [always]: A shulker has hit him, and he floats up
+cortana | alarmed | - | It hides in a box, it shoots glowing bullets, and... Chief, why are you floating?
+chief | deadpan | - | Saves me the stairs.
+
+## flood [always]: He sees the Flood for the first time. In a campaign world only after mission 7
+cortana | horrified | - | Flood. Here. Of all the places.
+chief | grim | - | How many?
+cortana | tense | - | Enough. Don't let the small ones reach you.
+
+## flood_villager [always]: The Flood takes a villager in front of him. In a campaign world only after mission 7
+cortana | horrified | - | It got one of the villagers. Same spores, square body. Don't let it turn the whole village!
+chief | firm | - | Keep the others behind me.
+
+## first_base [always]: The first enemy base is taken outside of a mission
+adeyemi | satisfied | - | That position is ours. Marines are inbound.
+cortana | light | - | One down. She's already marked the next, you know.
+
+## base_hint [always]: A little later, at that base
+cortana | brisk | - | Stay close to that beacon, and it's yours. Beds, ammunition, a place to come back to. They'll try to take it back, too.

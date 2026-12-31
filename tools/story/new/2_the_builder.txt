@@ -1,0 +1,166 @@
+= MISSION 3: THE BUILDER. Act 2, campaign only.
+
+## m03_table [campaign]: At the war table in your base, when you start the mission
+adeyemi | brisk | - | We traced the signal. It comes from a tower, two valleys over. Forerunner. It's the only thing on this ring with a curve on it.
+chief | quiet | - | Commander. The front half of the Dawn.
+adeyemi | gentle | - | It came down in the ocean. The Arbiter climbed out of it on his own.
+cortana | relieved | - | One hundred percent. I'll take it.
+adeyemi | somber | - | He's here, Chief. That signal came from the stretch of space where your half of the ship was lost. He was the only one who said it might be you. He was in the first dropship down, and we lost him that same night.
+chief | sharp | - | Where?
+adeyemi | tired | - | We don't know. We've had people listening for him ever since.
+
+## m03_steps [campaign]: The tower comes into view, smooth and silver, with rough stone steps up to its door
+cortana | curious | - | The tower's a hundred thousand years old. The steps were added later.
+chief | calm | - | By somebody else?
+cortana | dry | - | By somebody with worse tools.
+
+## m03_corner [campaign]: Cutscene. The door opens before Chief touches it, and Humble Corner is waiting
+corner | overjoyed | how to say it: one six eight zero seven | Welcome, visitors! I am 16807 Humble Corner, and this is my ring. Did you mind the step?
+chief | flat | - | Yes.
+corner | delighted | - | Wonderful. I put it there myself.
+corner | flustered | fast | A Reclaimer. An actual Reclaimer. Please don't touch anything. No, please do. Touch whatever you like.
+cortana | amazed | - | You built all of this? The whole ring?
+corner | proud | - | The others were called away. They said they would only be a moment. My fine tools failed in the first century, so I finished with the coarse one. It places one meter at a time.
+cortana | stunned | - | That's... how many is that?
+corner | breezy | - | Oh, I stopped counting long ago.
+corner | honest | quiet | That isn't true. I have never stopped counting.
+
+## m03_pigs [campaign]: On the tour, at the window over a field
+corner | proud | - | The record of living things was badly damaged. I restored what I could. Those are pigs.
+cortana | skeptical | - | One of those is green.
+corner | embarrassed | - | Yes. Two numbers were switched.
+chief | flat | - | It explodes.
+corner | prim | - | I have a note about that.
+
+## m03_village [campaign]: On the tour, at the window over a village
+corner | proud | - | And those are people. My finest work. The record was very vague about noses.
+cortana | puzzled | - | They hum.
+corner | innocent | - | Don't you?
+
+## m03_top [campaign]: On the tour, at the top of the tower. The whole ring curves up into the sky
+corner | hushed | - | There. Nobody has ever stood where you are standing.
+cortana | moved | quiet | It's beautiful. It really is.
+corner | wistful | - | Is it? I could never tell. There was no one to ask.
+
+## m03_asked [campaign]: Cutscene. Smoke in the valley, and Brute dropships leaving
+chief | alert | - | Who else has been here?
+corner | cheerful | - | The tall ones! They came yesterday. Their leader is an excellent listener. He called me Oracle, and he knelt. No one has ever knelt.
+cortana | wary | - | What did he ask you?
+corner | cheerful | - | How the ring is lit.
+cortana | anxious | - | Tell me you didn't answer.
+corner | proud | - | Of course I answered. I told him it can't be done. Not by him. Only a Reclaimer can do it.
+chief | grim | - | A human.
+corner | helpful | - | Any human. I was very clear.
+cortana | horrified | - | Did you tell him what happens when it's lit? What it does to everyone?
+corner | uncertain | - | He didn't ask that. He seemed so sure.
+vance | breathless | radio | Command, this is Vance. They had us. They had us cold, and they didn't shoot.
+adeyemi | sharp | - | Say again, Sergeant?
+vance | shaken | radio | They took Dunn, ma'am. They just picked him up and took him.
+
+= MISSION 4: BROKEN STATIC. Act 2, campaign only.
+
+## m04_vance [campaign]: You meet Vance below the hill with the jamming tower
+vance | grim | - | There were six of us, sir. They could have killed us all. They picked up Dunn and left.
+chief | calm | - | Why Dunn?
+vance | dry | - | He's the easiest to carry.
+chief | certain | - | We'll get him back.
+vance | gruff | - | He still owes me twenty dollars.
+vance | honest | quiet | He doesn't, really.
+
+## m04_prisoners [campaign]: The first Brute throws a Marine over his shoulder
+cortana | alarmed | - | They aren't here to hold this hill. They're here for prisoners.
+
+## m04_tapping [campaign]: Chief pulls out the jammer, and under all the voices there is a slow tapping
+cortana | focused | - | That's Sangheili. An old battle code. "Still standing."
+chief | certain | - | The Arbiter.
+cortana | somber | - | He's probably been sending that since the night he landed. The jammer was right on top of him. Nobody could hear it.
+cortana | resolute | - | All right. Marking it.
+
+## m04_graves [campaign]: You find the Arbiter's burned dropship and five graves
+cortana | somber | - | Eight on board. Five graves.
+chief | steady | - | Three walked away.
+
+## m04_arbiter [campaign]: Cutscene. After the fight at the village gate
+arbiter | solemn | - | Spartan.
+chief | calm | - | Arbiter.
+arbiter | dry | - | They built you a memorial.
+chief | dry | - | I heard it was windy.
+arbiter | warm | - | I told them it was too soon.
+cortana | warm | - | Good to see you too, Arbiter.
+arbiter | dry | - | And you. He would have been unbearable without you.
+chief | puzzled | - | What was that?
+arbiter | thoughtful | - | I do not know. We have done it every day. It seems to matter to them.
+
+## m04_walk [campaign]: The three of them walk through the village
+chief | calm | - | What happened?
+arbiter | somber | - | The signal took hold of our ship and threw it down here. These people pulled us out of the fire. They did not ask who we were.
+cortana | gentle | - | You've been here since that first night. You could have walked out.
+arbiter | firm | - | The Brutes came every night. If I had left, who would have stood at the gate?
+arbiter | grave | - | Their chieftain is called Gorvane. At first, he sent them to kill us. Then, one night, it changed. They ran straight past my sword to get to your Marines. Brutes hate my people more than anything alive, and they did not even look at me.
+cortana | grim | - | That was the night he talked to Humble Corner. Everything the Forerunners built opens for a human hand. Every door, every console, the ring itself. He isn't taking prisoners. He's taking keys.
+arbiter | grave | - | Then he means to light it. He does not know what these rings are.
+chief | flat | - | Somebody should tell him.
+arbiter | rueful | - | Somebody told me, once. I did not believe it either.
+arbiter | grave | - | They take your people there. To the place where that is kept.
+
+= MISSION 5: HEAVY METAL. Act 2, campaign only.
+
+## m05_yard [campaign]: Cutscene. Night in the Brute camp. Gorvane has Dunn brought to a console
+gorvane | calm | slow | Put your hand on it.
+dunn | terrified | - | Sir, I fix radios. I don't know what this is.
+captain | mocking | laughing | The gods answer to that?
+gorvane | calm | quiet | The gods have chosen. We do not laugh at what they choose.
+corner | cheerful | - | Welcome, Reclaimer! To begin, please insert the Index.
+gorvane | curious | slow | Oracle. What is the Index?
+cortana | pleading | whispered | Don't answer him. Don't answer him.
+corner | cheerful | - | It's the key! It is perfectly safe. It's under the floor, behind the black door. All it needs is a spark.
+cortana | defeated | - | He answered him.
+gorvane | calm | quiet | How many more of you are there?
+gorvane | amused | slow | Brave. Then I will count them myself.
+
+## m05_plan [campaign]: On the cliff above the camp
+cortana | tense | - | Twenty-two prisoners, and a whole army between them and the way out. They'll never make it on foot.
+chief | calm | - | Then they'll ride.
+
+## m05_driven [campaign]: Right after that, if you have never driven a Scarab
+cortana | wary | - | You've destroyed a lot of those, Chief. Have you ever driven one?
+chief | flat | - | No.
+
+## m05_driven_before [campaign]: The same, if you already drove one out in the world
+cortana | dry | - | That would make two, Chief. People will say you collect them.
+chief | flat | - | It's big enough for everybody.
+
+## m05_yours [campaign]: You reach the Scarab's controls. The Arbiter is on the radio
+arbiter | brisk | radio | Is it yours?
+chief | certain | - | It is now.
+
+## m05_aboard [campaign]: Cutscene. The Marines climb aboard while Cortana counts
+cortana | tense | - | Nineteen. Twenty. Twenty-one. We're one short.
+chief | sharp | - | Who?
+cortana | somber | - | Dunn.
+
+## m05_lever [campaign]: You drive the Scarab for the first time in this mission
+cortana | nervous | - | The big lever, I think. Slowly. That was not slowly.
+
+## m05_cliff [campaign]: Cutscene. Gorvane holds Dunn over the edge
+gorvane | calm | slow | Demon. I was told you were dead.
+chief | firm | - | Put him down.
+gorvane | bitter | slow | Every door on this ring kept me out. This one opened it with a dirty hand. And under that armor, you are the same as him.
+chief | steady | - | The Covenant is gone, Gorvane. The Prophets are dead.
+gorvane | calm | quiet | My brother told me that. He was the last one who did.
+gorvane | calm | quiet | They say you always come for them.
+dunn | shaken | quiet | Thank you, sir.
+
+## m05_fire [campaign]: Cutscene. Late, by the fire in your base
+vance | gruff | - | You owe me twenty dollars.
+dunn | happy | - | I do not.
+arbiter | thoughtful | - | I was cast out as well. I was told that one great deed would bring me home.
+chief | quiet | - | Did it?
+arbiter | rueful | - | It nearly ended everything. I was very sure of myself.
+chief | quiet | - | Would you have listened?
+arbiter | honest | - | To you? No.
+arbiter | thoughtful | - | But I would have remembered that you said it.
+
+## m05_frame [campaign]: Cutscene. A cave. Gorvane lays his hand on a tall black frame
+brute | fearful | - | The Demon took them all, Chieftain. We have no humans left.
+gorvane | calm | slow | We need only one. And that one always comes.

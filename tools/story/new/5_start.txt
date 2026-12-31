@@ -1,0 +1,42 @@
+= THE START WITHOUT THE CAMPAIGN. Only in worlds where the campaign is off.
+
+## s_wake [no campaign]: The first minute in a new world
+cortana | relieved | - | Chief? There you are. Take it slowly.
+chief | groggy | low | Where are we?
+cortana | puzzled | - | On a Halo. Right gravity, and air you can breathe. But everything on it is square.
+chief | flat | - | Everything.
+cortana | wry | - | I checked twice.
+
+## s_radio [no campaign]: After his first fight with the Covenant, or after about twelve minutes
+adeyemi | sharp | - | Any UNSC station, this is Commander Adeyemi of the frigate Level Best. I'm reading a Spartan down there, and that can't be right. Identify yourself.
+chief | steady | - | Sierra one one seven.
+adeyemi | stunned | - | Say again? There's a monument with your number on it.
+chief | dry | - | It can wait.
+cortana | amused | - | Oh, I like her.
+adeyemi | tired | - | We followed a signal, and it threw half my dropships into this place. My people are scattered, and every map they send me looks like graph paper.
+adeyemi | brisk | - | I'm marking the nearest enemy position. Take it, and I can put Marines and supplies on the ground beside you.
+chief | firm | - | On my way.
+
+## s_corner [no campaign]: Humble Corner comes by, on a quiet morning after the first base
+corner | overjoyed | - | Visitors! Real ones! Oh, please, don't stand up. You are standing. Wonderful.
+chief | wary | - | Monitor.
+corner | proud | how to say it: one six eight zero seven | 16807 Humble Corner. This is my ring, and I built it myself. Do be honest. The trees. Are they too much?
+cortana | polite | slow | They're very... consistent.
+corner | ecstatic | - | Consistent! She said consistent!
+corner | shy | - | Do stay as long as you like. I will only look in now and then.
+
+## s_arbiter [no campaign]: He meets the Arbiter for the first time
+arbiter | solemn | - | Spartan. They told me you were lost with your ship.
+chief | dry | - | They tell everybody that.
+arbiter | dry | - | And I find you here, in a land without a single curve.
+cortana | warm | - | It's good to see you too, Arbiter.
+arbiter | thoughtful | - | I have seen worlds burn, and worlds drown. I have never seen one that needed a ruler.
+
+## s_elites [no campaign]: He meets Orna and Kesh for the first time
+kesh | shouting | - | Halt! Human, or... no. That armor. It is the Demon.
+orna | firm | - | Lower your blade, Kesh. He is the reason there is still a galaxy to be lost in.
+chief | wary | - | Elites.
+cortana | light | - | Friendly ones. I checked. Twice.
+orna | dry | - | Our ship answered the same signal as yours, Spartan. It landed. In several pieces.
+chief | calm | - | Need a hand?
+orna | proud | - | We need an enemy worth the journey. You have a gift for finding them.

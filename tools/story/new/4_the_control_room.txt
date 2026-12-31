@@ -1,0 +1,190 @@
+= MISSION 9: TWO SCARABS. Act 4, campaign only.
+
+## m09_switch [campaign]: At the war table, when you start the mission. Eleven red marks on the map
+cortana | grim | - | Those portals open with fire, and there's nothing down there but fire. The Flood is opening them from the inside.
+adeyemi | tired | - | We closed one of them. It cost me five Marines. How many are there?
+corner | ashamed | quiet | Forty-one.
+corner | earnest | - | They can all be closed at once. I built a switch, in the control room. It needs the Index, like everything here.
+cortana | grim | - | Gorvane has the Index. And he's in the control room, waiting for a human to walk in.
+adeyemi | skeptical | - | The last time somebody asked him a question, he explained how to light a Halo. Do you believe him, Chief?
+chief | honest | - | Not yet.
+adeyemi | steely | - | I could level that citadel from orbit.
+cortana | dry | - | And the switch with it.
+adeyemi | grave | slow | If one infected ship gets off this ring, it doesn't stop here. So nothing takes off until this is over. If it reaches my own ship, I'll scuttle her myself. My crew knows.
+arbiter | resolute | - | Then we go now.
+
+## m09_speech [campaign]: On the road to the citadel. The Arbiter speaks on every channel
+arbiter | commanding | - | Brutes of this ring. I am the Arbiter. The Prophets are dead, and the Covenant died with them. This ring pulled your ship out of the sky, as it did ours, and no other is coming for you. What is in those trees does not care what you believe. Lay down your weapons, and you will leave this place alive. You have my word.
+
+## m09_room [campaign]: The first Brute lays down his rifle
+adeyemi | dry | radio | Arbiter. You just promised them a place on my ship.
+arbiter | calm | - | I did.
+adeyemi | resigned | - | ...I'll find room.
+
+## m09_scarabs [campaign]: Two Scarabs stand in front of the citadel
+cortana | tense | fast | They'll try to get on both sides of you. Keep them both in front of us, and they can't.
+
+## m09_thinks [campaign]: Cutscene. A portal opens in the hill, and the Flood splits in two and goes around
+cortana | alarmed | - | It's going for the gunners first. Chief, it's starting to think.
+
+## m09_door [campaign]: Cutscene. The citadel's doors open from the inside
+gorvane | calm | slow | Let him through.
+cortana | wary | - | That isn't a truce. He needs your hand.
+chief | calm | - | I know.
+adeyemi | steely | - | We'll keep this door open as long as we can. Go.
+
+= MISSION 10: THE CONTROL ROOM. Act 4, campaign only.
+
+## m10_first [campaign]: Inside the citadel, at a small stand with a single crooked block on it
+corner | fond | - | That was the first one. It took me nine years.
+cortana | amazed | - | Nine years? For one block?
+corner | matter-of-fact | - | The second was faster.
+
+## m10_question [campaign]: Cutscene. Gorvane waits beside the core with the Index
+gorvane | calm | slow | Come, Demon. Put your hand where it belongs. My brother has waited long enough.
+chief | steady | - | It won't bring him back.
+gorvane | certain | - | It brings back everyone. That is the promise.
+chief | steady | - | It kills everyone. That's all it does.
+gorvane | scornful | slow | And you, Arbiter? They say you stood in a room like this one before.
+arbiter | grave | - | I did. The chieftain who stood there believed what you believe. I told him the truth, and he would not hear it.
+gorvane | calm | - | What became of him?
+arbiter | quiet | - | I killed him.
+arbiter | quiet | slow | I would rather not do it twice.
+gorvane | uncertain | slow | Oracle. I asked you how the ring is lit. I never asked you what it does.
+corner | meek | - | No. You didn't.
+gorvane | firm | - | I am asking.
+corner | honest | slow | It kills everything that can think, for twenty-five thousand light-years. Then the Flood has nothing left to eat. That is what it is for. It was never for anything else.
+gorvane | quiet | slow | And the dead?
+corner | sorry | quiet | They stay dead. I am sorry. I thought you knew. You seemed so sure.
+gorvane | broken | quiet | My brother said there was nothing at the end of it. I killed him so the others would not hear.
+
+## m10_bridge [campaign]: Cutscene. The far door opens, the way a door is supposed to
+cortana | horrified | whispered | It didn't break it. It found the switch.
+gorvane | calm | - | How long do you need?
+cortana | tense | - | Ten minutes.
+gorvane | quiet | slow | Arbiter. You believed it too. What did you do, after?
+arbiter | warm | - | I stood where I was needed.
+gorvane | quiet | slow | His name was Hestus. When you tell this, say his name. Not mine.
+
+## m10_core [campaign]: Cutscene. Chief holds the Index over the core
+cortana | tense | - | Once that's in, it does whatever he tells it to. I can't lock him out.
+chief | calm | - | I know.
+corner | sad | - | This room stands on top of the largest door. If I close them all, it goes down with them. There will never be another one. I could not begin yours, or any of the rest.
+chief | quiet | - | At the tower, you asked her if it was beautiful.
+corner | wistful | - | She said that it was.
+chief | quiet | - | Did anyone in your village ever tell you that?
+corner | sad | quiet | No. They hum.
+cortana | gentle | - | If you do that to Earth, they'll all hum. There won't be anybody left to ask.
+corner | fragile | slow | If I leave it the way it is. All of it, with the curves. Would somebody still come?
+chief | certain | - | Yes.
+corner | resolute | - | Then put it in, please. I will close the doors.
+
+## m10_count [campaign]: He counts the doors out loud as he closes them, while you hold the platform. One file for each number
+corner | focused | - | One.
+corner | focused | - | Two.
+corner | focused | - | Three.
+corner | focused | - | Four.
+corner | focused | - | Five.
+corner | focused | - | Six.
+corner | focused | - | Seven.
+corner | focused | - | Eight.
+corner | focused | - | Nine.
+corner | focused | - | Ten.
+corner | focused | - | Eleven.
+corner | focused | - | Twelve.
+corner | focused | - | Thirteen.
+corner | strained | - | Fourteen.
+corner | strained | - | Fifteen.
+corner | strained | - | Sixteen.
+corner | strained | - | Seventeen.
+corner | strained | - | Eighteen.
+corner | strained | - | Nineteen.
+corner | strained | - | Twenty.
+corner | strained | - | Twenty-one.
+corner | strained | - | Twenty-two.
+corner | strained | - | Twenty-three.
+corner | strained | - | Twenty-four.
+corner | strained | - | Twenty-five.
+corner | strained | - | Twenty-six.
+corner | strained | - | Twenty-seven.
+corner | strained | - | Twenty-eight.
+corner | strained | - | Twenty-nine.
+corner | shaken | quiet | Thirty.
+corner | determined | - | Thirty-one.
+corner | determined | - | Thirty-two.
+corner | determined | - | Thirty-three.
+corner | determined | - | Thirty-four.
+corner | determined | - | Thirty-five.
+corner | determined | - | Thirty-six.
+corner | determined | - | Thirty-seven.
+corner | determined | - | Thirty-eight.
+corner | determined | - | Thirty-nine.
+corner | exhausted | - | Forty.
+corner | exhausted | slow | Forty-one. That is all of them.
+
+## m10_brother [campaign]: At twenty-nine everything stops, and behind the door the Flood speaks with his brother's voice
+hestus | gentle | slow | Brother.
+cortana | horrified | quiet | That's not him. That's the Flood. They buried his brother here, and it found the body. It has his voice, and everything he knew.
+hestus | gentle | slow | You were right. Everyone comes back. Put it down, and come and see.
+gorvane | calm | slow | My brother never once told me I was right.
+
+## m10_road [campaign]: The road ends in the air, and you are driving at it
+cortana | alarmed | fast | Chief, there's no road.
+corner | focused | fast | Keep driving. I am building one.
+
+## m10_after [campaign]: Cutscene. A hilltop, and a flat green field where the citadel stood
+corner | exhausted | - | I worked on that hill for four thousand years.
+cortana | gentle | - | I'm sorry.
+corner | wistful | - | It was always a little crooked.
+arbiter | solemn | quiet | Hestus.
+
+## m10_names [campaign]: Epilogue. Adeyemi reads the names at the wall
+adeyemi | solemn | - | Sergeant Vance.
+
+## m10_room [campaign]: Epilogue. The landing field
+adeyemi | warm | - | I'll be back in three months with more ships. There's room for you, Chief.
+corner | timid | - | Reclaimer? It is about the doors. I have been over my numbers. I believe I counted one of them twice.
+adeyemi | resigned | - | Three months.
+
+## m10_sunset [campaign]: Epilogue. Chief sits on a wall in his base and watches the sun go down
+chief | quiet | - | What day is it?
+cortana | content | slow | I don't know. I stopped counting.
+
+= EXTRA MISSION: THE FIRST DRAFT. After the ending, campaign only.
+
+## m11_door [campaign]: The locked door in his workshop stands open a little
+corner | shy | - | Since you are staying. It isn't good. I would like somebody to see it anyway.
+
+## m11_middle [campaign]: The first steps in the End
+cortana | curious | - | What is this?
+corner | embarrassed | - | My first try at a ring. I had not worked out the middle.
+
+## m11_bird [campaign]: The dragon unfolds its wings above you
+chief | alert | - | What's that?
+corner | embarrassed | - | It was meant to be a bird.
+
+## m11_stop [campaign]: The dragon is dead, and he goes from one old builder to the next
+corner | tender | slow | You can stop now. We finished. It came out well.
+
+= ANY MISSION. For whoever walks away from one in the middle and comes back later. Campaign only.
+
+## m_leave [campaign]: You walk away from a mission. One of these
+cortana | relaxed | - | All right. It'll keep.
+-
+cortana | light | - | Taking the scenic route. Fine by me.
+-
+chief | calm | - | Later.
+
+## m_back [campaign]: You come back to it, at the last checkpoint. One of these
+cortana | brisk | - | Back to work, then.
+-
+cortana | light | - | Now, where were we?
+-
+chief | firm | - | Let's finish this.
+
+## m_again [campaign]: You died in a mission, and start again from the checkpoint. One of these
+cortana | gentle | - | Easy. We've got another try.
+-
+cortana | wry | - | Let's not do it that way again.
+-
+chief | steady | - | Again.

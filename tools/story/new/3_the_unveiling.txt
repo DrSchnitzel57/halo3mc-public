@@ -1,0 +1,161 @@
+= MISSION 6: THE UNVEILING. Act 3, campaign only.
+
+## m06_invite [campaign]: At the war table, when you start the mission. The radio switches itself on
+corner | cheerful | - | Good morning, visitors! Are you busy? I have something to show you. I have been saving it.
+adeyemi | sharp | - | How did he get on this channel?
+cortana | dry | - | It's his ring. I think he's on every channel.
+corner | excited | - | Come to my workshop. It's under the big hill. Do wipe your feet.
+chief | wary | - | Did you feel the ground shake?
+corner | puzzled | - | Yes. That was strange. Nothing here has moved in a very long time.
+
+## m06_builders [campaign]: In the workshop, in the hall where Endermen carry blocks about
+cortana | curious | - | Who are they?
+corner | fond | - | The old builders. They have been with me from the start.
+cortana | curious | - | What are they building?
+corner | sad | quiet | Nothing. We finished long ago. I haven't the heart to tell them.
+
+## m06_library [campaign]: In the workshop, in the library. Chief opens one of the books, then the next
+chief | reading | - | "Day nine million and six. No visitors."
+chief | reading | - | "Day nine million and seven."
+
+## m06_draft [campaign]: In the workshop, at a locked door with starlight under it
+corner | embarrassed | - | Oh, not in there. That's my first draft.
+
+## m06_surprise [campaign]: Cutscene. A round, dark room. The Earth turns in the air, and slowly turns square
+corner | nervous | - | Stand there, please. No, there. Ready?
+corner | proud | - | The ring was only practice.
+corner | tender | - | You come from a place full of curves. You must be so tired of them. I will do yours first, and then the rest.
+cortana | wary | - | The rest of what?
+corner | calm | - | The rest.
+cortana | cold | - | What happens to the people who are standing on it?
+corner | gentle | - | They will be rounded.
+cortana | cold | slow | Rounded.
+corner | cheerful | - | To the nearest meter. Like the ones in my village. They never argue, and they are never lonely.
+cortana | angry | - | They can't even speak.
+corner | gentle | - | They hum.
+chief | firm | - | No.
+corner | meek | - | No?
+chief | firm | - | That's not going to happen.
+corner | hurt | - | Oh. I can't start without a Reclaimer, you see. Only one of your kind can put the Index into the core. I thought it would be you. You were so nice about the steps.
+corner | hopeful | quiet | I made you this one to keep. In case you change your mind.
+
+## m06_door [campaign]: Cutscene. The lowest room, in front of a tall black frame
+cortana | puzzled | - | The Index fires a Halo. What does it have to do with Earth?
+corner | proud | - | It is the key to anything large that a ring does. I added something large.
+cortana | sharp | - | Where do you keep it?
+corner | matter-of-fact | - | Through here. This door has been shut for sixty thousand years.
+
+## m06_below [campaign]: The same scene goes on, if you have never been in the Nether
+cortana | suspicious | - | What else is through there?
+corner | evasive | - | The lower level. It isn't finished. I don't show it to visitors.
+
+## m06_below_seen [campaign]: The same, if you were in the Nether before
+cortana | suspicious | - | We've been down there. It's fire, all the way to the walls. What's behind the walls?
+corner | evasive | - | You were not supposed to see that. It isn't finished.
+
+## m06_samples [campaign]: The scene goes on, and the alarms start
+cortana | sharp | - | What did you put down there?
+corner | ashamed | slow | The builders left me samples to look after. I was told to keep them cold and locked away. I didn't have cold. I had a great deal of lava, and walls one meter thick.
+cortana | anxious | - | Samples of what?
+chief | grim | - | Flood.
+corner | meek | - | Some, yes.
+cortana | cold | - | And you told Gorvane where the door was.
+corner | meek | - | He asked.
+corner | afraid | - | That's the inner wall. Somebody has knocked a hole in the inner wall.
+corner | afraid | quiet | Reclaimer? I believe I have made a mistake.
+
+= MISSION 7: UNDER THE FLOOR. Act 3, campaign only. It goes straight on into mission 8.
+
+## m07_step [campaign]: Cutscene. The Arbiter comes down the stairs, and the frame fills with purple light
+arbiter | wary | - | What is on the other side?
+chief | grim | - | Flood.
+corner | ashamed | quiet | Mind the step.
+
+## m07_nobody [campaign]: In the fortress. Gorvane's weapons and broken walls, but not one body
+cortana | uneasy | - | He brought three hundred Brutes down here. That hole is still fresh. Where is everybody?
+arbiter | grim | - | No bodies. I know what that means.
+
+## m07_guards [campaign]: The first piglins on the bridges
+corner | helpful | radio | Those are the guards. I pay them in gold. It is the only thing they ever asked for.
+
+## m07_corridor [campaign]: The growth covers the walls, and Cortana has gone quiet
+chief | concerned | - | Cortana?
+cortana | shaken | quiet | I'm fine. It's just the walls. It looked like this. Where he kept me.
+chief | gentle | - | Is there a voice?
+cortana | shaken | - | No. Nobody's talking. It's only hungry. It hasn't eaten enough to think yet.
+chief | firm | - | Then we keep it that way.
+cortana | vulnerable | quiet | Say something, Chief. Anything. Just so it isn't quiet.
+chief | gentle | slow | I got you out last time.
+cortana | quiet | - | You did.
+chief | certain | - | Same plan.
+cortana | relieved | - | Ha. ...All right.
+
+## m07_vault [campaign]: At the silver door of the vault, among dead Flood
+cortana | alert | - | They tried everything. It only opens for a human.
+arbiter | wary | - | Then where is Gorvane?
+cortana | realizing | slow | ...Chief. He's waiting for us to open it.
+chief | calm | - | I know.
+arbiter | grave | - | And still you will do it?
+chief | firm | - | Tomorrow he'll bring somebody else's hand.
+
+## m07_thanks [campaign]: Cutscene. Chief takes the Index, and something heavy drags across the stone behind him
+gorvane | calm | slow | Thank you.
+
+## m07_always [campaign]: Cutscene, after the fight. Chief lets the Index go and pulls the Arbiter up. Gorvane has it
+gorvane | calm | quiet | Always.
+arbiter | rueful | - | You should have taken the Index.
+chief | firm | - | No.
+
+## m07_out [campaign]: You come out in Gorvane's cave, and the Flood comes out behind you
+cortana | urgent | - | Commander, the Flood is out. The portal is wide open, and we can't close it from here.
+adeyemi | steely | - | Understood. All units, pull back from that cave. Now.
+
+= MISSION 8: OUTBREAK. Act 3, campaign only.
+
+## m08_ridge [campaign]: Cutscene. Dusk on the ridge, the village below and the Scarab beside you
+cortana | grim | - | It's heading straight for them. Sixty people, and one old gate.
+adeyemi | urgent | radio | I can fly them out, but I'm down to two Pelicans. I need forty minutes, Chief.
+chief | certain | - | You'll have them.
+arbiter | grave | - | It will not be enough. As long as that portal stands open, there will always be more.
+cortana | grim | - | He's right. And nothing we can carry will even scratch it.
+arbiter | resolute | - | Then I will take this. Hold the village until it is done.
+cortana | wary | - | Have you ever driven one?
+arbiter | proud | - | I commanded a fleet.
+cortana | dry | - | That's not a yes.
+
+## m08_dig [campaign]: In the village, ten minutes before the Flood comes
+vance | commanding | - | You heard the Commander. Forty minutes. Nothing gets through this gate. Dig in.
+
+## m08_flower [campaign]: An iron golem gives Dunn a flower
+dunn | uncertain | - | Is that... good?
+vance | dry | - | Just say thank you.
+dunn | shy | - | Thank you.
+
+## m08_pigs [campaign]: The radio switches itself on
+corner | timid | - | Reclaimer? I would like to help. I could send some pigs.
+cortana | dry | - | The pink ones or the green ones?
+corner | eager | - | The green ones.
+chief | flat | - | Send all of them.
+
+## m08_bought [campaign]: Hundreds of creepers have walked into the Flood
+cortana | brisk | - | That bought us a few minutes. Reload while you can.
+
+## m08_gate [campaign]: Cutscene. The last Pelican is loading, and the gate is failing
+cortana | urgent | - | Sergeant, that gate won't last. Fall back to the Pelican.
+vance | steely | shouting | Negative. They're still loading the wounded. Two more minutes. We can hold it for two minutes.
+vance | firm | - | Stay on that wall, Chief. If your side goes, nobody gets out.
+arbiter | grave | radio | It is done. The portal is closed.
+
+## m08_morning [campaign]: Cutscene. Sunrise. Dunn sits at the gate with Vance's helmet
+dunn | hollow | quiet | She said two minutes, sir. She held it for four.
+chief | gentle | quiet | I know.
+
+## m08_answer [campaign]: Cutscene. Gorvane at a Covenant radio, high on the citadel
+gorvane | weary | slow | This is Gorvane. I have the ring. I have the Icon. Open the gates.
+herald | weary | recording | ...to any who still hear this. High Charity has fallen. The Prophet of Truth is dead. There is no Covenant. Go home, if you have one.
+brute | fearful | - | That message is old, Chieftain. We never heard it before. The tower you had us build the day we landed, to hide the ring...
+gorvane | broken | quiet | Brother.
+gorvane | calm | slow | The Great Journey gives back everyone who was lost. That is the promise. Everyone.
+brute | fearful | - | What do we do, Chieftain?
+gorvane | calm | slow | We light it. And then he can tell me himself that he was right.
+gorvane | calm | quiet | The Demon will come for the Icon. Let him come.

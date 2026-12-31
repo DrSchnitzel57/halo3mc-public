@@ -1,0 +1,17 @@
+chief | Master Chief | Man, 40s. Deep, calm, unhurried, a little rough. Says as little as possible and means all of it. Never sounds like he's telling a joke, even when it is one. Your own take on him, not a copy of the actor.
+cortana | Cortana | Woman, sounds about 30. Quick, warm, very clever, and you can hear when she's smiling. Teases him, worries about him. In a fight she's fast and clear. Your own take on her, not a copy of the actress.
+corner | 16807 Humble Corner | Neither man nor woman. Light, bright, fussy, every word spoken perfectly. A museum guide who adores his own museum, and who has been alone for far too long. (I add the robot sound.)
+adeyemi | Commander Adeyemi | Woman, 50s. Low, firm, tired, very dry. Never raises her voice because she never has to. (I add the radio sound.)
+gorvane | Gorvane | A Brute Chieftain. Huge, very deep, slow, and completely calm. He never shouts, never growls to scare anybody, never hurries. That is what is frightening about him.
+arbiter | The Arbiter | Man. Very deep, grave, noble, measured. Speaks like somebody who has lost everything once and is no longer afraid of anything. Dry humor, far down. Your own take on him, not a copy of the actor.
+vance | Sergeant Vance | A Marine. Woman, 40s. Gravelly, loud when needed, completely unimpressed by everything.
+dunn | Private Dunn | A Marine. Man, 19. Nervous, polite, voice goes up when he's scared, and he's usually scared.
+ruiz | Corporal Ruiz | A Marine. Man, late 20s. Fast, cheerful, always halfway to a joke.
+yaptik | Grunt | High, squeaky, breathless. Terrified of all of it.
+flup | Grunt | Lower and whinier than the other Grunt. Lazy, sulky, wants a nap.
+brute | Brute | NEW VOICE. An ordinary Brute soldier. Big, rough, growling, tired. Afraid of Gorvane, angry at everything else.
+captain | Brute Captain | NEW VOICE. Big, loud, barking, full of himself. Shouts more than he talks.
+hestus | The Flood | NEW VOICE. Gorvane's younger brother, but it isn't him: it is the Flood using his voice. Deep like Gorvane, only younger, and gentle, and much too friendly. (I add the Flood sound.)
+herald | Recording | NEW VOICE. An old Elite on a worn-out recording. Deep, dignified, exhausted. He has read this message many times. (I add the static.)
+orna | Commander Orna 'Rethan | An Elite. Deep, proud, formal, battle-worn. Patient with his troops, just about.
+kesh | Kesh 'Varo | An Elite. Younger, loud, eager. Takes everything literally and everything as a challenge.
