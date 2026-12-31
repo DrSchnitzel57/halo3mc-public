@@ -18,7 +18,7 @@ Work goes in the order below. Nothing is done until it has been watched or playe
 | Tone | Serious Halo with dry humor. The square-world premise and the Minecraft jokes stay |
 | Story | Needs a full plot, better lore for the Covenant and Flood, and characters that sound like themselves |
 | Crossover | Mobs join the war, the Flood infects them, Minecraft places matter to the story, building helps in missions. Mobs exist because the Monitor's work is full of mistakes |
-| Voices | Everything is recorded again from the new script, `tools/story/new`, with one-word style cues |
+| Voices | All 1,148 lines of the new script, `tools/story`, are recorded and in the game (Dec 31) |
 | New worlds | The campaign is on by default in survival and creative |
 | Scripts | A draft for each act, approved by the owner before anything is built |
 | Split screen | One game, one window, no second account, the way Couchcraft does it |
@@ -214,7 +214,7 @@ play for everybody and show one Chief. A world opened to friends takes as many a
 had reached. Only the cutscenes, the crash and short stretches such as the way out of the control room hold on to him. Nothing he built is touched. The
 campaign can be left off when a world is made; then a short beginning says who is on the radio and whose ring it is, and the talk of the open world plays as ever.
 
-**What the script needs from the game** (`tools/story/new`, every scene says when it plays):
+**What the script needs from the game** (`tools/story`, every scene says when it plays):
 
 - Before mission 4 no Elites are about, and before mission 7 no Flood, no Flood nests and nobody who speaks of them. (Done for the old campaign's steps.)
 - With the campaign on, only the real Vance and Dunn say their lines, at his base and while the story has them there. Everybody else has Halo's own voices and Ruiz.

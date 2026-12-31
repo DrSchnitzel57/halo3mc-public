@@ -1,0 +1,91 @@
+# What the campaign says until its missions are built anew: each scene it still has, told with lines of the new script by the names
+# of their files. A - parts one talk from the next. This file goes with the old campaign.
+
+## dawn_orbit
+chief_m01_adrift_a3 cortana_m01_adrift_a4 chief_m01_adrift_a5 cortana_m01_adrift_a6 chief_m01_adrift_a7 cortana_m01_adrift_a8
+chief_m01_ring_a1 cortana_m01_ring_a2 chief_m01_ring_a3 cortana_m01_ring_a4 cortana_m01_ring_a5
+
+## dawn_interior
+cortana_m01_dark_a1 chief_m01_dark_a2 cortana_m01_dark_a3 cortana_m01_exit_a1
+
+## dawn_hatch
+cortana_m01_outside_a1 chief_m01_outside_a2 cortana_m01_outside_a3 cortana_m01_outside_a4 chief_m01_outside_a5 cortana_m01_outside_a6 chief_m01_outside_a7
+
+## radio
+adeyemi_m01_radio_a1 cortana_m01_radio_a2 adeyemi_m01_radio_a3 chief_m01_radio_a4 adeyemi_m01_radio_a5 chief_m01_radio_a6 adeyemi_m01_radio_a7
+cortana_m01_radio_a8 adeyemi_m01_radio_a9 chief_m01_radio_a10 adeyemi_m01_radio_a11 chief_m01_radio_a12 adeyemi_m01_radio_a13 cortana_m01_radio_a14
+
+## dawn_war_table
+adeyemi_m02_signal_a1 cortana_m02_signal_a2 adeyemi_m02_signal_a3 cortana_m02_signal_a4 adeyemi_m03_table_a1 cortana_m02_goal_a1 chief_m02_goal_a2
+
+## monitor
+corner_m03_corner_a1 chief_m03_corner_a2 corner_m03_corner_a3 corner_m03_corner_a4 cortana_m03_corner_a5 corner_m03_corner_a6 cortana_m03_corner_a7
+corner_m03_corner_a8 corner_m03_corner_a9
+
+## spire_leads
+chief_m03_asked_a1 corner_m03_asked_a2 cortana_m03_asked_a3 corner_m03_asked_a4 cortana_m03_asked_a5 corner_m03_asked_a6 chief_m03_asked_a7
+corner_m03_asked_a8 cortana_m03_asked_a9 corner_m03_asked_a10
+
+## gorvane_relay
+gorvane_m04_quiet_a1 cortana_m04_tapping_a1 chief_m04_tapping_a2 cortana_m04_tapping_a3 cortana_m04_tapping_a4
+
+## sangheili_ally
+arbiter_m04_arbiter_a1 chief_m04_arbiter_a2 arbiter_m04_arbiter_a3 chief_m04_arbiter_a4 arbiter_m04_arbiter_a5 cortana_m04_arbiter_a6 arbiter_m04_arbiter_a7
+
+## scarab_yard_arrive
+arbiter_m05_ways_a1 chief_m05_ways_a2 arbiter_m05_ways_a3 cortana_m05_driven_a1 chief_m05_driven_a2
+
+## scarab_yard_claimed
+arbiter_m05_yours_a1 chief_m05_yours_a2 cortana_m05_ride_c1
+
+## secret
+corner_m06_surprise_a1 corner_m06_surprise_a2 corner_m06_surprise_a3 cortana_m06_surprise_a4 corner_m06_surprise_a5 cortana_m06_surprise_a6
+corner_m06_surprise_a7 cortana_m06_surprise_a8 corner_m06_surprise_a9 cortana_m06_surprise_a10 corner_m06_surprise_a11 chief_m06_surprise_a12
+corner_m06_surprise_a13 chief_m06_surprise_a14 corner_m06_surprise_a15
+
+## index_plan
+cortana_m06_door_a1 corner_m06_door_a2 cortana_m04_tapping_a4
+
+## vault_breach
+cortana_m06_door_a3 corner_m06_door_a4 cortana_m06_samples_a1 corner_m06_samples_a2 cortana_m06_samples_a3 chief_m06_samples_a4 corner_m06_samples_a5
+cortana_m06_samples_a6 corner_m06_samples_a7 corner_m06_samples_a8 corner_m06_samples_a9
+
+## nether_early_warn
+cortana_m06_below_a1 corner_m06_below_a2
+
+## nether_raid_enter
+cortana_m07_goal_a1 cortana_m07_nobody_a1 arbiter_m07_nobody_a2
+
+## nether_index_grab
+cortana_m07_back_a1
+
+## citadel_two_scarabs
+adeyemi_m09_goal_a1 cortana_m09_scarabs_a1
+
+## citadel_gorvane_down
+adeyemi_m09_door_a4
+
+## control
+adeyemi_m09_goal_a1
+-
+cortana_scarab_far_a1 chief_scarab_far_a2
+-
+adeyemi_m09_door_a4
+
+## end
+chief_m10_core_a4 corner_m10_core_a5 chief_m10_core_a6 corner_m10_core_a7 cortana_m10_core_a8 corner_m10_core_a9 chief_m10_core_a10 corner_m10_core_a11
+-
+chief_m10_sunset_a1 cortana_m10_sunset_a2
+-
+adeyemi_m10_room_a1
+-
+corner_h_hit_a1
+
+## postgame_flood
+cortana_a_home_a1 chief_a_home_a2 corner_m11_door_a1
+
+## draft_void_gate
+cortana_m11_middle_a1 corner_m11_middle_a2 chief_m11_bird_a1 corner_m11_bird_a2
+
+## draft_void_done
+corner_m11_stop_a1

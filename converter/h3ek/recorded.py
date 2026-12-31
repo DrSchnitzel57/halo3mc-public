@@ -1,8 +1,8 @@
-"""Lines of the blocky ring's story that somebody has recorded, as the game plays them.
+"""Lines of the story that somebody has recorded, as the game plays them.
 
     python -m converter.h3ek.recorded <folder with the sound files>
 
-The files are named as ``tools/story/sheet.py`` tells: ``cortana_wake_a2.wav``. WAV, MP3 and whatever else ffmpeg reads will
+The files are named as the sheet of ``tools/story/script.py`` tells: ``cortana_table_a1.wav``. WAV, MP3 and whatever else ffmpeg reads will
 do. Each loses the silence around it and becomes as loud as Halo's own talk. Vorbis at this one quality has the same
 set-up header as the sounds of the kit, so the game needs nothing new to play them. They are the mod's own, and lie with its
 code.
@@ -11,17 +11,17 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import shutil
 import struct
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from converter.h3ek.sounds import SETUPS
 
-SCRIPT = Path(__file__).parents[2] / "fabric/src/main/resources/halo3mc/story.json"
-#: What the new script needs to know: which of its lines have been spoken, and the step that has the game say them.
 STORY = Path(__file__).parents[2] / "tools/story"
 KINDS = (".wav", ".mp3", ".ogg", ".flac", ".m4a", ".aac", ".opus")
 #: As loud as Halo's mission talk is on average, and what its tags say about playing it.
@@ -33,12 +33,9 @@ _TRIM = "silenceremove=start_periods=1:start_threshold=-48dB:start_silence=0.05"
 
 def lines() -> dict[str, str]:
     """What every file is called, and what is said in it."""
-    out = {}
-    for scene, talks in json.loads(SCRIPT.read_text(encoding="utf-8"))["scenes"].items():
-        for i, talk in enumerate(talks):
-            for k, line in enumerate(talk):
-                out[f"{line['who']}_{scene}_{chr(ord('a') + i)}{k + 1}"] = line["says"]
-    return out
+    sys.path.insert(0, str(STORY))
+    import script
+    return {file: says for file, (_, says) in script.files(script.read()[1]).items()}
 
 
 def _ffmpeg() -> str:
@@ -97,14 +94,19 @@ def main(argv: list[str] | None = None) -> int:
     known, done, bad = lines(), {}, 0
     to = options.out / "sounds/story"
     to.mkdir(parents=True, exist_ok=True)
+    files = {}
     for file in sorted(f for f in options.folder.rglob("*") if f.suffix.lower() in KINDS):
         name = file.stem.strip().lower().replace(" ", "_")
-        if name not in known:
+        if name in known:
+            files[name] = file
+        else:
             print(f"! {file.name}: no line is called that")
             bad += 1
-            continue
+    with ThreadPoolExecutor(os.cpu_count() or 2) as pool:
+        made = [(name, file, pool.submit(convert, file)) for name, file in files.items()]
+    for name, file, one in made:
         try:
-            data = convert(file)
+            data = one.result()
         except (ValueError, subprocess.CalledProcessError) as e:
             print(f"! {file.name}: {e}")
             bad += 1
@@ -117,11 +119,6 @@ def main(argv: list[str] | None = None) -> int:
             print(f"? {file.name}: {seconds:.1f} seconds for {words} words; is it the right one?")
     left = [n for n in known if not (to / f"{n}.hks").exists()]
     print(f"{len(done)} lines taken, {bad} not, {len(left)} of {len(known)} still to come")
-    if done and to.resolve().is_relative_to(STORY.parents[1].resolve()):
-        anew = STORY / "new/recorded.txt"
-        names = done.keys() | set(anew.read_text(encoding="utf-8").split() if anew.is_file() else [])
-        anew.write_text("\n".join(sorted(names)) + "\n", encoding="utf-8")
-        subprocess.run([sys.executable, str(STORY / "script.py"), "--use"], check=True)
     return 1 if bad else 0
 
 

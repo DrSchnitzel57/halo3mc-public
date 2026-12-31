@@ -38,7 +38,7 @@ Open your world to the network or run a server; everybody brings the same `halo3
 
 ## Features
 
-- **Halo 3.5 Open-World Campaign & Live Cutscenes:** Enabled by default on newly created worlds (both **Survival** and **Creative**) with **`Halo Campaign: ON/OFF`** and **`Cutscenes: ON/OFF`** toggles right on Minecraft's normal **Create New World** screen and in **Halo Settings** (including for existing/imported worlds). Features 4 Acts + an optional Act 5 Side Op, 16 live in-world letterboxed cutscenes using real Halo 3 ships and props, and 553 original voiced dialogue lines.
+- **Halo 3.5 Open-World Campaign & Live Cutscenes:** Enabled by default on newly created worlds (both **Survival** and **Creative**) with **`Halo Campaign: ON/OFF`** and **`Cutscenes: ON/OFF`** toggles right on Minecraft's normal **Create New World** screen and in **Halo Settings** (including for existing/imported worlds). Features 4 Acts + an optional Act 5 Side Op, 16 live in-world letterboxed cutscenes using real Halo 3 ships and props, and 1,148 original voiced lines.
 - **Survival Overworld:** Patrols, dropships, Marines, Scarabs, and Flood encounters appear across newly generated chunks alongside bases, wrecks, and outposts. Holding any non-Halo item behaves like ordinary vanilla Minecraft.
 - **Custom Games & Battle Royale:** Launch from **Custom Games** on the Halo 3 main menu or `/halo3 match lobby`. Includes Slayer, CTF, Oddball, King of the Hill, Infection, Firefight, Assault, Territories, Juggernaut, VIP, and Battle Royale across 24 Halo 3 maps or generated Minecraft Wilds — with a **Classic Halo (2 guns)** vs. **Survival hotbar** inventory & HUD rule toggle.
 - **Halo 3 Campaign Levels:** Explore, build in, and fight through all 9 Halo 3 campaign levels from *Custom Games → Campaign* or `/halo3 map visit <level>`.
@@ -99,7 +99,7 @@ Requirements: **JDK 25**, **Python 3.12+** (`pip install -r requirements.txt`), 
 |---|---|
 | `converter/h3ek` | Parallel converter extracting Halo 3 Editing Kit tags & MCC audio locally |
 | `installer/` | The Windows setup: its window, what it finds by itself, the packs, the launcher's profile, and its self-test |
-| `fabric/src/main` | Fabric mod source code + 553 original survival story voice lines |
+| `fabric/src/main` | Fabric mod source code + the 1,148 voice lines of its own story |
 | `fabric/src/test` | JUnit unit tests (run with or without converted assets) |
 | `fabric/src/gametest` | Live headless-server Fabric GameTests |
 | `tools/` | Repo safety guard (`check.py`), Windows dev helper (`dev.ps1`), and story scripts |
@@ -108,4 +108,4 @@ Requirements: **JDK 25**, **Python 3.12+** (`pip install -r requirements.txt`), 
 
 The code in this repository is licensed under the MIT License (`LICENSE`). Converted game data stays under Microsoft's rights and is never redistributed here.
 
-Built with [Fabric](https://fabricmc.net), [jolt-jni](https://github.com/stephengold/jolt-jni), [Jolt Physics](https://github.com/jrouwe/JoltPhysics), NumPy, SciPy, and Pillow. The 553 survival campaign voice lines were generated specifically for this mod using VoxCPM2.
+Built with [Fabric](https://fabricmc.net), [jolt-jni](https://github.com/stephengold/jolt-jni), [Jolt Physics](https://github.com/jrouwe/JoltPhysics), NumPy, SciPy, and Pillow. The 1,148 voice lines of its story were generated specifically for this mod using VoxCPM2.

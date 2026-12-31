@@ -71,7 +71,7 @@ public final class Script {
                     for (JsonElement one : (JsonArray) talk) {
                         JsonObject l = one.getAsJsonObject();
                         String who = l.get("who").getAsString();
-                        // Until it has been recorded anew, an earlier recording of the same words stands in.
+                        // The old campaign borrows its lines from the new one.
                         lines.add(new Line(who, l.get("says").getAsString(), l.has("sound") ? l.get("sound").getAsString()
                                 : who + "_" + e.getKey() + "_" + (char) ('a' + talks.size()) + (lines.size() + 1)));
                     }

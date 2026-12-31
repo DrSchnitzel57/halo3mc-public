@@ -24,7 +24,7 @@ Everything reported after playtesting, in the owner's words where they matter. K
 - **Done (verified on live TITAN X rig):** All 16 cutscenes were sampled on the live GPU (including fixing `nether_early_warn` eye-flare framing and `citadel_gorvane_down` terminal orientation). Confirm framing on varied terrain and during co-op.
 - **Done (verified on live TITAN X rig):** Scarab pilot controls now treat the **Focus Cannon** and **Top Plasma Turret** as 2 swappable weapons (`Scroll` / `R` / gamepad `Y` or D-Pad Up), `LMB` fires the selected weapon, auto top-turret runs only while the Focus Cannon is selected (never while Top Turret is selected), and `RMB` / `LT` / `RS` toggles a clean **2.2x exterior weapon optic scope** (head-brow optic with dorsal elevation fallback for the cannon; unobstructed 360-degree crown optic for the top turret) with Halo's targeting visor overlay and zero hull clipping. Physical controller feel still needs playtesting.
 - **Done:** Restored Halo's steady camera (`GameRendererBobMixin` cancels Minecraft head bob when holding Halo items/vehicles or on Halo maps while keeping Halo weapon walk motion and synced sky projection).
-- **Deferred (at owner's request):** Voice line prompt simplification (`tools/story/part*.txt` & `sheet.py` one-word emotion cues) waits for a future voice pass.
+- **Done (Dec 31):** Voice lines with one-word cues: the whole script was written and recorded anew.
 
 ### Original report
 
@@ -40,7 +40,7 @@ Everything reported after playtesting, in the owner's words where they matter. K
     - **Left Click** fires whichever Scarab weapon is currently selected.
     - **Right Click** zooms/scopes whichever weapon is currently selected (both main cannon AND top turret, following normal gun scope behavior and placing the camera cleanly outside the hull with unobstructed sightlines!).
     - **Auto-turret behavior:** When the **Main Cannon** is selected, the **Top Turret** can auto-fire (or auto-target) at enemies; when the **Top Turret** is swapped in manually, auto-turret is **OFF** even when not actively shooting.
-- **Voice line generation prompts (`tools/story/part*.txt` & `sheet.py`):**
+- **Voice line generation prompts :**
   - The descriptive speaking methods / stage-direction additives made the VoxCPM2 voice inflections and emotions feel off/unnatural.
   - Next voice-line pass should simplify emotion/style prompts down to **simple one-word cues** (e.g. `question`, `calm`, `excited`, `analytical`) and let the base voice carry the natural delivery.
 
@@ -111,7 +111,7 @@ Everything reported after playtesting, in the owner's words where they matter. K
 | Steps in Sandbox's sand and other maps' beaches stood out dark | Done: they lie in the light of the dune |
 | All multiplayer maps and all campaign levels, "but still a sandbox minecraft world" | All 24 maps are made; The Covenant as a world and with its story. The other levels come after the new features |
 | A view over the shoulder; drive a Scarab | Done: once its crew is gone the screens can be taken; its head burns where he aims, and he turns with it. In creative an empty one can be called down |
-| Chief and Cortana talk about the square world; voices he makes himself | Done: 418 lines, the game says them where they belong, and all his recordings are in (Dec 26). `converter/h3ek/recorded.py` takes his files. No voices are copied from the actors |
+| Chief and Cortana talk about the square world; voices he makes himself | Done: 1,148 lines, all with his recordings (Dec 31). `converter/h3ek/recorded.py` takes his files. No voices are copied from the actors |
 | Mobs without a line of their own (blaze, witch, slime, pillagers and so on), Flood that takes villagers, Minecraft's monsters picking fights with Halo's soldiers | Backlog: he wants all of it in the end, nothing of it is begun until he says so |
 | The hook "still hadn't released you and stopped your momentum short"; its range must stay | Done: it lets go by itself on arrival and he keeps his speed, over a cliff's edge too. The range is what it was |
 | "Should we make arbiter the other people who join?" | Done: the host is the Chief, whoever joins is the Arbiter. Elites are friends out there |

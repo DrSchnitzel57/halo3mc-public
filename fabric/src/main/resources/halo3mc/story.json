@@ -4,19 +4,19 @@
   "cortana": "Cortana",
   "corner": "16807 Humble Corner",
   "adeyemi": "Commander Adeyemi",
-  "dunn": "Private Dunn",
+  "gorvane": "Gorvane",
+  "arbiter": "The Arbiter",
   "vance": "Sergeant Vance",
+  "dunn": "Private Dunn",
   "ruiz": "Corporal Ruiz",
   "yaptik": "Grunt",
   "flup": "Grunt",
-  "gorvane": "Gorvane",
-  "arbiter": "The Arbiter",
-  "orna": "Commander Orna 'Rethan",
-  "kesh": "Kesh 'Varo",
   "brute": "Brute",
   "captain": "Brute Captain",
   "hestus": "The Flood",
-  "herald": "Recording"
+  "herald": "Recording",
+  "orna": "Commander Orna 'Rethan",
+  "kesh": "Kesh 'Varo"
  },
  "scenes": {
   "m01_adrift": [
@@ -2949,8 +2949,7 @@
     },
     {
      "who": "chief",
-     "says": "Where are we?",
-     "sound": "chief_wake_a2"
+     "says": "Where are we?"
     },
     {
      "who": "cortana",
@@ -2974,38 +2973,31 @@
     },
     {
      "who": "chief",
-     "says": "Sierra one one seven.",
-     "sound": "chief_radio_a2"
+     "says": "Sierra one one seven."
     },
     {
      "who": "adeyemi",
-     "says": "Say again? Spartan, there's a monument with your number on it.",
-     "sound": "adeyemi_radio_a3"
+     "says": "Say again? There's a monument with your number on it."
     },
     {
      "who": "chief",
-     "says": "It can wait.",
-     "sound": "chief_radio_a4"
+     "says": "It can wait."
     },
     {
      "who": "cortana",
-     "says": "Oh, I like her.",
-     "sound": "cortana_radio_a5"
+     "says": "Oh, I like her."
     },
     {
      "who": "adeyemi",
-     "says": "We followed a beacon and lost half our dropships to this place. My people are scattered, and every map they send me looks like graph paper.",
-     "sound": "adeyemi_radio_a6"
+     "says": "We followed a signal, and it threw half my dropships into this place. My people are scattered, and every map they send me looks like graph paper."
     },
     {
      "who": "adeyemi",
-     "says": "I'm marking the nearest enemy position. Take it, and I can put Marines and supplies on the ground beside you.",
-     "sound": "adeyemi_radio_a7"
+     "says": "I'm marking the nearest enemy position. Take it, and I can put Marines and supplies on the ground beside you."
     },
     {
      "who": "chief",
-     "says": "On my way.",
-     "sound": "chief_radio_a8"
+     "says": "On my way."
     }
    ]
   ],
@@ -3017,8 +3009,7 @@
     },
     {
      "who": "chief",
-     "says": "Monitor.",
-     "sound": "chief_monitor_a2"
+     "says": "Monitor."
     },
     {
      "who": "corner",
@@ -3026,13 +3017,11 @@
     },
     {
      "who": "cortana",
-     "says": "They're very... consistent.",
-     "sound": "cortana_monitor_a4"
+     "says": "They're very... consistent."
     },
     {
      "who": "corner",
-     "says": "Consistent! She said consistent!",
-     "sound": "corner_monitor_a5"
+     "says": "Consistent! She said consistent!"
     },
     {
      "who": "corner",
@@ -3044,28 +3033,23 @@
    [
     {
      "who": "arbiter",
-     "says": "Spartan. They told me you were lost with your ship.",
-     "sound": "arbiter_e_arbiter_a1"
+     "says": "Spartan. They told me you were lost with your ship."
     },
     {
      "who": "chief",
-     "says": "They tell everybody that.",
-     "sound": "chief_e_arbiter_a2"
+     "says": "They tell everybody that."
     },
     {
      "who": "arbiter",
-     "says": "And I find you here. In a land without a single curve.",
-     "sound": "arbiter_e_arbiter_a3"
+     "says": "And I find you here, in a land without a single curve."
     },
     {
      "who": "cortana",
-     "says": "It's good to see you too, Arbiter.",
-     "sound": "cortana_e_arbiter_a4"
+     "says": "It's good to see you too, Arbiter."
     },
     {
      "who": "arbiter",
-     "says": "I have seen worlds burn, and worlds drown. I have never seen one that needed a ruler.",
-     "sound": "arbiter_e_arbiter_a5"
+     "says": "I have seen worlds burn, and worlds drown. I have never seen one that needed a ruler."
     }
    ]
   ],
@@ -3073,38 +3057,31 @@
    [
     {
      "who": "kesh",
-     "says": "Halt! Human, or... no. That armor. It is the Demon.",
-     "sound": "kesh_e_meet_a1"
+     "says": "Halt! Human, or... no. That armor. It is the Demon."
     },
     {
      "who": "orna",
-     "says": "Lower your blade, Kesh. He is the reason there is still a galaxy to be lost in.",
-     "sound": "orna_e_meet_a2"
+     "says": "Lower your blade, Kesh. He is the reason there is still a galaxy to be lost in."
     },
     {
      "who": "chief",
-     "says": "Elites.",
-     "sound": "chief_e_meet_a3"
+     "says": "Elites."
     },
     {
      "who": "cortana",
-     "says": "Friendly ones. I checked. Twice.",
-     "sound": "cortana_e_meet_a4"
+     "says": "Friendly ones. I checked. Twice."
     },
     {
      "who": "orna",
-     "says": "Our ship answered the same call as yours, Spartan. It landed. In several very square pieces.",
-     "sound": "orna_e_meet_a5"
+     "says": "Our ship answered the same signal as yours, Spartan. It landed. In several pieces."
     },
     {
      "who": "chief",
-     "says": "Need a hand?",
-     "sound": "chief_e_meet_a6"
+     "says": "Need a hand?"
     },
     {
      "who": "orna",
-     "says": "We need an enemy worth the journey. You have a gift for finding them.",
-     "sound": "orna_e_meet_a7"
+     "says": "We need an enemy worth the journey. You have a gift for finding them."
     }
    ]
   ],
@@ -3112,18 +3089,15 @@
    [
     {
      "who": "cortana",
-     "says": "You're unarmed. I don't love that. We need iron, and there's stone just under the grass.",
-     "sound": "cortana_needgun_a1"
+     "says": "You're unarmed. I don't love that. We need iron, and there's stone just under the grass."
     },
     {
      "who": "chief",
-     "says": "I'll dig.",
-     "sound": "chief_needgun_a2"
+     "says": "I'll dig."
     },
     {
      "who": "cortana",
-     "says": "With your hands. Of course you will.",
-     "sound": "cortana_needgun_a3"
+     "says": "With your hands. Of course you will."
     }
    ]
   ],
@@ -3131,18 +3105,15 @@
    [
     {
      "who": "cortana",
-     "says": "You just made a rifle on a wooden table. Out of iron. With no tools. Where did you learn that?",
-     "sound": "cortana_firstgun_a1"
+     "says": "You just made a gun on a wooden table. With no tools. Where did you learn that?"
     },
     {
      "who": "chief",
-     "says": "Training.",
-     "sound": "chief_firstgun_a2"
+     "says": "Training."
     },
     {
      "who": "cortana",
-     "says": "They did not teach that in training.",
-     "sound": "cortana_firstgun_a3"
+     "says": "They did not teach that in training."
     }
    ]
   ],
@@ -3150,18 +3121,15 @@
    [
     {
      "who": "cortana",
-     "says": "You just knocked down a tree with your fist.",
-     "sound": "cortana_tree_a1"
+     "says": "You just knocked down a tree with your fist."
     },
     {
      "who": "chief",
-     "says": "It was in the way.",
-     "sound": "chief_tree_a2"
+     "says": "It was in the way."
     },
     {
      "who": "cortana",
-     "says": "The top half is still floating, Chief.",
-     "sound": "cortana_tree_a3"
+     "says": "The top half is still floating, Chief."
     }
    ]
   ],
@@ -3169,18 +3137,15 @@
    [
     {
      "who": "cortana",
-     "says": "You put four planks in a square and it became a table. I watched it happen, and I'd still like to see it again.",
-     "sound": "cortana_table_a1"
+     "says": "You put four planks in a square, and it became a table. I watched it happen, and I'd still like to see it again."
     },
     {
      "who": "chief",
-     "says": "It works.",
-     "sound": "chief_table_a2"
+     "says": "It works."
     },
     {
      "who": "cortana",
-     "says": "That's what worries me.",
-     "sound": "cortana_table_a3"
+     "says": "That's what worries me."
     }
    ]
   ],
@@ -3188,13 +3153,11 @@
    [
     {
      "who": "cortana",
-     "says": "That's a pig. I'm fairly sure that's a pig. It has the right number of legs and none of the right shapes.",
-     "sound": "cortana_pig_a1"
+     "says": "That's a pig. I'm fairly sure that's a pig. It has the right number of legs and none of the right shapes."
     },
     {
      "who": "chief",
-     "says": "It's staring at us.",
-     "sound": "chief_pig_a2"
+     "says": "It's staring at us."
     }
    ]
   ],
@@ -3202,8 +3165,7 @@
    [
     {
      "who": "cortana",
-     "says": "Cows have eight corners here. I looked it up. They usually have none.",
-     "sound": "cortana_pig_b1"
+     "says": "Cows have eight corners here. I looked it up. They usually have none."
     }
    ]
   ],
@@ -3223,13 +3185,11 @@
    [
     {
      "who": "cortana",
-     "says": "Chief. Don't move. It's a chicken.",
-     "sound": "cortana_chicken_a1"
+     "says": "Chief. Don't move. It's a chicken."
     },
     {
      "who": "chief",
-     "says": "I see it.",
-     "sound": "chief_chicken_a2"
+     "says": "I see it."
     }
    ]
   ],
@@ -3237,13 +3197,11 @@
    [
     {
      "who": "cortana",
-     "says": "Chief, that bee is the size of your boot.",
-     "sound": "cortana_bee_a1"
+     "says": "Chief, that bee is the size of your boot."
     },
     {
      "who": "chief",
-     "says": "Leave them alone and they leave us alone. Mostly.",
-     "sound": "chief_bee_a2"
+     "says": "Leave them alone, and they leave us alone."
     }
    ]
   ],
@@ -3251,8 +3209,7 @@
    [
     {
      "who": "cortana",
-     "says": "Okay, I take back half my complaints about this ring. That tiny pink salamander is adorable.",
-     "sound": "cortana_axolotl_a1"
+     "says": "Okay, I take back half my complaints about this ring. That tiny pink salamander is adorable."
     }
    ]
   ],
@@ -3264,8 +3221,7 @@
     },
     {
      "who": "chief",
-     "says": "Then we don't have long.",
-     "sound": "chief_night_a2"
+     "says": "Then we don't have long."
     }
    ]
   ],
@@ -3289,8 +3245,7 @@
     },
     {
      "who": "chief",
-     "says": "No.",
-     "sound": "chief_secret_a4"
+     "says": "No."
     }
    ]
   ],
@@ -3310,13 +3265,11 @@
    [
     {
      "who": "cortana",
-     "says": "It's small. It's fast. And it's... riding a chicken.",
-     "sound": "cortana_babyzombie_a1"
+     "says": "It's small. It's fast. And it's... riding a chicken."
     },
     {
      "who": "chief",
-     "says": "I'm shooting it.",
-     "sound": "chief_babyzombie_a2"
+     "says": "I'm shooting it."
     }
    ]
   ],
@@ -3324,13 +3277,11 @@
    [
     {
      "who": "cortana",
-     "says": "That's a skeleton. With a bow. It has no eyes, and it's a better shot than half the Marines I know.",
-     "sound": "cortana_skeleton_a1"
+     "says": "That's a skeleton. With a bow. It has no eyes, and it's a better shot than half the Marines I know."
     },
     {
      "who": "chief",
-     "says": "Don't tell the Marines.",
-     "sound": "chief_skeleton_a2"
+     "says": "Don't tell the Marines."
     }
    ]
   ],
@@ -3354,18 +3305,15 @@
    [
     {
      "who": "cortana",
-     "says": "Tall, purple eyes, carrying a block of dirt. Chief, I don't think it likes being looked at.",
-     "sound": "cortana_enderman_a1"
+     "says": "Tall, thin, purple eyes. Chief, I don't think it likes being looked at."
     },
     {
      "who": "chief",
-     "says": "Then stop looking.",
-     "sound": "chief_enderman_a2"
+     "says": "Then stop looking."
     },
     {
      "who": "cortana",
-     "says": "I'm not the one with the helmet!",
-     "sound": "cortana_enderman_a3"
+     "says": "I'm not the one with the helmet!"
     }
    ]
   ],
@@ -3373,8 +3321,7 @@
    [
     {
      "who": "cortana",
-     "says": "Eight legs, eight eyes, size of a Mongoose. I am so glad I don't have skin.",
-     "sound": "cortana_spider_a1"
+     "says": "Eight legs, eight eyes, and nearly the size of a Mongoose. I am so glad I don't have skin."
     }
    ]
   ],
@@ -3386,8 +3333,7 @@
     },
     {
      "who": "chief",
-     "says": "Still dies.",
-     "sound": "chief_slime_a2"
+     "says": "Still dies."
     }
    ]
   ],
@@ -3395,8 +3341,7 @@
    [
     {
      "who": "cortana",
-     "says": "Great. Same bouncing jelly—except this one is made of lava.",
-     "sound": "cortana_magma_cube_a1"
+     "says": "Great. Same bouncing jelly, except this one is made of lava."
     }
    ]
   ],
@@ -3420,8 +3365,7 @@
     },
     {
      "who": "cortana",
-     "says": "Try not to laugh while they're reloading.",
-     "sound": "cortana_pillager_a3"
+     "says": "Try not to laugh while they're reloading."
     }
    ]
   ],
@@ -3441,8 +3385,7 @@
     },
     {
      "who": "chief",
-     "says": "We do.",
-     "sound": "chief_raid_a2"
+     "says": "We do."
     }
    ]
   ],
@@ -3450,13 +3393,11 @@
    [
     {
      "who": "cortana",
-     "says": "Something's circling above us, and it isn't one of theirs. When did you last sleep?",
-     "sound": "cortana_skyphantom_a1"
+     "says": "Something's circling above us, and it isn't one of theirs. When did you last sleep?"
     },
     {
      "who": "chief",
-     "says": "What year is it?",
-     "sound": "chief_skyphantom_a2"
+     "says": "What year is it?"
     }
    ]
   ],
@@ -3472,18 +3413,15 @@
    [
     {
      "who": "cortana",
-     "says": "Don't shoot. Don't run. It can't see us. It's listening.",
-     "sound": "cortana_deepdark_a1"
+     "says": "Don't shoot. Don't run. It can't see us. It's listening."
     },
     {
      "who": "chief",
-     "says": "How big?",
-     "sound": "chief_deepdark_a2"
+     "says": "How big?"
     },
     {
      "who": "cortana",
-     "says": "Remember the Hunters? It would eat one.",
-     "sound": "cortana_deepdark_a3"
+     "says": "Remember the Hunters? It would eat one."
     }
    ]
   ],
@@ -3499,8 +3437,7 @@
    [
     {
      "who": "cortana",
-     "says": "Mossy skeleton with poisoned arrows—worse aim than a Jackal, nastier sting. Drop it quick.",
-     "sound": "cortana_bogged_a1"
+     "says": "Mossy skeleton, poisoned arrows. Worse aim than a Jackal, nastier sting. Drop it quick."
     }
    ]
   ],
@@ -3512,8 +3449,7 @@
     },
     {
      "who": "chief",
-     "says": "Keep it in front of us. Find the heart and burn it.",
-     "sound": "chief_creaking_a2"
+     "says": "Keep it in front of us. We'll find it."
     }
    ]
   ],
@@ -3521,8 +3457,7 @@
    [
     {
      "who": "cortana",
-     "says": "Huge spiked fish with one giant eye—and it's locking a laser right onto your visor! Feels uncomfortably familiar, Chief!",
-     "sound": "cortana_ocean_guardian_a1"
+     "says": "Spiked fish, one giant eye, and it's locking a laser onto your visor! That feels uncomfortably familiar, Chief!"
     }
    ]
   ],
@@ -3530,8 +3465,7 @@
    [
     {
      "who": "cortana",
-     "says": "So the trees float, but the sand falls. I'm starting a list.",
-     "sound": "cortana_cavein_a1"
+     "says": "So the trees float, but the sand falls. I'm starting a list."
     }
    ]
   ],
@@ -3547,8 +3481,7 @@
    [
     {
      "who": "cortana",
-     "says": "That's lava. Your shields will hold for a moment. Please don't find out how long a moment is.",
-     "sound": "cortana_lava_a1"
+     "says": "That's lava. Your shields will hold for a moment. Please don't find out how long a moment is."
     }
    ]
   ],
@@ -3556,18 +3489,15 @@
    [
     {
      "who": "cortana",
-     "says": "Diamond. A lot of it, just sitting in the wall.",
-     "sound": "cortana_diamond_a1"
+     "says": "Diamond. A lot of it, just sitting in the wall."
     },
     {
      "who": "chief",
-     "says": "Good for armor?",
-     "sound": "chief_diamond_a2"
+     "says": "Good for armor?"
     },
     {
      "who": "cortana",
-     "says": "You're wearing six hundred kilos of armor. But I like that you asked.",
-     "sound": "cortana_diamond_a3"
+     "says": "You're already wearing half a ton of armor. But I like that you asked."
     }
    ]
   ],
@@ -3575,13 +3505,11 @@
    [
     {
      "who": "cortana",
-     "says": "You're lying down. In a bed. In full armor. I didn't know you could do that.",
-     "sound": "cortana_bed_a1"
+     "says": "You're lying down. In a bed. In full armor. I didn't know you could do that."
     },
     {
      "who": "chief",
-     "says": "Neither did I.",
-     "sound": "chief_bed_a2"
+     "says": "Neither did I."
     }
    ]
   ],
@@ -3589,18 +3517,15 @@
    [
     {
      "who": "cortana",
-     "says": "You built a house. All these years of blowing things up, and it turns out you're good at this.",
-     "sound": "cortana_house_a1"
+     "says": "You built a house. All these years of blowing things up, and it turns out you're good at this."
     },
     {
      "who": "chief",
-     "says": "It has a door.",
-     "sound": "chief_house_a2"
+     "says": "It has a door."
     },
     {
      "who": "cortana",
-     "says": "It's a very good door.",
-     "sound": "cortana_house_a3"
+     "says": "It's a very good door."
     }
    ]
   ],
@@ -3608,13 +3533,11 @@
    [
     {
      "who": "cortana",
-     "says": "Super soldier. Savior of Earth. Wheat farmer.",
-     "sound": "cortana_farm_a1"
+     "says": "Super soldier. Savior of Earth. Wheat farmer."
     },
     {
      "who": "chief",
-     "says": "It's quiet.",
-     "sound": "chief_farm_a2"
+     "says": "It's quiet."
     }
    ]
   ],
@@ -3622,13 +3545,11 @@
    [
     {
      "who": "cortana",
-     "says": "It followed you home. Chief, look at it. It's sitting.",
-     "sound": "cortana_wolf_a1"
+     "says": "It followed you home. Chief, look at it."
     },
     {
      "who": "chief",
-     "says": "It can stay.",
-     "sound": "chief_wolf_a2"
+     "says": "It can stay."
     }
    ]
   ],
@@ -3636,8 +3557,7 @@
    [
     {
      "who": "cortana",
-     "says": "A Spartan on a horse. If only somebody were here to take a picture.",
-     "sound": "cortana_horse_a1"
+     "says": "A Spartan on a horse. If only somebody were here to take a picture."
     }
    ]
   ],
@@ -3645,8 +3565,7 @@
    [
     {
      "who": "cortana",
-     "says": "Half a ton of Spartan in a wooden boat. And it floats. Add it to the list.",
-     "sound": "cortana_boat_a1"
+     "says": "Half a ton of Spartan in a wooden boat. And it floats. Add it to the list."
     }
    ]
   ],
@@ -3654,18 +3573,15 @@
    [
     {
      "who": "cortana",
-     "says": "They're people. I think. They have one word, and it's \"hm.\"",
-     "sound": "cortana_villager_a1"
+     "says": "They're people. I think. They have one word, and it's \"hm.\""
     },
     {
      "who": "chief",
-     "says": "Hm.",
-     "sound": "chief_villager_a2"
+     "says": "Hm."
     },
     {
      "who": "cortana",
-     "says": "I believe you just made a friend.",
-     "sound": "cortana_villager_a3"
+     "says": "I believe you just made a friend."
     }
    ]
   ],
@@ -3709,8 +3625,7 @@
    [
     {
      "who": "cortana",
-     "says": "You're flying! With no engine! Chief, this is a terrible idea. Go faster!",
-     "sound": "cortana_elytra_a1"
+     "says": "You're flying! With no engine! Chief, this is a terrible idea. Go faster!"
     }
    ]
   ],
@@ -3758,8 +3673,7 @@
     },
     {
      "who": "chief",
-     "says": "Yes.",
-     "sound": "chief_tour_a2"
+     "says": "Yes."
     }
    ]
   ],
@@ -3771,8 +3685,7 @@
     },
     {
      "who": "chief",
-     "says": "I noticed.",
-     "sound": "chief_idle_b2"
+     "says": "I noticed."
     }
    ]
   ],
@@ -3816,8 +3729,7 @@
    [
     {
      "who": "cortana",
-     "says": "Lightning. And you're the tallest piece of metal for a kilometer. No pressure.",
-     "sound": "cortana_rain_a1"
+     "says": "Lightning. And you're the tallest piece of metal for a kilometer. No pressure."
     }
    ]
   ],
@@ -3825,18 +3737,15 @@
    [
     {
      "who": "cortana",
-     "says": "You were gone. Then you were back in the bed. Chief, we are never going to talk about how that works.",
-     "sound": "cortana_death_a1"
+     "says": "You were gone. Then you were back in the bed. Chief, we are never going to talk about how that works."
     },
     {
      "who": "chief",
-     "says": "Fine by me.",
-     "sound": "chief_death_a2"
+     "says": "Fine by me."
     },
     {
      "who": "cortana",
-     "says": "Don't do it again, though.",
-     "sound": "cortana_death_a3"
+     "says": "Don't do it again, though."
     }
    ]
   ],
@@ -3856,13 +3765,11 @@
    [
     {
      "who": "cortana",
-     "says": "Next time, may I suggest the stairs?",
-     "sound": "cortana_fall_a1"
+     "says": "Next time, may I suggest the stairs?"
     },
     {
      "who": "chief",
-     "says": "This was faster.",
-     "sound": "chief_fall_a2"
+     "says": "This was faster."
     }
    ]
   ],
@@ -3886,8 +3793,7 @@
     },
     {
      "who": "chief",
-     "says": "Hold on.",
-     "sound": "chief_warthog_a2"
+     "says": "Hold on."
     }
    ]
   ],
@@ -3895,8 +3801,7 @@
    [
     {
      "who": "cortana",
-     "says": "We have wings. It looks better from up here. You can almost forget about the corners.",
-     "sound": "cortana_flying_a1"
+     "says": "We have wings. It looks better from up here. You can almost forget about the corners."
     }
    ]
   ],
@@ -3916,8 +3821,7 @@
    [
     {
      "who": "cortana",
-     "says": "Chief. We own a Scarab. I'd like to be the one who parks it.",
-     "sound": "cortana_ownscarab_a1"
+     "says": "Chief. We own a Scarab. I'd like to be the one who parks it."
     }
    ]
   ],
@@ -3929,8 +3833,7 @@
     },
     {
      "who": "chief",
-     "says": "Good.",
-     "sound": "chief_wake_b4"
+     "says": "Good."
     }
    ]
   ],
@@ -3942,8 +3845,7 @@
     },
     {
      "who": "chief",
-     "says": "Makes it harder to miss.",
-     "sound": "chief_scarab_zoom_a2"
+     "says": "Makes it harder to miss."
     }
    ]
   ],
@@ -3955,8 +3857,7 @@
     },
     {
      "who": "chief",
-     "says": "Good. Keeps my hands on the big gun.",
-     "sound": "chief_scarab_autoturret_a2"
+     "says": "Good. Keeps my hands on the big gun."
     }
    ]
   ],
@@ -3964,13 +3865,11 @@
    [
     {
      "who": "cortana",
-     "says": "You built a door frame, set it on fire, and now it goes somewhere. I'd like it noted that I said wait.",
-     "sound": "cortana_portal_a1"
+     "says": "You built a door frame, set it on fire, and now it goes somewhere. I'd like it noted that I said wait."
     },
     {
      "who": "chief",
-     "says": "Noted.",
-     "sound": "chief_portal_a2"
+     "says": "Noted."
     }
    ]
   ],
@@ -3990,8 +3889,7 @@
    [
     {
      "who": "cortana",
-     "says": "It's enormous, it's crying, and it's spitting fire at us. I feel bad about this. Shoot it anyway.",
-     "sound": "cortana_ghast_a1"
+     "says": "It's enormous, it's crying, and it's spitting fire at us. I feel bad about this. Shoot it anyway."
     }
    ]
   ],
@@ -4003,8 +3901,7 @@
     },
     {
      "who": "chief",
-     "says": "Handles better than a Banshee.",
-     "sound": "chief_happy_ghast_a2"
+     "says": "Handles better than a Banshee."
     }
    ]
   ],
@@ -4012,8 +3909,7 @@
    [
     {
      "who": "cortana",
-     "says": "They're ignoring us. They keep looking at your visor. Chief, I think they want the gold.",
-     "sound": "cortana_piglin_a1"
+     "says": "They're staring at your visor. Chief, I think they want the gold."
     },
     {
      "who": "chief",
@@ -4045,8 +3941,7 @@
     },
     {
      "who": "chief",
-     "says": "Shoot the head.",
-     "sound": "chief_blaze_a2"
+     "says": "Shoot the head."
     }
    ]
   ],
@@ -4086,13 +3981,11 @@
     },
     {
      "who": "chief",
-     "says": "Where do I aim?",
-     "sound": "chief_dragon_a2"
+     "says": "Where do I aim?"
     },
     {
      "who": "cortana",
-     "says": "The crystals first! They're healing it!",
-     "sound": "cortana_dragon_a3"
+     "says": "The crystals first! They're healing it!"
     }
    ]
   ],
@@ -4100,8 +3993,7 @@
    [
     {
      "who": "cortana",
-     "says": "You killed a dragon. I'm going to need a bigger service record.",
-     "sound": "cortana_dragondead_a1"
+     "says": "You killed a dragon. I'm going to need a bigger service record."
     }
    ]
   ],
@@ -4125,13 +4017,11 @@
     },
     {
      "who": "chief",
-     "says": "How many?",
-     "sound": "chief_flood_a2"
+     "says": "How many?"
     },
     {
      "who": "cortana",
-     "says": "Enough. Don't let the small ones reach you.",
-     "sound": "cortana_flood_a3"
+     "says": "Enough. Don't let the small ones reach you."
     }
    ]
   ],
@@ -4143,8 +4033,7 @@
     },
     {
      "who": "chief",
-     "says": "Keep the others behind me.",
-     "sound": "chief_flood_villager_a2"
+     "says": "Keep the others behind me."
     }
    ]
   ],
@@ -4156,8 +4045,7 @@
     },
     {
      "who": "cortana",
-     "says": "One down. She's already marked the next, you know.",
-     "sound": "cortana_firstbase_a2"
+     "says": "One down. She's already marked the next, you know."
     }
    ]
   ],
@@ -4165,8 +4053,7 @@
    [
     {
      "who": "cortana",
-     "says": "Stay close to that beacon and it's yours. Beds, ammunition, a place to come back to. They'll try to take it back, too.",
-     "sound": "cortana_firstbase_b1"
+     "says": "Stay close to that beacon, and it's yours. Beds, ammunition, a place to come back to. They'll try to take it back, too."
     }
    ]
   ],
@@ -4174,20 +4061,17 @@
    [
     {
      "who": "cortana",
-     "says": "There's a base over there with nobody friendly in it. Yet.",
-     "sound": "cortana_see_base_b1"
+     "says": "There's a base over there with nobody friendly in it. Yet."
     }
    ],
    [
     {
      "who": "cortana",
-     "says": "Base ahead. Front door or roof?",
-     "sound": "cortana_see_base_d1"
+     "says": "Enemy base ahead. Front door, or roof?"
     },
     {
      "who": "chief",
-     "says": "Wall.",
-     "sound": "chief_see_base_d2"
+     "says": "Wall."
     }
    ],
    [
@@ -4205,13 +4089,11 @@
    [
     {
      "who": "cortana",
-     "says": "That tower sees everything for half a kilometer. I want it.",
-     "sound": "cortana_see_base_c1"
+     "says": "That tower sees everything for half a kilometer. I want it."
     },
     {
      "who": "chief",
-     "says": "It's yours.",
-     "sound": "chief_see_base_c2"
+     "says": "It's yours."
     }
    ],
    [
@@ -4243,27 +4125,23 @@
     },
     {
      "who": "chief",
-     "says": "Keep counting.",
-     "sound": "chief_see_many_a2"
+     "says": "Keep counting."
     }
    ],
    [
     {
      "who": "cortana",
-     "says": "That's a lot of Brutes.",
-     "sound": "cortana_see_many_b1"
+     "says": "That's a lot of them."
     },
     {
      "who": "chief",
-     "says": "Not for long.",
-     "sound": "chief_see_many_b2"
+     "says": "Not for long."
     }
    ],
    [
     {
      "who": "cortana",
-     "says": "They brought everybody. I'm almost flattered.",
-     "sound": "cortana_see_many_c1"
+     "says": "They brought everybody. I'm almost flattered."
     }
    ]
   ],
@@ -4271,8 +4149,7 @@
    [
     {
      "who": "cortana",
-     "says": "Two left. They're thinking about running.",
-     "sound": "cortana_few_left_a1"
+     "says": "Two left. They're thinking about running."
     }
    ],
    [
@@ -4286,8 +4163,7 @@
    [
     {
      "who": "cortana",
-     "says": "One more. Behind the crates. He thinks he's hiding.",
-     "sound": "cortana_few_left_b1"
+     "says": "One more. He thinks he's hiding."
     }
    ],
    [
@@ -4307,32 +4183,27 @@
    [
     {
      "who": "cortana",
-     "says": "And that's ours. I'll send somebody to change the curtains.",
-     "sound": "cortana_taken_a1"
+     "says": "And that's ours. I'll send somebody to change the curtains."
     },
     {
      "who": "chief",
-     "says": "Next.",
-     "sound": "chief_taken_a2"
+     "says": "Next."
     }
    ],
    [
     {
      "who": "cortana",
-     "says": "Clean work. Commander Adeyemi will pretend she isn't impressed.",
-     "sound": "cortana_taken_b1"
+     "says": "Clean work. Commander Adeyemi will pretend she isn't impressed."
     }
    ],
    [
     {
      "who": "chief",
-     "says": "Secure.",
-     "sound": "chief_taken_c1"
+     "says": "Secure."
     },
     {
      "who": "cortana",
-     "says": "Such a talker.",
-     "sound": "cortana_taken_c2"
+     "says": "Such a talker."
     }
    ],
    [
@@ -4346,15 +4217,13 @@
    [
     {
      "who": "cortana",
-     "says": "Just Grunts. Try to look less terrifying. No, never mind, don't.",
-     "sound": "cortana_grunts_a1"
+     "says": "Just Grunts. Try to look less terrifying. No, never mind, don't."
     }
    ],
    [
     {
      "who": "cortana",
-     "says": "They've seen you. Listen to that. That's the sound of forty short legs.",
-     "sound": "cortana_grunts_b1"
+     "says": "They've seen you. Listen to that. That's the sound of a lot of very short legs."
     }
    ],
    [
@@ -4368,8 +4237,7 @@
    [
     {
      "who": "cortana",
-     "says": "He's lost his temper! Here he comes!",
-     "sound": "cortana_brute_a1"
+     "says": "He's lost his temper! Here he comes!"
     }
    ],
    [
@@ -4393,8 +4261,7 @@
     },
     {
      "who": "chief",
-     "says": "I'll get close first.",
-     "sound": "chief_chieftain_a2"
+     "says": "I'll get close first."
     }
    ],
    [
@@ -4404,8 +4271,7 @@
     },
     {
      "who": "chief",
-     "says": "No.",
-     "sound": "chief_secret_a4"
+     "says": "No."
     }
    ]
   ],
@@ -4413,8 +4279,7 @@
    [
     {
      "who": "cortana",
-     "says": "He was the biggest thing on this field. Well. Second biggest.",
-     "sound": "cortana_chieftain_b1"
+     "says": "He was the biggest thing on this field. Well. Second biggest."
     }
    ],
    [
@@ -4442,8 +4307,7 @@
    [
     {
      "who": "cortana",
-     "says": "Both down. I think the ground just thanked you.",
-     "sound": "cortana_hunters_b1"
+     "says": "Both down. I think the ground just thanked you."
     }
    ],
    [
@@ -4461,8 +4325,7 @@
     },
     {
      "who": "chief",
-     "says": "I see him.",
-     "sound": "chief_sniper_a2"
+     "says": "I see him."
     }
    ],
    [
@@ -4482,15 +4345,13 @@
    [
     {
      "who": "cortana",
-     "says": "Phantom inbound. It's bringing friends.",
-     "sound": "cortana_dropship_a1"
+     "says": "Phantom inbound. It's bringing friends."
     }
    ],
    [
     {
      "who": "chief",
-     "says": "More of them.",
-     "sound": "chief_dropship_b1"
+     "says": "More of them."
     },
     {
      "who": "cortana",
@@ -4508,8 +4369,7 @@
    [
     {
      "who": "cortana",
-     "says": "Ghosts, coming in fast!",
-     "sound": "cortana_vehicles_a1"
+     "says": "Ghosts, coming in fast!"
     }
    ],
    [
@@ -4537,8 +4397,7 @@
    [
     {
      "who": "cortana",
-     "says": "Wraith! Keep moving, it can't hit what won't stand still!",
-     "sound": "cortana_vehicles_b1"
+     "says": "Wraith! Keep moving, it can't hit what won't stand still!"
     }
    ],
    [
@@ -4552,8 +4411,7 @@
    [
     {
      "who": "cortana",
-     "says": "That's a very nice Banshee. Shame about the pilot.",
-     "sound": "cortana_vehicles_c1"
+     "says": "That's a very nice Banshee. Shame about the pilot."
     }
    ],
    [
@@ -4567,30 +4425,25 @@
    [
     {
      "who": "cortana",
-     "says": "Scarab. On the ridge. It hasn't seen us.",
-     "sound": "cortana_scarab_far_a1"
+     "says": "Scarab. It hasn't seen us."
     },
     {
      "who": "chief",
-     "says": "It will.",
-     "sound": "chief_scarab_far_a2"
+     "says": "It will."
     }
    ],
    [
     {
      "who": "cortana",
-     "says": "Tell me you have a plan for that.",
-     "sound": "cortana_scarab_far_b1"
+     "says": "Tell me you have a plan for that."
     },
     {
      "who": "chief",
-     "says": "Climb it.",
-     "sound": "chief_scarab_far_b2"
+     "says": "Climb it."
     },
     {
      "who": "cortana",
-     "says": "That's not a plan, that's a hobby.",
-     "sound": "cortana_scarab_far_b3"
+     "says": "That's not a plan. That's a hobby."
     }
    ],
    [
@@ -4604,8 +4457,7 @@
    [
     {
      "who": "cortana",
-     "says": "The legs, Chief! Take out a leg and it has to kneel!",
-     "sound": "cortana_scarab_near_a1"
+     "says": "The legs, Chief! Take out a leg, and it has to kneel!"
     }
    ],
    [
@@ -4619,8 +4471,7 @@
    [
     {
      "who": "cortana",
-     "says": "It's down! Get aboard, now!",
-     "sound": "cortana_scarab_near_b1"
+     "says": "It's down! Get aboard, now!"
     }
    ],
    [
@@ -4634,8 +4485,7 @@
    [
     {
      "who": "cortana",
-     "says": "The core's behind that panel. Once it's glowing, we should be somewhere else.",
-     "sound": "cortana_scarab_near_c1"
+     "says": "The core's behind that panel. Once it's glowing, we should be somewhere else."
     }
    ],
    [
@@ -4649,8 +4499,7 @@
    [
     {
      "who": "cortana",
-     "says": "I never get tired of that.",
-     "sound": "cortana_scarab_dead_a1"
+     "says": "I never get tired of that."
     },
     {
      "who": "chief",
@@ -4668,15 +4517,13 @@
    [
     {
      "who": "cortana",
-     "says": "Shields are down! Cover!",
-     "sound": "cortana_shields_a1"
+     "says": "Shields are down! Cover!"
     }
    ],
    [
     {
      "who": "cortana",
-     "says": "You're hit! Get behind something!",
-     "sound": "cortana_shields_b1"
+     "says": "You're hit! Get behind something!"
     }
    ],
    [
@@ -4702,8 +4549,7 @@
    [
     {
      "who": "cortana",
-     "says": "Shields are back. Don't make a habit of that.",
-     "sound": "cortana_shields_up_a1"
+     "says": "Shields are back. Don't make a habit of that."
     }
    ],
    [
@@ -4727,8 +4573,7 @@
     },
     {
      "who": "chief",
-     "says": "I'll ask him.",
-     "sound": "chief_ammo_a2"
+     "says": "I'll ask him."
     }
    ],
    [
@@ -4752,20 +4597,17 @@
    [
     {
      "who": "cortana",
-     "says": "Somebody's in a good mood.",
-     "sound": "cortana_streak_a1"
+     "says": "Somebody's in a good mood."
     }
    ],
    [
     {
      "who": "cortana",
-     "says": "You could leave some for the Marines.",
-     "sound": "cortana_streak_b1"
+     "says": "You could leave some for the rest of us."
     },
     {
      "who": "chief",
-     "says": "No.",
-     "sound": "chief_secret_a4"
+     "says": "No."
     }
    ],
    [
@@ -4785,13 +4627,11 @@
    [
     {
      "who": "cortana",
-     "says": "I did the math on that shot. It didn't want to work.",
-     "sound": "cortana_longshot_a1"
+     "says": "I did the math on that shot. It didn't want to work."
     },
     {
      "who": "chief",
-     "says": "Guess the math was wrong.",
-     "sound": "chief_longshot_a2"
+     "says": "Guess the math was wrong."
     }
    ],
    [
@@ -4811,8 +4651,7 @@
    [
     {
      "who": "cortana",
-     "says": "Ooh. He's going to notice that in a second.",
-     "sound": "cortana_stick_a1"
+     "says": "Ooh. He's going to notice that in a second."
     }
    ],
    [
@@ -4832,13 +4671,11 @@
    [
     {
      "who": "cortana",
-     "says": "He was in the road.",
-     "sound": "cortana_splat_a1"
+     "says": "He was in the road."
     },
     {
      "who": "chief",
-     "says": "There is no road.",
-     "sound": "chief_splat_a2"
+     "says": "There is no road."
     }
    ],
    [
@@ -4858,8 +4695,7 @@
    [
     {
      "who": "cortana",
-     "says": "You know, that suits you.",
-     "sound": "cortana_sword_a1"
+     "says": "You know, that suits you."
     }
    ],
    [
@@ -4879,8 +4715,7 @@
    [
     {
      "who": "cortana",
-     "says": "Combat forms, all around! Don't stop moving!",
-     "sound": "cortana_flood_fight_a1"
+     "says": "Combat forms, all around! Don't stop moving!"
     }
    ],
    [
@@ -4900,8 +4735,7 @@
    [
     {
      "who": "cortana",
-     "says": "Carrier! Shoot it before it falls over next to you!",
-     "sound": "cortana_flood_fight_b1"
+     "says": "Carrier! Shoot it before it falls over next to you!"
     }
    ],
    [
@@ -4915,13 +4749,11 @@
    [
     {
      "who": "cortana",
-     "says": "That one used to be one of ours. Make it quick.",
-     "sound": "cortana_flood_fight_c1"
+     "says": "That one used to be one of ours. Make it quick."
     },
     {
      "who": "chief",
-     "says": "I will.",
-     "sound": "chief_flood_fight_c2"
+     "says": "I will."
     }
    ],
    [
@@ -4949,18 +4781,15 @@
    [
     {
      "who": "cortana",
-     "says": "They're fighting each other. We could wait.",
-     "sound": "cortana_enemies_fight_a1"
+     "says": "They're fighting each other. We could wait."
     },
     {
      "who": "chief",
-     "says": "We could.",
-     "sound": "chief_enemies_fight_a2"
+     "says": "We could."
     },
     {
      "who": "cortana",
-     "says": "You're not going to wait.",
-     "sound": "cortana_enemies_fight_a3"
+     "says": "You're not going to wait."
     }
    ],
    [
@@ -4978,8 +4807,7 @@
    [
     {
      "who": "cortana",
-     "says": "Chief, look—a green creeper just wandered straight into a Brute patrol. I don't think they know what it's about to do.",
-     "sound": "cortana_mc_vs_halo_a1"
+     "says": "Chief, look. A creeper just walked into their patrol. I don't think they know what it's about to do."
     },
     {
      "who": "chief",
@@ -4993,8 +4821,7 @@
     },
     {
      "who": "chief",
-     "says": "No.",
-     "sound": "chief_secret_a4"
+     "says": "No."
     }
    ]
   ],
@@ -5002,8 +4829,7 @@
    [
     {
      "who": "cortana",
-     "says": "We lost one.",
-     "sound": "cortana_ally_down_a1"
+     "says": "We lost one."
     },
     {
      "who": "chief",
@@ -5031,8 +4857,7 @@
    [
     {
      "who": "cortana",
-     "says": "Clear. I'd say take a breath, but I know you won't.",
-     "sound": "cortana_calm_a1"
+     "says": "Clear. I'd say take a breath, but I know you won't."
     }
    ],
    [
@@ -5044,13 +4869,11 @@
    [
     {
      "who": "chief",
-     "says": "Done here.",
-     "sound": "chief_calm_c1"
+     "says": "Done here."
     },
     {
      "who": "cortana",
-     "says": "Then pick a direction. I'll come along.",
-     "sound": "cortana_calm_c2"
+     "says": "Then pick a direction. I'll come along."
     }
    ],
    [
@@ -5076,49 +4899,41 @@
    [
     {
      "who": "cortana",
-     "says": "If you had to live here, Chief. Mountains or beach?",
-     "sound": "cortana_idle_c1"
+     "says": "If you had to live here, Chief. Mountains or beach?"
     },
     {
      "who": "chief",
-     "says": "High ground.",
-     "sound": "chief_idle_c2"
+     "says": "High ground."
     },
     {
      "who": "cortana",
-     "says": "Mountains, then.",
-     "sound": "cortana_idle_c3"
+     "says": "Mountains, then."
     }
    ],
    [
     {
      "who": "cortana",
-     "says": "Theory number eleven: we're both asleep, and one of us has very little imagination.",
-     "sound": "cortana_idle_d1"
+     "says": "Theory number eleven: we're both asleep, and one of us has very little imagination."
     }
    ],
    [
     {
      "who": "cortana",
-     "says": "It's peaceful, isn't it? Hideous, but peaceful.",
-     "sound": "cortana_idle_e1"
+     "says": "It's peaceful, isn't it? Hideous, but peaceful."
     },
     {
      "who": "chief",
-     "says": "It grows on you.",
-     "sound": "chief_idle_e2"
+     "says": "It grows on you."
     }
    ],
    [
     {
      "who": "cortana",
-     "says": "I'm glad it's you I got stranded with.",
-     "sound": "cortana_idle_k1"
+     "says": "I'm glad it's you I got stranded with."
     },
     {
      "who": "chief",
-     "says": "Wouldn't want to do this with anyone else.",
-     "sound": "chief_idle_k2"
+     "says": "Wouldn't want to do this with anyone else."
     }
    ],
    [
@@ -5164,13 +4979,11 @@
    [
     {
      "who": "cortana",
-     "says": "The sun is square. I've been trying not to mention it.",
-     "sound": "cortana_idle_b1"
+     "says": "The sun is square. I've been trying not to mention it."
     },
     {
      "who": "chief",
-     "says": "I noticed.",
-     "sound": "chief_idle_b2"
+     "says": "I noticed."
     }
    ],
    [
@@ -5184,8 +4997,7 @@
    [
     {
      "who": "cortana",
-     "says": "No war for ten whole minutes. I don't quite know what to do with myself.",
-     "sound": "cortana_idle_g1"
+     "says": "No war for ten whole minutes. I don't quite know what to do with myself."
     }
    ],
    [
@@ -5207,8 +5019,7 @@
     },
     {
      "who": "chief",
-     "says": "There's always a plan for the dirt.",
-     "sound": "chief_idle_f2"
+     "says": "There's always a plan for the dirt."
     }
    ],
    [
@@ -5226,8 +5037,7 @@
    [
     {
      "who": "cortana",
-     "says": "I tried to work out the area of that lake. Easiest thing I've ever done.",
-     "sound": "cortana_idle_h1"
+     "says": "I tried to work out the area of that water. Easiest thing I've ever done."
     }
    ],
    [
@@ -5241,13 +5051,11 @@
    [
     {
      "who": "cortana",
-     "says": "You could take the helmet off, you know. Smell the flowers. They're very flat.",
-     "sound": "cortana_idle_i1"
+     "says": "You could take the helmet off, you know. Smell the flowers."
     },
     {
      "who": "chief",
-     "says": "Helmet stays on.",
-     "sound": "chief_idle_i2"
+     "says": "Helmet stays on."
     }
    ]
   ],
@@ -5255,13 +5063,11 @@
    [
     {
      "who": "cortana",
-     "says": "Those aren't our stars. I looked for one we know. I'm still looking.",
-     "sound": "cortana_idle_night_b1"
+     "says": "Those aren't our stars. I looked for one we know. I'm still looking."
     },
     {
      "who": "chief",
-     "says": "We'll find one.",
-     "sound": "chief_idle_night_b2"
+     "says": "We'll find one."
     }
    ],
    [
@@ -5275,8 +5081,7 @@
    [
     {
      "who": "cortana",
-     "says": "Listen to them out there. Groaning at the door. You'd think they'd learn to knock.",
-     "sound": "cortana_idle_night_a1"
+     "says": "Listen to them out there. Groaning at the door. You'd think they'd learn to knock."
     }
    ],
    [
@@ -5306,8 +5111,7 @@
     },
     {
      "who": "chief",
-     "says": "Beats waiting around in cryo.",
-     "sound": "chief_idle_cave_b2"
+     "says": "Beats waiting around in cryo."
     }
    ],
    [
@@ -5321,15 +5125,13 @@
    [
     {
      "who": "cortana",
-     "says": "A little to the left. No. My left. Perfect.",
-     "sound": "cortana_idle_build_a1"
+     "says": "A little to the left. No. My left. Perfect."
     }
    ],
    [
     {
      "who": "cortana",
-     "says": "That's really taking shape. I mean it's a cube, but it's becoming a very nice cube.",
-     "sound": "cortana_idle_build_b1"
+     "says": "That's really taking shape. I mean, it's a cube. But it's becoming a very nice cube."
     }
    ],
    [
@@ -5353,8 +5155,7 @@
    [
     {
      "who": "cortana",
-     "says": "Take your time. I'm only capable of a few trillion thoughts a second.",
-     "sound": "cortana_idle_idle_a1"
+     "says": "Take your time. I'm only capable of a few trillion thoughts a second."
     }
    ],
    [
@@ -5382,8 +5183,7 @@
    [
     {
      "who": "adeyemi",
-     "says": "Spartan, there's a Covenant watchtower near you. As long as it stands, they see everything we do. I'd like it not to stand.",
-     "sound": "adeyemi_new_lookout_a1"
+     "says": "Spartan, there's a Covenant watchtower near you. As long as it stands, they see everything we do. I'd like it not to stand."
     }
    ],
    [
@@ -5397,8 +5197,7 @@
    [
     {
      "who": "adeyemi",
-     "says": "We've spotted a Covenant camp. Tents, crates, a lot of Grunts asleep. You know what to do.",
-     "sound": "adeyemi_new_camp_a1"
+     "says": "We've spotted a Covenant camp near you. Tents, crates, a lot of Grunts. You know what to do."
     }
    ],
    [
@@ -5412,8 +5211,7 @@
    [
     {
      "who": "adeyemi",
-     "says": "One of their big guns is in range of my dropships. Nothing of mine flies until that gun is scrap.",
-     "sound": "adeyemi_new_battery_a1"
+     "says": "One of their big guns is in range of my dropships. Nothing of mine flies there until that gun is scrap."
     }
    ],
    [
@@ -5441,8 +5239,7 @@
    [
     {
      "who": "adeyemi",
-     "says": "One of our Pelicans went down near you. I'm still getting a signal. Somebody may be alive in there. Hurry.",
-     "sound": "adeyemi_new_wreck_a1"
+     "says": "One of our Pelicans went down near you. I'm still getting a signal. Somebody may be alive in there. Hurry."
     }
    ],
    [
@@ -5456,8 +5253,7 @@
    [
     {
      "who": "adeyemi",
-     "says": "There's a downed Phantom close by, and nothing on it is answering anybody, not even the Brutes. Go in slowly. Watch for Flood.",
-     "sound": "adeyemi_new_hulk_a1"
+     "says": "There's a downed Phantom close by, and nothing on it is answering anybody, not even the Brutes. Go in slowly."
     }
    ],
    [
@@ -5521,8 +5317,7 @@
    [
     {
      "who": "adeyemi",
-     "says": "They're alive. All of them who could be. Thank you, Spartan.",
-     "sound": "adeyemi_saved_a1"
+     "says": "They're alive. All of them who could be. Thank you, Spartan."
     }
    ],
    [
@@ -5550,15 +5345,13 @@
    [
     {
      "who": "adeyemi",
-     "says": "One of our positions is under attack! They're asking for you by number!",
-     "sound": "adeyemi_under_attack_a1"
+     "says": "One of our positions is under attack! They're asking for you by number!"
     }
    ],
    [
     {
      "who": "adeyemi",
-     "says": "Brutes at the wire! If you're anywhere near that base, now would be good!",
-     "sound": "adeyemi_under_attack_b1"
+     "says": "Brutes at the wire! If you're anywhere near that base, now would be good!"
     }
    ],
    [
@@ -5572,8 +5365,7 @@
    [
     {
      "who": "adeyemi",
-     "says": "They're running. The Marines would like you to know they had it under control.",
-     "sound": "adeyemi_base_held_a1"
+     "says": "They're running. The Marines would like you to know they had it under control."
     }
    ],
    [
@@ -5587,8 +5379,7 @@
    [
     {
      "who": "adeyemi",
-     "says": "We've lost that position. We got most of them out. We'll take it back tomorrow.",
-     "sound": "adeyemi_base_lost_a1"
+     "says": "We've lost that position. We got most of them out. We'll take it back."
     }
    ],
    [
@@ -5638,8 +5429,7 @@
    [
     {
      "who": "adeyemi",
-     "says": "All stations, dusk in five. We're seeing Flood on the move. Stay in the light, and stay behind something.",
-     "sound": "adeyemi_flood_warning_a1"
+     "says": "All stations, it's getting dark, and we're seeing Flood on the move. Stay in the light, and stay behind something."
     }
    ],
    [
@@ -5653,8 +5443,7 @@
    [
     {
      "who": "adeyemi",
-     "says": "Good morning, everybody still down there. Breakfast is bread. It is always bread.",
-     "sound": "adeyemi_morning_a1"
+     "says": "Good morning, everybody still down there. Breakfast is bread. It is always bread."
     }
    ],
    [
@@ -5730,18 +5519,15 @@
    [
     {
      "who": "dunn",
-     "says": "That's him. That's actually him. Do I look normal? Act normal.",
-     "sound": "dunn_m_chief_a1"
+     "says": "That's him. That's actually him. Do I look normal? Act normal."
     },
     {
      "who": "vance",
-     "says": "Good to see you, sir. We were starting to think you were a story.",
-     "sound": "vance_m_chief_a2"
+     "says": "Good to see you, sir. We were starting to think you were a story."
     },
     {
      "who": "ruiz",
-     "says": "Hey, Chief! Tell them it's round back home. They're starting to forget.",
-     "sound": "ruiz_m_chief_a3"
+     "says": "Hey, Chief! Tell them it's round back home. They're starting to forget."
     }
    ]
   ],
@@ -5749,13 +5535,11 @@
    [
     {
      "who": "dunn",
-     "says": "Okay. Okay. So it's really all like this. The whole thing.",
-     "sound": "dunn_m_arrive_a1"
+     "says": "Okay. Okay. So it's really all like this. The whole thing."
     },
     {
      "who": "vance",
-     "says": "Boots on the ground, people. Yes, the ground is square. Move.",
-     "sound": "vance_m_arrive_a2"
+     "says": "Boots on the ground, people. Yes, the ground is square. Move."
     }
    ]
   ],
@@ -5763,8 +5547,7 @@
    [
     {
      "who": "ruiz",
-     "says": "Dibs on the bed! There's one bed? Why is there one bed?",
-     "sound": "ruiz_m_arrive_a3"
+     "says": "Dibs on the bed! There's one bed? Why is there one bed?"
     }
    ]
   ],
@@ -5772,18 +5555,15 @@
    [
     {
      "who": "vance",
-     "says": "On you, Chief.",
-     "sound": "vance_m_follow_a1"
+     "says": "On you, Chief."
     },
     {
      "who": "ruiz",
-     "says": "He's walking toward the explosions. Of course he is. Coming!",
-     "sound": "ruiz_m_follow_a2"
+     "says": "He's walking toward the explosions. Of course he is. Coming!"
     },
     {
      "who": "dunn",
-     "says": "Yes, sir. Right behind you, sir. Quite far behind you.",
-     "sound": "dunn_m_follow_a3"
+     "says": "Yes, sir. Right behind you, sir. Quite far behind you."
     }
    ],
    [
@@ -5805,8 +5585,7 @@
    [
     {
      "who": "vance",
-     "says": "We'll hold it. Go do your thing.",
-     "sound": "vance_m_stay_a1"
+     "says": "We'll hold it. Go do your thing."
     },
     {
      "who": "dunn",
@@ -5828,13 +5607,11 @@
    [
     {
      "who": "dunn",
-     "says": "Sarge. The tree's still up. There's no trunk, and the tree's still up.",
-     "sound": "dunn_m_tree_a1"
+     "says": "Sarge. The tree's still up. There's no trunk, and the tree's still up."
     },
     {
      "who": "vance",
-     "says": "Don't look at it, Private.",
-     "sound": "vance_m_tree_a2"
+     "says": "Don't look at it, Private."
     }
    ]
   ],
@@ -5842,18 +5619,15 @@
    [
     {
      "who": "ruiz",
-     "says": "I had a cow like that growing up. Same eyes. Fewer edges.",
-     "sound": "ruiz_m_cow_a1"
+     "says": "I had a cow like that growing up. Same eyes. Fewer edges."
     },
     {
      "who": "dunn",
-     "says": "Sarge, the cow's a box. Requesting permission to go home.",
-     "sound": "dunn_m_cow_a2"
+     "says": "Sarge, the cow's a box. Requesting permission to go home."
     },
     {
      "who": "vance",
-     "says": "Denied. Everybody go say hello to the cow.",
-     "sound": "vance_m_cow_a3"
+     "says": "Denied. Everybody go say hello to the cow."
     }
    ]
   ],
@@ -5861,18 +5635,15 @@
    [
     {
      "who": "dunn",
-     "says": "Green one! Green one! It's looking at me!",
-     "sound": "dunn_m_creeper_a1"
+     "says": "Green one! Green one! It's looking at me!"
     },
     {
      "who": "vance",
-     "says": "Do not let it hug anybody! Fire!",
-     "sound": "vance_m_creeper_a2"
+     "says": "Do not let it hug anybody! Fire!"
     },
     {
      "who": "ruiz",
-     "says": "Nope! Nope, nope, nope!",
-     "sound": "ruiz_m_creeper_a3"
+     "says": "Nope! Nope, nope, nope!"
     }
    ],
    [
@@ -5894,8 +5665,7 @@
     },
     {
      "who": "vance",
-     "says": "Anybody missing anything? Count your fingers.",
-     "sound": "vance_m_creeperbang_a2"
+     "says": "Anybody missing anything? Count your fingers."
     }
    ]
   ],
@@ -5903,18 +5673,15 @@
    [
     {
      "who": "dunn",
-     "says": "They're just standing out there. Groaning. What do they want?",
-     "sound": "dunn_m_night_a1"
+     "says": "They're just standing out there. Groaning. What do they want?"
     },
     {
      "who": "vance",
-     "says": "Us, Private. Shut the door.",
-     "sound": "vance_m_night_a2"
+     "says": "Us, Private. Shut the door."
     },
     {
      "who": "ruiz",
-     "says": "Twenty minutes till sunrise. I love this planet. I love how short the bad part is.",
-     "sound": "ruiz_m_night_a3"
+     "says": "Ten minutes till sunrise. I love this place. I love how short the bad part is."
     }
    ],
    [
@@ -5932,13 +5699,11 @@
    [
     {
      "who": "ruiz",
-     "says": "I traded that guy my boots for an emerald. No idea what an emerald's for. Feels like I won.",
-     "sound": "ruiz_m_villager_a1"
+     "says": "I traded that guy my boots for a green stone. No idea what it's for. Feels like I won."
     },
     {
      "who": "dunn",
-     "says": "He won't stop looking at me. He just says \"hm.\" Is that good?",
-     "sound": "dunn_m_villager_a2"
+     "says": "He won't stop looking at me. He just says \"hm.\" Is that good?"
     }
    ],
    [
@@ -5956,18 +5721,15 @@
    [
     {
      "who": "vance",
-     "says": "Listen up. Rock stays put. Sand does not. We learned that yesterday. Poor Hopkins.",
-     "sound": "vance_m_sand_a1"
+     "says": "Listen up. Rock stays put. Sand does not. We learned that yesterday. Poor Hopkins."
     },
     {
      "who": "dunn",
-     "says": "What happened to Hopkins?",
-     "sound": "dunn_m_sand_a2"
+     "says": "What happened to Hopkins?"
     },
     {
      "who": "vance",
-     "says": "He's fine. He's very sandy.",
-     "sound": "vance_m_sand_a3"
+     "says": "He's fine. He's very sandy."
     }
    ]
   ],
@@ -5975,8 +5737,7 @@
    [
     {
      "who": "ruiz",
-     "says": "You hold the meat near the hot box and wait ten seconds. Best chow I've had in years.",
-     "sound": "ruiz_m_food_a1"
+     "says": "You hold the meat near the hot box and wait ten seconds. Best chow I've had in years."
     }
    ]
   ],
@@ -5984,18 +5745,15 @@
    [
     {
      "who": "ruiz",
-     "says": "Yes! Ramp! Take the ramp! Why are they all ramps?",
-     "sound": "ruiz_m_ride_a1"
+     "says": "Yes! Ramp! Take the ramp! Why are they all ramps?"
     },
     {
      "who": "dunn",
-     "says": "Sir, there's a cliff. Sir. Sir!",
-     "sound": "dunn_m_ride_a2"
+     "says": "Sir, there's a cliff. Sir. Sir!"
     },
     {
      "who": "vance",
-     "says": "Eyes front, Private. He does this.",
-     "sound": "vance_m_ride_a3"
+     "says": "Eyes front, Private. He does this."
     }
    ],
    [
@@ -6009,13 +5767,11 @@
    [
     {
      "who": "dunn",
-     "says": "The skeleton shot me! The skeleton shot me with an arrow!",
-     "sound": "dunn_m_mobs_a1"
+     "says": "The skeleton shot me! The skeleton shot me with an arrow!"
     },
     {
      "who": "vance",
-     "says": "Then shoot it with a rifle! We're ahead here!",
-     "sound": "vance_m_mobs_a2"
+     "says": "Then shoot it with a rifle! We're ahead here!"
     }
    ]
   ],
@@ -6023,8 +5779,7 @@
    [
     {
      "who": "ruiz",
-     "says": "They burn in the sun! Oh, that is the nicest thing about this place!",
-     "sound": "ruiz_m_mobs_a3"
+     "says": "They burn in the sun! Oh, that is the nicest thing about this place!"
     }
    ]
   ],
@@ -6036,8 +5791,7 @@
     },
     {
      "who": "vance",
-     "says": "Shut up and shoot, Ruiz. He's doing our job for us.",
-     "sound": "vance_mc_vs_halo_b2"
+     "says": "Shut up and shoot, Ruiz. He's doing our job for us."
     }
    ]
   ],
@@ -6053,13 +5807,11 @@
    [
     {
      "who": "dunn",
-     "says": "That's as tall as the mountain. It's walking over the mountain.",
-     "sound": "dunn_m_scarab_a1"
+     "says": "That's as tall as the mountain. It's walking over the mountain."
     },
     {
      "who": "vance",
-     "says": "Spread out! Give the Chief some room!",
-     "sound": "vance_m_scarab_a2"
+     "says": "Spread out! Give the Chief some room!"
     }
    ],
    [
@@ -6073,18 +5825,15 @@
    [
     {
      "who": "ruiz",
-     "says": "We're alive! Somebody dig a hole and put a flower in it, we're alive!",
-     "sound": "ruiz_m_won_a1"
+     "says": "We're alive! Somebody dig a hole and put a flower in it, we're alive!"
     },
     {
      "who": "vance",
-     "says": "Not bad. Nobody write home about it, there's no mail.",
-     "sound": "vance_m_won_a2"
+     "says": "Not bad. Nobody write home about it, there's no mail."
     },
     {
      "who": "dunn",
-     "says": "I got one. Sarge, I got one!",
-     "sound": "dunn_m_won_a3"
+     "says": "I got one. Sarge, I got one!"
     }
    ],
    [
@@ -6102,8 +5851,7 @@
    [
     {
      "who": "vance",
-     "says": "Four walls and a roof. That's more than Command ever built us.",
-     "sound": "vance_m_house_a1"
+     "says": "Four walls and a roof. That's more than Command ever built us."
     }
    ],
    [
@@ -6117,8 +5865,7 @@
    [
     {
      "who": "ruiz",
-     "says": "Chief, did you do the windows yourself?",
-     "sound": "ruiz_m_house_a2"
+     "says": "Chief, did you do the windows yourself?"
     }
    ]
   ],
@@ -6138,27 +5885,23 @@
    [
     {
      "who": "yaptik",
-     "says": "Why sun is square? Nobody say anything. I say something. Why sun is square?",
-     "sound": "yaptik_g_talk_a1"
+     "says": "Why sun is square? Nobody say anything. I say something. Why sun is square?"
     },
     {
      "who": "flup",
-     "says": "Go to sleep.",
-     "sound": "flup_g_talk_a2"
+     "says": "Go to sleep."
     }
    ],
    [
     {
      "who": "flup",
-     "says": "I sit on round rock whole life. Here, no round rock. Everything has edge.",
-     "sound": "flup_g_talk_c1"
+     "says": "I sit on round rock whole life. Here, no round rock. Everything has edge."
     }
    ],
    [
     {
      "who": "flup",
-     "says": "Boss say dig hole. I dig hole. Boss fall in hole. Now I in trouble.",
-     "sound": "flup_g_talk_e1"
+     "says": "Boss say dig hole. I dig hole. Boss fall in hole. Now I in trouble."
     }
    ],
    [
@@ -6182,13 +5925,11 @@
    [
     {
      "who": "yaptik",
-     "says": "Bird look at me. White bird, red chin. It know things.",
-     "sound": "yaptik_g_talk_b1"
+     "says": "Bird look at me. White bird, red chin. It know things."
     },
     {
      "who": "flup",
-     "says": "Is chicken. Go to sleep.",
-     "sound": "flup_g_talk_b2"
+     "says": "Is chicken. Go to sleep."
     }
    ]
   ],
@@ -6196,13 +5937,11 @@
    [
     {
      "who": "yaptik",
-     "says": "I make friend today! Pink friend, four legs. I call him Lunch.",
-     "sound": "yaptik_g_talk_d1"
+     "says": "I make friend today! Pink friend, four legs. I call him Lunch."
     },
     {
      "who": "flup",
-     "says": "Good name.",
-     "sound": "flup_g_talk_d2"
+     "says": "Good name."
     }
    ]
   ],
@@ -6210,13 +5949,11 @@
    [
     {
      "who": "yaptik",
-     "says": "It have no arms. It hiss. Why it hiss?!",
-     "sound": "yaptik_g_creeper_a1"
+     "says": "It have no arms. It hiss. Why it hiss?!"
     },
     {
      "who": "flup",
-     "says": "It explode worse than us!",
-     "sound": "flup_g_creeper_a2"
+     "says": "It explode worse than us!"
     }
    ]
   ],
@@ -6252,8 +5989,7 @@
     },
     {
      "who": "flup",
-     "says": "No, no, no! I just sat down!",
-     "sound": "flup_g_seen_a2"
+     "says": "No, no, no! I just sat down!"
     }
    ],
    [
@@ -6283,13 +6019,11 @@
    [
     {
      "who": "yaptik",
-     "says": "Run round the corner! There so many corners!",
-     "sound": "yaptik_g_flee_a1"
+     "says": "Run round the corner! There so many corners!"
     },
     {
      "who": "flup",
-     "says": "Wait for me! Legs too short for the stairs!",
-     "sound": "flup_g_flee_a2"
+     "says": "Wait for me! Legs too short for the stairs!"
     }
    ],
    [
@@ -6303,15 +6037,13 @@
    [
     {
      "who": "brute",
-     "says": "This ring insults me. I struck a tree, and it did not fall. It only waited.",
-     "sound": "gorvane_b_talk_a1"
+     "says": "This ring insults me. I struck a tree, and it did not fall. It only waited."
     }
    ],
    [
     {
      "who": "brute",
-     "says": "The green ones are not to be challenged. We have lost four captains to pride and one small green thing.",
-     "sound": "gorvane_b_talk_b1"
+     "says": "The green ones are not to be challenged. We have lost four captains to pride and one small green thing."
     }
    ],
    [
@@ -6337,15 +6069,13 @@
    [
     {
      "who": "brute",
-     "says": "The Demon! Even here! Even square!",
-     "sound": "gorvane_b_seen_a1"
+     "says": "The Demon! Even here!"
     }
    ],
    [
     {
      "who": "brute",
-     "says": "At last, something on this ring worth killing!",
-     "sound": "gorvane_b_seen_b1"
+     "says": "At last, something on this ring worth killing!"
     }
    ],
    [
@@ -6359,15 +6089,13 @@
    [
     {
      "who": "brute",
-     "says": "You hide behind dirt, Demon? You brought your own dirt?",
-     "sound": "gorvane_b_taunt_a1"
+     "says": "You hide behind dirt, Demon? You brought your own dirt?"
     }
    ],
    [
     {
      "who": "brute",
-     "says": "Stop building walls and fight me!",
-     "sound": "gorvane_b_taunt_b1"
+     "says": "Stop building walls and fight me!"
     }
    ]
   ],
@@ -6375,8 +6103,7 @@
    [
     {
      "who": "captain",
-     "says": "So many... corners...",
-     "sound": "gorvane_b_dying_a1"
+     "says": "So many... corners..."
     }
    ],
    [
@@ -6390,15 +6117,13 @@
    [
     {
      "who": "kesh",
-     "says": "This tree has no honor. I cut it down, and it refused to fall.",
-     "sound": "kesh_e_talk_b1"
+     "says": "This tree has no honor. I cut it down, and it refused to fall."
     }
    ],
    [
     {
      "who": "orna",
-     "says": "I have fought on two of these rings. Neither of them had hills made of stairs.",
-     "sound": "orna_e_talk_d1"
+     "says": "I have fought on two of these rings. Neither of them had hills made of stairs."
     }
    ],
    [
@@ -6422,18 +6147,15 @@
    [
     {
      "who": "kesh",
-     "says": "Commander. I challenged the white bird. It did not yield.",
-     "sound": "kesh_e_talk_a1"
+     "says": "Commander. I challenged the white bird. It did not yield."
     },
     {
      "who": "orna",
-     "says": "That is a chicken, Kesh.",
-     "sound": "orna_e_talk_a2"
+     "says": "That is a chicken, Kesh."
     },
     {
      "who": "kesh",
-     "says": "It fought well.",
-     "sound": "kesh_e_talk_a3"
+     "says": "It fought well."
     }
    ]
   ],
@@ -6441,13 +6163,11 @@
    [
     {
      "who": "kesh",
-     "says": "Commander, what is the purpose of the square sheep?",
-     "sound": "kesh_e_talk_e1"
+     "says": "Commander, what is the purpose of the square sheep?"
     },
     {
      "who": "orna",
-     "says": "Beds.",
-     "sound": "orna_e_talk_e2"
+     "says": "Beds."
     }
    ]
   ],
@@ -6455,13 +6175,11 @@
    [
     {
      "who": "kesh",
-     "says": "The green one came to me unarmed. I let it pass. That was a mistake.",
-     "sound": "kesh_e_talk_c1"
+     "says": "It came to me unarmed. I let it pass. That was a mistake."
     },
     {
      "who": "orna",
-     "says": "We heard the mistake from here.",
-     "sound": "orna_e_talk_c2"
+     "says": "We heard the mistake from here."
     }
    ]
   ],
@@ -6469,13 +6187,11 @@
    [
     {
      "who": "kesh",
-     "says": "The pale archers fire upon our flank! They have no flesh, no shields, and no fear!",
-     "sound": "kesh_mc_vs_halo_d1"
+     "says": "The pale archers fire upon us! They have no flesh, no shields, and no fear!"
     },
     {
      "who": "orna",
-     "says": "Then shoot them in the ribs, Kesh. There is plenty of room.",
-     "sound": "orna_mc_vs_halo_d2"
+     "says": "Then shoot them in the ribs, Kesh. There is plenty of room."
     }
    ]
   ],
@@ -6483,13 +6199,11 @@
    [
     {
      "who": "kesh",
-     "says": "The dead groan at the gate like Grunts at mealtime.",
-     "sound": "kesh_e_night_a1"
+     "says": "The dead groan at the gate like Grunts at mealtime."
     },
     {
      "who": "orna",
-     "says": "Leave them. The sun will settle it. This sun has a temper.",
-     "sound": "orna_e_night_a2"
+     "says": "Leave them. The sun will settle it. This sun has a temper."
     }
    ],
    [
@@ -6507,13 +6221,11 @@
    [
     {
      "who": "kesh",
-     "says": "He says one word, and then he waits. It is a test of patience.",
-     "sound": "kesh_e_villager_a1"
+     "says": "He says one word, and then he waits. It is a test of patience."
     },
     {
      "who": "orna",
-     "says": "It is a man selling bread.",
-     "sound": "orna_e_villager_a2"
+     "says": "It is a man selling bread."
     }
    ]
   ],
@@ -6521,13 +6233,11 @@
    [
     {
      "who": "kesh",
-     "says": "He raised this hall with his own hands. In an afternoon.",
-     "sound": "kesh_e_house_a1"
+     "says": "He raised this hall with his own hands."
     },
     {
      "who": "orna",
-     "says": "A warrior who can build is rare. Say nothing about the roof.",
-     "sound": "orna_e_house_a2"
+     "says": "A warrior who can build is rare. Say nothing about the roof."
     }
    ]
   ],
@@ -6535,13 +6245,11 @@
    [
     {
      "who": "orna",
-     "says": "Lead on, Spartan. My blade goes where you go.",
-     "sound": "orna_e_follow_a1"
+     "says": "Lead on, Spartan. My blade goes where you go."
     },
     {
      "who": "arbiter",
-     "says": "Together, then. As before.",
-     "sound": "arbiter_e_follow_a2"
+     "says": "Together, then. As before."
     }
    ],
    [
@@ -6555,8 +6263,7 @@
    [
     {
      "who": "orna",
-     "says": "We hold here. Nothing will pass. Not even the sheep.",
-     "sound": "orna_e_stay_a1"
+     "says": "We hold here. Nothing will pass. Not even the sheep."
     }
    ],
    [
@@ -6570,27 +6277,23 @@
    [
     {
      "who": "orna",
-     "says": "To the Spartan! Let the Brutes learn to fear us both!",
-     "sound": "orna_e_fight_a1"
+     "says": "To the Spartan! Let the Brutes learn to fear us both!"
     }
    ],
    [
     {
      "who": "kesh",
-     "says": "For the... Commander, what do we fight for here?",
-     "sound": "kesh_e_fight_b1"
+     "says": "For the... Commander, what do we fight for here?"
     },
     {
      "who": "orna",
-     "says": "The high ground!",
-     "sound": "orna_e_fight_b2"
+     "says": "The high ground!"
     }
    ],
    [
     {
      "who": "arbiter",
-     "says": "The Brutes broke our people. Here, we break them.",
-     "sound": "arbiter_e_fight_c1"
+     "says": "The Brutes broke our people. Here, we break them."
     }
    ],
    [
@@ -6604,13 +6307,11 @@
    [
     {
      "who": "orna",
-     "says": "The Parasite! Burn everything it has touched!",
-     "sound": "orna_e_flood_a1"
+     "says": "The Parasite! Burn everything it has touched!"
     },
     {
      "who": "arbiter",
-     "says": "Even here. Is there no corner of creation it has not found?",
-     "sound": "arbiter_e_flood_a2"
+     "says": "Even here. Is there no corner of creation it has not found?"
     }
    ]
   ],
@@ -6618,8 +6319,7 @@
    [
     {
      "who": "kesh",
-     "says": "A Scarab! At last, something on this ring that was built properly!",
-     "sound": "kesh_e_scarab_a1"
+     "says": "A Scarab! At last, something on this ring that was built properly!"
     }
    ]
   ],
@@ -6635,8 +6335,7 @@
     },
     {
      "who": "arbiter",
-     "says": "It is done. Let us find the next.",
-     "sound": "arbiter_e_won_a3"
+     "says": "It is done. Let us find the next."
     }
    ],
    [
@@ -6654,15 +6353,13 @@
    [
     {
      "who": "arbiter",
-     "says": "Your Marines say the ring's keeper made all of this with one tool. I have known Prophets with less conviction.",
-     "sound": "arbiter_e_ask_a1"
+     "says": "The ring's keeper made all of this with one tool. I have known Prophets with less conviction."
     }
    ],
    [
     {
      "who": "arbiter",
-     "says": "When this is over I will go home, and I will tell them of this place. They will not believe me about the pigs.",
-     "sound": "arbiter_e_ask_b1"
+     "says": "When this is over, I will go home, and I will tell them of this place. They will not believe me about the pigs."
     }
    ]
   ],
@@ -6670,8 +6367,7 @@
    [
     {
      "who": "corner",
-     "says": "Oh, you are using the trees. That is what they are for. I just was not ready.",
-     "sound": "corner_h_tree_a1"
+     "says": "Oh, you are using the trees. That is what they are for. I just was not ready."
     }
    ],
    [
@@ -6685,8 +6381,7 @@
    [
     {
      "who": "corner",
-     "says": "That is quite a deep hole. You will put it back, will you not? Reclaimer?",
-     "sound": "corner_h_dig_a1"
+     "says": "That is quite a deep hole. You will put it back, won't you? Reclaimer?"
     }
    ],
    [
@@ -6700,15 +6395,13 @@
    [
     {
      "who": "corner",
-     "says": "Hm! Bold. Very bold. I would not have put a wall there. But I see now that I was wrong.",
-     "sound": "corner_h_build_a1"
+     "says": "Hm! Bold. Very bold. I would not have put a wall there. But I see now that I was wrong."
     }
    ],
    [
     {
      "who": "corner",
-     "says": "You built something! With my blocks! A hundred thousand years I hoped somebody would!",
-     "sound": "corner_h_build_b1"
+     "says": "You built something! With my blocks! I had so hoped somebody would!"
     }
    ],
    [
@@ -6722,8 +6415,7 @@
    [
     {
      "who": "corner",
-     "says": "The hill! Not the hill! I had just finished the hill!",
-     "sound": "corner_h_boom_a1"
+     "says": "The hill! Not the hill! I had just finished the hill!"
     }
    ],
    [
@@ -6737,8 +6429,7 @@
    [
     {
      "who": "corner",
-     "says": "Are those wheels? Round ones? On my grass?",
-     "sound": "corner_h_smooth_a1"
+     "says": "Are those wheels? Round ones? On my grass?"
     }
    ],
    [
@@ -6752,8 +6443,7 @@
    [
     {
      "who": "corner",
-     "says": "That one had a name. No matter. I will make another. They are quite simple inside.",
-     "sound": "corner_h_cow_a1"
+     "says": "That one had a name. No matter. I will make another. They are quite simple inside."
     }
    ],
    [
@@ -6767,8 +6457,7 @@
    [
     {
      "who": "corner",
-     "says": "You climbed it. Nobody climbs it. Is it not something? You do not have to answer. Is it not, though?",
-     "sound": "corner_h_view_a1"
+     "says": "You climbed it. Nobody climbs it. Is it not something? You do not have to answer. Is it not, though?"
     }
    ],
    [
@@ -6798,8 +6487,7 @@
    [
     {
      "who": "corner",
-     "says": "Do excuse the noise. It is only the storage. I am looking for a better door.",
-     "sound": "corner_h_flood_a1"
+     "says": "Do excuse the noise. It is only the storage. I am looking for a better door."
     }
    ]
   ],
@@ -6821,8 +6509,7 @@
    [
     {
      "who": "corner",
-     "says": "I do enjoy the company. I thought I should mention it. Good night.",
-     "sound": "corner_h_night_a1"
+     "says": "I do enjoy the company. I thought I should mention it. Good night."
     }
    ],
    [
@@ -6838,75 +6525,86 @@
     }
    ]
   ],
-  "citadel_gorvane_down": [
+  "dawn_orbit": [
    [
     {
-     "who": "gorvane",
-     "says": "No... the Great Journey... cannot end in... cubes..."
+     "who": "chief",
+     "says": "How long?",
+     "sound": "chief_m01_adrift_a3"
     },
     {
      "who": "cortana",
-     "says": "Gorvane's down and the Index fits the Control Room lock. Let's go have a word with Humble Corner, Chief."
-    }
-   ]
-  ],
-  "citadel_two_scarabs": [
-   [
-    {
-     "who": "gorvane",
-     "says": "The Demon brings our Index to the very gate?! Drop EVERYTHING! Both walkers—burn the ridge!"
-    },
-    {
-     "who": "adeyemi",
-     "says": "Two Scarabs! I repeat, TWO Scarabs on the doorstep—plus armor! Chief, I hope you brought yours!"
-    },
-    {
-     "who": "cortana",
-     "says": "Two Scarabs and a Brute army. Now it feels like a proper fight."
-    },
-    {
-     "who": "arbiter",
-     "says": "Our blades and your steel, Spartan. Let them break against us!"
-    },
-    {
-     "who": "orna",
-     "says": "Sangheili! Advance with the Demon's walker! Leave nothing standing!"
-    }
-   ]
-  ],
-  "control": [
-   [
-    {
-     "who": "adeyemi",
-     "says": "We've found the control room. Gorvane's Brutes fortified the whole ridge, and they're staging heavy armor on the doorstep."
-    },
-    {
-     "who": "cortana",
-     "says": "Heavy armor. Let me guess—Scarabs."
+     "says": "Seven months. I'd have let you sleep, but something is pulling on the ship.",
+     "sound": "cortana_m01_adrift_a4"
     },
     {
      "who": "chief",
-     "says": "Good. Bring ours up behind me."
+     "says": "Covenant?",
+     "sound": "chief_m01_adrift_a5"
     },
     {
-     "who": "adeyemi",
-     "says": "Spartan. Every one of us down here would like to stay round. Good luck."
-    }
-   ],
-   [
-    {
      "who": "cortana",
-     "says": "There it is. And that one is not made of blocks, Chief."
+     "says": "Forerunner. It's a docking signal. And it's very polite.",
+     "sound": "cortana_m01_adrift_a6"
     },
     {
      "who": "chief",
-     "says": "Good."
+     "says": "Polite.",
+     "sound": "chief_m01_adrift_a7"
+    },
+    {
+     "who": "cortana",
+     "says": "Loose translation: \"Visitors welcome. Mind the step.\"",
+     "sound": "cortana_m01_adrift_a8"
+    },
+    {
+     "who": "chief",
+     "says": "Another Halo.",
+     "sound": "chief_m01_ring_a1"
+    },
+    {
+     "who": "cortana",
+     "says": "Right size, right mass, right spin. But I can't get a clean picture. The edges keep coming out jagged.",
+     "sound": "cortana_m01_ring_a2"
+    },
+    {
+     "who": "chief",
+     "says": "Check the lens.",
+     "sound": "chief_m01_ring_a3"
+    },
+    {
+     "who": "cortana",
+     "says": "I checked the lens.",
+     "sound": "cortana_m01_ring_a4"
+    },
+    {
+     "who": "cortana",
+     "says": "It's bringing us in to dock. It doesn't seem to know we're half a ship.",
+     "sound": "cortana_m01_ring_a5"
     }
-   ],
+   ]
+  ],
+  "dawn_interior": [
    [
     {
      "who": "cortana",
-     "says": "Both Scarabs are down! The Control Room door is open—go!"
+     "says": "Chief? ...John?",
+     "sound": "cortana_m01_dark_a1"
+    },
+    {
+     "who": "chief",
+     "says": "I'm here.",
+     "sound": "chief_m01_dark_a2"
+    },
+    {
+     "who": "cortana",
+     "says": "Okay. ...Okay. Then let's see what's left.",
+     "sound": "cortana_m01_dark_a3"
+    },
+    {
+     "who": "cortana",
+     "says": "Let's find a way out. Take your time, and take everything that isn't bolted down.",
+     "sound": "cortana_m01_exit_a1"
     }
    ]
   ],
@@ -6914,341 +6612,38 @@
    [
     {
      "who": "cortana",
-     "says": "...Chief?"
+     "says": "Chief, are you seeing this?",
+     "sound": "cortana_m01_outside_a1"
     },
     {
      "who": "chief",
-     "says": "Whole ring's like this. Looks like somebody built it out of crates."
+     "says": "Yes.",
+     "sound": "chief_m01_outside_a2"
     },
     {
      "who": "cortana",
-     "says": "Atmosphere is breathable. Gravity is point-nine-eight G. Surface geometry is... ninety-degree angles. All of it. Every tree, every hill, every—"
+     "says": "Good. I ran the diagnostic twice.",
+     "sound": "cortana_m01_outside_a3"
+    },
+    {
+     "who": "cortana",
+     "says": "Everything is cut to one meter. The ground. The hills. That cloud.",
+     "sound": "cortana_m01_outside_a4"
     },
     {
      "who": "chief",
-     "says": "Phantom."
+     "says": "Somebody built this.",
+     "sound": "chief_m01_outside_a5"
     },
     {
      "who": "cortana",
-     "says": "Right. Covenant. Brutes on the open band—and judging by the yelling, they're just as confused as we are."
+     "says": "Somebody built it one piece at a time. Do you know how long that would take?",
+     "sound": "cortana_m01_outside_a6"
     },
     {
      "who": "chief",
-     "says": "Good."
-    }
-   ]
-  ],
-  "dawn_interior": [
-   [
-    {
-     "who": "chief",
-     "says": "Ship?"
-    },
-    {
-     "who": "cortana",
-     "says": "The back half is now several smaller halves. Reactor's stable enough to keep the lights on, though. Armory's right ahead—grab a rifle before we see who owns the neighborhood."
-    }
-   ],
-   [
-    {
-     "who": "cortana",
-     "says": "Sensors are acting weird outside the hull. Main hatch is jammed, or there's a breach on the port side. Whenever you're ready, Chief."
-    }
-   ]
-  ],
-  "dawn_orbit": [
-   [
-    {
-     "who": "cortana",
-     "says": "Chief. Wake up. I need you."
-    },
-    {
-     "who": "chief",
-     "says": "Status?"
-    },
-    {
-     "who": "cortana",
-     "says": "Something grabbed us out of drift. Gravity well, no transponder, and we're already inside the atmosphere."
-    },
-    {
-     "who": "chief",
-     "says": "Another Halo."
-    },
-    {
-     "who": "cortana",
-     "says": "Looks just like the others. Hold on—we don't have engines, we don't have thrusters, and we definitely don't have landing gear."
-    },
-    {
-     "who": "chief",
-     "says": "I've walked away from worse landings."
-    }
-   ]
-  ],
-  "dawn_war_table": [
-   [
-    {
-     "who": "adeyemi",
-     "says": "Good work on that outpost, Chief. Now that we have a clean relay, I've linked your HUD and the Dawn's war table to our orbital scans."
-    },
-    {
-     "who": "adeyemi",
-     "says": "We've got a Forerunner spire pinging a few clicks out. Whenever you're done looking around, might be worth seeing who built this graph paper."
-    },
-    {
-     "who": "cortana",
-     "says": "No rush, Chief. Clear more bases if you want the Marines backing you up—or head straight for the spire. Your call."
-    }
-   ]
-  ],
-  "draft_void_done": [
-   [
-    {
-     "who": "corner",
-     "says": "Oh, magnificent! You actually retired Prototype Seven! I'm unlocking my personal Forerunner reserve locker for you, Reclaimer—and please keep the egg, I have no idea where it came from!"
-    },
-    {
-     "who": "cortana",
-     "says": "Somehow I don't think ONI has a form for \"dragon egg.\""
-    }
-   ]
-  ],
-  "draft_void_gate": [
-   [
-    {
-     "who": "corner",
-     "says": "Ah—you found my prototype sector! Before I settled on grass and nice sensible oceans, I threw all my rough sketches in here. Very experimental!"
-    },
-    {
-     "who": "cortana",
-     "says": "Rough sketches? Chief, there's barely any mass on the other side—just floating islands in empty space... and one massive biological signature circling them."
-    },
-    {
-     "who": "corner",
-     "says": "Look, my fine tools were ALREADY failing when I tried to sculpt a Banshee! It got a little... leathery! And tall! And it breathes purple! Just don't stare at the tall thin ones—they're very self-conscious about the arms."
-    },
-    {
-     "who": "chief",
-     "says": "A Banshee."
-    },
-    {
-     "who": "corner",
-     "says": "In spirit, Reclaimer! In spirit!"
-    }
-   ]
-  ],
-  "end": [
-   [
-    {
-     "who": "corner",
-     "says": "You are standing on my floor in muddy boots. I have never been happier."
-    },
-    {
-     "who": "chief",
-     "says": "Shut it down."
-    },
-    {
-     "who": "corner",
-     "says": "But it is nearly finished."
-    },
-    {
-     "who": "cortana",
-     "says": "Humble Corner, when everything is squared, who comes to visit?"
-    },
-    {
-     "who": "corner",
-     "says": "Why, everyone! From... there would be... there would be nowhere left to visit from."
-    },
-    {
-     "who": "cortana",
-     "says": "You'd have built the last place anybody ever sees. With nobody left to see it."
-    },
-    {
-     "who": "corner",
-     "says": "Oh."
-    },
-    {
-     "who": "corner",
-     "says": "I would like people to come and see it."
-    },
-    {
-     "who": "chief",
-     "says": "Then leave the rest alone."
-    },
-    {
-     "who": "corner",
-     "says": "One ring. One single, perfect example. The only one of its kind! Rarity, Reclaimer! It raises the value enormously!"
-    }
-   ],
-   [
-    {
-     "who": "cortana",
-     "says": "Countdown's stopped. The universe gets to stay round."
-    },
-    {
-     "who": "adeyemi",
-     "says": "Level Best to ground. Nobody up here is square. Well done, both of you."
-    }
-   ],
-   [
-    {
-     "who": "cortana",
-     "says": "So. A whole ring, nobody trying to end the universe, and you own a bed. What now?"
-    },
-    {
-     "who": "chief",
-     "says": "Now we look around."
-    }
-   ],
-   [
-    {
-     "who": "corner",
-     "says": "Violence! In the good hall! Very well, I yield, I yield! One ring! Just mind the corners!"
-    }
-   ]
-  ],
-  "gorvane_relay": [
-   [
-    {
-     "who": "cortana",
-     "says": "Relay's ours, and the jamming just dropped. Pulling Gorvane's last transmission before he pulled back..."
-    },
-    {
-     "who": "gorvane",
-     "says": "The little floating eye locked his vault doors from the front—fine! Bring the black stone and fire! We will tunnel under his walls through the fire-realm!"
-    },
-    {
-     "who": "cortana",
-     "says": "\"Tunnel through the fire-realm\"? That doesn't sound like Forerunner tech."
-    },
-    {
-     "who": "adeyemi",
-     "says": "Relay's clean—Chief, I finally have a lock on our Sangheili escort. Their Phantom went down on the far ridge when we came in, and Gorvane's packs have them pinned."
-    },
-    {
-     "who": "chief",
-     "says": "Marking their transponder. We're moving."
-    }
-   ]
-  ],
-  "index_plan": [
-   [
-    {
-     "who": "cortana",
-     "says": "If Humble Corner won't shut down the ring, we pull the Activation Index from his vault and lock the Control Room ourselves. I got the vault coordinates while he was bragging."
-    },
-    {
-     "who": "chief",
-     "says": "Marking it."
-    }
-   ]
-  ],
-  "monitor": [
-   [
-    {
-     "who": "corner",
-     "says": "Visitors! Oh, splendid! One hundred thousand years, and at last somebody has come to look at it!"
-    },
-    {
-     "who": "chief",
-     "says": "Monitor."
-    },
-    {
-     "who": "corner",
-     "says": "I am 16807 Humble Corner, architect and caretaker of this installation. Do be honest. The trees. Are they too much?"
-    },
-    {
-     "who": "cortana",
-     "says": "They're very... consistent."
-    },
-    {
-     "who": "corner",
-     "says": "Consistent! She said consistent!"
-    },
-    {
-     "who": "chief",
-     "says": "Why is it made of blocks?"
-    },
-    {
-     "who": "corner",
-     "says": "Blocks? Reclaimer, those are units. My fine tools failed in the first century. One meter was the smallest I could still place. So I placed two hundred quadrillion of them. By hand!"
-    },
-    {
-     "who": "cortana",
-     "says": "It doesn't have hands."
-    },
-    {
-     "who": "chief",
-     "says": "Don't."
-    }
-   ],
-   [
-    {
-     "who": "corner",
-     "says": "You must see the mountains! I did those last. I had run out of ideas by then, and I believe it shows, in a good way."
-    }
-   ]
-  ],
-  "nether_early_warn": [
-   [
-    {
-     "who": "corner",
-     "says": "Whoa—whoa, whoa, whoa! Step back from the purple rectangle, Reclaimer! You definitely cannot go in there!"
-    },
-    {
-     "who": "chief",
-     "says": "Why?"
-    },
-    {
-     "who": "corner",
-     "says": "That is my unfinished utility sub-level! The railings are not installed, the ambient heat is appalling, and I have some very sensitive... biological specimens in deep storage down there!"
-    },
-    {
-     "who": "cortana",
-     "says": "\"Biological specimens.\" You mean Flood."
-    },
-    {
-     "who": "corner",
-     "says": "Perfectly sealed! Behind obsidian! Nobody goes in, nothing comes out—now please go look at a nice hill instead!"
-    }
-   ]
-  ],
-  "nether_index_grab": [
-   [
-    {
-     "who": "cortana",
-     "says": "Got the Index! Whole hive just woke up—back to the portal, Chief!"
-    },
-    {
-     "who": "chief",
-     "says": "On my way."
-    }
-   ]
-  ],
-  "nether_raid_enter": [
-   [
-    {
-     "who": "cortana",
-     "says": "Brutes really did try to march a raiding party through Hell. I'm tracking the Index's Forerunner transponder—straight ahead, deep in the Flood nest."
-    },
-    {
-     "who": "corner",
-     "says": "Reclaimer! Dreadful reception down there! Please don't drop the Index in the lava! It does not float!"
-    }
-   ]
-  ],
-  "postgame_flood": [
-   [
-    {
-     "who": "adeyemi",
-     "says": "Ring's safe, Chief, though we've still got scattered Brute packs and Flood pockets out in the wild. Level Best is staying on station—call us whenever you need a drop."
-    },
-    {
-     "who": "corner",
-     "says": "Oh! And if you ever wish to see where I kept my... earliest drafts... I left a little slipspace door unlocked for you. Purely optional! Watch your step—there is no floor!"
-    },
-    {
-     "who": "cortana",
-     "says": "\"No floor.\" Definitely adding that to the map."
+     "says": "Later.",
+     "sound": "chief_m01_outside_a7"
     }
    ]
   ],
@@ -7256,83 +6651,331 @@
    [
     {
      "who": "adeyemi",
-     "says": "Any UNSC station, this is Commander Adeyemi of the frigate Level Best. Somebody down there is shooting Brutes. Identify yourself."
-    },
-    {
-     "who": "chief",
-     "says": "Sierra one one seven."
-    },
-    {
-     "who": "adeyemi",
-     "says": "Say again? Spartan, there's a monument with your number on it."
-    },
-    {
-     "who": "chief",
-     "says": "It can wait."
+     "says": "Any station on this channel, this is Commander Adeyemi of the UNSC Level Best. If you can hear this, do not land. I repeat, do not land.",
+     "sound": "adeyemi_m01_radio_a1"
     },
     {
      "who": "cortana",
-     "says": "Oh, I like her."
+     "says": "You're a little late, Commander.",
+     "sound": "cortana_m01_radio_a2"
     },
     {
      "who": "adeyemi",
-     "says": "We followed a beacon and lost half our dropships to this place. My people are scattered, and every map they send me looks like graph paper."
-    },
-    {
-     "who": "adeyemi",
-     "says": "I'm marking the nearest enemy position. Take it, and I can put Marines and supplies on the ground beside you."
+     "says": "Who is this?",
+     "sound": "adeyemi_m01_radio_a3"
     },
     {
      "who": "chief",
-     "says": "On my way."
+     "says": "Sierra one one seven.",
+     "sound": "chief_m01_radio_a4"
+    },
+    {
+     "who": "adeyemi",
+     "says": "Say that again.",
+     "sound": "adeyemi_m01_radio_a5"
+    },
+    {
+     "who": "chief",
+     "says": "Sierra one one seven.",
+     "sound": "chief_m01_radio_a6"
+    },
+    {
+     "who": "adeyemi",
+     "says": "Spartan, I was at your memorial.",
+     "sound": "adeyemi_m01_radio_a7"
+    },
+    {
+     "who": "cortana",
+     "says": "How was it?",
+     "sound": "cortana_m01_radio_a8"
+    },
+    {
+     "who": "adeyemi",
+     "says": "Windy.",
+     "sound": "adeyemi_m01_radio_a9"
+    },
+    {
+     "who": "chief",
+     "says": "What do you need, Commander?",
+     "sound": "chief_m01_radio_a10"
+    },
+    {
+     "who": "adeyemi",
+     "says": "I followed that signal, same as you. It pulled half my dropships out of the sky. I have Marines scattered over fifty kilometers and a map that looks like graph paper. There's one good place to land, and the Brutes are sitting on it.",
+     "sound": "adeyemi_m01_radio_a11"
+    },
+    {
+     "who": "chief",
+     "says": "Mark it.",
+     "sound": "chief_m01_radio_a12"
+    },
+    {
+     "who": "adeyemi",
+     "says": "I was going to ask if you needed a minute.",
+     "sound": "adeyemi_m01_radio_a13"
+    },
+    {
+     "who": "cortana",
+     "says": "This is him taking a minute.",
+     "sound": "cortana_m01_radio_a14"
+    }
+   ]
+  ],
+  "dawn_war_table": [
+   [
+    {
+     "who": "adeyemi",
+     "says": "That signal hasn't stopped. Same words, every nine minutes, for as long as we've been here. An hour ago it changed.",
+     "sound": "adeyemi_m02_signal_a1"
+    },
+    {
+     "who": "cortana",
+     "says": "Changed how?",
+     "sound": "cortana_m02_signal_a2"
+    },
+    {
+     "who": "adeyemi",
+     "says": "It used to say, \"Visitors welcome.\" Now it says, \"Welcome, visitors.\"",
+     "sound": "adeyemi_m02_signal_a3"
+    },
+    {
+     "who": "cortana",
+     "says": "...It knows we're here.",
+     "sound": "cortana_m02_signal_a4"
+    },
+    {
+     "who": "adeyemi",
+     "says": "We traced the signal. It comes from a tower, two valleys over. Forerunner. It's the only thing on this ring with a curve on it.",
+     "sound": "adeyemi_m03_table_a1"
+    },
+    {
+     "who": "cortana",
+     "says": "It's marked. It's a long way, and nobody says we have to hurry.",
+     "sound": "cortana_m02_goal_a1"
+    },
+    {
+     "who": "chief",
+     "says": "We'll look around.",
+     "sound": "chief_m02_goal_a2"
+    }
+   ]
+  ],
+  "monitor": [
+   [
+    {
+     "who": "corner",
+     "says": "Welcome, visitors! I am 16807 Humble Corner, and this is my ring. Did you mind the step?",
+     "sound": "corner_m03_corner_a1"
+    },
+    {
+     "who": "chief",
+     "says": "Yes.",
+     "sound": "chief_m03_corner_a2"
+    },
+    {
+     "who": "corner",
+     "says": "Wonderful. I put it there myself.",
+     "sound": "corner_m03_corner_a3"
+    },
+    {
+     "who": "corner",
+     "says": "A Reclaimer. An actual Reclaimer. Please don't touch anything. No, please do. Touch whatever you like.",
+     "sound": "corner_m03_corner_a4"
+    },
+    {
+     "who": "cortana",
+     "says": "You built all of this? The whole ring?",
+     "sound": "cortana_m03_corner_a5"
+    },
+    {
+     "who": "corner",
+     "says": "The others were called away. They said they would only be a moment. My fine tools failed in the first century, so I finished with the coarse one. It places one meter at a time.",
+     "sound": "corner_m03_corner_a6"
+    },
+    {
+     "who": "cortana",
+     "says": "That's... how many is that?",
+     "sound": "cortana_m03_corner_a7"
+    },
+    {
+     "who": "corner",
+     "says": "Oh, I stopped counting long ago.",
+     "sound": "corner_m03_corner_a8"
+    },
+    {
+     "who": "corner",
+     "says": "That isn't true. I have never stopped counting.",
+     "sound": "corner_m03_corner_a9"
+    }
+   ]
+  ],
+  "spire_leads": [
+   [
+    {
+     "who": "chief",
+     "says": "Who else has been here?",
+     "sound": "chief_m03_asked_a1"
+    },
+    {
+     "who": "corner",
+     "says": "The tall ones! They came yesterday. Their leader is an excellent listener. He called me Oracle, and he knelt. No one has ever knelt.",
+     "sound": "corner_m03_asked_a2"
+    },
+    {
+     "who": "cortana",
+     "says": "What did he ask you?",
+     "sound": "cortana_m03_asked_a3"
+    },
+    {
+     "who": "corner",
+     "says": "How the ring is lit.",
+     "sound": "corner_m03_asked_a4"
+    },
+    {
+     "who": "cortana",
+     "says": "Tell me you didn't answer.",
+     "sound": "cortana_m03_asked_a5"
+    },
+    {
+     "who": "corner",
+     "says": "Of course I answered. I told him it can't be done. Not by him. Only a Reclaimer can do it.",
+     "sound": "corner_m03_asked_a6"
+    },
+    {
+     "who": "chief",
+     "says": "A human.",
+     "sound": "chief_m03_asked_a7"
+    },
+    {
+     "who": "corner",
+     "says": "Any human. I was very clear.",
+     "sound": "corner_m03_asked_a8"
+    },
+    {
+     "who": "cortana",
+     "says": "Did you tell him what happens when it's lit? What it does to everyone?",
+     "sound": "cortana_m03_asked_a9"
+    },
+    {
+     "who": "corner",
+     "says": "He didn't ask that. He seemed so sure.",
+     "sound": "corner_m03_asked_a10"
+    }
+   ]
+  ],
+  "gorvane_relay": [
+   [
+    {
+     "who": "gorvane",
+     "says": "You broke my tower, Demon. It kept this place quiet. You will miss the quiet.",
+     "sound": "gorvane_m04_quiet_a1"
+    },
+    {
+     "who": "cortana",
+     "says": "That's Sangheili. An old battle code. \"Still standing.\"",
+     "sound": "cortana_m04_tapping_a1"
+    },
+    {
+     "who": "chief",
+     "says": "The Arbiter.",
+     "sound": "chief_m04_tapping_a2"
+    },
+    {
+     "who": "cortana",
+     "says": "He's probably been sending that since the night he landed. The jammer was right on top of him. Nobody could hear it.",
+     "sound": "cortana_m04_tapping_a3"
+    },
+    {
+     "who": "cortana",
+     "says": "All right. Marking it.",
+     "sound": "cortana_m04_tapping_a4"
     }
    ]
   ],
   "sangheili_ally": [
    [
     {
-     "who": "orna",
-     "says": "The Brutes gather beneath a fortress to the east. When you march on it, Spartan, our blades march beside you."
-    },
-    {
      "who": "arbiter",
-     "says": "One more ring, then. Just like old times."
+     "says": "Spartan.",
+     "sound": "arbiter_m04_arbiter_a1"
     },
     {
      "who": "chief",
-     "says": "Let's finish it."
+     "says": "Arbiter.",
+     "sound": "chief_m04_arbiter_a2"
+    },
+    {
+     "who": "arbiter",
+     "says": "They built you a memorial.",
+     "sound": "arbiter_m04_arbiter_a3"
+    },
+    {
+     "who": "chief",
+     "says": "I heard it was windy.",
+     "sound": "chief_m04_arbiter_a4"
+    },
+    {
+     "who": "arbiter",
+     "says": "I told them it was too soon.",
+     "sound": "arbiter_m04_arbiter_a5"
+    },
+    {
+     "who": "cortana",
+     "says": "Good to see you too, Arbiter.",
+     "sound": "cortana_m04_arbiter_a6"
+    },
+    {
+     "who": "arbiter",
+     "says": "And you. He would have been unbearable without you.",
+     "sound": "arbiter_m04_arbiter_a7"
     }
    ]
   ],
   "scarab_yard_arrive": [
    [
     {
-     "who": "adeyemi",
-     "says": "Chief, we've got a live Scarab walking patrol around Gorvane's forward depot. You could blow its core... or if you clear the deck crew, my techs say we can spoof its helm and keep it."
-    },
-    {
-     "who": "cortana",
-     "says": "A stolen Scarab parked outside the Dawn? Adeyemi, I'm starting to think you're a bad influence."
+     "who": "arbiter",
+     "says": "There are three ways in. The wall, the gate, or the sky.",
+     "sound": "arbiter_m05_ways_a1"
     },
     {
      "who": "chief",
-     "says": "I'll take the deck."
+     "says": "Pick one.",
+     "sound": "chief_m05_ways_a2"
+    },
+    {
+     "who": "arbiter",
+     "says": "I prefer gates.",
+     "sound": "arbiter_m05_ways_a3"
+    },
+    {
+     "who": "cortana",
+     "says": "You've destroyed a lot of those, Chief. Have you ever driven one?",
+     "sound": "cortana_m05_driven_a1"
+    },
+    {
+     "who": "chief",
+     "says": "No.",
+     "sound": "chief_m05_driven_a2"
     }
    ]
   ],
   "scarab_yard_claimed": [
    [
     {
-     "who": "adeyemi",
-     "says": "Well, I'll be damned. Logging its transponder under UNSC assets, Chief. If it takes a beating—or you leave it parked in a ravine—any cleared FOB can repair it or bring you a fresh drop."
-    },
-    {
-     "who": "corner",
-     "says": "Excuse me! You are NOT driving that giant metal spider across my lawns! Do you have any idea what those legs do to the turf?!"
+     "who": "arbiter",
+     "says": "Is it yours?",
+     "sound": "arbiter_m05_yours_a1"
     },
     {
      "who": "chief",
-     "says": "I'll stay off the grass."
+     "says": "It is now.",
+     "sound": "chief_m05_yours_a2"
+    },
+    {
+     "who": "cortana",
+     "says": "Oh, we are keeping this.",
+     "sound": "cortana_m05_ride_c1"
     }
    ]
   ],
@@ -7340,77 +6983,97 @@
    [
     {
      "who": "corner",
-     "says": "It is nearly ready! When the ring is lit, it will correct everything else."
-    },
-    {
-     "who": "cortana",
-     "says": "Correct it how?"
+     "says": "Stand there, please. No, there. Ready?",
+     "sound": "corner_m06_surprise_a1"
     },
     {
      "who": "corner",
-     "says": "Stars. Moons. You! All of it, properly squared, one meter to every edge. The whole universe, Reclaimer! Imagine the storage!"
-    },
-    {
-     "who": "chief",
-     "says": "No."
+     "says": "The ring was only practice.",
+     "sound": "corner_m06_surprise_a2"
     },
     {
      "who": "corner",
-     "says": "You say that now. Everybody is round until they are not."
+     "says": "You come from a place full of curves. You must be so tired of them. I will do yours first, and then the rest.",
+     "sound": "corner_m06_surprise_a3"
     },
     {
      "who": "cortana",
-     "says": "Chief, it isn't joking. If this ring fires, everything out there ends up like the pig."
+     "says": "The rest of what?",
+     "sound": "cortana_m06_surprise_a4"
     },
     {
-     "who": "chief",
-     "says": "Then it doesn't fire."
-    }
-   ],
-   [
-    {
-     "who": "chief",
-     "says": "Commander. The ring's a weapon."
-    },
-    {
-     "who": "adeyemi",
-     "says": "They always are. What does this one do?"
+     "who": "corner",
+     "says": "The rest.",
+     "sound": "corner_m06_surprise_a5"
     },
     {
      "who": "cortana",
-     "says": "It turns the universe into cubes."
+     "says": "What happens to the people who are standing on it?",
+     "sound": "cortana_m06_surprise_a6"
     },
     {
-     "who": "adeyemi",
-     "says": "I'm going to need that in writing."
+     "who": "corner",
+     "says": "They will be rounded.",
+     "sound": "corner_m06_surprise_a7"
+    },
+    {
+     "who": "cortana",
+     "says": "Rounded.",
+     "sound": "cortana_m06_surprise_a8"
+    },
+    {
+     "who": "corner",
+     "says": "To the nearest meter. Like the ones in my village. They never argue, and they are never lonely.",
+     "sound": "corner_m06_surprise_a9"
+    },
+    {
+     "who": "cortana",
+     "says": "They can't even speak.",
+     "sound": "cortana_m06_surprise_a10"
+    },
+    {
+     "who": "corner",
+     "says": "They hum.",
+     "sound": "corner_m06_surprise_a11"
+    },
+    {
+     "who": "chief",
+     "says": "No.",
+     "sound": "chief_m06_surprise_a12"
+    },
+    {
+     "who": "corner",
+     "says": "No?",
+     "sound": "corner_m06_surprise_a13"
+    },
+    {
+     "who": "chief",
+     "says": "That's not going to happen.",
+     "sound": "chief_m06_surprise_a14"
+    },
+    {
+     "who": "corner",
+     "says": "Oh. I can't start without a Reclaimer, you see. Only one of your kind can put the Index into the core. I thought it would be you. You were so nice about the steps.",
+     "sound": "corner_m06_surprise_a15"
     }
    ]
   ],
-  "spire_leads": [
+  "index_plan": [
    [
     {
-     "who": "corner",
-     "says": "Oh—oh, dear. Excuse me one moment. Some very loud guests in armor are banging on my relay spires. No respect for right angles!"
-    },
-    {
-     "who": "gorvane",
-     "says": "Gorvane claims this forge! Tear the plinth open—the square gods hide their weapon beneath this stone!"
-    },
-    {
      "who": "cortana",
-     "says": "Brute chieftain on the open band—sounds like he thinks those relay towers are a weapon, and he's jamming half the sector."
-    },
-    {
-     "who": "chief",
-     "says": "If he's jamming comms, we shut it down."
+     "says": "The Index fires a Halo. What does it have to do with Earth?",
+     "sound": "cortana_m06_door_a1"
     },
     {
      "who": "corner",
-     "says": "Break my relay?! It took me forty thousand years to get the drainage right! Reclaimer, please go tell the tall ones to stop hitting my towers with hammers!"
+     "says": "It is the key to anything large that a ring does. I added something large.",
+     "sound": "corner_m06_door_a2"
     },
     {
      "who": "cortana",
-     "says": "Gorvane's relay stronghold is marked on your map, Chief. Hit it when you're ready—or take more outposts first if you want Adeyemi's Marines backing us up."
+     "says": "All right. Marking it.",
+     "sound": "cortana_m04_tapping_a4"
     }
    ]
   ],
@@ -7418,81 +7081,273 @@
    [
     {
      "who": "cortana",
-     "says": "The Index is gone. Front doors weren't even touched—wait. Look at the back wall."
-    },
-    {
-     "who": "gorvane",
-     "says": "Ha! The little floating eye locked the front gate, so we tunneled through the fire-realm! Grab the key and—wait—what is on the ceiling?! Parasites! Hold the portal—!"
-    },
-    {
-     "who": "cortana",
-     "says": "Gorvane's Brutes used the Nether as a backdoor into the vault, grabbed the Index... and got ambushed by the Flood on the way back through."
+     "says": "Where do you keep it?",
+     "sound": "cortana_m06_door_a3"
     },
     {
      "who": "corner",
-     "says": "They broke into the basement?! Through my good masonry?! And the parasites dragged my Index back inside the fire-level?!"
-    },
-    {
-     "who": "chief",
-     "says": "Your Sentinels can't get it?"
-    },
-    {
-     "who": "corner",
-     "says": "My Sentinels do not care for lava, Reclaimer! It voids the finish! You have to go in there and get it back—if you break that portal, the Index stays lost in the magma forever!"
+     "says": "Through here. This door has been shut for sixty thousand years.",
+     "sound": "corner_m06_door_a4"
     },
     {
      "who": "cortana",
-     "says": "Well. So much for \"nobody goes in, nothing comes out.\" Ready, Chief?"
+     "says": "What did you put down there?",
+     "sound": "cortana_m06_samples_a1"
+    },
+    {
+     "who": "corner",
+     "says": "The builders left me samples to look after. I was told to keep them cold and locked away. I didn't have cold. I had a great deal of lava, and walls one meter thick.",
+     "sound": "corner_m06_samples_a2"
+    },
+    {
+     "who": "cortana",
+     "says": "Samples of what?",
+     "sound": "cortana_m06_samples_a3"
     },
     {
      "who": "chief",
-     "says": "They took the key. We're going in to take it back."
+     "says": "Flood.",
+     "sound": "chief_m06_samples_a4"
+    },
+    {
+     "who": "corner",
+     "says": "Some, yes.",
+     "sound": "corner_m06_samples_a5"
+    },
+    {
+     "who": "cortana",
+     "says": "And you told Gorvane where the door was.",
+     "sound": "cortana_m06_samples_a6"
+    },
+    {
+     "who": "corner",
+     "says": "He asked.",
+     "sound": "corner_m06_samples_a7"
+    },
+    {
+     "who": "corner",
+     "says": "That's the inner wall. Somebody has knocked a hole in the inner wall.",
+     "sound": "corner_m06_samples_a8"
+    },
+    {
+     "who": "corner",
+     "says": "Reclaimer? I believe I have made a mistake.",
+     "sound": "corner_m06_samples_a9"
     }
    ]
   ],
-  "wake": [
+  "nether_early_warn": [
    [
     {
      "who": "cortana",
-     "says": "Chief? Chief, wake up. We're down, and I think we're in one piece."
+     "says": "What else is through there?",
+     "sound": "cortana_m06_below_a1"
     },
     {
-     "who": "chief",
-     "says": "Where are we?"
+     "who": "corner",
+     "says": "The lower level. It isn't finished. I don't show it to visitors.",
+     "sound": "corner_m06_below_a2"
+    }
+   ]
+  ],
+  "nether_raid_enter": [
+   [
+    {
+     "who": "cortana",
+     "says": "The Index is somewhere past that fortress. So is Gorvane.",
+     "sound": "cortana_m07_goal_a1"
     },
     {
      "who": "cortana",
-     "says": "A Halo. Right size, right gravity, air you can breathe. But the ground is..."
+     "says": "He brought three hundred Brutes down here. That hole is still fresh. Where is everybody?",
+     "sound": "cortana_m07_nobody_a1"
+    },
+    {
+     "who": "arbiter",
+     "says": "No bodies. I know what that means.",
+     "sound": "arbiter_m07_nobody_a2"
+    }
+   ]
+  ],
+  "nether_index_grab": [
+   [
+    {
+     "who": "cortana",
+     "says": "Don't look back. I'm looking back. Don't look back!",
+     "sound": "cortana_m07_back_a1"
+    }
+   ]
+  ],
+  "citadel_two_scarabs": [
+   [
+    {
+     "who": "adeyemi",
+     "says": "Everything I have that drives is behind you, Chief. Follow the road. It ends at his front door.",
+     "sound": "adeyemi_m09_goal_a1"
     },
     {
      "who": "cortana",
-     "says": "Chief, my terrain scan is showing nothing but ninety-degree angles. Everywhere."
-    },
+     "says": "They'll try to get on both sides of you. Keep them both in front of us, and they can't.",
+     "sound": "cortana_m09_scarabs_a1"
+    }
+   ]
+  ],
+  "citadel_gorvane_down": [
+   [
     {
-     "who": "chief",
-     "says": "Let's see what we landed on."
-    },
+     "who": "adeyemi",
+     "says": "We'll keep this door open as long as we can. Go.",
+     "sound": "adeyemi_m09_door_a4"
+    }
+   ]
+  ],
+  "control": [
+   [
     {
-     "who": "cortana",
-     "says": "Fair warning—you're not going to believe it until you step outside."
+     "who": "adeyemi",
+     "says": "Everything I have that drives is behind you, Chief. Follow the road. It ends at his front door.",
+     "sound": "adeyemi_m09_goal_a1"
     }
    ],
    [
     {
      "who": "cortana",
-     "says": "Something pulled us in. One moment we were drifting, the next this ring was right underneath us."
+     "says": "Scarab. It hasn't seen us.",
+     "sound": "cortana_scarab_far_a1"
     },
     {
      "who": "chief",
-     "says": "Covenant?"
+     "says": "It will.",
+     "sound": "chief_scarab_far_a2"
+    }
+   ],
+   [
+    {
+     "who": "adeyemi",
+     "says": "We'll keep this door open as long as we can. Go.",
+     "sound": "adeyemi_m09_door_a4"
+    }
+   ]
+  ],
+  "end": [
+   [
+    {
+     "who": "chief",
+     "says": "At the tower, you asked her if it was beautiful.",
+     "sound": "chief_m10_core_a4"
+    },
+    {
+     "who": "corner",
+     "says": "She said that it was.",
+     "sound": "corner_m10_core_a5"
+    },
+    {
+     "who": "chief",
+     "says": "Did anyone in your village ever tell you that?",
+     "sound": "chief_m10_core_a6"
+    },
+    {
+     "who": "corner",
+     "says": "No. They hum.",
+     "sound": "corner_m10_core_a7"
     },
     {
      "who": "cortana",
-     "says": "Some. I've got Brutes on the open band, and they sound as lost as we are."
+     "says": "If you do that to Earth, they'll all hum. There won't be anybody left to ask.",
+     "sound": "cortana_m10_core_a8"
+    },
+    {
+     "who": "corner",
+     "says": "If I leave it the way it is. All of it, with the curves. Would somebody still come?",
+     "sound": "corner_m10_core_a9"
     },
     {
      "who": "chief",
-     "says": "Good."
+     "says": "Yes.",
+     "sound": "chief_m10_core_a10"
+    },
+    {
+     "who": "corner",
+     "says": "Then put it in, please. I will close the doors.",
+     "sound": "corner_m10_core_a11"
+    }
+   ],
+   [
+    {
+     "who": "chief",
+     "says": "What day is it?",
+     "sound": "chief_m10_sunset_a1"
+    },
+    {
+     "who": "cortana",
+     "says": "I don't know. I stopped counting.",
+     "sound": "cortana_m10_sunset_a2"
+    }
+   ],
+   [
+    {
+     "who": "adeyemi",
+     "says": "I'll be back in three months with more ships. There's room for you, Chief.",
+     "sound": "adeyemi_m10_room_a1"
+    }
+   ],
+   [
+    {
+     "who": "corner",
+     "says": "Ow! I felt that! I have not felt anything in years! Please do not do it again.",
+     "sound": "corner_h_hit_a1"
+    }
+   ]
+  ],
+  "postgame_flood": [
+   [
+    {
+     "who": "cortana",
+     "says": "We could go home, you know.",
+     "sound": "cortana_a_home_a1"
+    },
+    {
+     "who": "chief",
+     "says": "One of these days.",
+     "sound": "chief_a_home_a2"
+    },
+    {
+     "who": "corner",
+     "says": "Since you are staying. It isn't good. I would like somebody to see it anyway.",
+     "sound": "corner_m11_door_a1"
+    }
+   ]
+  ],
+  "draft_void_gate": [
+   [
+    {
+     "who": "cortana",
+     "says": "What is this?",
+     "sound": "cortana_m11_middle_a1"
+    },
+    {
+     "who": "corner",
+     "says": "My first try at a ring. I had not worked out the middle.",
+     "sound": "corner_m11_middle_a2"
+    },
+    {
+     "who": "chief",
+     "says": "What's that?",
+     "sound": "chief_m11_bird_a1"
+    },
+    {
+     "who": "corner",
+     "says": "It was meant to be a bird.",
+     "sound": "corner_m11_bird_a2"
+    }
+   ]
+  ],
+  "draft_void_done": [
+   [
+    {
+     "who": "corner",
+     "says": "You can stop now. We finished. It came out well.",
+     "sound": "corner_m11_stop_a1"
     }
    ]
   ]

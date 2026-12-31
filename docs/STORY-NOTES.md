@@ -2,10 +2,8 @@
 
 Locked creative direction and full scene-by-scene campaign flow co-written with the project owner. Keep the dry, authentic Bungie-era Halo tone — laconic, dead-serious Chief (with calm, dry full sentences, never chatty), sharp observant Cortana, fussy endearing 16807 Humble Corner, dry unflappable Commander Adeyemi, menacing Captain Gorvane, and noble deadpan Sangheili.
 
-- Existing 418 recorded lines live in `tools/story/part1.txt`–`part6.txt` (never shift existing line indices).
-- Approved new campaign scenes live in `tools/story/part7.txt` (Part 10).
-- Approved new Minecraft 26.3/26.4 mob reactions, playtest fixes, and cross-mod interactions live in `tools/story/part8.txt` (Part 11).
-- Run `python tools/story/sheet.py <out_folder>` to rebuild `story.json` and export both the full sheet and a filtered `New voice lines.txt` / `New voice lines table.csv` containing **only** the lines without `.hks` files yet.
+This is the campaign that is in the game until its ten missions are built anew. [PLAN.md](PLAN.md) has the new story and `tools/story` its
+script. Until then `tools/story/old_campaign.txt` tells these scenes with lines of the new script, so the words here are not what is said.
 
 ---
 

@@ -80,7 +80,7 @@ public final class StoryTalkGameTest {
     /** All that is asked for by name is there, and whoever is to say it has a voice. */
     @GameTest(structure = EMPTY)
     public void everySceneIsWritten(GameTestHelper h) {
-        for (String s : new String[] {"wake", "control", "end", "monitor", "s_wake", "s_radio", "s_corner", "first_base", "death", "house", "hook", "shields", "calm", "m_chief", "g_talk", "b_talk",
+        for (String s : new String[] {"control", "end", "monitor", "s_wake", "s_radio", "s_corner", "first_base", "death", "house", "hook", "shields", "calm", "m_chief", "g_talk", "b_talk",
                 "h_tree", "idle", "new_lookout", "new_drop", "e_talk", "m_follow", "e_stay", "scarab_core", "hunters_dead", "call_vehicle", "village"}) {
             h.assertTrue(Script.scene(s) != null && !Script.scene(s).talks().isEmpty(), Component.literal(s));
         }

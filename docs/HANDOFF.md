@@ -60,8 +60,9 @@ The scripts of all four acts are Claude docs; PLAN.md says which of them the own
   took it apart in the middle of a tick. Now `ServerPlayerEvents.LEAVE` and `client/Farewell`; `check.py` refuses the other one. `spire_meeting` had its
   camera in a tree; `Site` looks for a clear view now. Speed was measured with VSync on, so it says nothing yet. A chat reaches the computer's files, but
   runs nothing there until virtualization is on in its BIOS.
-- **The open world goes by the new script (Dec 31, evening).** `tools/story/new` is what is said, `tools/story/script.py --use` writes it into the game, and an old
-  recording stands in where the words are still the same. `Story.Rank.ALERT` is for warnings and great endings, which wait less. Long speeches are paged.
+- **All voices are new (Dec 31, night).** `tools/story` is what is said, `tools/story/script.py --use` writes it into the game, and all 1,148 lines have
+  the owner's recording; the 553 old ones are gone. Send a line anew: `python -m converter.h3ek.recorded <folder>`. `old_campaign.txt` lets the campaign
+  that is in the game speak with the new lines until its missions are built; it goes when they are. `Story.Rank.ALERT` is for warnings and great endings, which wait less. Long speeches are paged.
 - **Halo's health** (`HaloHealth`, rule `HALO_HEALTH`): no hearts, no hunger, the body mends by itself. In the campaign whoever dies keeps his things and wakes up at the nearest
   base or in his bed (`story/Together`). Whoever reads where somebody died asks `getLastDeathLocation`: after a respawn the dead one has already been moved.
 - **`/spawn`** (`HaloSpawn`) brings anything anywhere. An owned Scarab is hurt by heavy weapons only and mends (`HaloScarab.heavy`, `mends`).
@@ -120,7 +121,7 @@ The scripts of all four acts are Claude docs; PLAN.md says which of them the own
   - Automatically suspends Iris's in-memory dimension pipeline inside Halo 3 maps (`Compat.syncIrisForDimension`) without touching `iris.properties`, and restores Iris automatically on return to Overworld/Nether/End.
   - Live Vulkan GPU verified on TITAN X with Sodium + Iris + Complementary Unbound `r5.10.1` active: Overworld `opening` (*Forward Unto Dawn* orbit + hangar bay + frigate shadow onto sunlit Complementary terrain), `pilot` (Scarab + HUD + both 2.2× visor scopes + softened Halo Ring veil), and **Floodgate** (`56.95 FPS`, `16.48 ms p50`) + **Guardian** (`56.93 FPS`, `16.46 ms p50`) auto-suspending Iris to pure native Halo 3 Vulkan rendering with zero errors.
 
-## Previous handoff (Survival Hotbar match toggle, non-technical Setup/README, 553/553 voices & real Halo 3 cutscenes on MC 26.3)
+## Previous handoff (Survival Hotbar match toggle, non-technical Setup/README & real Halo 3 cutscenes on MC 26.3)
 
 - **Custom Games & Battle Royale Inventory/HUD toggle (`Setup.java`, `MatchView.java`, `MatchNet.java`, `Matches.java`, `Pack.java`, `MatchClient.java`, `Halo3Client.java`, `LobbyScreen.java`).**
   - Added `Inventory & HUD: Classic Halo (2 guns) / Survival hotbar` rule to both **Battle Royale** and all **Custom Games** in `LobbyScreen` (defaults to Classic 2-gun Halo).
@@ -128,8 +129,6 @@ The scripts of all four acts are Claude docs; PLAN.md says which of them the own
 - **Non-technical player install flow (`README.md`, `installer/setup_gui.py`, `installer/detect.py`, `installer/packager.py`).**
   - Rewrote `README.md` with a player-first 3-step Quick Start modeled after Project Reclaimer (no Prism/Python/JDK/terminal required once `halo3mc-setup.exe` is built), covering Official Minecraft Launcher (Fabric Installer), Prism Launcher, Modrinth App, and CurseForge.
   - Updated `installer/setup_gui.py` to always offer a fallback export folder (`Desktop\halo3mc-mods`) if no launcher is detected yet, auto-copy `halo3mc.jar` from next to the exe/cwd/build dir, and show clear post-install Fabric instructions.
-- **All 553/553 voice lines imported (`fabric/src/main/resources/assets/halo3mc/halo/sounds/story/*.hks`, `converter/h3ek/recorded.py`).**
-  - Converted all 152 new/refreshed VoxCPM2 WAVs from `blocky-halo-wavs.zip` via `converter/h3ek/recorded.py` (`152 lines taken, 0 not, 0 of 553 still to come`), and added automatic `imageio-ffmpeg` fallback to `recorded.py` when system `ffmpeg` is not on PATH.
 - **Classic clean Halo 3 main menu + normal Create New World toggles (`MainMenu.java`, `PauseButtons.java`, `HaloSettings.java`, `Campaign.java`, `Story.java`).**
   - Restored Halo 3's classic main menu (`CAMPAIGN` → normal Minecraft Select World / Create New World).
   - Added **`Halo Campaign: ON/OFF`** and **`Cutscenes: ON/OFF`** toggles directly on Minecraft's normal **Create New World** screen (both default **ON** for Survival AND Creative worlds!) plus `Rule.CAMPAIGN` & `Rule.CUTSCENES` in `HaloSettings` and a Pause-menu `Halo settings` button so existing/imported worlds can toggle campaign and cutscenes anytime.
@@ -149,14 +148,10 @@ The scripts of all four acts are Claude docs; PLAN.md says which of them the own
   - Automatic top turret runs only while Focus Cannon is active; selecting Top Plasma Turret disables automation immediately even while idle. Live GPU verified (`pilot-overview.png`, `pilot-cannon.png`, `pilot-turret.png`).
 - **Halo steady camera (`GameRendererBobMixin.java`, `HaloInputHandler.java`):**
   - Restored `suppressViewBob` when holding Halo gear, riding Halo vehicles, or inside Halo maps so Halo's weapon walk animation runs with a steady Halo 3 camera (no Minecraft head bob), while keeping `halo3mc$levelProjection` so the sky stays synced for hurt shake and vanilla items.
-- **Deferred by owner — voice line prompt cleanup (`tools/story/part*.txt`, `tools/story/sheet.py`):**
-  - Multi-word speaking directions / additives made VoxCPM2 inflections and emotions feel off. Simplify prompts down to **single-word cues** (`question`, `calm`, `excited`, `analytical`, etc.) and let the voice itself handle delivery on the next regeneration pass.
-
 ### Next Agent Checklist (What Still Needs Testing & What's Next)
 1. **Quick live verification items (not yet live-tested):**
    - Check the landing on varied seeds, low render distance and co-op joins. See [CUTSCENES.md](CUTSCENES.md).
    - Live playtest of **Create New World** toggles (`Halo Campaign: ON/OFF`, `Cutscenes: ON/OFF`) in both Survival & Creative worlds, and **Custom Games / Battle Royale → Rules → Inventory & HUD: Survival hotbar**.
-   - Live playtest with real **553/553 voice audio** enabled (the automated `rigClient` run had OpenAL unavailable in background session, so subtitles & timing were verified visually but audio playback/volume needs an in-Prism listen).
    - Physical USB/Bluetooth **controller feel test** (`Gamepad.java` per-frame look, aim-assist, RS zoom, Scarab controls).
    - Build & smoke-test the standalone Windows **`halo3mc-setup.exe`** via `.\installer\build_exe.ps1` (PyInstaller).
 2. **Minecraft 26.4 + Vulkan upgrade (Milestone 5):**
