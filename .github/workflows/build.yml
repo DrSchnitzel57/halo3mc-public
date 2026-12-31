@@ -30,8 +30,6 @@ jobs:
           $wrong = $null
           [System.Management.Automation.Language.Parser]::ParseFile("$pwd\tools\dev.ps1", [ref]$null, [ref]$wrong) | Out-Null
           if ($wrong) { $wrong | Out-String; exit 1 }
-          powershell -NoProfile -ExecutionPolicy Bypass -File tools\dev.ps1 logs -InstanceDir "$pwd\nowhere" 2>&1 | Out-String
-          exit 0
       # Verify localAllInOneJar and localPacks packaging using empty placeholder files.
       - name: Verify local pack jars
         working-directory: fabric
