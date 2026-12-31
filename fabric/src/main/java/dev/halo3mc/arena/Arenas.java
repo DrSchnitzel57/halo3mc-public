@@ -284,9 +284,13 @@ public final class Arenas {
         return true;
     }
 
-    /** Whether somebody who dies where he is keeps what he carries: on Halo's maps one goes back to where one had got, as one was. */
+    /**
+     * Whether somebody who dies where he is keeps what he carries: on Halo's maps one goes back to where one had got, as one was, and in the
+     * campaign one wakes up at the nearest base.
+     */
     public static boolean keeps(net.minecraft.world.entity.player.Player who) {
-        return mapOf(who.level()) != null && !dev.halo3mc.match.Matches.plays(who);
+        return !dev.halo3mc.match.Matches.plays(who) && (mapOf(who.level()) != null
+                || who.level() instanceof ServerLevel level && dev.halo3mc.story.Campaign.active(level.getServer()));
     }
 
     /**

@@ -204,9 +204,11 @@ public final class Moments {
         ServerPlayerEvents.AFTER_RESPAWN.register((old, now, alive) -> {
             EYES.remove(old.getUUID());
             if (!alive && Story.hears(now)) {
-                String deathScene = now.getRespawnConfig() != null ? "death" : "death_nobed";
-                if (Script.scene(deathScene) != null) {
-                    Story.of(now.level().getServer()).once(now, deathScene, Rank.FIRST);
+                Story story = Story.of(now.level().getServer());
+                if (Together.base(now) != null) {
+                    story.some(now, "m_again", Rank.ALERT, 4 * MINUTE);
+                } else {
+                    story.once(now, now.getRespawnConfig() != null ? "death" : "death_nobed", Rank.FIRST);
                 }
             }
         });

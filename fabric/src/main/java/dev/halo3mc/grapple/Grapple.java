@@ -50,6 +50,8 @@ public final class Grapple {
     static final double LEAN = 0.035, SWINGS = 0.985, WEIGHS = 0.3;
     /** From so near on he goes straight in, and is let go once he gets no nearer: nobody is whipped about on a short cable. */
     static final double SHORT = 5.0, STEADIES = 0.66;
+    /** How far above an edge his feet come on the way over it. */
+    private static final double CLEARS = 0.4;
     /** How much of his speed is his to keep once he is there, beside what he holds on to and over an edge; and what a jump off the cable adds. */
     static final double KEEPS = 0.92, BESIDE = 0.3, OVER = 0.5, LEAPS = 0.3;
     /** How high over where it holds there may still be an edge that he is helped over. */
@@ -216,9 +218,11 @@ public final class Grapple {
                 who.setDeltaMovement(what != null ? v.scale(BESIDE) : keeps(v, normal));
                 return;
             }
-            on = Math.clamp(v.length() * OVER, 0.24, 0.6);
             double g = Arms.GRAVITY * 0.0025, up = Math.max(0.0, top - who.getY());
-            who.setDeltaMovement(0.0, Math.max(0.1, Math.sqrt(2.0 * g * (up + 0.4))), 0.0);
+            // A strong winch would carry him over a narrow top and down again behind it.
+            double aloft = 2.0 * Math.sqrt(2.0 * CLEARS / g);
+            on = Math.min(Math.clamp(v.length() * OVER, 0.24, 0.6), Math.max(0.1, (deep(who, at, top, in) - 0.6) / aloft));
+            who.setDeltaMovement(0.0, Math.max(0.1, Math.sqrt(2.0 * g * (up + CLEARS))), 0.0);
             edge = top;
             over = null;
         }
@@ -272,6 +276,19 @@ public final class Grapple {
         double up = top - p.getY();
         AABB stands = p.getDimensions(p.getPose()).makeBoundingBox(in.x, top + 0.02, in.z);
         return up < -1.5 || up > EDGE + 1.5 || !p.level().noCollision(p, stands) ? Double.NaN : top;
+    }
+
+    /** How far it goes on behind an edge at about its height, in blocks, as far as it matters. */
+    private static double deep(Player p, Vec3 at, double top, Vec3 in) {
+        double far = 0.0;
+        while (far < 7.0) {
+            double x = at.x + in.x * (far + 0.25), z = at.z + in.z * (far + 0.25);
+            if (p.level().noCollision(p, new AABB(x - 0.1, top - 1.1, z - 0.1, x + 0.1, top - 0.05, z + 0.1))) {
+                break;
+            }
+            far += 0.5;
+        }
+        return far;
     }
 
     /** Off the cable with a leap. */

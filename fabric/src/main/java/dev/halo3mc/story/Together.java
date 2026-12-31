@@ -1,6 +1,8 @@
 package dev.halo3mc.story;
 
 import dev.halo3mc.HaloStarterKit;
+import dev.halo3mc.frontier.Frontier;
+import dev.halo3mc.frontier.Site;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
@@ -9,18 +11,26 @@ import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Keeps those who play the campaign together in one place. Whoever is new in the world, or died and has no bed, comes back beside one of
- * the others as soon as that one is safe, the way Halo does it. Until then he is where Minecraft puts him.
+ * Keeps those who play the campaign together in one place. Whoever died wakes up at the nearest of his bases, or in his bed when that is nearer.
+ * Whoever is new in the world, or has neither, comes to one of the others as soon as that one is safe, the way Halo does it. Until then he
+ * is where Minecraft puts him.
  */
 final class Together {
     /** Ticks without a blow after which somebody is safe, and after which nobody is waited for any longer. */
     private static final int SAFE = 100, GIVES_UP = 20 * 60;
     private static final Map<UUID, Integer> COMING = new HashMap<>();
+    /** Where those who have just come back to life wake up. */
+    private static final Map<UUID, BlockPos> WAKING = new HashMap<>();
 
     private Together() {
     }
@@ -33,17 +43,79 @@ final class Together {
         });
         ServerPlayerEvents.AFTER_RESPAWN.register((old, now, alive) -> {
             MinecraftServer server = now.level().getServer();
+            Site base = alive ? null : base(now);
+            if (base != null) {
+                BlockPos at = floor(server.overworld(), base.middle, now);
+                if (at != null) {
+                    WAKING.put(now.getUUID(), at); // his connection still belongs to the dead one
+                    return;
+                }
+            }
             if (!alive && now.getRespawnConfig() == null && Campaign.active(server) && !dev.halo3mc.match.Matches.plays(now)) {
                 COMING.put(now.getUUID(), server.getTickCount());
             }
         });
         ServerPlayerEvents.LEAVE.register(p -> COMING.remove(p.getUUID()));
-        ServerLifecycleEvents.SERVER_STOPPED.register(server -> COMING.clear());
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+            COMING.clear();
+            WAKING.clear();
+        });
         ServerTickEvents.END_SERVER_TICK.register(server -> {
+            WAKING.forEach((id, at) -> {
+                ServerPlayer p = server.getPlayerList().getPlayer(id);
+                if (p != null && p.isAlive()) {
+                    p.teleportTo(server.overworld(), at.getX() + 0.5, at.getY(), at.getZ() + 0.5, Set.of(), p.getYRot(), 0.0f, true);
+                    p.resetFallDistance();
+                }
+            });
+            WAKING.clear();
             if (!COMING.isEmpty() && server.getTickCount() % 10 == 0) {
                 gather(server);
             }
         });
+    }
+
+    /** The base he wakes up at: the nearest to where he died, if his bed is not nearer; or null. */
+    static Site base(ServerPlayer now) {
+        MinecraftServer server = now.level().getServer();
+        // The dead one himself has been moved to where the living one is by now.
+        GlobalPos where = now.getLastDeathLocation().orElse(null);
+        ServerLevel over = server.overworld(), there = where == null ? null : server.getLevel(where.dimension());
+        if (there == null || !Campaign.active(server) || dev.halo3mc.match.Matches.plays(now) || dev.halo3mc.arena.Arenas.apart(there)) {
+            return null;
+        }
+        boolean bed = now.getRespawnConfig() != null;
+        if (bed && there == now.level() && there != over) {
+            return null; // he has a bed or an anchor where he was
+        }
+        // The Nether's blocks are eight of ours. The End is nowhere; what counts there is where he would wake up anyway.
+        double times = DimensionType.getTeleportationScale(there.dimensionType(), over.dimensionType());
+        Vec3 died = there.dimension() == Level.END ? now.position() : Vec3.atBottomCenterOf(where.pos()).multiply(times, 1.0, times);
+        Site base = Frontier.of(over).nearest(died, Double.MAX_VALUE, Site::ours);
+        return base != null && bed && now.level() == over && now.position().subtract(died).horizontalDistance() < base.far(died) ? null : base;
+    }
+
+    /** Where there is room for him near the middle of a base. */
+    private static BlockPos floor(ServerLevel level, BlockPos middle, ServerPlayer who) {
+        for (int x = middle.getX() - 16 >> 4; x <= middle.getX() + 16 >> 4; x++) {
+            for (int z = middle.getZ() - 16 >> 4; z <= middle.getZ() + 16 >> 4; z++) {
+                level.getChunk(x, z);
+            }
+        }
+        for (int ring = 2; ring <= 16; ring++) {
+            for (int n = 0; n < ring * 4; n++) {
+                double a = Math.PI * 2.0 * n / (ring * 4);
+                BlockPos at = middle.offset((int) Math.round(Math.cos(a) * ring), 0, (int) Math.round(Math.sin(a) * ring));
+                for (int up = 0; up <= 8; up++) {
+                    for (int side = -1; side <= 1; side += 2) {
+                        if ((up > 0 || side > 0) && dev.halo3mc.SafeGround.free(level, at.above(up * side), who)) {
+                            return at.above(up * side);
+                        }
+                    }
+                }
+            }
+        }
+        return null;
     }
 
     private static void gather(MinecraftServer server) {

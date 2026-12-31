@@ -14,6 +14,16 @@ public final class RemoteSettings {
     private boolean integrated;
     private SettingsPayload latest;
 
+    /** Whether something is on where the player is, as his own game knows it. */
+    public static boolean is(dev.halo3mc.HaloSettings.Rule rule) {
+        var line = net.minecraft.client.Minecraft.getInstance().getConnection();
+        if (line == null || line.getConnection().isMemoryConnection()) {
+            return dev.halo3mc.HaloSettings.is(rule);
+        }
+        SettingsPayload says = INSTANCE.forConnection(line);
+        return says != null && says.is(rule);
+    }
+
     synchronized void join(Object listener, Object sender, boolean integrated) {
         this.listener = listener;
         this.sender = sender;

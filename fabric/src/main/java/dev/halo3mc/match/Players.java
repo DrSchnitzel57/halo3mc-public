@@ -98,7 +98,9 @@ final class Players {
         }
         if (who instanceof ServerPlayer p) {
             HaloShields.tune(p.getUUID(), t.shields, t.recharge);
-            p.getFoodData().setFoodLevel(20);
+            if (!dev.halo3mc.HaloHealth.on(p)) {
+                p.getFoodData().setFoodLevel(20);
+            }
             if (t.vehicles == 0 && p.isPassenger()) {
                 p.stopRiding();
             }

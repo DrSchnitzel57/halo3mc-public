@@ -149,8 +149,10 @@ public final class Halo3Client implements ClientModInitializer {
         for (Identifier part : java.util.List.of(VanillaHudElements.HOTBAR, VanillaHudElements.HEALTH_BAR, VanillaHudElements.ARMOR_BAR,
                 VanillaHudElements.FOOD_BAR, VanillaHudElements.AIR_BAR, VanillaHudElements.INFO_BAR,
                 VanillaHudElements.EXPERIENCE_LEVEL, VanillaHudElements.HELD_ITEM_TOOLTIP, VanillaHudElements.MOB_EFFECTS)) {
+            boolean life = part == VanillaHudElements.HEALTH_BAR || part == VanillaHudElements.FOOD_BAR;
             HudElementRegistry.replaceElement(part, vanilla -> gui -> {
-                if (!HaloVisor.scoped()
+                if (!(life && halosHealth())
+                        && !HaloVisor.scoped()
                         && !(dev.halo3mc.client.match.MatchClient.plays() && !dev.halo3mc.client.match.MatchClient.survivalInventory())
                         && !dev.halo3mc.client.match.LobbyScreen.covers()) {
                     vanilla.extractRenderState(gui);
@@ -394,5 +396,11 @@ public final class Halo3Client implements ClientModInitializer {
         Halo3Mod.LOGGER.info("Halo 3 client initialized (weapons={}, factions={}, vehicles={})",
                 HaloWeapons.allWeaponIds().size(), HaloEntities.mobs().size(),
                 HaloEntities.vehicles().size());
+    }
+
+    /** Whether the visor says all there is to know about how he is. */
+    private static boolean halosHealth() {
+        var player = Minecraft.getInstance().player;
+        return player != null && dev.halo3mc.HaloSpartanMode.isOn(player) && RemoteSettings.is(dev.halo3mc.HaloSettings.Rule.HALO_HEALTH);
     }
 }

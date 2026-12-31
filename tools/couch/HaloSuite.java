@@ -94,6 +94,7 @@ final class HaloSuite extends Suite {
             }
         });
         this.capture(300L, "halo-1-two-spartans");
+        this.at(0L, "every shader of ours is built on this machine", Pipelines::build);
         this.walking();
         this.shooting();
         this.scopes();
@@ -322,6 +323,60 @@ final class HaloSuite extends Suite {
                 "halted " + this.runs.halts + " times and leapt " + this.runs.leaps + " times in " + this.runs.ticks + " ticks");
             this.runs.over = true;
         });
+    }
+
+    /**
+     * Without Halo's files hardly any of our shaders is ever drawn with. The graphics driver can be asked to build them all the same, which
+     * tells whether it can: a Mac has its own language for them, and fewer places for pictures.
+     */
+    private static final class Pipelines {
+        private static final String[] WHOSE = {"model.BlockMaterials", "sky.HaloSky", "fx.FxRenderer", "map.MapMist", "map.MapSky", "map.MapEye", "hud.HudCanvas", "model.MapLook",
+            "model.Shadows", "model.HaloModelFeature", "model.MapPlants"};
+
+        static void build() {
+            var all = new java.util.LinkedHashMap<com.mojang.blaze3d.pipeline.RenderPipeline, String>();
+            var device = com.mojang.blaze3d.systems.RenderSystem.getDevice();
+            try {
+                for (String name : WHOSE) {
+                    for (var field : Class.forName("dev.halo3mc.client." + name).getDeclaredFields()) {
+                        if (java.lang.reflect.Modifier.isStatic(field.getModifiers()) && field.trySetAccessible()) {
+                            add(all, name + "." + field.getName(), field.get(null));
+                        }
+                    }
+                }
+                java.lang.reflect.Method how = null;
+                for (var m : device.getClass().getMethods()) {
+                    if (java.util.Arrays.asList(m.getParameterTypes()).contains(com.mojang.blaze3d.pipeline.RenderPipeline.class)) {
+                        System.out.println("CHECK can " + m);
+                        how = m.getParameterCount() == 1 && !m.getReturnType().equals(void.class) ? m : how;
+                    }
+                }
+                if (how == null) {
+                    System.out.println("CHECK nobody can build " + all.size() + " pipelines");
+                    return;
+                }
+                how.setAccessible(true);
+                java.util.List<String> not = new java.util.ArrayList<>();
+                for (var e : all.entrySet()) {
+                    Object made = how.invoke(device, e.getKey());
+                    var valid = java.util.Arrays.stream(made.getClass().getMethods()).filter(m -> m.getName().equals("isValid") && m.getParameterCount() == 0).findFirst();
+                    if (valid.isPresent() && valid.get().trySetAccessible() && !(Boolean) valid.get().invoke(made)) {
+                        not.add(e.getValue() + " " + e.getKey().getLocation());
+                    }
+                }
+                check("shaders", all.size() > 20 && not.isEmpty(), all.size() + " pipelines on " + device.getDeviceInfo().backendName() + ", not built: " + not);
+            } catch (ReflectiveOperationException e) {
+                check("shaders", false, String.valueOf(e.getCause() == null ? e : e.getCause()));
+            }
+        }
+
+        private static void add(java.util.Map<com.mojang.blaze3d.pipeline.RenderPipeline, String> all, String where, Object what) {
+            if (what instanceof com.mojang.blaze3d.pipeline.RenderPipeline p) {
+                all.putIfAbsent(p, where);
+            } else if (what instanceof java.util.Map<?, ?> m) {
+                m.values().forEach(v -> add(all, where, v));
+            }
+        }
     }
 
     /** Whoever runs, and how his way looks to P1. */

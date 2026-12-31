@@ -36,6 +36,7 @@ public final class HaloSettings {
     /** Something that is on or off. */
     public enum Rule {
         SPARTAN(true, "Spartans", "The shield, the strength, the speed and the jumps of a Spartan. Without it you are who you always were in Minecraft, with Halo's guns."),
+        HALO_HEALTH(true, "Halo's health", "A shield, and a body under it that mends when nobody has hit you for a while. No hearts and no hunger: eat if you feel like it. Without this a Spartan also has Minecraft's hearts and gets hungry."),
         NATURAL_SPAWNS(true, "The war comes to you", "Patrols, dropships, Marines and the Flood come by while you are out in the world."),
         FOB_SITES(true, "Places to find", "Camps, gun positions, wrecks and outposts stand in land nobody has been to yet."),
         STORY(true, "Chief and Cortana talk", "They have something to say about what you find and do out in the world, and a story comes of it. It never asks for anything."),

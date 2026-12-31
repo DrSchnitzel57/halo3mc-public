@@ -68,7 +68,8 @@ public class GrappleGameTest {
             ticks++;
         }
         helper.assertTrue(ticks > 8 && ticks < 60, "a second or two, not " + ticks + " ticks");
-        helper.assertTrue(fastest > 1.0 && fastest < Grapple.REELS.getFirst().most() + 0.2, "fast, but no cannonball: " + fastest);
+        // Other tests take bases meanwhile, and the winch gets better with those.
+        helper.assertTrue(fastest > 1.0 && fastest < Grapple.reel(p).most() + 0.2, "fast, but no cannonball: " + fastest);
         helper.assertTrue(p.getY() > at.getY() + 11.9 && p.getZ() > at.getZ() - 0.2, "he stands on top: " + pull.over() + " " + p.position().subtract(Vec3.atLowerCornerOf(at)));
         level.getServer().getPlayerList().remove(p);
         helper.succeed();
