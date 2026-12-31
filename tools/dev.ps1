@@ -15,7 +15,7 @@
 [CmdletBinding()]
 param(
     [Parameter(Position = 0)]
-    [ValidateSet('check', 'test-converter', 'test', 'gametest', 'test-all', 'client', 'rigClient', 'build-core-assets', 'build', 'install', 'logs')]
+    [ValidateSet('check', 'test-converter', 'test', 'gametest', 'test-all', 'client', 'rigClient', 'live', 'build-core-assets', 'build', 'install', 'logs')]
     [string]$Action = 'check',
 
     [string]$Classifier = 'all-in-one',
@@ -265,6 +265,42 @@ function Invoke-Install {
     Write-Output ("Installed: {0} ({1} MB, {2} entries) -> {3}" -f $jarInfo.Name, $jarInfo.SizeMB, $jarInfo.Entries, $modsDir)
 }
 
+# Plays by itself in fabric/run/rig, a folder of its own: matches with bots, then cutscenes. Nothing of the installed game is touched.
+# What came of it is in fabric/run/rig/live: the logs, a line for every part, and the pictures.
+function Invoke-Live {
+    if (Get-Process java*, javaw* -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowTitle }) {
+        throw "A game is open. Close it first, so that both do not share the graphics card."
+    }
+    $rigDir = Join-Path $FabricDir 'run\rig'
+    $live = Join-Path $rigDir 'live'
+    New-Item -ItemType Directory -Force -Path $live | Out-Null
+    $summary = Join-Path $live 'summary.txt'
+    Set-Content -LiteralPath $summary -Value ("live test of {0} on {1}" -f (& git -C $RepoRoot rev-parse --short HEAD), (Get-Date))
+    $parts = [ordered]@{
+        'bots'      = @('-Drig.bots=guardian,wilds/savanna', '-Drig.shots=live/bots')
+        'cutscenes' = @('-Drig.cutscene=opening,spire_meeting', '-Drig.shots=live/cutscenes')
+        'maps'      = @('-Drig.walk=true', '-Drig.shots=live/maps')
+    }
+    foreach ($part in $parts.Keys) {
+        Write-Host "--- $part"
+        $went = 'fine'
+        try {
+            Invoke-Gradle (@('rigClient', '-PrigMaps') + $parts[$part])
+        }
+        catch {
+            $went = "stopped: $($_.Exception.Message)"
+        }
+        Add-Content -LiteralPath $summary -Value "$part $went"
+        $log = Join-Path $rigDir 'logs\latest.log'
+        if (Test-Path -LiteralPath $log) {
+            Copy-Item -LiteralPath $log -Destination (Join-Path $live "$part.log") -Force
+            Get-Content -LiteralPath $log | Where-Object { $_ -match '\[rig\]' } | ForEach-Object { Add-Content -LiteralPath $summary -Value $_ }
+        }
+    }
+    Get-Content -LiteralPath $summary
+    Write-Host "Done. Everything is in $live"
+}
+
 function Invoke-Logs {
     if (-not $InstanceDir) {
         throw "InstanceDir not set. Pass -InstanceDir or configure private/local.json."
@@ -308,6 +344,7 @@ switch ($Action) {
     }
     'rigClient'      { Invoke-Gradle @('rigClient', '-PrigMaps') }
     'client'         { Invoke-Gradle @('runClient') }
+    'live'           { Invoke-Live }
     'build-core-assets' {
         Invoke-Gradle @('localCoreAssetsJar')
         $core = Get-JarInfo -JarPath (Join-Path $FabricDir 'build\libs\halo3mc-core-assets.jar')

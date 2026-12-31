@@ -33,6 +33,7 @@ public final class MapBenchmark implements ClientModInitializer {
     private static final List<String> MAPS = List.of("floodgate", "guardian");
     private static final List<String> CUTSCENES = parseCutscenes();
     private static Benchmark sampling;
+    private final BotWatch bots = BotWatch.wanted() ? new BotWatch() : null;
     private Phase phase = Phase.START;
     private int index;
     private int ticks;
@@ -78,6 +79,11 @@ public final class MapBenchmark implements ClientModInitializer {
         }
         if (!CUTSCENES.isEmpty()) {
             tickCutscenes(mc);
+            return;
+        }
+        if (bots != null && phase != Phase.START) {
+            Benchmark now = bots.tick(mc);
+            sampling = now == null ? sampling : now;
             return;
         }
         if (index == MAPS.size()) {

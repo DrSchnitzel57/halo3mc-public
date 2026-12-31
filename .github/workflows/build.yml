@@ -21,7 +21,7 @@ jobs:
         with:
           distribution: temurin
           java-version: 25
-      - run: ./gradlew --no-daemon jar test gametestClasses
+      - run: ./gradlew --no-daemon jar test gametestClasses rigClasses
         working-directory: fabric
       # Verify localAllInOneJar and localPacks packaging using empty placeholder files.
       - name: Verify local pack jars

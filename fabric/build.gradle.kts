@@ -110,6 +110,8 @@ loom.runs.create("rigClient") {
     providers.systemProperty("rig.pilot").orNull?.let { property("rig.pilot", it) }
     providers.systemProperty("rig.walk").orNull?.let { property("rig.walk", it) }
     providers.systemProperty("rig.cutscene").orNull?.let { property("rig.cutscene", it) }
+    providers.systemProperty("rig.bots").orNull?.let { property("rig.bots", it) }
+    providers.systemProperty("rig.places").orNull?.let { property("rig.places", it) }
     programArgs("--width", "1280", "--height", "720")
 }
 
