@@ -17,7 +17,8 @@ import java.util.Locale;
  *
  * <p>Extracts the matching platform native library bundled inside the mod jar
  * ({@code linux/x86-64/com/github/stephengold/libjoltjni.so} on Linux x64,
- * {@code windows/x86-64/com/github/stephengold/joltjni.dll} on Windows x64) into a
+ * {@code windows/x86-64/com/github/stephengold/joltjni.dll} on Windows x64,
+ * {@code osx/aarch64/com/github/stephengold/libjoltjni.dylib} on Apple's own chips) into a
  * per-process temporary file, loads it via {@link System#load(String)}, and initializes
  * Jolt's global allocator, factory, and type registry exactly once per JVM.</p>
  */
@@ -26,6 +27,7 @@ public final class HaloJoltNative {
 
     private static final String LINUX_X64_RESOURCE = "linux/x86-64/com/github/stephengold/libjoltjni.so";
     private static final String WINDOWS_X64_RESOURCE = "windows/x86-64/com/github/stephengold/joltjni.dll";
+    private static final String APPLE_ARM_RESOURCE = "osx/aarch64/com/github/stephengold/libjoltjni.dylib";
 
     private static volatile boolean initialized = false;
     private static volatile Throwable initFailure = null;
@@ -97,6 +99,9 @@ public final class HaloJoltNative {
         } else if (os.contains("linux") && is64) {
             resourcePath = LINUX_X64_RESOURCE;
             suffix = ".so";
+        } else if (os.contains("mac") && (arch.contains("aarch64") || arch.contains("arm64"))) {
+            resourcePath = APPLE_ARM_RESOURCE;
+            suffix = ".dylib";
         } else {
             throw new UnsupportedOperationException(
                     "Unsupported platform for bundled Jolt Physics natives: os=" + os + " arch=" + arch);

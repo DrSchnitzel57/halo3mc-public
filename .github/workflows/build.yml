@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        system: [ubuntu-latest, windows-latest]
+        system: [ubuntu-latest, windows-latest, macos-latest]
     runs-on: ${{ matrix.system }}
     defaults:
       run:

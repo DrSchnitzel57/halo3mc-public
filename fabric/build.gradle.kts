@@ -32,7 +32,7 @@ dependencies {
     val jolt = "8.0.0"
     implementation("com.github.stephengold:jolt-jni-Linux64:$jolt")
     include("com.github.stephengold:jolt-jni-Linux64:$jolt")
-    for (system in listOf("Linux64", "Windows64")) {
+    for (system in listOf("Linux64", "Windows64", "MacOSX_ARM64")) {
         runtimeOnly("com.github.stephengold:jolt-jni-$system:$jolt:ReleaseDp")
         include("com.github.stephengold:jolt-jni-$system:$jolt:ReleaseDp")
     }
