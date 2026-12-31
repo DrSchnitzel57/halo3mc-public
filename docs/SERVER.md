@@ -3,11 +3,19 @@
 Everybody needs three things: Minecraft 26.4.1 with Fabric and Fabric API, the same `halo3mc.jar`, and Halo's files made from **his own copy** of Halo 3
 ([README](../README.md) says how). Nobody may hand his converted files on, so the game never sends them to anybody.
 
+## A match or a level: Custom Games
+
+1. Whoever has the game chooses **CUSTOM GAMES** on the title menu. The first line of the lobby is **Friends: Can join**.
+2. Everybody else chooses **MATCHMAKING** on the title menu, or in his own lobby **Friends → Join a friend**. A game on the same network shows
+   up there by itself. For one that is somewhere else, choose Direct Connection and type its address.
+3. They land in the same lobby and pick a team.
+
+A friend who is somewhere else needs a way in: forward port 25565 on your router to your computer, or use a tool such as Tailscale that puts your
+computers into one private network. The lobby says which port it is when 25565 is taken.
+
 ## In your own world
 
-1. Open the world, press Esc, and choose **Open to LAN**. Up to 8 players.
-2. Friends in the same network find it under Multiplayer. Friends elsewhere need a way in: forward the port on your router, or use a
-   tool such as Tailscale that puts your computers into one private network.
+Open the world, press Esc, and choose **Open to LAN**. Friends find it in the same place.
 
 Whoever comes in late, dies or drops out comes back beside the others. Your computer does the work of the server as well as your own game.
 

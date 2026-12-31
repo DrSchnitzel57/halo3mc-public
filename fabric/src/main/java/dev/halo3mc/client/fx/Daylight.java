@@ -58,7 +58,7 @@ public final class Daylight {
     static boolean shines() {
         Minecraft mc = Minecraft.getInstance();
         return mc.level != null && Looks.daylight() && mc.level.dimension() == Level.OVERWORLD && Arenas.mapOf(mc.level) == null
-                && !mc.gameRenderer.mainCamera().getFluidInCamera().equals(net.minecraft.world.level.material.FogType.WATER);
+                && (mc.player == null || !mc.player.isEyeInFluid(net.minecraft.tags.FluidTags.WATER));
     }
 
     /** A block has become another. */
