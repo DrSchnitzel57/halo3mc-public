@@ -63,6 +63,8 @@ public final class Match {
     public int round;
     private long began;
     private int told = Integer.MAX_VALUE;
+    /** Whether time is up and somebody is still about to score. */
+    private boolean sudden;
     private Seat leading;
     private int leadingTeam = -1;
     private final List<ChunkPos> awake = new ArrayList<>();
@@ -325,6 +327,7 @@ public final class Match {
         int minutes = setup.minutes() != 0 ? Math.max(0, setup.minutes()) : rules.whole("miscellaneous_options/round_time_limit", 0);
         until = minutes == 0 ? 0 : began + minutes * 1200L;
         told = Integer.MAX_VALUE;
+        sudden = false;
         leading = null;
         leadingTeam = -1;
         for (Seat s : seats) {
@@ -395,6 +398,10 @@ public final class Match {
                 }
             }
             told = Math.min(told, left + 1);
+            if (now >= until && !sudden && !mode.mayEnd()) {
+                sudden = true;
+                MatchNet.happens(this, "sudden death", null, null);
+            }
         }
         int goal = goal();
         if (goal > 0 && best(points()) >= goal || until > 0 && now >= until && mode.mayEnd() || mode.done()) {

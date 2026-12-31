@@ -326,6 +326,15 @@ public final class Matches {
         return m != null && m.power(who, colour);
     }
 
+    /** Somebody has thrown somebody else from the seat he drives a machine from. */
+    public static void jacked(Entity who, Entity victim, String machine) {
+        Match m = of(who.level());
+        Seat a = m == null ? null : m.seat(who), b = m == null ? null : m.seat(victim);
+        if (a != null && b != null && !a.friend(b)) {
+            Feats.jacked(m, a, b, machine);
+        }
+    }
+
     /** Whether somebody may take the wheel, or any seat at all. */
     public static boolean rides(Entity who, boolean drives) {
         Match m = of(who.level());

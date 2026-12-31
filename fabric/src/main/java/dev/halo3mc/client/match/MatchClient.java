@@ -84,32 +84,7 @@ public final class MatchClient {
         Chair me = view.mine(), cause = chair(h.cause()), effect = chair(h.effect());
         MatchFile.Row row = null;
         for (String kind : new String[] {"flavor", h.kind(), "general"}) {
-            List<MatchFile.Row> rows = file.events.getOrDefault(kind, List.of());
-            // Whoever did it is told first, then whomever it was done to, then their teams, then all the rest.
-            for (String to : new String[] {"cause player", "effect player", "cause team", "effect team", "all"}) {
-                boolean fits = switch (to) {
-                    case "cause player" -> cause != null && cause == me;
-                    case "effect player" -> effect != null && effect == me;
-                    case "cause team" -> cause != null && view.friend(cause, me);
-                    case "effect team" -> effect != null && view.friend(effect, me);
-                    default -> true;
-                };
-                if (!fits) {
-                    continue;
-                }
-                for (MatchFile.Row r : rows) {
-                    if (r.what().equals(h.what()) && r.to().equals(to)) {
-                        row = r;
-                        break;
-                    }
-                }
-                if (row != null) {
-                    break;
-                }
-            }
-            if (row != null) {
-                break;
-            }
+            row = row == null ? row(file, kind, h.what(), me, cause, effect) : row;
         }
         if (row == null) {
             own(h.what(), h.number(), cause);
@@ -118,13 +93,35 @@ public final class MatchClient {
         if (!row.medal().isEmpty()) {
             HudMatch.medal(row.medal());
         }
-        if (!row.text().isEmpty()) {
-            String words = file.words.getOrDefault(row.text(), row.text());
+        // Some medals have their words in another place.
+        MatchFile.Row more = row.text().isEmpty() && !row.medal().isEmpty() ? row(file, "general", h.what(), me, cause, effect) : null;
+        String text = more == null ? row.text() : more.text();
+        if (!text.isEmpty()) {
+            String words = file.words.getOrDefault(text, text);
             HudWords.news(fill(words, cause, effect).replace("#territory_number", String.valueOf(h.number())));
         }
         if (!row.sound().isEmpty()) {
             Announcer.say(row.sound());
         }
+    }
+
+    /** Whoever did it is told first, then whomever it was done to, then their teams, then all the rest. */
+    private static MatchFile.Row row(MatchFile file, String kind, String what, Chair me, Chair cause, Chair effect) {
+        for (String to : new String[] {"cause player", "effect player", "cause team", "effect team", "all"}) {
+            boolean fits = switch (to) {
+                case "cause player" -> cause != null && cause == me;
+                case "effect player" -> effect != null && effect == me;
+                case "cause team" -> cause != null && view.friend(cause, me);
+                case "effect team" -> effect != null && view.friend(effect, me);
+                default -> true;
+            };
+            for (MatchFile.Row r : fits ? file.events.getOrDefault(kind, List.of()) : List.<MatchFile.Row>of()) {
+                if (r.what().equals(what) && r.to().equals(to)) {
+                    return r;
+                }
+            }
+        }
+        return null;
     }
 
     /** What Halo 3 has no words for: its own Firefight came later. */

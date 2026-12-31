@@ -88,6 +88,9 @@ final class Feats {
         if (!how.medal.isEmpty()) {
             all.add(how.medal);
         }
+        if (how != How.FALL && victim != null && lunges(victim, killer)) {
+            all.add("bulltrue");
+        }
         if (!killer.alive()) {
             all.add("from the grave");
         }
@@ -128,6 +131,34 @@ final class Feats {
         }
         if (match.teams > 0) {
             wipe(match, killer);
+        }
+        // Whoever holds the wheel has his part in what his gunner does.
+        if (killer.alive() && killer.body.getVehicle() instanceof dev.halo3mc.vehicle.HaloVehicleEntity v && v.crew().seat(killer.body) > 0) {
+            Seat drives = match.seat(v.crew().at(0));
+            if (drives != null && drives != killer && drives.friend(killer)) {
+                match.feat(drives, killer, "driver assist");
+                MatchNet.tell(match, drives, "assist (to driver)", drives, killer);
+                MatchNet.tell(match, killer, "assist (to driver)", drives, killer);
+            }
+        }
+    }
+
+    /** Whether he died with a sword in his hand, on his way to whoever killed him. */
+    private static boolean lunges(Seat victim, Seat killer) {
+        if (victim.body == null || killer.body == null || !victim.body.getMainHandItem().is(dev.halo3mc.combat.HaloWeapons.weaponItem("energy_sword"))) {
+            return false;
+        }
+        var way = killer.body.position().subtract(victim.body.position());
+        double far = way.length();
+        return far < 5.5 && far > 0.01 && victim.body.getKnownMovement().dot(way.scale(1.0 / far)) > 0.3;
+    }
+
+    /** He has thrown somebody out of his own machine. */
+    static void jacked(Match match, Seat who, Seat victim, String machine) {
+        String how = machine.equals("banshee") || machine.equals("hornet") ? "skyjack" : "hijack";
+        match.feat(who, victim, how);
+        if (victim != null) {
+            MatchNet.tell(match, victim, how, who, victim);
         }
     }
 

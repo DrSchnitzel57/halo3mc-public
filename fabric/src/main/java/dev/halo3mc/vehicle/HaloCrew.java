@@ -505,6 +505,9 @@ public final class HaloCrew {
                 Rider out = victim == null ? null : of(victim);
                 if (out != null) {
                     go(out, Act.EJECT);
+                    if (g.taken() == 0) {
+                        dev.halo3mc.match.Matches.jacked(who, victim, machine.vehicleId());
+                    }
                     strike(level, who, victim, body == null ? "" : body.unit.path("eviction_melee_damage"));
                 }
             }

@@ -23,6 +23,11 @@ Work goes in the order below. Nothing is done until it has been watched or playe
 | Scripts | A draft for each act, approved by the owner before anything is built |
 | Split screen | One game, one window, no second account, the way Couchcraft does it |
 | Before showing it widely | Installer, controller, split screen and online co-op all have to work |
+| Name | "Halo 3.5, a Minecraft mod". Files and folders stay `halo3mc` |
+| Look against speed | Looks first, but never under 60. Nothing may visibly go missing in a big fight |
+| How a Spartan lives | Shield and Halo's body everywhere, no hearts, no hunger, with a switch. Food does nothing and can still be eaten |
+| Language | No cussing in our own lines. Halo's own recordings stay as they are |
+| His biggest wish | "Everything work smoothly and look right and feel right", a story that is paced right, in any random world, and he can place and call whatever he likes, in creative and with commands in survival |
 
 ## What the audit found
 
@@ -71,6 +76,13 @@ Work goes in the order below. Nothing is done until it has been watched or playe
 4. **Online co-op.** Two real clients through a whole mission: joining late, dying, leaving, coming back, and shared progress.
 5. **Safe worlds.** Scenes never replace blocks a player placed. The double ending goes.
 6. **Honest measurements.** Benchmarks that walk and fight, uncapped, at 1080p and 4K, on Guardian, Valhalla, Floodgate and The Covenant.
+7. **What he decided on December 31 besides the story.** Halo's health with a switch (done). `/spawn` with anything, anywhere, that never refuses (done). His own
+   Scarab is hurt by heavy weapons only, mends by itself and at a base at once (done). Firefight and Battle Royale begin with the whole inventory, a toggle
+   in the others (done). Halo's light on normal worlds with a switch. Quiet Halo music while exploring, more in fights. A short hint the first time a button is
+   needed. Smarter bots, the medals and announcer lines that are still missing, a simpler lobby.
+8. **Servers.** World opened to friends and dedicated server. Everybody brings a copy of the mod made from his own files. Whoever has another version of the mod or lacks
+   a map is told so in plain words. A big fight has to stay playable over the internet. A short guide for whoever sets a server up.
+9. **Mac.** His second laptop is one. The real game plays on GitHub's Mac in `mac.yml`, without Halo's files; how Halo's models look there is still to be seen.
 
 **Done when** each of these has been used by a person from start to finish, on a machine that is not set up for development.
 
@@ -170,14 +182,29 @@ one-word cues.
 ## Phase 5: The campaign
 
 Regions with bases, targets and side fights, as in Halo Infinite, and main missions of 40 to 60 minutes. A step ends when the thing has been
-done: enemies beaten, device used, object carried, vehicle taken. Every mission has checkpoints and works in co-op.
+done: enemies beaten, device used, object carried, vehicle taken. It all works in co-op.
+
+**The rules** (owner, December 31):
+
+- A mission is a list of goals in the ordinary world, one after the other, with a mark on the visor, a short spoken line and a line of text. Missions come in order, 1 to 10,
+  about 1,000 blocks apart.
+- He can leave at any moment and come back whenever he likes. A goal that is done stays done. Only cutscenes and a fight that has begun hold on to him.
+- Progress belongs to the world, not to a player. Missions are not played again; that is what a new world is for.
+- Whoever dies gets Minecraft's own death screen and wakes up at the nearest base or in his bed, whichever is nearer, with everything he had. (Done.)
+- What the Forerunners built is Halo's own models. What Humble Corner built is blocks. Blocks always break; Halo's pieces never do, unless they do in Halo 3.
+- The tower and the citadel are Halo's pieces with rough steps of blocks. The workshop is blocks at the top, older the deeper, and purely Forerunner at the bottom.
+- The Flood is a large part of every night. It never spreads over the world or ruins anything, is gone at sunrise, and its nests do not grow.
+- What each mission feels like: 1 a power cell carried from the reactor to the antenna. 2 Cortana calls where each wave comes from, with a mark. 3 the tour has three
+  stops. 4 the Marines he saves say thanks. 5 the Scarab is pure power, and the catch at the cliff is a cutscene from start to end. 6 Humble Corner fusses. 7 the corridor
+  is slow and nothing attacks in it. 8 Vance at the gate, Adeyemi for the Pelicans. 9 Brutes who gave up speak warily. 10 the Flood calls him "Demon" too.
+- Nobody ever mentions that there is a second Chief.
 
 **Who plays whom.** Everybody is the Chief, online and on the couch, as in the first Halo, and does the same mission in the same place. (Owner, December 31.)
 The Arbiter is always a character, never a player: the story needs him to be lost until mission 4 and to leave with the Scarab in mission 8. Cutscenes
 play for everybody and show one Chief. A world opened to friends takes as many as Minecraft lets in, which is 8.
 
-**The sandbox stays.** Missions happen in the ordinary world, at places on the map, whenever he likes. He can walk away from one in the middle and comes back to
-the last checkpoint. Only the cutscenes, the crash and short stretches such as the way out of the control room hold on to him. Nothing he built is touched. The
+**The sandbox stays.** Missions happen in the ordinary world, at places on the map, whenever he likes. He can walk away from one in the middle and finds the goals he
+had reached. Only the cutscenes, the crash and short stretches such as the way out of the control room hold on to him. Nothing he built is touched. The
 campaign can be left off when a world is made; then a short beginning says who is on the radio and whose ring it is, and the talk of the open world plays as ever.
 
 **What the script needs from the game** (`tools/story/new`, every scene says when it plays):
