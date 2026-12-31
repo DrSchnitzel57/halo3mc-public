@@ -80,7 +80,11 @@ The scripts of all four acts are Claude docs; PLAN.md says which of them the own
   the place of a body for later (`Shimmer`, `Camo`, `FxModels`) must ignore that one (`Compat.irisRenderingShadowPass`). `online.yml` has a job with all three, `dev.ps1 live -Shaders`
   does it with Halo's files. The flashlight and many small particles are still wrong there; that can wait.
 - **Machines over a network** (`vehicle/Track`): each word of the server says which tick it is about, and the machine is shown at an even moment. Bullets are judged by what the
-  shooter saw (`arms/Claims`), so a slow line costs nothing there; slow shots (plasma, rockets) fly on the server and have to be led.
+  shooter saw (`arms/Claims`), so a slow line costs nothing there (tested with 40 ms each way: 12 of 12 hits on who stands or walks); slow shots (plasma, rockets) fly on the server and have to be led.
+- **Freezes of 18 to 23 ms at the first explosion, the first shield, the first smoke** were shaders being built when first drawn with (his log of Dec 31 has six of them in five
+  minutes). `GpuPass` keeps in `config/halo3mc/shaders.txt` what was ever needed and builds all of it behind the loading screen (46 in about a second); `expect` names those
+  that will be needed. New pipelines have to come from `GpuPass.build`. `logs/halo3mc-frames.log` now says what a late picture was "held up by".
+- **Hits over a slow line:** `arms/Past` keeps where everybody was in the last second, and a claimed hit is judged there.
 - **Friends** have a line of their own in the lobby; Minecraft 26.4.1 can only open a game to the same network (scopes OFF and LAN), so a friend elsewhere needs the port or a tool.
 - **Next:** green runs, merge, the owner installs, his computer measures (`dev.ps1 speed`), then the cutscene engine.
 
