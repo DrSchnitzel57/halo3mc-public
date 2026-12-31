@@ -155,6 +155,10 @@ one-word cues.
 Regions with bases, targets and side fights, as in Halo Infinite, and main missions of 40 to 60 minutes. A step ends when the thing has been
 done: enemies beaten, device used, object carried, vehicle taken. Every mission has checkpoints and works in co-op.
 
+**Who plays whom.** Everybody plays a Spartan, each in his own color, and does the same mission in the same place. The Arbiter is always a character, never a
+player: the story needs him to be lost until mission 4 and to leave with the Scarab in mission 8. Cutscenes play for everybody and show only the Chief, as Halo 3
+did with players three and four. (The owner is fine with this. Today whoever joins still gets the Arbiter's body; that changes with the campaign.)
+
 | # | Mission | What it is |
 |---|---|---|
 | 1 | Wake Me | The crash, the wreck, the first fight |
@@ -191,7 +195,8 @@ Everything else happens while you play. The older citadel and control room come 
 
 They are Claude docs called "Halo 3.5 Act 1 script" and so on. They replace the older lines for the same moments in
 `tools/story`, once he has approved them. Lines do not explain what anybody who played Halo 3 knows, and nobody is surprised by it.
-The tone is Halo 3's: people under pressure say what the job needs. A joke comes from who somebody is, never from being clever about the danger.
+The tone is Halo 3's: people under pressure say what the job needs. A joke comes from who somebody is. The owner likes the jokes: a round that cut too
+many of them was mostly taken back. What felt like a Marvel movie to him was cleverness in the middle of a death.
 
 ## Still open
 
