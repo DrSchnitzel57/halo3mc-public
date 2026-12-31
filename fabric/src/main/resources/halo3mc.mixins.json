@@ -13,7 +13,7 @@
     "MountMessageMixin",
     "PlayerListMixin",
     "ItemPictureMixin",
-    "FigureMixin", "KeyClicksAccessor", "StickMoveMixin", "MouseInUseMixin", "KeyboardInUseMixin"],
+    "FigureMixin", "KeyClicksAccessor", "PointerAccessor", "StickMoveMixin", "MouseInUseMixin", "KeyboardInUseMixin"],
   "injectors": {
     "defaultRequire": 1
   }

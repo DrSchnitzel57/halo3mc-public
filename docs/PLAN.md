@@ -130,7 +130,10 @@ one-word cues.
   calls it an unfinished utility level. Obsidian portals are its doors, and ruined portals are locks that failed.
 - **Gorvane.** An exiled Brute who found a Sacred Ring and means to light it, start the Great Journey and be taken back. He does not know what
   the rings do. He calls the Index the Sacred Icon and Humble Corner an Oracle, and he means both. (Owner's idea.)
+- **Whom he needs.** At first he does not know that only a human can light a ring. Humble Corner tells him, glad to be asked. From then on he
+  takes Marines alive, and in the end he comes for Chief. (Approved.)
 - **His twist.** Nobody has told him that Truth is dead and the Covenant is gone. He finds out during the story, and has to choose.
+- **The ending.** Gorvane dies holding back the Flood. Chief talks Humble Corner out of squaring everything else. (Approved.)
 - **The Flood.** Gorvane's Brutes break into the Nether to look for the Icon, and the Flood comes out behind them. It learns from what it
   infects: animals and villagers first, then monsters, then Brutes.
 - **What is at stake.** He sees nothing wrong with squaring everything. He has to be talked round by somebody he has come to care about.
@@ -174,6 +177,5 @@ Everything else happens while you play. The older citadel and control room come 
 
 ## Still open
 
-1. Only a human can light a ring. Whom does Gorvane go after: captured Marines and then Chief, Adeyemi, or does he not know?
-2. The rest of the draft lore, and how the story ends.
-3. A Gravemind, or only the Flood?
+1. The rest of the draft lore above: told to the owner on December 30, and he had nothing against it. Each act's script is still his to approve.
+2. No Gravemind is the working assumption, only a Flood that grows. The owner has not said yes or no to that by itself.

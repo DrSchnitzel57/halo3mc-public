@@ -1,6 +1,7 @@
 package dev.halo3mc.client.input;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import dev.halo3mc.mixin.PointerAccessor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -50,10 +51,10 @@ final class PadMenu {
             if (Gamepad.pressed(way[0])) {
                 points = false;
                 again = now + FIRST;
-                key(mc, way[1], 0);
+                key(mc, way[1], 0, false);
             } else if (Gamepad.down(way[0]) && now >= again) {
                 again = now + THEN;
-                key(mc, way[1], 0);
+                key(mc, way[1], 0, true);
             }
         }
         if (held >= 0 && !Gamepad.down(heldBy)) {
@@ -63,18 +64,18 @@ final class PadMenu {
             if (points) {
                 click(mc, SDLGamepad.SDL_GAMEPAD_BUTTON_SOUTH, InputConstants.MOUSE_BUTTON_LEFT, 0);
             } else {
-                key(mc, InputConstants.KEY_RETURN, 0);
+                key(mc, InputConstants.KEY_RETURN, 0, false);
             }
         } else if (Gamepad.pressed(SDLGamepad.SDL_GAMEPAD_BUTTON_EAST) || Gamepad.pressed(SDLGamepad.SDL_GAMEPAD_BUTTON_START)) {
-            key(mc, InputConstants.KEY_ESCAPE, 0);
+            key(mc, InputConstants.KEY_ESCAPE, 0, false);
         } else if (points && Gamepad.pressed(SDLGamepad.SDL_GAMEPAD_BUTTON_WEST)) {
             click(mc, SDLGamepad.SDL_GAMEPAD_BUTTON_WEST, InputConstants.MOUSE_BUTTON_RIGHT, 0);
         } else if (points && Gamepad.pressed(SDLGamepad.SDL_GAMEPAD_BUTTON_NORTH)) {
             click(mc, SDLGamepad.SDL_GAMEPAD_BUTTON_NORTH, InputConstants.MOUSE_BUTTON_LEFT, InputConstants.MOD_SHIFT);
         } else if (Gamepad.pressed(SDLGamepad.SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER)) {
-            key(mc, InputConstants.KEY_TAB, 0);
+            key(mc, InputConstants.KEY_TAB, 0, false);
         } else if (Gamepad.pressed(SDLGamepad.SDL_GAMEPAD_BUTTON_LEFT_SHOULDER)) {
-            key(mc, InputConstants.KEY_TAB, InputConstants.MOD_SHIFT);
+            key(mc, InputConstants.KEY_TAB, InputConstants.MOD_SHIFT, false);
         }
         turned = wheel[1] == 0.0f ? 0.0 : turned - wheel[1] * dt * 14.0;
         int whole = (int) turned;
@@ -100,9 +101,10 @@ final class PadMenu {
         var window = mc.getWindow();
         var mouse = mc.mouseHandler;
         // The mouse may have been moved since; it only knows whole places, though.
-        if (Math.abs(mouse.xpos() - x) > 1.5 || Math.abs(mouse.ypos() - y) > 1.5) {
-            x = mouse.xpos();
-            y = mouse.ypos();
+        PointerAccessor at = (PointerAccessor) mouse;
+        if (Math.abs(at.halo3mc$x() - x) > 1.5 || Math.abs(at.halo3mc$y() - y) > 1.5) {
+            x = at.halo3mc$x();
+            y = at.halo3mc$y();
         }
         double pace = window.getScreenHeight() * 1.1 * dt, far = Math.hypot(stick[0], stick[1]);
         double toX = Math.clamp(x + stick[0] * far * pace, 0.0, window.getScreenWidth() - 1.0);
@@ -132,9 +134,9 @@ final class PadMenu {
         }
     }
 
-    private static void key(Minecraft mc, int key, int with) {
+    private static void key(Minecraft mc, int key, int with, boolean again) {
         boolean was = Gamepad.inUse();
-        KeyEvent event = new KeyEvent(key, 0, with);
+        KeyEvent event = new KeyEvent(key, 0, with, again);
         mc.keyboardHandler.keyPress(mc.getWindow().handle(), InputConstants.PRESS, event);
         mc.keyboardHandler.keyPress(mc.getWindow().handle(), InputConstants.RELEASE, event);
         Gamepad.keep(was);

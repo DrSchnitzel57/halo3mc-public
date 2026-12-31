@@ -66,4 +66,15 @@ class GamepadTest {
         assertEquals(4.0f, some.speed);
         assertEquals(Act.JUMP.usual, some.button(Act.JUMP));
     }
+
+    /** A mixin that finds nothing stops the game from starting, and no compiler says so. */
+    @Test
+    void whatTheControllerReachesIntoIsStillThere() throws ReflectiveOperationException {
+        assertEquals(int.class, net.minecraft.client.KeyMapping.class.getDeclaredField("clickCount").getType());
+        assertEquals(double.class, net.minecraft.client.MouseHandler.class.getDeclaredField("xpos").getType());
+        assertEquals(double.class, net.minecraft.client.MouseHandler.class.getDeclaredField("ypos").getType());
+        net.minecraft.client.player.KeyboardInput.class.getDeclaredMethod("tick");
+        net.minecraft.client.MouseHandler.class.getDeclaredMethod("onButton", long.class, net.minecraft.client.input.MouseButtonInfo.class, int.class);
+        net.minecraft.client.KeyboardHandler.class.getDeclaredMethod("keyPress", long.class, int.class, net.minecraft.client.input.KeyEvent.class);
+    }
 }

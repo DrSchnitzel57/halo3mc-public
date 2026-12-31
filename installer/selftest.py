@@ -129,6 +129,12 @@ def window(shot: Path | None) -> None:
         app.update()
         time.sleep(0.05)
     low = app.winfo_reqheight()
+    todo, cut = [app], []
+    while todo:
+        part = todo.pop()
+        todo += part.winfo_children()
+        if part.winfo_ismapped() and part.winfo_class() in ("TLabel", "TButton", "TCheckbutton") and part.winfo_width() < part.winfo_reqwidth():
+            cut.append(part.cget("text") or part.winfo_class())
     if shot:
         from PIL import ImageGrab
         app.lift()
@@ -137,6 +143,7 @@ def window(shot: Path | None) -> None:
         ImageGrab.grab((x, y, x + app.winfo_width(), y + app.winfo_height())).save(shot)
     app.destroy()
     assert low <= 700, f"the window wants {low} pixels in height, which is too much for a small laptop"
+    assert not cut, f"there is no room for {cut}"
 
 
 def _job(at: Path, jar: Path | None = None) -> job.Job:

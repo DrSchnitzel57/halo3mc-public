@@ -143,10 +143,11 @@ class SetupApp(tk.Tk):
         self.progress = ttk.Progressbar(bar)
         self.progress.grid(row=1, column=2, sticky=tk.EW)
 
-        self.log_box = tk.Text(root, height=7, bg="#0b0f14", fg="#cfe3f5", font=("Consolas", 9), state=tk.DISABLED, wrap=tk.WORD, relief=tk.FLAT)
+        self.log_box = tk.Text(root, height=4, bg="#0b0f14", fg="#cfe3f5", font=("Consolas", 9), state=tk.DISABLED, wrap=tk.WORD, relief=tk.FLAT)
         self.log_box.pack(fill=tk.BOTH, expand=True)
         self.update_idletasks()
-        self.minsize(self.winfo_reqwidth(), self.winfo_reqheight() - 60)
+        self.minsize(self.winfo_reqwidth(), self.winfo_reqheight())
+        self.geometry(f"{self.winfo_reqwidth()}x{min(self.winfo_reqheight() + 90, self.winfo_screenheight() - 80)}")
 
     @staticmethod
     def _row(parent: ttk.Widget, row: int, label: str, field: ttk.Widget, browse=None) -> None:
