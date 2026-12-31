@@ -4,11 +4,12 @@
 // Halo's daylight on Minecraft's land: warm where the sun is, the blue of the sky where it is not.
 
 #include <minecraft:projection.glsl>
+#include <minecraft:fog.glsl>
 #include <halo3mc:halo_frame.glsl>
 
 layout(std140) uniform HaloDay {
     vec4 Eye;
-    vec4 Force;
+    vec4 Force;     // x: how much of all this; w: how high the clouds are
 };
 
 uniform sampler2D Picture;
@@ -27,10 +28,6 @@ vec3 place(ivec2 at) {
     float far = ahead(at);
     vec2 flat_ = (vec2(at) + 0.5) / vec2(last + 1) * 2.0 - 1.0;
     return vec3((flat_.x + ProjMat[2][0]) / ProjMat[0][0] * far, (flat_.y + ProjMat[2][1]) / ProjMat[1][1] * far, -far);
-}
-
-float grey(vec3 c) {
-    return dot(c, vec3(0.2126, 0.7152, 0.0722));
 }
 
 void main() {
@@ -60,14 +57,25 @@ void main() {
     vec3 d = here - place(at - ivec2(0, 1)), u = place(at + ivec2(0, 1)) - here;
     vec3 n = mat3(ViewToWorld0.xyz, ViewToWorld1.xyz, ViewToWorld2.xyz) * normalize(cross(abs(l.z) < abs(r.z) ? l : r, abs(d.z) < abs(u.z) ? d : u));
     float faces = max(dot(n, SunDirection.xyz), 0.0);
-    vec3 sky = mix(vec3(1.0), SkyColour.rgb / max(grey(SkyColour.rgb), 1e-3), 0.45) * 0.62;
-    vec3 sun = SunColour.rgb / max(grey(SunColour.rgb), 1e-3) * (0.95 * faces) * sum.r;
+    vec3 rel = mat3(ViewToWorld0.xyz, ViewToWorld1.xyz, ViewToWorld2.xyz) * here;
+    // Clouds have been given their light by Minecraft.
+    float cloud = step(Force.w - 0.3, Eye.y + rel.y) * step(Eye.y + rel.y, Force.w + 4.3);
+    // Late and early the sun is gold and the shadows are filled by all of the glowing sky; the moon is weak and blue.
+    float low = 1.0 - clamp((SunDirection.y - 0.08) / 0.42, 0.0, 1.0);
+    bool night = SunColour.b > SunColour.r;
+    vec3 sun = night ? vec3(0.42, 0.52, 0.80) : mix(vec3(1.26, 1.02, 0.66), vec3(2.05, 1.12, 0.46), low);
+    vec3 sky = night ? vec3(0.60, 0.67, 0.84) : mix(vec3(0.36, 0.42, 0.53), vec3(0.56, 0.50, 0.54), low);
+    // Sunlit ground lights what stands on it from below.
+    vec3 light = sky * (0.88 + 0.12 * n.y) + sun * (faces * sum.r + 0.13 * (0.5 - 0.5 * n.y) * max(SunDirection.y, 0.0));
     // Minecraft has made the sides darker by itself, whichever way the sun stands.
-    float sides = 1.0 + 0.18 * (1.0 - abs(n.y));
-    float much = sum.g * Force.x;
-    vec3 c = pow(seen.rgb, vec3(2.2)) * mix(vec3(1.0), (sky + sun) * sides, much);
+    light *= 1.0 + 0.24 * (1.0 - abs(n.y));
+    // Only what is there gets it, not the mist in front of it.
+    float mist = min(total_fog_value(fog_spherical_distance(rel), fog_cylindrical_distance(rel), FogEnvironmentalStart, FogEnvironmentalEnd, FogRenderDistanceStart, FogRenderDistanceEnd)
+            * FogColor.a, 0.97);
+    vec3 bare = max(seen.rgb - FogColor.rgb * mist, vec3(0.0)) / (1.0 - mist);
+    vec3 c = pow(bare, vec3(2.2)) * mix(vec3(1.0), light, sum.g * Force.x * (1.0 - cloud));
     // Bright things run into white softly instead of being cut off.
-    vec3 over = max(c - 0.7, vec3(0.0));
-    c = min(c, vec3(0.7)) + over / (1.0 + over * 1.6);
-    fragColor = vec4(pow(c, vec3(1.0 / 2.2)), seen.a);
+    vec3 over = max(c - 0.6, vec3(0.0));
+    c = min(c, vec3(0.6)) + over / (1.0 + over * 1.4);
+    fragColor = vec4(mix(pow(c, vec3(1.0 / 2.2)), FogColor.rgb, mist), seen.a);
 }

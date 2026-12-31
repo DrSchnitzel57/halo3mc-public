@@ -2,6 +2,7 @@
 # Two real games on a real server, all on this machine: fabric/src/online tells them what to do. Made for GitHub's Linux machines.
 #   tools/online/play.sh <folder for logs and pictures>
 # DELAY=40 puts so many milliseconds on every way between them (needs root).
+# SHADERS=1 gives One what many play with, Iris, Sodium and a shader pack, on Vulkan, and only looks whether that goes together.
 set -uo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 root=$(cd "$here/../.." && pwd)
@@ -49,6 +50,29 @@ for who in server One Two; do
     mkdir -p "$run/$who/halo3mc/assets"
     cp "$root/tools/couch/arms.json" "$run/$who/halo3mc/assets/"
 done
+
+if [ -n "${SHADERS:-}" ]; then
+    touch "$run/server/shaders"
+    mkdir -p "$run/One/shaderpacks" "$run/One/config"
+    fetch() { # project, folder, loader
+        python3 - "$1" "$3" "$2" <<'PY'
+import json, pathlib, sys, urllib.parse, urllib.request
+project, loader, folder = sys.argv[1:]
+ask = lambda url: urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "halo3mc tests"}))
+query = {"loaders": json.dumps([loader])} | ({"game_versions": json.dumps(["26.4.1"])} if loader == "fabric" else {})
+found = json.load(ask(f"https://api.modrinth.com/v2/project/{project}/version?" + urllib.parse.urlencode(query)))
+file = next(f for f in found[0]["files"] if f["primary"])
+pathlib.Path(folder, file["filename"]).write_bytes(ask(file["url"]).read())
+print(file["filename"])
+PY
+    }
+    fetch iris "$run/One/mods" fabric
+    fetch sodium "$run/One/mods" fabric
+    pack=$(fetch complementary-unbound "$run/One/shaderpacks" iris)
+    printf 'enableShaders=true\nshaderPack=%s\nmaxShadowRenderDistance=8\n' "$pack" > "$run/One/config/iris.properties"
+    sed -i 's/"opengl"/"vulkan"/; s/^renderDistance.*/renderDistance:2/' "$run/One/options.txt"
+    ls "$run/One/mods" "$run/One/shaderpacks"
+fi
 
 ./gradlew --no-daemon classes onlineClasses > "$to/build.txt" 2>&1 || { cat "$to/build.txt"; exit 1; }
 if [ -n "${DELAY:-}" ]; then

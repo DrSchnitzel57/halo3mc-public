@@ -175,6 +175,10 @@ public final class Friend implements ClientModInitializer {
             case "scene" -> {
                 return mc.gui.screen() instanceof CutsceneScreen s ? s.sceneId() + " " + s.begun() + " " + String.format(Locale.ROOT, "%.3f", s.progress()) : "none";
             }
+            case "shaders" -> {
+                return dev.halo3mc.client.Compat.irisShaderPackActive() + ", " + mc.getFps() + " pictures a second on "
+                    + com.mojang.blaze3d.systems.RenderSystem.getDevice().getDeviceInfo().backendName();
+            }
             case "lines" -> {
                 return String.valueOf(Talks.count());
             }

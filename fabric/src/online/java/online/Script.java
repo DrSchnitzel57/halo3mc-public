@@ -96,14 +96,18 @@ public final class Script implements DedicatedServerModInitializer {
             command("tp Two 4.5 -60 0.5 0 0");
             command("item replace entity Two hotbar.0 with halo3mc:battle_rifle");
             pause(2.0);
-            together();
-            shooting();
-            riding();
-            scene();
-            dying();
-            leaving();
-            crowd();
-            otherVersion();
+            if (java.nio.file.Files.exists(java.nio.file.Path.of("shaders"))) {
+                shaders();
+            } else {
+                together();
+                shooting();
+                riding();
+                scene();
+                dying();
+                leaving();
+                crowd();
+                otherVersion();
+            }
         } catch (Throwable e) {
             check("script", false, String.valueOf(e));
             e.printStackTrace();
@@ -118,6 +122,23 @@ public final class Script implements DedicatedServerModInitializer {
         }
         pause(1.0);
         server.halt(false);
+    }
+
+    /** One has a shader pack: he sees Two run, a Warthog and a scene, and nothing of ours falls over it. */
+    private void shaders() {
+        String with = ask(ONE, "shaders");
+        check("one-has-a-shader-pack", with.startsWith("true"), with);
+        command("execute positioned 2.5 -60 6.5 rotated 0 0 run summon halo3mc:warthog ~ ~ ~");
+        command("tp Two 2.5 -60 3.5 90 0");
+        pause(8.0);
+        pictures("shaders-1");
+        command("effect give Two invisibility 60");
+        pause(8.0);
+        pictures("shaders-2");
+        command("execute as One at @s run halo3 campaign cutscene spire_meeting");
+        pause(12.0);
+        pictures("shaders-scene");
+        check("one-is-still-there", ask(ONE, "me").contains(" true "), ask(ONE, "shaders"));
     }
 
     private void together() {

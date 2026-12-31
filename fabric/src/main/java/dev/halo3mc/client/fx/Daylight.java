@@ -19,6 +19,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.LeavesBlock;
@@ -164,9 +165,10 @@ public final class Daylight {
 
     // ------------------------------------------------------------------ the light
 
-    /** How much of it there is: less in rain, and at night the moon does little. */
+    /** How much of it there is: less in rain, nothing while the sun and the moon take turns, and by moonlight never all. */
     private static float force(ClientLevel in, float partial) {
-        return 1.0f - 0.85f * in.getRainLevel(partial);
+        float height = HaloLighting.height();
+        return (1.0f - 0.85f * in.getRainLevel(partial)) * (height > 0.0f ? Math.min(1.0f, height * 2.5f) : Math.min(0.7f, -height * 1.4f));
     }
 
     static void draw(CommandEncoder encoder, RenderTarget main, GpuTextureView depth) {
@@ -184,8 +186,9 @@ public final class Daylight {
         float[] sun = new float[1];
         GpuBufferSlice here = FxRenderer.block(encoder, 32, out -> {
             out.putFloat((float) (eye.x - Math.floor(eye.x / WIDE) * WIDE)).putFloat((float) eye.y).putFloat((float) (eye.z - Math.floor(eye.z / WIDE) * WIDE)).putFloat(WIDE);
-            sun[0] = force(mc.level, mc.getDeltaTracker().getGameTimeDeltaPartialTick(false)) * HaloLighting.strength();
-            out.putFloat(sun[0]).putFloat(REACH).putFloat(0.045f).putFloat(0.0f);
+            float partial = mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
+            sun[0] = force(mc.level, partial);
+            out.putFloat(sun[0]).putFloat(REACH).putFloat(0.045f).putFloat(mc.gameRenderer.mainCamera().attributeProbe().getValue(EnvironmentAttributes.CLOUD_HEIGHT, partial));
         });
         if (sun[0] < 0.02f) {
             return;

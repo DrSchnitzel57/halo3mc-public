@@ -57,6 +57,8 @@ final class HaloSuite extends Suite {
 
     @Override
     void write() {
+        // Drawn without a graphics card, Halo's sun makes everything too slow to judge anything else by; it has a part of its own.
+        this.at(0L, "Minecraft's own light", () -> dev.halo3mc.client.Looks.daylight(false));
         this.at(0L, "a floor to stand on", () -> {
             Arena.prepareWorld();
             Arena.clear();
@@ -348,8 +350,8 @@ final class HaloSuite extends Suite {
             this.stand(0, -4, 0, 170);
             this.stand(1, 4, 0, 190);
         });
-        this.at(1_500L, "wait for the sun", () -> Harness.holdUntilStable("a place in the sun", 30_000L));
-        this.measure(200L, "halo-sun", 4_000L);
+        this.at(1_500L, "the sun comes out", () -> dev.halo3mc.client.Looks.daylight(true));
+        this.measure(2_000L, "halo-sun", 4_000L);
         this.capture(100L, "halo-14-morning");
         this.at(100L, "as Minecraft has it", () -> dev.halo3mc.client.Looks.daylight(false));
         this.measure(500L, "minecraft-sun", 4_000L);
@@ -363,7 +365,10 @@ final class HaloSuite extends Suite {
         this.capture(1_500L, "halo-17-evening");
         this.at(100L, "at night", () -> Harness.command("time set 17000"));
         this.capture(1_500L, "halo-18-night");
-        this.at(100L, "day again", () -> Harness.command("time set 6000"));
+        this.at(100L, "day again", () -> {
+            Harness.command("time set 6000");
+            dev.halo3mc.client.Looks.daylight(false);
+        });
     }
 
     /**
@@ -377,9 +382,7 @@ final class HaloSuite extends Suite {
         static void build() {
             var all = new java.util.LinkedHashMap<com.mojang.blaze3d.pipeline.RenderPipeline, String>();
             var device = com.mojang.blaze3d.systems.RenderSystem.getDevice();
-            for (MinecraftServer.MultiplayerScope to : MinecraftServer.MultiplayerScope.values()) {
-                System.out.println("CHECK scope " + to + ": " + to.getDisplayName().getString() + " - " + to.getTooltip().getString());
-            }
+            java.util.List<String> not = new java.util.ArrayList<>();
             try {
                 for (String name : WHOSE) {
                     for (var field : Class.forName("dev.halo3mc.client." + name).getDeclaredFields()) {
@@ -388,43 +391,58 @@ final class HaloSuite extends Suite {
                         }
                     }
                 }
-                java.lang.reflect.Method how = null;
-                for (var m : device.getClass().getMethods()) {
-                    if (m.toString().contains("ipeline")) {
-                        System.out.println("CHECK can " + m);
+                all.forEach((pipeline, whose) -> {
+                    String wrong = compile(pipeline);
+                    if (wrong != null) {
+                        not.add(whose + " " + pipeline.getLocation() + ": " + wrong);
                     }
-                    if (java.util.Arrays.asList(m.getParameterTypes()).contains(com.mojang.blaze3d.pipeline.RenderPipeline.class)) {
-                        how = m.getParameterCount() == 1 && !m.getReturnType().equals(void.class) ? m : how;
-                    }
-                }
-                if (how == null) {
-                    for (var keeper : new Object[] {com.mojang.blaze3d.systems.RenderSystem.class, Minecraft.getInstance().getShaderManager()}) {
-                        Class<?> c = keeper instanceof Class<?> k ? k : keeper.getClass();
-                        for (var m : c.getDeclaredMethods()) {
-                            if (m.toString().contains("ipeline")) {
-                                System.out.println("CHECK can " + m);
-                                for (var n : m.getReturnType().getSimpleName().contains("ipeline") ? m.getReturnType().getDeclaredMethods() : new java.lang.reflect.Method[0]) {
-                                    System.out.println("CHECK can then " + n);
-                                }
-                            }
-                        }
-                    }
-                    System.out.println("CHECK nobody can build " + all.size() + " pipelines");
-                    return;
-                }
-                how.setAccessible(true);
-                java.util.List<String> not = new java.util.ArrayList<>();
-                for (var e : all.entrySet()) {
-                    Object made = how.invoke(device, e.getKey());
-                    var valid = java.util.Arrays.stream(made.getClass().getMethods()).filter(m -> m.getName().equals("isValid") && m.getParameterCount() == 0).findFirst();
-                    if (valid.isPresent() && valid.get().trySetAccessible() && !(Boolean) valid.get().invoke(made)) {
-                        not.add(e.getValue() + " " + e.getKey().getLocation());
-                    }
-                }
-                check("shaders", all.size() > 20 && not.isEmpty(), all.size() + " pipelines on " + device.getDeviceInfo().backendName() + ", not built: " + not);
+                });
             } catch (ReflectiveOperationException e) {
-                check("shaders", false, String.valueOf(e.getCause() == null ? e : e.getCause()));
+                not.add(String.valueOf(e));
             }
+            check("shaders", all.size() > 20 && not.isEmpty(), all.size() + " pipelines on " + device.getDeviceInfo().backendName() + ", not built: " + not);
+        }
+
+        /** Builds it for as many pictures as it draws onto; which kind they are does not matter to the shader. Null when it can be built. */
+        private static String compile(com.mojang.blaze3d.pipeline.RenderPipeline pipeline) {
+            String wrong = "";
+            for (int colours = 1; colours <= 4; colours++) {
+                for (int depth = 1; depth >= 0; depth--) {
+                    var rest = new java.util.ArrayList<>(java.util.Collections.nCopies(colours - 1, com.mojang.renderpearl.api.GpuFormat.RGBA8_UNORM));
+                    if (depth == 1) {
+                        rest.add(com.mojang.renderpearl.api.GpuFormat.D32_FLOAT);
+                    }
+                    try {
+                        var layout = com.mojang.renderpearl.api.pipeline.RenderPassLayout.simple("test " + colours + depth, com.mojang.renderpearl.api.GpuFormat.RGBA8_UNORM,
+                            rest.toArray(com.mojang.renderpearl.api.GpuFormat[]::new));
+                        var made = com.mojang.blaze3d.systems.RenderSystem.getCompiledPipeline(pipeline, first(layout));
+                        if (made != null && !made.isClosed()) {
+                            return null;
+                        }
+                        wrong = "nothing came of it";
+                    } catch (RuntimeException e) {
+                        wrong = String.valueOf(e.getMessage());
+                    }
+                }
+            }
+            return wrong;
+        }
+
+        private static com.mojang.renderpearl.api.pipeline.RenderPassLayout.Subpass first(com.mojang.renderpearl.api.pipeline.RenderPassLayout layout) {
+            for (var m : layout.getClass().getMethods()) {
+                try {
+                    if (m.getParameterCount() == 0 && m.getReturnType() == com.mojang.renderpearl.api.pipeline.RenderPassLayout.Subpass.class) {
+                        return (com.mojang.renderpearl.api.pipeline.RenderPassLayout.Subpass) m.invoke(layout);
+                    }
+                    if (m.getParameterCount() == 0 && m.invoke(layout) instanceof java.util.List<?> l && !l.isEmpty()
+                        && l.getFirst() instanceof com.mojang.renderpearl.api.pipeline.RenderPassLayout.Subpass s) {
+                        return s;
+                    }
+                } catch (ReflectiveOperationException e) {
+                    throw new IllegalStateException(e);
+                }
+            }
+            throw new IllegalStateException("a layout has " + java.util.Arrays.toString(layout.getClass().getMethods()));
         }
 
         private static void add(java.util.Map<com.mojang.blaze3d.pipeline.RenderPipeline, String> all, String where, Object what) {

@@ -17,7 +17,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        delay: ['', '40']
+        include:
+          - as: home
+          - as: slow line
+            delay: '40'
+          - as: shaders
+            shaders: '1'
+    name: ${{ matrix.as }}
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -34,6 +40,7 @@ jobs:
       - name: Play
         env:
           DELAY: ${{ matrix.delay }}
+          SHADERS: ${{ matrix.shaders }}
         run: xvfb-run -a -s "-screen 0 1280x720x24" tools/online/play.sh /tmp/online
       - name: How it went
         if: always()

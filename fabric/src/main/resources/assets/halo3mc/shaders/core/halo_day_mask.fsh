@@ -9,7 +9,7 @@
 
 layout(std140) uniform HaloDay {
     vec4 Eye;       // the camera in the field of columns, y as it is in the world; w: how wide the field is
-    vec4 Force;     // x: how much of all this, y: how far the field is known, z: how wide the sun is
+    vec4 Force;     // x: how much of all this, y: how far the field is known, z: how wide the sun is, w: how high the clouds are
 };
 
 uniform sampler2D SceneDepth;
@@ -43,7 +43,7 @@ float sunlit(vec3 p, vec3 way) {
         float end = min(next.x, next.y);
         float low = p.y + way.y * t, high = p.y + way.y * end;
         // What he stands on or in does not shade him: slabs, stairs and snow are lower than their block.
-        bool own = i == 0 && p.y > h.x - 1.05;
+        bool own = i == 0 && p.y > h.x - 1.05 && p.y > h.y;
         if (!own && (low < h.x && high > h.y || low < h.z)) {
             return 0.0;
         }
@@ -87,10 +87,10 @@ void main() {
     vec3 p = rel + Eye.xyz + n * (0.05 + 0.002 * length(here));
     vec4 h = column(ivec2(floor(p.xz)));
     // Under the open sky, or as open as the light on the ground says; far below that nothing of the day is left.
-    float open = p.y > h.x - 1.05 ? 1.0 : p.y > h.z - 1.6 ? smoothstep(0.15, 0.8, h.w) : smoothstep(0.35, 1.0, h.w) * clamp(1.0 - (h.z - p.y) * 0.25, 0.0, 1.0);
-    open *= known;
+    float open = p.y > h.x - 1.05 && p.y > h.y - 0.05 ? 1.0 : p.y > h.z - 1.6 ? smoothstep(0.15, 0.8, h.w) : smoothstep(0.35, 1.0, h.w) * clamp(1.0 - (h.z - p.y) * 0.25, 0.0, 1.0);
+    open = mix(1.0, open, known); // far away everything counts as under the open sky
     float sun = 1.0;
-    if (open > 0.0 && dot(n, SunDirection.xyz) > -0.05) {
+    if (open > 0.0 && known > 0.0 && dot(n, SunDirection.xyz) > -0.05) {
         // Four looks at different places of the sun, turned from pixel to pixel; what is noise here is soft in the picture.
         float a = grain(gl_FragCoord.xy) * 6.2831853;
         vec3 side = normalize(cross(SunDirection.xyz, vec3(0.0, 0.0, 1.0))), up = cross(side, SunDirection.xyz);

@@ -135,14 +135,15 @@ public final class HaloLighting {
         return night ? -Math.max(0.45f * height, 1e-6f) : 0.35f + 0.65f * height;
     }
 
-    /** How much of the daylight comes straight from the sun now, or from the moon, 0 to 1. */
-    public static float strength() {
+    /** How high the sun is, up to 1 where it has all its strength; below 0 it is the moon that is so high. */
+    public static float height() {
         Minecraft mc = Minecraft.getInstance();
         var camera = mc.gameRenderer.mainCamera();
         if (mc.level == null || !camera.isInitialized()) {
             return 0.0f;
         }
-        return Math.abs(sun((float) Math.toRadians(camera.attributeProbe().getValue(EnvironmentAttributes.SUN_ANGLE, mc.getDeltaTracker().getGameTimeDeltaPartialTick(false))), new Vector3f()));
+        float strength = sun((float) Math.toRadians(camera.attributeProbe().getValue(EnvironmentAttributes.SUN_ANGLE, mc.getDeltaTracker().getGameTimeDeltaPartialTick(false))), new Vector3f());
+        return strength < 0.0f ? strength / 0.45f : (strength - 0.35f) / 0.65f;
     }
 
     /** The lamps of this frame in the order they are written: when there are too many, those that matter most where the player stands. */

@@ -194,6 +194,7 @@ public final class FxRenderer {
                 .withVertexShader(Identifier.withDefaultNamespace("core/screentriangle"))
                 .withFragmentShader(id("core/halo_" + name))
                 .withBindGroupLayout(BindGroupLayouts.PROJECTION)
+                .withBindGroupLayout(BindGroupLayouts.FOG)
                 .withBindGroupLayout(layout)
                 .withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
                 .withColorTargetState(new ColorTargetState(Optional.empty(), ColorTargetState.WRITE_COLOR))
