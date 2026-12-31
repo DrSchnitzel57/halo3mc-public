@@ -10,7 +10,6 @@ import com.mojang.renderpearl.api.textures.GpuTextureView;
 import dev.halo3mc.Halo3Mod;
 import java.io.IOException;
 import java.lang.reflect.Field;
-import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -51,7 +50,7 @@ public final class GpuPass {
     private static RenderPassLayout layout(List<GpuFormat> formats) {
         return LAYOUTS.computeIfAbsent(List.copyOf(formats), f -> {
             RenderPassLayout made = make(f);
-            for (Subpass one : parts(made)) {
+            for (Subpass one : made.subpasses()) {
                 ONTO.putIfAbsent(one, String.join(",", f.stream().map(GpuFormat::name).toList()));
             }
             return made;
@@ -180,9 +179,9 @@ public final class GpuPass {
         String known = ONTO.get(into);
         if (known == null) {
             for (Field f : RenderPassLayouts.class.getFields()) {
-                List<Subpass> parts = parts(of(f));
-                for (int i = 0; i < parts.size(); i++) {
-                    ONTO.putIfAbsent(parts.get(i), "=" + f.getName() + ":" + i);
+                RenderPassLayout theirs = of(f);
+                for (int i = 0; theirs != null && i < theirs.subpasses().size(); i++) {
+                    ONTO.putIfAbsent(theirs.subpasses().get(i), "=" + f.getName() + ":" + i);
                 }
             }
             known = ONTO.get(into);
@@ -192,45 +191,23 @@ public final class GpuPass {
 
     private static Subpass onto(String words) {
         if (!words.startsWith("=")) {
-            return parts(layout(Arrays.stream(words.split(",")).map(GpuFormat::valueOf).toList())).getFirst();
+            return layout(Arrays.stream(words.split(",")).map(GpuFormat::valueOf).toList()).subpasses().getFirst();
         }
         int colon = words.indexOf(':');
         try {
-            return parts(of(RenderPassLayouts.class.getField(words.substring(1, colon)))).get(Integer.parseInt(words.substring(colon + 1)));
+            RenderPassLayout theirs = of(RenderPassLayouts.class.getField(words.substring(1, colon)));
+            int part = Integer.parseInt(words.substring(colon + 1));
+            return theirs == null || part >= theirs.subpasses().size() ? null : theirs.subpasses().get(part);
         } catch (NoSuchFieldException e) {
             return null; // another Minecraft
         }
     }
 
-    private static Object of(Field f) {
+    private static RenderPassLayout of(Field f) {
         try {
-            return Modifier.isStatic(f.getModifiers()) ? f.get(null) : null;
+            return Modifier.isStatic(f.getModifiers()) && f.get(null) instanceof RenderPassLayout l ? l : null;
         } catch (IllegalAccessException e) {
             return null;
         }
-    }
-
-    /** What a layout is made of. */
-    private static List<Subpass> parts(Object layout) {
-        List<Subpass> out = new ArrayList<>();
-        for (Method m : layout instanceof RenderPassLayout ? RenderPassLayout.class.getMethods() : new Method[0]) {
-            if (m.getParameterCount() > 0 || Modifier.isStatic(m.getModifiers()) || !List.class.isAssignableFrom(m.getReturnType()) && m.getReturnType() != Subpass[].class) {
-                continue;
-            }
-            try {
-                Object has = m.invoke(layout);
-                for (Object one : has instanceof Subpass[] all ? List.of(all) : (List<?>) has) {
-                    if (one instanceof Subpass s) {
-                        out.add(s);
-                    }
-                }
-            } catch (ReflectiveOperationException e) {
-                Halo3Mod.LOGGER.warn("Halo 3: what a pass is made of cannot be read: {}", e.toString());
-            }
-            if (!out.isEmpty()) {
-                return out;
-            }
-        }
-        return out;
     }
 }

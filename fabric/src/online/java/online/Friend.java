@@ -74,9 +74,12 @@ public final class Friend implements ClientModInitializer {
         walks = Math.max(0, walks - 1);
         Entity at = aims < 0 ? null : mc.level.getEntity(aims);
         if (at != null && mc.player != null) {
-            Vec3 to = at.position().add(0.0, at.getBbHeight() * 0.55, 0.0).subtract(mc.player.getEyePosition());
+            // He is a tick further when the shot leaves, and a hand on a mouse turns the view at once, not over a tick.
+            Vec3 to = at.position().add(at.getX() - at.xo, at.getBbHeight() * 0.55, at.getZ() - at.zo).subtract(mc.player.getEyePosition());
             mc.player.setYRot((float) Math.toDegrees(Math.atan2(-to.x, to.z)));
             mc.player.setXRot((float) -Math.toDegrees(Math.asin(to.y / to.length())));
+            mc.player.yRotO = mc.player.getYRot();
+            mc.player.xRotO = mc.player.getXRot();
         }
         hold(mc.options.keyAttack, pulls > 0);
         pulls = Math.max(0, pulls - 1);

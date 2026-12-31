@@ -400,8 +400,6 @@ final class HaloSuite extends Suite {
             } catch (ReflectiveOperationException e) {
                 not.add(String.valueOf(e));
             }
-            var parts = com.mojang.renderpearl.api.pipeline.RenderPassLayout.class;
-            System.out.println("CHECK a layout has " + java.util.Arrays.stream(parts.getMethods()).filter(m -> m.getDeclaringClass() == parts).map(java.lang.reflect.Method::toString).toList());
             check("shaders", all.size() > 20 && not.isEmpty(), all.size() + " pipelines on " + device.getDeviceInfo().backendName() + ", not built: " + not);
         }
 
@@ -417,7 +415,7 @@ final class HaloSuite extends Suite {
                     try {
                         var layout = com.mojang.renderpearl.api.pipeline.RenderPassLayout.simple("test " + colours + depth, com.mojang.renderpearl.api.GpuFormat.RGBA8_UNORM,
                             rest.toArray(com.mojang.renderpearl.api.GpuFormat[]::new));
-                        var made = com.mojang.blaze3d.systems.RenderSystem.getCompiledPipeline(pipeline, first(layout));
+                        var made = com.mojang.blaze3d.systems.RenderSystem.getCompiledPipeline(pipeline, layout.subpasses().getFirst());
                         if (made != null && !made.isClosed()) {
                             return null;
                         }
@@ -428,23 +426,6 @@ final class HaloSuite extends Suite {
                 }
             }
             return wrong;
-        }
-
-        private static com.mojang.renderpearl.api.pipeline.RenderPassLayout.Subpass first(com.mojang.renderpearl.api.pipeline.RenderPassLayout layout) {
-            for (var m : layout.getClass().getMethods()) {
-                try {
-                    if (m.getParameterCount() == 0 && m.getReturnType() == com.mojang.renderpearl.api.pipeline.RenderPassLayout.Subpass.class) {
-                        return (com.mojang.renderpearl.api.pipeline.RenderPassLayout.Subpass) m.invoke(layout);
-                    }
-                    if (m.getParameterCount() == 0 && m.invoke(layout) instanceof java.util.List<?> l && !l.isEmpty()
-                        && l.getFirst() instanceof com.mojang.renderpearl.api.pipeline.RenderPassLayout.Subpass s) {
-                        return s;
-                    }
-                } catch (ReflectiveOperationException e) {
-                    throw new IllegalStateException(e);
-                }
-            }
-            throw new IllegalStateException("a layout has " + java.util.Arrays.toString(layout.getClass().getMethods()));
         }
 
         private static void add(java.util.Map<com.mojang.blaze3d.pipeline.RenderPipeline, String> all, String where, Object what) {
