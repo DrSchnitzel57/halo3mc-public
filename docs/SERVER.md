@@ -19,12 +19,14 @@ Better for more than two or three, and for a world that stays open while you are
 2. Put these into its `mods` folder: Fabric API, `halo3mc.jar`, `halo3mc-core-assets.jar` and the maps and levels you want to play. No Sodium, no Iris: they only draw.
 3. Give it memory: `java -Xmx6G -jar fabric-server-launch.jar nogui`.
 4. In `server.properties`: `max-players=8`, `view-distance=10`, `simulation-distance=8`. Keep `online-mode=true`.
-5. Make yourself an operator with `op YourName` in its window. Then everything works as at home: `/spawn`, `/halo3 match`, `/halo3 settings`.
+5. A new server lets in only whom you name: type `whitelist add FriendsName` in its window for each of you.
+6. Make yourself an operator with `op YourName` there. Then everything works as at home: `/spawn`, `/halo3 match`, `/halo3 settings`.
 
 The server's own settings count for everybody (`config/halo3mc/settings.json`, or `/halo3 settings`).
 
 ## When somebody cannot join
 
+- **"You are not white-listed on this server!"**: `whitelist add HisName` in the server's window.
 - **"You and this server have different versions of Halo 3.5"**: both need the same `halo3mc.jar`. The other files can stay.
 - **"… does not have Guardian"**: he has not converted that map. He can still play in worlds and on the maps he has.
 - **He falls through the ground of a Halo map**: his files are from an older converter. He converts them again.

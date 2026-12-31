@@ -162,6 +162,7 @@ final class Ride extends Acts.Act {
             arrived(must);
             return;
         }
+        parked = left > 45.0 ? -1 : parked;
         if (roads == null) {
             wheel.heads(goal.at(), left > 60.0); // on open land he looks out for himself
             return;
@@ -218,16 +219,14 @@ final class Ride extends Acts.Act {
 
     /** There: on foot from here, unless the machine is worth more than he is. */
     private void arrived(boolean must) {
-        goal = must ? goal : null;
-        next = must ? next : 0;
         boolean gun = !machine.gunPath(mob).isEmpty();
         if (must && !(gun && machine.vehicleId().matches("scorpion|wraith"))) {
             out(300);
             return;
         }
         parked = parked < 0 ? b.now() : parked;
-        if (must && b.now() - parked > 140 + mob.getId() % 5 * 20) {
-            // A tank that only stands in its own base helps nobody: once round, and back.
+        if (b.now() - parked > (must ? 140 : 40) + mob.getId() % 5 * 20) {
+            // A machine that only stands in its own base helps nobody: once round, and back.
             goal = rival.round();
             next = b.now() + 300;
             parked = -1;

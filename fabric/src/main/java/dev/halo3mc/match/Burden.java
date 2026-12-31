@@ -152,7 +152,8 @@ final class Burden {
         }
         if (match.now() % 20 == 0 && state == State.DOWN && body.onGround()) {
             Roads roads = Roads.of(match.level);
-            if (roads != null && roads.near(at, 3.0) < 0) {
+            // On top of a rock nobody gets to, it might as well have fallen off the map.
+            if (roads != null && roads.reached(at, 3.0) < 0) {
                 return false;
             }
         }

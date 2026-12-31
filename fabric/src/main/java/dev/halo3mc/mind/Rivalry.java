@@ -206,7 +206,7 @@ public final class Rivalry {
 
         @Override
         String says() {
-            return goal == null ? name : String.format(java.util.Locale.ROOT, "%s %s %.1f off at %.1f %.1f %.1f", name, goal.name(), mob.position().distanceTo(goal.at()), goal.at().x, goal.at().y, goal.at().z);
+            return goal == null ? name : String.format(java.util.Locale.ROOT, "%s %s %.1f off at %.1f %.1f %.1f (%s)", name, goal.name(), mob.position().distanceTo(goal.at()), goal.at().x, goal.at().y, goal.at().z, b.legs.says());
         }
 
         private void pick() {

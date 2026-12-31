@@ -41,6 +41,13 @@ final class Walk {
         return lost;
     }
 
+    /** For whoever looks into his head. */
+    String says() {
+        return (steps == null ? "no way" : "way " + at + "/" + steps.size() + (at < steps.size() ? " how " + steps.get(at).how() + String.format(java.util.Locale.ROOT, " %.1f %.1f %.1f",
+                steps.get(at).at().x, steps.get(at).at().y, steps.get(at).at().z) : "")) + (asked != null ? " asked" : "") + (lost ? " lost" : "") + " still " + still + " flies " + flies
+                + " tries " + tries + " wild " + wild + (goal == null ? " aimless" : "");
+    }
+
     /** Whether he has nowhere left to go. */
     boolean done() {
         return steps == null && asked == null;

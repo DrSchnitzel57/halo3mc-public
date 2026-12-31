@@ -476,10 +476,41 @@ public final class Roads {
             how[i] = new byte[0];
         }
         lifts(things);
+        reaches(things);
         worse = new float[count];
         widths();
         changed = new Long2ObjectOpenHashMap<>(0);
         columns = Map.of();
+    }
+
+    /** Where somebody gets on foot who comes back at one of the map's places for that; null when it has none. */
+    private boolean[] walked;
+
+    private void reaches(MapThings things) {
+        int[] todo = new int[count];
+        int many = 0;
+        boolean[] been = new boolean[count];
+        for (MapThings.Thing t : things.things) {
+            int n = t.name().equals("respawn_point") ? near(t.at(), 2.5) : -1;
+            if (n >= 0 && !been[n]) {
+                been[n] = true;
+                todo[many++] = n;
+            }
+        }
+        for (int i = 0; i < many; i++) {
+            for (int o : to[todo[i]]) {
+                if (!been[o]) {
+                    been[o] = true;
+                    todo[many++] = o;
+                }
+            }
+        }
+        walked = many == 0 ? null : been;
+    }
+
+    /** The nearest node to a place that anybody gets to at all, or -1. */
+    public int reached(Vec3 p, double within) {
+        return walked == null ? near(p, within) : near(p, within, true);
     }
 
     /** How many blocks there are to the next wall or edge, for whoever comes with a machine. */
@@ -800,6 +831,10 @@ public final class Roads {
 
     /** The node nearest to a place, or -1 when there is none within reach. */
     public int near(Vec3 p, double within) {
+        return near(p, within, false);
+    }
+
+    private int near(Vec3 p, double within, boolean gets) {
         int bx = (int) Math.floor(p.x), bz = (int) Math.floor(p.z);
         int best = -1;
         double most = within * within + 1.0e-6;
@@ -816,7 +851,7 @@ public final class Roads {
                     for (int i = first.get(column(bx + dx, bz + dz)); i >= 0; i = next[i]) {
                         double ox = x[i] - p.x, oy = (y[i] - p.y) * 1.5, oz = z[i] - p.z;
                         double d = ox * ox + oy * oy + oz * oz;
-                        if (d < most) {
+                        if (d < most && (!gets || walked[i])) {
                             most = d;
                             best = i;
                         }
@@ -946,7 +981,8 @@ public final class Roads {
      * @param wide  how much room there has to be to both sides, 0 for people
      */
     public List<Step> way(Vec3 a, Vec3 b, int taste, int wide) {
-        int from = near(a, wide > 0 ? 6.0 : 4.0), end = near(b, 6.0);
+        int from = near(a, wide > 0 ? 6.0 : 4.0), end = reached(b, 6.0);
+        end = end < 0 ? near(b, 6.0) : end;
         if (from < 0 || end < 0) {
             return null;
         }

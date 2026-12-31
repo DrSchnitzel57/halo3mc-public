@@ -14,6 +14,8 @@ mkdir -p "$run/server"
 echo "eula=true" > "$run/server/eula.txt"
 cat > "$run/server/server.properties" <<EOF
 online-mode=false
+white-list=false
+enforce-whitelist=false
 server-port=25599
 server-ip=127.0.0.1
 level-type=minecraft\:flat

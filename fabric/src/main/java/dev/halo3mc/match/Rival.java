@@ -380,7 +380,7 @@ public final class Rival extends HaloMobEntity {
     /** Somewhere else on the map, for whoever has stood in one place for long enough. */
     public Goal round() {
         Goal g = roam();
-        return g == null ? null : new Goal(g.name, g.at, 5.0f, 14.0f, false, null);
+        return g == null ? null : new Goal(g.name, g.at, 4.9f, 14.0f, false, null);
     }
 
     private Goal roam() {

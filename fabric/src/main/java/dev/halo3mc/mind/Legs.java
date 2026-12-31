@@ -32,6 +32,10 @@ public final class Legs {
         return to;
     }
 
+    String says() {
+        return (to == null ? "stands, " : "goes, ") + walk.says();
+    }
+
     /** He could not get there. */
     public boolean lost() {
         return lost;
