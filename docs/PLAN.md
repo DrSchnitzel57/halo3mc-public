@@ -138,6 +138,9 @@ one-word cues.
 - **The ending.** Gorvane dies holding back the Flood. Chief talks Humble Corner out of squaring everything else. (Approved.)
 - **The Flood.** Gorvane's Brutes break into the Nether to look for the Icon, and the Flood comes out behind them. It learns from what it
   infects: animals and villagers first, then monsters, then Brutes.
+- **How it ends (draft).** The Index does whatever the one at the controls tells it: light the ring, start on Earth, or close all forty-one portals at
+  once. Only a human can place it. Gorvane asks what the ring does, the one question he never asked, and holds the bridge. Closing the portals buries
+  the control room, so Humble Corner gives up Earth for good. One portal was counted twice, which is why the world still has Flood in it afterwards.
 - **What is at stake.** He sees nothing wrong with squaring everything. He has to be talked round by somebody he has come to care about.
 
 ### Characters
@@ -163,8 +166,8 @@ done: enemies beaten, device used, object carried, vehicle taken. Every mission 
 | 7 | Under the Floor | The Nether, the Index, the Flood |
 | 8 | Outbreak | Build defenses and hold a village as the Flood spreads |
 | 9 | Two Scarabs | The assault on the citadel |
-| 10 | Installation 04C | Halo's own control room and the ending |
-| Extra | The Draft Void | The End |
+| 10 | The Control Room | Halo's own control room and the ending |
+| Extra | The First Draft | The End |
 
 About seven directed cutscenes: the crash, the Marines' landing, Humble Corner, the Arbiter, the empty vault, the two Scarabs, the ending.
 Everything else happens while you play. The older citadel and control room come back for the last two missions.
@@ -183,12 +186,14 @@ Everything else happens while you play. The older citadel and control room come 
 |---|---|
 | 1: Wake Me, First Foothold | Approved on December 31: "This is so much better". His two changes are in. Adeyemi comes down in person, Cortana says "John" once, the amount of joking is right |
 | 2: The Builder, Broken Static, Heavy Metal | Approved on December 31, with his notes in it. Gorvane is scary enough. Dunn lives: Chief catches him. The Marines ride out on the Scarab |
-| 3: The Unveiling, Under the Floor, Outbreak | Draft written, waiting for him |
+| 3: The Unveiling, Under the Floor, Outbreak | Second draft, waiting for him. His note on the first: parts of it felt like a Marvel movie and less like Halo. The quips and trailer lines are out, Vance's death is new, and only a human can place the Index is said plainly |
+| 4: Two Scarabs, The Control Room, the epilogue, The First Draft | First draft, waiting for him |
 
 They are Claude docs called "Halo 3.5 Act 1 script" and so on. They replace the older lines for the same moments in
 `tools/story`, once he has approved them. Lines do not explain what anybody who played Halo 3 knows, and nobody is surprised by it.
+The tone is Halo 3's: people under pressure say what the job needs. A joke comes from who somebody is, never from being clever about the danger.
 
 ## Still open
 
 1. The rest of the draft lore above: told to the owner on December 30, and he had nothing against it. Each act's script is still his to approve.
-2. No Gravemind is the working assumption, only a Flood that grows. The owner has not said yes or no to that by itself.
+2. No Gravemind is the working assumption, only a Flood that grows. In the draft of Act 4 it speaks once, to Gorvane, in his brother's voice. He was asked about that in the script.
