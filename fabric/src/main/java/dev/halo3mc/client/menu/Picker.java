@@ -142,13 +142,15 @@ public final class Picker {
     /** Which of a list's rows a place is on, or -1. */
     public static int under(Board board, String list, int count, float wide, float high, float x, float y) {
         Board.Lines l = board == null ? null : board.list(list);
-        if (l == null) {
-            return -1;
-        }
+        return l == null ? -1 : under(board, l, l.rows, count, wide, high, x, y);
+    }
+
+    /** The same for a list whose rows are not all where the file has them. */
+    public static int under(Board board, Board.Lines l, float[][] rows, int count, float wide, float high, float x, float y) {
         var target = Minecraft.getInstance().gameRenderer.mainRenderTarget();
         float[] c = board.corner(l, target.width, target.height);
-        for (int i = 0; i < Math.min(count, l.rows.length); i++) {
-            float left = c[0] + l.rows[i][0], top = c[1] + l.rows[i][1];
+        for (int i = 0; i < Math.min(count, rows.length); i++) {
+            float left = c[0] + rows[i][0], top = c[1] + rows[i][1];
             if (x >= left - 20.0f && x < left + wide && y >= top && y < top + high) {
                 return i;
             }

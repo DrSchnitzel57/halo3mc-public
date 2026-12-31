@@ -31,14 +31,14 @@ public final class Seats {
             "client.grapple.Tether", "client.arms.Aim", "client.arms.Hands", "client.arms.Jolts", "client.render3d.HaloFPRenderer", "client.render3d.HaloGrip",
             "client.hud.HaloVisor", "client.hud.HudFrontier", "client.hud.HudGrapple", "client.hud.HudHits", "client.hud.HudMarks", "client.hud.HudMatch",
             "client.hud.HudRoyale", "client.hud.HudSensor", "client.hud.HudWords", "client.hud.Hints", "client.fx.FxWorld", "client.fx.FxShots", "client.fx.FxMarks",
-            "client.fx.FxRibbon", "client.fx.FxModels", "client.fx.FxLights", "client.fx.FxWalls", "client.fx.FxZone", "client.loose.Dangles", "client.loose.Loose", "client.loose.Fallen",
+            "client.fx.FxRibbon", "client.fx.FxModels", "client.fx.FxLights", "client.fx.FxWalls", "client.fx.FxZone", "client.fx.Daylight", "client.loose.Dangles", "client.loose.Loose", "client.loose.Fallen",
             "client.mission.Flocks", "client.forge.ForgeHand", "client.forge.ForgeList", "client.frontier.FrontierClient", "client.match.MatchClient",
             "client.match.DeathCamera", "client.menu.ListScreen", "client.match.LobbyScreen", "client.sky.HaloSky", "client.map.Maps", "client.map.MapEye",
             "client.map.MapMist", "client.model.MapMirrors", "client.model.HaloLighting", "client.model.Ahead", "client.input.Gamepad");
 
     /** What there is once: files and pictures, the graphics card, the loudspeakers, the title screen, and what only lasts for one drawing. */
     static final List<String> SHARED = List.of(
-            "client.couch.Seats", "client.Halo3Client", "client.Compat", "client.FrameLog", "client.FramePace", "client.Stalls", "client.hud.HudCanvas",
+            "client.couch.Seats", "client.Halo3Client", "client.Looks", "client.Compat", "client.FrameLog", "client.FramePace", "client.Stalls", "client.hud.HudCanvas",
             "client.hud.HudFile", "client.hud.HudFont", "client.model.BlockMaterials", "client.model.Camo", "client.model.HaloModelDrawer",
             "client.model.HaloModelFeature", "client.model.HaloModels", "client.model.HaloTextures", "client.model.MapLook", "client.model.MapPlants",
             "client.model.Runs", "client.model.Shadows", "client.model.Shimmer", "client.fx.FxLibrary", "client.fx.FxPicture",

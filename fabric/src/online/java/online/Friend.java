@@ -23,7 +23,7 @@ import net.minecraft.world.phys.Vec3;
 
 /** One of two real games that play together on a real server: goes there by itself and does what the server's script says. */
 public final class Friend implements ClientModInitializer {
-    public static volatile boolean pretends;
+
     private static final String WHERE = System.getProperty("online.at", "127.0.0.1:25599");
     private static final long GIVES_UP = System.currentTimeMillis() + 1000L * 60 * Integer.getInteger("online.minutes", 20);
 
@@ -95,10 +95,10 @@ public final class Friend implements ClientModInitializer {
             return;
         }
         boolean refused = mc.gui.screen() instanceof DisconnectedScreen;
-        if (refused && pretends) {
+        if (refused && Words.pretends) {
             String says = mc.gui.screen().getNarrationMessage().getString().replace('\n', ' ');
             say(says.contains("different versions of Halo 3.5") ? "PASS" : "FAIL", "other-version-is-told", says);
-            pretends = false;
+            Words.pretends = false;
         }
         boolean waits = mc.gui.screen() instanceof ConnectScreen; // whoever asks again throws himself out
         if (mc.gui.overlay() != null || mc.gui.screen() == null || System.currentTimeMillis() < next + (waits ? 80_000L : 0L)) {
@@ -199,7 +199,7 @@ public final class Friend implements ClientModInitializer {
                 return "";
             }
             case "pretend" -> {
-                pretends = true;
+                Words.pretends = true;
                 return "";
             }
             case "over" -> {

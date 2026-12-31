@@ -48,7 +48,7 @@ public final class MatchClient {
         ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> {
             if (LobbyWorld.here()) {
                 act("enter", "");
-                client.execute(() -> LobbyWorld.friends(true));
+                client.execute(() -> LobbyWorld.open(net.minecraft.server.MinecraftServer.MultiplayerScope.LAN));
             }
         });
         ClientTickEvents.END_CLIENT_TICK.register(MatchClient::tick);

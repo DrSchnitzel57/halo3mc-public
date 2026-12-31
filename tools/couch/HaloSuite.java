@@ -104,6 +104,7 @@ final class HaloSuite extends Suite {
         this.dying();
         this.scenes();
         this.bots();
+        this.daylight();
         this.measure(500L, "two-spartans", 5_000L);
         this.leaving();
     }
@@ -327,6 +328,44 @@ final class HaloSuite extends Suite {
         });
     }
 
+    /** A house, a tree and some water under Halo's sun, through the day, and once as Minecraft has it. */
+    private void daylight() {
+        this.at(300L, "a place in the sun", () -> {
+            Harness.command("time set 2200");
+            this.build(-20, 0, -20, 20, 14, -4, "air");
+            this.build(-20, -1, -20, 20, -1, 6, "grass_block");
+            this.build(-9, 0, -14, -2, 3, -8, "oak_planks");
+            this.build(-8, 0, -13, -3, 3, -9, "air");
+            this.build(-10, 4, -15, -1, 4, -7, "spruce_slab");
+            this.build(-6, 0, -8, -5, 2, -8, "air");
+            this.build(-8, 1, -8, -8, 2, -8, "glass");
+            this.build(4, 3, -13, 8, 5, -9, "oak_leaves[persistent=true]");
+            this.build(5, 6, -12, 7, 6, -10, "oak_leaves[persistent=true]");
+            this.build(6, 0, -11, 6, 5, -11, "oak_log");
+            this.build(2, -1, -7, 9, -1, -5, "water");
+            this.build(11, 0, -9, 11, 1, -4, "stone_bricks");
+            this.build(0, 0, -16, 3, 5, -16, "white_concrete");
+            this.stand(0, -4, 0, 170);
+            this.stand(1, 4, 0, 190);
+        });
+        this.at(1_500L, "wait for the sun", () -> Harness.holdUntilStable("a place in the sun", 30_000L));
+        this.measure(200L, "halo-sun", 4_000L);
+        this.capture(100L, "halo-14-morning");
+        this.at(100L, "as Minecraft has it", () -> dev.halo3mc.client.Looks.daylight(false));
+        this.measure(500L, "minecraft-sun", 4_000L);
+        this.capture(100L, "halo-15-morning-without");
+        this.at(100L, "Halo's again, at noon", () -> {
+            dev.halo3mc.client.Looks.daylight(true);
+            Harness.command("time set 7500");
+        });
+        this.capture(1_500L, "halo-16-noon");
+        this.at(100L, "in the evening", () -> Harness.command("time set 11800"));
+        this.capture(1_500L, "halo-17-evening");
+        this.at(100L, "at night", () -> Harness.command("time set 17000"));
+        this.capture(1_500L, "halo-18-night");
+        this.at(100L, "day again", () -> Harness.command("time set 6000"));
+    }
+
     /**
      * Without Halo's files hardly any of our shaders is ever drawn with. The graphics driver can be asked to build them all the same, which
      * tells whether it can: a Mac has its own language for them, and fewer places for pictures.
@@ -338,6 +377,9 @@ final class HaloSuite extends Suite {
         static void build() {
             var all = new java.util.LinkedHashMap<com.mojang.blaze3d.pipeline.RenderPipeline, String>();
             var device = com.mojang.blaze3d.systems.RenderSystem.getDevice();
+            for (MinecraftServer.MultiplayerScope to : MinecraftServer.MultiplayerScope.values()) {
+                System.out.println("CHECK scope " + to + ": " + to.getDisplayName().getString() + " - " + to.getTooltip().getString());
+            }
             try {
                 for (String name : WHOSE) {
                     for (var field : Class.forName("dev.halo3mc.client." + name).getDeclaredFields()) {

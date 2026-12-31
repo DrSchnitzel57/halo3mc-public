@@ -151,7 +151,7 @@ public final class MainMenu {
             if (is(w, "menu.singleplayer")) {
                 first.add(new Entry(label, said(board, "campaign", "CAMPAIGN"), "Your worlds", w, null, false));
             } else if (is(w, "menu.multiplayer")) {
-                first.add(new Entry(label, said(board, "matchmaking", "MATCHMAKING"), "Servers and friends", w, null, false));
+                first.add(new Entry(label, said(board, "matchmaking", "MATCHMAKING"), "Join a friend or a server", w, null, false));
                 first.add(new Entry(Component.literal("Custom games"), said(board, "multiplayer", "CUSTOM GAMES"), "Matches on Halo's own maps", null,
                         () -> LobbyWorld.open(title), false));
             } else if (is(w, "menu.options")) {

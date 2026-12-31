@@ -10,6 +10,9 @@ import net.minecraft.resources.Identifier;
 
 /** What the server's script asks of the two games, and what they answer. */
 public final class Words implements ModInitializer {
+    /** Whether this game says that its Halo 3.5 is another one. Here, because a server has no {@link Friend}. */
+    public static volatile boolean pretends;
+
     /** @param number which question it is, for the answer */
     public record Ask(int number, String what) implements CustomPacketPayload {
         public static final Type<Ask> TYPE = new Type<>(Identifier.fromNamespaceAndPath("halo3mc_online", "ask"));

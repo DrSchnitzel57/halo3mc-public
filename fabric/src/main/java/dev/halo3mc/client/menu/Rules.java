@@ -42,6 +42,9 @@ public final class Rules {
         if (dev.halo3mc.client.input.Gamepad.connected()) {
             out.add(new Choice("Controller", "How fast it turns, and what each button does.", -1, false, List.of(), () -> PadRules.open(mc.gui.screen())));
         }
+        out.add(new Choice("Halo's light", "Halo's sun on ordinary worlds: long soft shadows, warm light, and a little glow on what is bright. A shader pack of your own goes before it.", -1, false, List.of(
+                Choice.of("On", dev.halo3mc.client.Looks.daylight(), () -> dev.halo3mc.client.Looks.daylight(true)),
+                Choice.of("Off", !dev.halo3mc.client.Looks.daylight(), () -> dev.halo3mc.client.Looks.daylight(false))), null));
         out.add(new Choice("Button hints", "A short line the first time a button would help you, and then never again.", -1, false, List.of(
                 Choice.of("On", dev.halo3mc.client.hud.Hints.on(), () -> dev.halo3mc.client.hud.Hints.on(true)),
                 Choice.of("Off", !dev.halo3mc.client.hud.Hints.on(), () -> dev.halo3mc.client.hud.Hints.on(false)),

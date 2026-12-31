@@ -82,6 +82,7 @@ public final class FxRenderer {
     private static RenderPipeline thinDepth;
     private static RenderPipeline thinOver;
     private static RenderPipeline cast;
+    static RenderPipeline dayMask, day;
     private static RenderPipeline bend;
 
     /** A solid particle's shapes on the graphics card. */
@@ -175,23 +176,33 @@ public final class FxRenderer {
                 .withUniform("ShadowWide", UniformType.COMBINED_IMAGE_SAMPLER)
                 .withUniform("Picture", UniformType.COMBINED_IMAGE_SAMPLER).withUniform("SceneDepth", UniformType.COMBINED_IMAGE_SAMPLER)
                 .withUniform("Gel", UniformType.COMBINED_IMAGE_SAMPLER).withUniform("Walls", UniformType.COMBINED_IMAGE_SAMPLER).build();
-        cast = RenderPipeline.builder()
-                .withLocation(id("pipeline/halo_cast"))
-                .withVertexShader(Identifier.withDefaultNamespace("core/screentriangle"))
-                .withFragmentShader(id("core/halo_cast"))
-                .withBindGroupLayout(BindGroupLayouts.PROJECTION)
-                .withBindGroupLayout(lit)
-                .withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
-                .withColorTargetState(new ColorTargetState(Optional.empty(), ColorTargetState.WRITE_COLOR))
-                .withDepthStencilState(Optional.empty())
-                .withCull(false)
-                .build();
+        cast = over("cast", lit);
+        dayMask = over("day_mask", BindGroupLayout.builder().withUniform("HaloFrame", UniformType.UNIFORM_BUFFER).withUniform("HaloDay", UniformType.UNIFORM_BUFFER)
+                .withUniform("SceneDepth", UniformType.COMBINED_IMAGE_SAMPLER).withUniform("Field", UniformType.COMBINED_IMAGE_SAMPLER).build());
+        day = over("day", BindGroupLayout.builder().withUniform("HaloFrame", UniformType.UNIFORM_BUFFER).withUniform("HaloDay", UniformType.UNIFORM_BUFFER)
+                .withUniform("Picture", UniformType.COMBINED_IMAGE_SAMPLER).withUniform("SceneDepth", UniformType.COMBINED_IMAGE_SAMPLER)
+                .withUniform("Mask", UniformType.COMBINED_IMAGE_SAMPLER).build());
         bend = screen(BindGroupLayout.builder().withUniform("Picture", UniformType.COMBINED_IMAGE_SAMPLER)
                 .withUniform("Bends", UniformType.COMBINED_IMAGE_SAMPLER).build(), "bend", "halo_bend", Optional.empty());
         FxPicture.register();
     }
 
-    private static GpuBufferSlice block(CommandEncoder encoder, int bytes, java.util.function.Consumer<ByteBuffer> writer) {
+    /** Something that goes over the whole picture and has to know how the world is seen. */
+    private static RenderPipeline over(String name, BindGroupLayout layout) {
+        return RenderPipeline.builder()
+                .withLocation(id("pipeline/halo_" + name))
+                .withVertexShader(Identifier.withDefaultNamespace("core/screentriangle"))
+                .withFragmentShader(id("core/halo_" + name))
+                .withBindGroupLayout(BindGroupLayouts.PROJECTION)
+                .withBindGroupLayout(layout)
+                .withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
+                .withColorTargetState(new ColorTargetState(Optional.empty(), ColorTargetState.WRITE_COLOR))
+                .withDepthStencilState(Optional.empty())
+                .withCull(false)
+                .build();
+    }
+
+    static GpuBufferSlice block(CommandEncoder encoder, int bytes, java.util.function.Consumer<ByteBuffer> writer) {
         ByteBuffer block = MemoryUtil.memAlloc(bytes).order(ByteOrder.nativeOrder());
         try {
             writer.accept(block);
@@ -345,10 +356,14 @@ public final class FxRenderer {
         boolean misty = Maps.misty();
         boolean lamps = lamps() || Shadows.INSTANCE.any();
         boolean hidden = Camo.INSTANCE.any(false);
-        if (frame.batches.isEmpty() && !misty && !lamps && !hidden && !Shimmer.INSTANCE.any(false)) {
+        boolean day = Daylight.shines();
+        if (frame.batches.isEmpty() && !misty && !lamps && !hidden && !day && !Shimmer.INSTANCE.any(false)) {
             return;
         }
         encoder.copyTextureToTexture(main.getDepthTexture(), depth, 0, 0, 0, 0, 0, width, height);
+        if (day) {
+            Daylight.draw(encoder, main, depthView);
+        }
         if (lamps) {
             cast(encoder, main);
         }
@@ -593,7 +608,7 @@ public final class FxRenderer {
         }
     }
 
-    private static com.mojang.renderpearl.api.textures.GpuSampler exact() {
+    static com.mojang.renderpearl.api.textures.GpuSampler exact() {
         return RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST);
     }
 
@@ -879,8 +894,9 @@ public final class FxRenderer {
         RenderTarget main = Minecraft.getInstance().gameRenderer.mainRenderTarget();
         spread(main);
         ScreenLook look = FxWorld.INSTANCE.screen;
-        if (!look.nothing() && Minecraft.getInstance().level != null) {
-            FxPicture.INSTANCE.develop(main, look, FxPicture.Bloom.NONE);
+        FxPicture.Bloom bloom = Daylight.bloom();
+        if ((!look.nothing() || bloom != FxPicture.Bloom.NONE) && Minecraft.getInstance().level != null) {
+            FxPicture.INSTANCE.develop(main, look, bloom);
         }
     }
 

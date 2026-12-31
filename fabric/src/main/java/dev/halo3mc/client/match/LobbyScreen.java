@@ -27,6 +27,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
 
 
 /**
@@ -43,7 +44,9 @@ public final class LobbyScreen extends Screen {
             "Stand in a territory long enough and it is yours.", "One is stronger than everybody else. Take that from him.", "Protect your VIP. Get theirs.", "Whoever dies becomes a zombie. Be the last man standing.",
             "Everybody together, against one wave after another.", "Fall out of orbit with empty hands, find what you can and be the last one alive.");
     private static final int[] ICONS = {2, 1, 9, 3, 4, 8, 7, 0, 10, 11, 2};
-    private static final int GAME = 0, MAP = 1, RULES = 2, TEAM = 3, GO = 4;
+    private static final int GAME = 0, MAP = 1, RULES = 2, TEAM = 3, GO = 4, FRIENDS = 5;
+    /** The lines from top to bottom: in his own game who can come in stands above all of it, as "Network" does in Halo's lobby. */
+    private static final int[] OWN = {FRIENDS, GAME, MAP, RULES, TEAM, GO}, GUEST = {GAME, MAP, RULES, TEAM, GO};
 
     private static final HudCanvas CANVAS = new HudCanvas();
     private static LobbyScreen shown;
@@ -94,6 +97,27 @@ public final class LobbyScreen extends Screen {
     }
 
     // ------------------------------------------------------------------ what there is to choose
+
+    private static int[] order() {
+        return LobbyWorld.scope() == null ? GUEST : OWN;
+    }
+
+    /** Where each line goes: where Halo has its five, and with one more the last of them one further down. */
+    private static float[][] places(Board.Lines list) {
+        float[][] five = list.rows;
+        if (order().length <= five.length) {
+            return five;
+        }
+        float step = five[1][1] - five[0][1];
+        float[][] six = java.util.Arrays.copyOf(five, five.length + 1);
+        six[five.length] = new float[] {five[five.length - 1][0], five[five.length - 1][1] + step};
+        six[five.length - 1] = new float[] {five[five.length - 2][0], five[five.length - 2][1] + step};
+        return six;
+    }
+
+    private static String friendly(MinecraftServer.MultiplayerScope to) {
+        return to == null || to == MinecraftServer.MultiplayerScope.OFF ? "Kept out" : to == MinecraftServer.MultiplayerScope.LAN ? "Can join" : to.getDisplayName().getString();
+    }
 
     private List<String> rows() {
         Lobby.View v = lobby();
@@ -292,10 +316,6 @@ public final class LobbyScreen extends Screen {
     private List<Choice> beginning() {
         Setup s = lobby().setup();
         List<Choice> out = new ArrayList<>();
-        Choice friends = friends();
-        if (friends != null) {
-            out.add(friends);
-        }
         String[] words = {"You go on from the last place it was saved.", "From the beach.", "The Hornets are ready, and the second tower lies ahead.",
                 "Tanks through the snow to the crater, and two Scarabs in it."};
         boolean storied = Arenas.STORIED.contains(s.map());
@@ -310,10 +330,18 @@ public final class LobbyScreen extends Screen {
         return out;
     }
 
-    private static Choice friends() {
-        Boolean open = LobbyWorld.friends();
-        return open == null ? null : new Choice("Friends: " + (open ? "Can join" : "Kept out"), "Whoever is on the same network finds this game under Matchmaking and lands in this lobby. He needs the same mod.", -1, false,
-                each(new int[] {1, 0}, n -> n == 1 ? "Can join" : "Kept out", open ? 1 : 0, n -> LobbyWorld.friends(n == 1)), null);
+    /** Who can come in, in as many steps as this Minecraft has, and the way into somebody else's game. */
+    private List<Choice> friends() {
+        MinecraftServer.MultiplayerScope now = LobbyWorld.scope();
+        List<Choice> out = new ArrayList<>();
+        for (MinecraftServer.MultiplayerScope to : now == null ? new MinecraftServer.MultiplayerScope[0] : MinecraftServer.MultiplayerScope.values()) {
+            out.add(new Choice(friendly(to), to == MinecraftServer.MultiplayerScope.OFF ? "Nobody else can come in."
+                    : to == MinecraftServer.MultiplayerScope.LAN ? "Friends on the same network choose Matchmaking on their title screen and pick this game. They need the same mod." + LobbyWorld.port()
+                    : to.getTooltip().getString(), -1, to == now, List.of(), () -> LobbyWorld.open(to)));
+        }
+        out.add(new Choice("Join a friend", "Leaves this lobby and shows the games that are open on your network. A friend who is somewhere else gives you an address to type in there.", -1, false,
+                List.of(), LobbyWorld::look));
+        return out;
     }
 
     private List<Choice> rules() {
@@ -324,10 +352,6 @@ public final class LobbyScreen extends Screen {
         Variant r = variant(s);
         int usual = r == null ? 0 : r.goal(), time = r == null ? 0 : r.whole("miscellaneous_options/round_time_limit", 0);
         List<Choice> out = new ArrayList<>();
-        Choice friends = friends();
-        if (friends != null) {
-            out.add(friends);
-        }
         boolean royale = s.kind().equals("royale");
         out.add(new Choice("Players: " + s.places(), royale ? "How many fall. Bots take the places that nobody has. The land grows with them." : "How many play in all. Bots take the places that nobody has.", -1, false,
                 each(royale ? new int[] {16, 24, 32, 40, 50, 60, 80, 100} : new int[] {1, 2, 3, 4, 6, 8, 10, 12, 16}, Integer::toString, s.places(), n -> change(s.with(n, s.skill()))), null));
@@ -367,7 +391,10 @@ public final class LobbyScreen extends Screen {
         if (v == null) {
             return;
         }
-        if (v.setup().along() && row == TEAM) {
+        if (row == FRIENDS) {
+            sound("button a");
+            picker = new Picker("FRIENDS", this::friends, false);
+        } else if (v.setup().along() && row == TEAM) {
             sound("error sound");
         } else if (row == TEAM) {
             Variant r = variant(v.setup());
@@ -403,6 +430,14 @@ public final class LobbyScreen extends Screen {
         return Picker.under(board, list, count, wide, high, mouseX, mouseY);
     }
 
+    /** Which of the lobby's own lines the mouse is on, or -1. */
+    private int line() {
+        Board board = Board.of("custom");
+        Board.Lines list = board == null ? null : board.list("lobby_list");
+        int on = list == null ? -1 : Picker.under(board, list, places(list), order().length, 456.0f, 26.0f, mouseX, mouseY);
+        return on < 0 ? -1 : order()[on];
+    }
+
     private void point(double x, double y) {
         var target = minecraft.gameRenderer.mainRenderTarget();
         float lines = Board.lines(target.width, target.height) / height;
@@ -423,7 +458,7 @@ public final class LobbyScreen extends Screen {
     public void mouseMoved(double x, double y) {
         point(x, y);
         if (picker == null) {
-            go(under(Board.of("custom"), "lobby_list", 5, 456.0f, 26.0f));
+            go(line());
         } else {
             picker.moved(mouseX, mouseY);
         }
@@ -437,7 +472,7 @@ public final class LobbyScreen extends Screen {
             return true;
         }
         if (picker == null) {
-            int on = under(Board.of("custom"), "lobby_list", 5, 456.0f, 26.0f);
+            int on = line();
             if (on >= 0) {
                 go(on);
                 take(on);
@@ -498,7 +533,12 @@ public final class LobbyScreen extends Screen {
         boolean enter = k == InputConstants.KEY_RETURN || k == InputConstants.KEY_NUMPADENTER || k == InputConstants.KEY_SPACE;
         int step = k == InputConstants.KEY_DOWN || k == InputConstants.KEY_S ? 1 : k == InputConstants.KEY_UP || k == InputConstants.KEY_W ? -1 : 0;
         if (step != 0) {
-            go(Math.floorMod(row + step, 5));
+            int[] order = order();
+            int at = 0;
+            while (at < order.length - 1 && order[at] != row) {
+                at++;
+            }
+            go(order[Math.floorMod(at + step, order.length)]);
         } else if (enter) {
             take(row);
         }
@@ -565,7 +605,7 @@ public final class LobbyScreen extends Screen {
             Variant r = v == null ? null : variant(v.setup());
             return switch (p.name) {
                 case "title" -> "CUSTOM GAMES";
-                case "players_in_game" -> v == null ? "" : v.members().size() + (v.members().size() == 1 ? " player" : " players") + (Boolean.TRUE.equals(LobbyWorld.friends()) ? ", open to your network" : "");
+                case "players_in_game" -> v == null ? "" : v.members().size() + (v.members().size() == 1 ? " player" : " players") + (LobbyWorld.scope() == null || LobbyWorld.scope() == MinecraftServer.MultiplayerScope.OFF ? "" : ", friends can join");
                 case "change_teams", "postgame_stats", "advanced_options" -> "";
                 case "not_squad_leader" -> leads() ? "" : "Only the leader can change the game.";
                 case "multiplayer_game_name" -> v == null || r == null ? "" : r.title + " on " + Arenas.title(v.setup().map());
@@ -609,8 +649,12 @@ public final class LobbyScreen extends Screen {
             List<Board.Row> out = new ArrayList<>();
             if (list.of.equals("lobby_list")) {
                 List<String> words = LobbyScreen.this.rows();
-                for (int i = 0; i < words.size() && i < list.rows.length; i++) {
-                    out.add(new Board.Row(words.get(i), i == row && picker == null, i == TEAM || i == GO || leads(), i == rowBefore ? seconds(rowAt) : 100.0f, list.rows[i][0], list.rows[i][1]));
+                int[] order = order();
+                float[][] places = places(list);
+                for (int i = 0; i < order.length && i < places.length; i++) {
+                    int line = order[i];
+                    out.add(new Board.Row(line == FRIENDS ? "Friends:  " + friendly(LobbyWorld.scope()) : words.get(line), line == row && picker == null, line >= TEAM || leads(),
+                            line == rowBefore ? seconds(rowAt) : 100.0f, places[i][0], places[i][1]));
                 }
             } else if (list.of.equals("roster")) {
                 List<Seat> all = roster();

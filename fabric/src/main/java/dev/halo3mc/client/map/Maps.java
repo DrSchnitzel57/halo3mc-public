@@ -91,6 +91,7 @@ public final class Maps {
 
     /** A block of the level the player is in has become another. */
     public static void changed(ClientLevel level, BlockPos pos, BlockState before, BlockState after) {
+        dev.halo3mc.client.fx.Daylight.changed(level, pos);
         if (before.getBlock() instanceof HaloBlock || after.getBlock() instanceof HaloBlock || before.isSolidRender() != after.isSolidRender()) {
             blocks(level).stale(pos.getX(), pos.getY(), pos.getZ());
         }

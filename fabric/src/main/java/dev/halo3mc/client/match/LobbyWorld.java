@@ -2,8 +2,12 @@ package dev.halo3mc.client.match;
 
 import java.nio.file.Files;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
+import net.minecraft.client.gui.screens.multiplayer.SafetyScreen;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.HttpUtil;
@@ -26,22 +30,45 @@ public final class LobbyWorld {
         return own != null && dev.halo3mc.match.Lobby.ours(own);
     }
 
-    /** Whether this is his own game and others on his network can come in; null when it is somebody else's. */
-    static Boolean friends() {
+    /** Who can come into his own game; null when it is somebody else's. */
+    static MinecraftServer.MultiplayerScope scope() {
         IntegratedServer own = Minecraft.getInstance().getSingleplayerServer();
-        return own == null ? null : own.isPublished();
+        return own == null ? null : own.isPublished() ? own.getMultiplayerScope() : MinecraftServer.MultiplayerScope.OFF;
     }
 
-    /** Lets those on the same network in, who find him under Matchmaking, or keeps them out. */
-    static void friends(boolean in) {
+    /**
+     * Lets friends in or keeps them out. It always is Minecraft's usual port as long as nothing else has it, so an address that worked
+     * once and a router that lets it through go on working.
+     */
+    static void open(MinecraftServer.MultiplayerScope to) {
         IntegratedServer own = Minecraft.getInstance().getSingleplayerServer();
-        if (own != null && own.isPublished() != in) {
-            if (in) {
-                own.publishServer(MinecraftServer.MultiplayerScope.LAN, false, HttpUtil.getAvailablePort());
-            } else {
-                own.unpublishServer();
-            }
+        if (own == null || to == scope()) {
+            return;
         }
+        if (own.isPublished()) {
+            own.unpublishServer();
+        }
+        if (to != MinecraftServer.MultiplayerScope.OFF) {
+            own.publishServer(to, false, HttpUtil.isPortAvailable(PORT) ? PORT : HttpUtil.getAvailablePort());
+        }
+    }
+
+    private static final int PORT = 25565;
+
+    /** What a friend from elsewhere has to add to the address, once the game is open. */
+    static String port() {
+        IntegratedServer own = Minecraft.getInstance().getSingleplayerServer();
+        return own == null || !own.isPublished() ? "" : " Port " + own.getPort() + ".";
+    }
+
+    /** Leaves this world, saved, for the list of games that are open. */
+    static void look() {
+        Minecraft mc = Minecraft.getInstance();
+        mc.schedule(() -> {
+            mc.disconnectFromWorld(ClientLevel.DEFAULT_QUIT_MESSAGE);
+            TitleScreen title = new TitleScreen();
+            mc.gui.setScreen(!mc.allowsMultiplayer() ? title : mc.options.skipMultiplayerWarning ? new JoinMultiplayerScreen(title) : new SafetyScreen(title));
+        });
     }
 
     /** Goes there from the title screen, making it the first time; in a world it only opens the lobby. */
