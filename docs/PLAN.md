@@ -135,8 +135,15 @@ The scar is made only in a new world, before the player sees it. A campaign swit
 - Thin black bars, Halo 3's own music. Picture strips of every scene go to him before he plays it.
 - It begins after the online test and the measurements of Phase 1.
 
-*Main risk:* the wreck needs collision made from its visible shape, and Halo's rooms may not fit inside its hull. If they do not, they
-become a place of their own behind a door.
+**Checked in Halo's files on December 31.** All of it is in the Editing Kit:
+
+- *The wreck is the frigate.* `frigate_destroyed_back` moved by 35.25, 89.5 and 0 blocks lies on the rear half of `frigate/frigate` (half of its surface within 0.15 blocks; what
+  differs is the torn end). So the frigate's own collision, cut off 26 blocks before its middle, is the wreck's.
+- *The rooms fit.* They are the second structure of `130_epilogue` (`_space`): a corridor 5 blocks wide in an L, 57 and 28 long, and a cryo room of 30 by 20 by 7. All of it is 89 by 36
+  by 8 blocks, and the middle of the hull is 110 by 56 by 40 there. `cin_flag_corridor` is where its scenes begin.
+- *He can get up.* `chief_010la08_3` of `010la_jungle_intro`: lying, sitting up, standing, 17 seconds. In and out of the cryo tube: `130lc03_cin_chief_7` and `130lc04_cin_chief_2`, backwards.
+- *A `.cinematic_scene` holds everything*: for every shot the camera of each frame at 30 a second (place, way, up, field of view, depth of field), objects with their animation graphs
+  (an animation is called identifier, underscore, number of the shot), lines and music by frame, effects by marker, lights by subject, and scripts. Places count from the scene's flag.
 
 **Done when** the owner has played it on five seeds and calls it good. It is the bar for everything after it.
 
