@@ -249,8 +249,17 @@ final class Road extends Chapter {
             case FIELD -> field();
             case THINKS -> {
                 goal("Get to the gate");
-                Scout.Stand stand = even("hillside", 24.0, 120.0);
-                if (stand != null && since > 4 * SECOND && plays("thinks", stand, "m09_thinks")) {
+                for (HaloScarab s : List.copyOf(Scarabs.in(level))) {
+                    if (since > 3 * SECOND && s.position().subtract(world(24.0, 0.0, 120.0)).horizontalDistance() < 75.0) {
+                        s.discard(); // what is left of them would lie in the picture
+                    }
+                }
+                Scout.Stand stand = since < 4 * SECOND ? null : even("hillside", 24.0, 120.0);
+                if (stand != null && !flag("made_hole")) {
+                    flag("made_hole", true);
+                    hole(stand);
+                }
+                if (stand != null && since > 5 * SECOND && plays("thinks", stand, "m09_thinks")) {
                     step(GROUND);
                 }
             }
@@ -274,6 +283,27 @@ final class Road extends Chapter {
             }
         }
         return true;
+    }
+
+    /** A way in that nobody has built: crooked, and it comes out of the ground. */
+    private void hole(Scout.Stand stand) {
+        Vec3 side = stand.in(1.0, 0.0).subtract(stand.in(0.0, 0.0));
+        var portal = net.minecraft.world.level.block.Blocks.NETHER_PORTAL.defaultBlockState().setValue(net.minecraft.world.level.block.NetherPortalBlock.AXIS,
+                Math.abs(side.x) > Math.abs(side.z) ? net.minecraft.core.Direction.Axis.X : net.minecraft.core.Direction.Axis.Z);
+        for (int x = -4; x <= 4; x++) {
+            Vec3 at = stand.in(x, -14.0);
+            for (int y = -1; y <= 8; y++) {
+                boolean rim = Math.abs(x) == 4 || y < 0 || y == 8;
+                var block = rim ? (Math.floorMod(x * 7 + y * 3, 5) == 0 ? net.minecraft.world.level.block.Blocks.CRYING_OBSIDIAN : net.minecraft.world.level.block.Blocks.OBSIDIAN).defaultBlockState() : portal;
+                level.setBlock(BlockPos.containing(at.x, stand.at().y + y, at.z), block, 2 | 16 | 32);
+            }
+            for (int out = 1; out < 9; out++) {
+                Vec3 before = stand.in(x, -14.0 + out);
+                for (int y = 0; y < 9; y++) {
+                    level.setBlock(BlockPos.containing(before.x, stand.at().y + y, before.z), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2 | 16 | 32);
+                }
+            }
+        }
     }
 
     /** A place for a scene on ground that has been evened out for it. */

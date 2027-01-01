@@ -101,11 +101,18 @@ public final class Round {
         }
         if (picture == null) {
             var device = RenderSystem.getDevice();
-            picture = device.createTexture(() -> "halo round", GpuTexture.USAGE_RENDER_ATTACHMENT | GpuTexture.USAGE_TEXTURE_BINDING, GpuFormat.RGBA8_UNORM, SIDE, SIDE, 1, LEVELS);
+            picture = device.createTexture(() -> "halo round", GpuTexture.USAGE_RENDER_ATTACHMENT | GpuTexture.USAGE_TEXTURE_BINDING
+                    | GpuTexture.USAGE_COPY_DST, GpuFormat.RGBA8_UNORM, SIDE, SIDE, 1, LEVELS);
             whole = device.createTextureView(picture);
             steps = new GpuTextureView[LEVELS];
             for (int i = 0; i < LEVELS; i++) {
                 steps[i] = device.createTextureView(picture, i, 1);
+            }
+            // No pass may look at the picture it paints on, not even at another size of it.
+            scratch = device.createTexture(() -> "halo round scratch", GpuTexture.USAGE_RENDER_ATTACHMENT | GpuTexture.USAGE_COPY_SRC, GpuFormat.RGBA8_UNORM, SIDE, SIDE, 1, LEVELS);
+            scratches = new GpuTextureView[LEVELS];
+            for (int i = 1; i < LEVELS; i++) {
+                scratches[i] = device.createTextureView(scratch, i, 1);
             }
             land = device.createTexture(() -> "halo round land", GpuTexture.USAGE_COPY_DST | GpuTexture.USAGE_TEXTURE_BINDING, GpuFormat.RGBA8_UNORM, ROUND, HIGH, 1, 1);
             landView = device.createTextureView(land);
@@ -123,12 +130,13 @@ public final class Round {
             HaloSky.around(pass, landView);
         }
         for (int i = 1; i < LEVELS; i++) {
-            GpuTextureView to = steps[i], from = steps[i - 1];
+            GpuTextureView to = scratches[i], from = steps[i - 1];
             try (RenderPass pass = encoder.createRenderPass(() -> "halo round smaller", GpuPass.layout(to), to, Optional.of(new Vector4f(0.0f)))) {
                 GpuPass.use(pass, FxRenderer.half);
                 pass.setUniform("Picture", from, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
                 pass.draw(3, 1, 0, 0);
             }
+            encoder.copyTextureToTexture(scratch, picture, i, 0, 0, 0, 0, SIDE >> i, SIDE >> i);
         }
         painted = System.nanoTime();
     }
