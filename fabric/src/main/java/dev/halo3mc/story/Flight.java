@@ -34,6 +34,7 @@ final class Flight extends Chapter {
     private static final String FLOOD = "flood";
     private static final int QUIET = 2 | 16 | 32;
     private static final BlockState AIR = Blocks.AIR.defaultBlockState();
+    private static final net.minecraft.sounds.SoundEvent STONE = net.minecraft.sounds.SoundEvent.createVariableRangeEvent(net.minecraft.resources.Identifier.withDefaultNamespace("block.stone.place"));
 
     private Raise raise;
     private double front = BACK;
@@ -326,7 +327,7 @@ final class Flight extends Chapter {
             row(built--);
             if (built % 7 == 0) {
                 Vec3 at = world(0.0, HIGH + (count("low") - HIGH) * 0.5, built);
-                level.playSound(null, BlockPos.containing(at), Blocks.STONE.defaultBlockState().getSoundType().getPlaceSound(), SoundSource.BLOCKS, 2.0f, 0.7f);
+                level.playSound(null, BlockPos.containing(at), STONE, SoundSource.BLOCKS, 2.0f, 0.7f);
             }
         }
         // And it falls behind them, as fast as somebody drives who does not turn around.

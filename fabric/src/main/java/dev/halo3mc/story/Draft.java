@@ -20,6 +20,7 @@ final class Draft extends Chapter {
     static final String ID = "draft_void";
     private static final int DOOR = 0, MIDDLE = 1, STOP = 2;
     private static final int SECOND = 20, OLD = 4;
+    private static final net.minecraft.sounds.SoundEvent STONE = net.minecraft.sounds.SoundEvent.createVariableRangeEvent(net.minecraft.resources.Identifier.withDefaultNamespace("block.stone.place"));
 
     Draft(ServerLevel end, Saga saga, CompoundTag kept) {
         super(end, saga, kept);
@@ -182,7 +183,7 @@ final class Draft extends Chapter {
         for (Mob m : level.getEntitiesOfClass(Mob.class, AABB.ofSize(by, 8.0, 8.0, 8.0), e -> e.entityTags().contains("halo3mc.old" + at))) {
             if (m instanceof Enderman e) {
                 e.setCarriedBlock(null); // and it stays here
-                level.playSound(null, e.blockPosition(), Blocks.STONE.defaultBlockState().getSoundType().getPlaceSound(), net.minecraft.sounds.SoundSource.BLOCKS, 1.0f, 0.7f);
+                level.playSound(null, e.blockPosition(), STONE, net.minecraft.sounds.SoundSource.BLOCKS, 1.0f, 0.7f);
             }
         }
         count("old", at + 1);
