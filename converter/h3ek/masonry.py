@@ -55,6 +55,17 @@ OPPOSITE = np.array([1, 0, 3, 2, 5, 4])
 NEW, DARK = -9.0, 0.12
 
 
+def forks(tree) -> np.ndarray:
+    """Every fork of a tree of planes in one number: the plane, what is behind it and what before it. Large levels keep the three apart."""
+    if not len(tree) or "plane" not in tree[0].keys():
+        return np.array([q["node data designator"] for q in tree], np.int64)
+    rows = np.array([(q["plane"], q["back child"], q["front child"]) for q in tree], np.int64) & 0xFFFFFFFF
+    if rows[:, 0].max() > 0xFFFF or ((rows[:, 1:] & 0x7FFFFFFF).max(where=rows[:, 1:] != 0xFFFFFFFF, initial=0) > 0x7FFFFF):
+        raise ValueError("a level with more planes than can be told apart")
+    child = rows[:, 1:] & 0x7FFFFF | rows[:, 1:] >> 31 << 23
+    return (rows[:, 0] | child[:, 0] << 16 | child[:, 1] << 40).astype(np.int64)
+
+
 class Solid(NamedTuple):
     """Halo's dividing planes for something solid, and its faces."""
     planes: np.ndarray

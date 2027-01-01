@@ -25,7 +25,7 @@ public final class Behind {
     public static boolean ready(boolean open) {
         FrameLog.begin(FrameLog.Part.SKY);
         if (Maps.entering()) {
-            sky = Maps.sky() ? Maps::sky : null;
+            sky = dev.halo3mc.client.story.FallView.buried() ? pass -> { } : Maps.sky() ? Maps::sky : null;
             HaloSky.Space space = dev.halo3mc.client.film.Film.space();
             if (space != null && HaloSky.ready(space)) {
                 sky = sky == null ? HaloSky::space : sky.andThen(HaloSky::space);

@@ -85,7 +85,7 @@ public final class Inside {
     }
 
     private static void dream(MinecraftServer server) {
-        List<ServerPlayer> all = sleep.who.stream().map(id -> server.getPlayerList().getPlayer(id)).filter(p -> p != null && Fall.MAP.equals(Arenas.mapOf(p.level()))).toList();
+        List<ServerPlayer> all = sleep.who.stream().map(id -> server.getPlayerList().getPlayer(id)).filter(p -> p != null && Deck.aboard(p.level())).toList();
         if (all.isEmpty()) {
             sleep = null;
             return;
@@ -101,7 +101,7 @@ public final class Inside {
         }
         if (sleep.ticks++ % 20 == 0) {
             all.forEach(p -> {
-                ServerPlayNetworking.send(p, new Blink(45));
+                ServerPlayNetworking.send(p, new Blink(45, ""));
                 p.setNoGravity(true);
                 p.setDeltaMovement(Vec3.ZERO);
             });
@@ -123,7 +123,7 @@ public final class Inside {
         }
         int n = 0;
         for (ServerPlayer p : party) {
-            if (!Fall.MAP.equals(Arenas.mapOf(p.level())) && !Arenas.visit(p, Fall.MAP)) {
+            if (!Deck.MAP.equals(Arenas.mapOf(p.level())) && !Arenas.visit(p, Deck.MAP)) {
                 return false;
             }
             go(p, p.level(), WAKES.add(0.0, 0.0, Fall.TUBES[n++ % Fall.TUBES.length] - Fall.TUBES[0]), -90.0f, 50);
@@ -132,7 +132,7 @@ public final class Inside {
     }
 
     private static void go(ServerPlayer p, ServerLevel to, Vec3 at, float yaw, int black) {
-        ServerPlayNetworking.send(p, new Blink(black));
+        ServerPlayNetworking.send(p, new Blink(black, to == p.level().getServer().overworld() ? Wreck.SHIP : ""));
         p.setNoGravity(false);
         p.teleportTo(to, at.x, at.y, at.z, Set.of(), yaw, 0.0f, true);
         p.setDeltaMovement(Vec3.ZERO);
@@ -151,13 +151,19 @@ public final class Inside {
         THROUGH.replaceAll((id, t) -> t - 1);
         THROUGH.values().removeIf(t -> t <= 0);
         for (ServerPlayer p : server.getPlayerList().getPlayers()) {
-            boolean rooms = Fall.MAP.equals(Arenas.mapOf(p.level())) && !Fall.in(p) && !Cutscene.watching(p) && !sleeps(p);
+            boolean rooms = Deck.MAP.equals(Arenas.mapOf(p.level())) && !Fall.in(p) && !Cutscene.watching(p) && !sleeps(p);
             if (!rooms) {
                 if (IN.remove(p.getUUID()) != null && !Fall.in(p)) {
                     ServerPlayNetworking.send(p, new FallMessage(-1, 0, 0, -1, -1, false, false));
                 }
-                if (p.level() == server.overworld() && !p.isSpectator() && !THROUGH.containsKey(p.getUUID()) && enters(wreck, p)) {
-                    ServerLevel dawn = Arenas.level(server, Fall.MAP);
+                if (p.level() == server.overworld() && !p.isSpectator() && !THROUGH.containsKey(p.getUUID()) && Deck.enters(wreck, p.position())) {
+                    ServerLevel dawn = Arenas.level(server, Deck.MAP);
+                    if (dawn != null) {
+                        Arenas.forget(p);
+                        go(p, dawn, Deck.inside(), 90.0f, 12);
+                    }
+                } else if (p.level() == server.overworld() && !p.isSpectator() && !THROUGH.containsKey(p.getUUID()) && enters(wreck, p)) {
+                    ServerLevel dawn = Arenas.level(server, Deck.MAP);
                     if (dawn != null) {
                         earth(dawn);
                         Arenas.forget(p);
@@ -169,6 +175,7 @@ public final class Inside {
             int since = IN.merge(p.getUUID(), 1, Integer::sum);
             if (since == 1) {
                 earth(p.level());
+                Deck.furnish(p.level(), wreck);
                 ServerPlayNetworking.send(p, new FallMessage(Fall.Stage.WRECK.ordinal(), 0, 100000, 100000, -1, false, false));
             }
             if (p.isSpectator()) {
@@ -188,8 +195,16 @@ public final class Inside {
                 }
                 continue;
             }
+            if (Deck.leaves(p, wreck) && !THROUGH.containsKey(p.getUUID())) {
+                IN.remove(p.getUUID());
+                ServerPlayNetworking.send(p, new FallMessage(-1, 0, 0, -1, -1, false, false));
+                Arenas.forget(p);
+                go(p, server.overworld(), Deck.outside(wreck), wreck.yaw(), 12);
+                continue;
+            }
             talk(p, since);
         }
+        Deck.tick(server);
     }
 
     /** What they say in there, each once. */
@@ -228,7 +243,7 @@ public final class Inside {
     /** Wakes somebody in there, as soon as there is a wreck. @return false when there will be none, or the files lack the rooms */
     public static boolean again(ServerPlayer p) {
         MinecraftServer server = p.level().getServer();
-        if (Wreck.share(server) <= 0.0f || !Fall.MAP.equals(Arenas.mapOf(p.level())) && !Arenas.visit(p, Fall.MAP)) {
+        if (Wreck.share(server) <= 0.0f || !Deck.aboard(p.level()) && !Arenas.visit(p, Deck.MAP)) {
             return false;
         }
         Fall.stop(server);

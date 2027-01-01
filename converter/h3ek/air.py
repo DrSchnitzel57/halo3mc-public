@@ -15,7 +15,7 @@ from typing import Any
 
 import numpy as np
 
-from . import files, space
+from . import files, masonry, space
 from .archive import H3EKArchive
 from .tagfile import TagFile
 
@@ -98,9 +98,10 @@ def places(scenario, root, shift: np.ndarray, low: np.ndarray, size: np.ndarray,
     rows = scenario["scenario cluster data"][section]["acoustics"] if len(scenario["scenario cluster data"]) else ()
     if not names or not len(rows):
         return None
-    bsp = root["resource interface"]["raw_resources"][0]["raw_items"]["collision bsp"][0]
+    raw = root["resource interface"]["raw_resources"][0]["raw_items"]
+    bsp = (raw["collision bsp"] if len(raw["collision bsp"]) else raw["large collision bsp"])[0]
     planes = np.array([p["plane"] for p in bsp["planes"]], float).reshape(-1, 4)
-    nodes = np.array([q["node data designator"] for q in bsp["bsp3d nodes"]], np.int64)
+    nodes = masonry.forks(bsp["bsp3d nodes"])
     # The level has been cut up anew since: what belongs together has the same middle, not the same number.
     boxes = [[c[f"bounds {a}"] for a in "xyz"] for c in root["clusters"]]
     middles = np.array([[(b[0] + b[1]) / 2 for b in box] for box in boxes])

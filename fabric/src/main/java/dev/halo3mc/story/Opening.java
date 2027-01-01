@@ -21,7 +21,7 @@ public final class Opening {
 
     /** Whether everything it takes is here, and with everybody who would see it. */
     static boolean can(List<ServerPlayer> party) {
-        if (party.isEmpty() || !Arenas.has(Fall.MAP) || !Hulls.hasHull(Wreck.SHIP) || Hello.lacking(party, Fall.MAP) != null) {
+        if (party.isEmpty() || !Arenas.has(Fall.MAP) || !Arenas.has(Deck.MAP) || !Hulls.hasHull(Wreck.SHIP) || Hello.lacking(party, Deck.MAP) != null) {
             return false;
         }
         try {

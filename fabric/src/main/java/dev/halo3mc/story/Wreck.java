@@ -63,7 +63,13 @@ public final class Wreck extends SavedData {
     }
 
     private static final Codec<Wreck> CODEC = RecordCodecBuilder.create(i -> i.group(State.CODEC.optionalFieldOf("at").forGetter(w -> java.util.Optional.ofNullable(w.at)),
-            Codec.LONG.listOf().optionalFieldOf("done", List.of()).forGetter(w -> List.copyOf(w.done))).apply(i, (at, done) -> new Wreck(at.orElse(null), done)));
+            Codec.LONG.listOf().optionalFieldOf("done", List.of()).forGetter(w -> List.copyOf(w.done)), Codec.INT.optionalFieldOf("step", 0).forGetter(w -> w.step),
+            Codec.BOOL.optionalFieldOf("furnished", false).forGetter(w -> w.furnished)).apply(i, (at, done, step, furnished) -> {
+                Wreck w = new Wreck(at.orElse(null), done);
+                w.step = step;
+                w.furnished = furnished;
+                return w;
+            }));
     private static final SavedDataType<Wreck> TYPE = new SavedDataType<>(Identifier.fromNamespaceAndPath(Halo3Mod.MOD_ID, "wreck"), () -> new Wreck(null, List.of()), CODEC, null);
 
     /** Null while there is none. */
@@ -71,6 +77,10 @@ public final class Wreck extends SavedData {
 
     /** Which chunks it has changed already, while it is not done. */
     private final java.util.Set<Long> done = new java.util.HashSet<>();
+
+    /** How far the search for the cell has got, and whether its rooms have been filled; {@link Deck} sees to both. */
+    private int step;
+    private boolean furnished;
 
     private Wreck(State at, List<Long> done) {
         this.at = at;
@@ -88,6 +98,7 @@ public final class Wreck extends SavedData {
                     work = new Work(server.overworld(), wreck, null);
                 } else if (wreck.at != null) {
                     wreck.stays(server.overworld());
+                    Deck.roof(server.overworld(), wreck);
                 }
             }
             if (work != null && work.goesOn()) {
@@ -118,6 +129,29 @@ public final class Wreck extends SavedData {
     /** Whether it lies there, with everything around it. */
     public boolean there() {
         return at != null && at.there;
+    }
+
+    int step() {
+        return step;
+    }
+
+    void step(int now) {
+        step = now;
+        setDirty();
+    }
+
+    boolean furnished() {
+        return furnished;
+    }
+
+    void furnished(boolean now) {
+        furnished = now;
+        setDirty();
+    }
+
+    /** How it is turned; whoever asks gets one of his own. */
+    Quaternionf turn() {
+        return turn(at.yaw);
     }
 
     /** Where one steps out into the world. */

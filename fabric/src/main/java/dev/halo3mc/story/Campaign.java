@@ -236,6 +236,16 @@ public final class Campaign extends SavedData {
         return new Vec3(x + 0.5, Math.max(overworld.getSeaLevel() + 1, y) + 2.0, z + 0.5);
     }
 
+    /** Somebody has answered over the radio, which is what the second step is about; {@link Deck} has told it in its own way. */
+    void heard(ServerPlayer player) {
+        if (active && completed.add("first_contact")) {
+            setDirty();
+            Story story = Story.of(player.level().getServer());
+            story.happened(player, "first_contact");
+            story.happened(player, "radio");
+        }
+    }
+
     /** Manually advances the current milestone (useful for testing or skipping a stuck beat). */
     public String advance(ServerPlayer player) {
         if (!active) {
@@ -389,7 +399,7 @@ public final class Campaign extends SavedData {
             }
 
             Milestone next = campaign.current();
-            if (next == null) {
+            if (next == null || next.id().equals("first_contact") && Deck.busy(server)) {
                 continue;
             }
 

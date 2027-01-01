@@ -132,7 +132,7 @@ public class HaloGroundWeaponEntity extends ItemEntity {
     public void playerTouch(Player player) {
         // Two who touch it at once must not both get it.
         if (isRemoved() || player.isSpectator() || !player.isAlive()) return;
-        if (player instanceof net.minecraft.server.level.ServerPlayer p && dev.halo3mc.match.Matches.touches(p, this)) {
+        if (player instanceof net.minecraft.server.level.ServerPlayer p && (dev.halo3mc.match.Matches.touches(p, this) || dev.halo3mc.story.Deck.touches(p, this))) {
             return;
         }
         if (mode == MODE_PLACED && level() instanceof ServerLevel level

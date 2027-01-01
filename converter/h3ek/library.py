@@ -38,7 +38,7 @@ from typing import Any
 
 import numpy as np
 
-from converter.h3ek import air, animations, armory, bitmaps, bodies, camps, crews, dangles, effects, files, films, hud, hulls, journeys, levels, maps, matches, minds, missions, models, objects, screens, sky, solids, sounds, stage, tether, vehicles, waters, wreck
+from converter.h3ek import air, animations, armory, bitmaps, bodies, camps, crews, dangles, deck, effects, files, films, hud, hulls, journeys, levels, maps, matches, minds, missions, models, objects, screens, sky, solids, sounds, stage, tether, vehicles, waters, wreck
 from converter.h3ek.archive import H3EKArchive, H3EKFolder, NotInKit, open_kit
 from converter.h3ek.materials import ShaderLibrary
 from converter.h3ek.tagfile import TagFile
@@ -325,6 +325,19 @@ class Library:
         ship = hulls.HullReader(TagFile(self.kit.read(f"tags/{known['physics']}.physics_model")),
                                 TagFile(self.kit.read(f"tags/{known['model']}.render_model"))).export(f"map:{wreck.WHOLE_SHIP}", known["physics"])
         files.put(self.out / "hulls" / f"{wreck.HULL}.json", json.dumps(wreck.body(ship), separators=(",", ":")))
+        for path in deck.STANDS.values():
+            target, known = self.out / "hulls" / f"{path}.json", objects.describe(self.kit.read, path, "crate")
+            if not target.exists() and "physics" in known:
+                shape = hulls.HullReader(TagFile(self.kit.read(f"tags/{known['physics']}.physics_model")),
+                                         TagFile(self.kit.read(f"tags/{known['model']}.render_model"))).export(f"film:{path}", known["physics"])
+                files.put(target, json.dumps(shape, separators=(",", ":")))
+
+    def deck(self, objects_: dict[str, Any]) -> None:
+        """What is down there, and what one carries up from it."""
+        for path in (deck.COIL, deck.BOMB, deck.HELD):
+            self.model(path)
+        deck.write(self.out, objects_)
+        deck.cell(self.out, objects_, objects.describe(self.kit.read, deck.BOMB, "weapon"))
 
     def build(self, budget: float) -> bool:
         """Builds what is missing for at most ``budget`` seconds; True once everything is there."""
@@ -343,7 +356,7 @@ class Library:
         shots = {f"shot:{path}": (path, "projectile", "") for path in arms["rounds"]}
         loose = {f"loose:{path}": (path, "crate", "") for kind, path in played.objects
                  if kind == "bloc" and not any(n in path for n in NO_DEBRIS)}
-        table = self.describe({**ENTRIES, **stood, **shots, **loose, **films.entries(self.kit)})
+        table = self.describe({**ENTRIES, **stood, **shots, **loose, **films.entries(self.kit), **deck.entries()})
         for o in list(table["objects"].values()):
             for kind, path, *_ in o.get("attachments", ()):
                 if kind in effects.WRITTEN:
@@ -500,6 +513,7 @@ class Library:
                 self._wrong(f"model {path}", error)
         torn: dict[str, Any] = {"ids": {}, "objects": {}}
         wreck.write(self.out, torn)
+        self.deck(torn)
         self.wreck()
         files.put(self.out / "films" / "objects.json", json.dumps(torn, separators=(",", ":")))
         self.photos(PHOTOS)
@@ -535,8 +549,8 @@ class Library:
     def only_films(self) -> bool:
         """Writes what Halo's cutscenes need on top of files that were made before there were any: a small pack of its own, or beside those."""
         played, (filmed, heard) = effects.Effects(self.kit, self.shaders), films.played(self.kit)
-        rooms = {room for _, room in films.FILMS.values()}
-        more = self.describe(films.entries(self.kit) | maps.entries(self.kit, rooms))
+        rooms = {room for _, room in films.FILMS.values()} | {deck.ROOM}
+        more = self.describe(films.entries(self.kit) | maps.entries(self.kit, rooms) | deck.entries())
         for kind, path in {*filmed, *((a[0], a[1]) for o in more["objects"].values() for a in o.get("attachments", ()) if a[0] in effects.WRITTEN)}:
             played.add(kind, path)
         effects.write(played, self.out)
@@ -551,6 +565,7 @@ class Library:
             textures |= maps.pictures(self.out, room)
         self.films()
         wreck.write(self.out, more)
+        self.deck(more)
         self.wreck()
         for n, path in enumerate(sorted(textures)):
             self.step("Pictures", n, len(textures))

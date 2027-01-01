@@ -70,6 +70,15 @@ public final class FallView {
     /** Which of them still burn when it lies there. */
     private static final Set<Integer> LEFT = Set.of(5, 8, 10);
 
+    /** What shines in the parts one gets to later: {@code deck.py} makes them. @param calm whether it never flickers */
+    private record Deep(String light, double x, double y, double z, boolean calm) {
+    }
+
+    private static final String EMBER = "halo3mc/deck/ember.light";
+    private static final List<Deep> DEEP = List.of(new Deep(EMBER, 19.0, 61.6, -54.2, false), new Deep(EMBER, 39.0, 59.4, -69.0, true), new Deep(EMBER, 45.5, 59.4, -78.5, false),
+            new Deep(EMBER, 32.5, 59.4, -76.5, true), new Deep(EMBER, 52.0, 59.0, -82.0, false), new Deep(EMBER, 37.5, 59.0, -92.0, true),
+            new Deep(LAMP, 24.5, 74.6, -9.47, false), new Deep(LAMP, 40.0, 81.3, -9.47, true), new Deep(LAMP, 46.5, 81.0, -9.47, true));
+
     /** Something that happens once somebody has come that far along the second corridor. */
     private record Event(double z, String effect, Vec3 at, float hard) {
     }
@@ -96,6 +105,9 @@ public final class FallView {
     private static float white, black;
     /** Ticks until he sees again after going from one place to another. */
     private static int blink, stuck, blinked = -1000;
+    /** What he would fall through if it were not there yet, and where he stands meanwhile. */
+    private static String waits = "";
+    private static Vec3 held;
     private static final HaloInputs.Mood MOOD = new HaloInputs.Mood();
 
     private FallView() {
@@ -106,6 +118,8 @@ public final class FallView {
         ClientPlayNetworking.registerGlobalReceiver(Blink.TYPE, (m, c) -> c.client().execute(() -> {
             blink = m.ticks();
             blinked = ticks;
+            waits = m.waits();
+            held = null;
         }));
         ClientTickEvents.END_CLIENT_TICK.register(FallView::tick);
         dev.halo3mc.client.Farewell.when(handler -> end());
@@ -176,6 +190,24 @@ public final class FallView {
         white = 0.0f;
     }
 
+    /** Whether he is where all of this is. */
+    private static boolean here(Minecraft mc) {
+        return (stage() == Stage.WRECK ? dev.halo3mc.story.Deck.MAP : Fall.MAP).equals(dev.halo3mc.arena.Arenas.mapOf(mc.level));
+    }
+
+    /** Whether what he is to stand on is there. */
+    private static boolean stands(Minecraft mc) {
+        if (waits.isEmpty()) {
+            return true;
+        }
+        for (net.minecraft.world.entity.Entity e : mc.level.entitiesForRendering()) {
+            if (e instanceof dev.halo3mc.arena.HaloProp p && p.what().equals(waits) && p.tickCount > 2) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** He sees nothing for a moment: after a film he is taken somewhere else, or sees the next. */
     static void blacken(int moment) {
         blink = Math.max(blink, moment);
@@ -207,8 +239,14 @@ public final class FallView {
             blink = 3;
             blinked = ticks;
         }
+        if (blink > 0 && !waits.isEmpty() && mc.player != null) {
+            Vec3 at = mc.player.position();
+            held = held == null || at.distanceToSqr(held) > 16.0 ? at : held;
+            mc.player.setPos(held);
+            mc.player.setDeltaMovement(Vec3.ZERO);
+        }
         // Not before the land around him is there; but nobody waits for ever.
-        if (blink > 1 || blink == 1 && mc.player != null && dev.halo3mc.arena.Terrain.arrived(mc.level, mc.player.blockPosition())) {
+        if (blink > 1 || blink == 1 && mc.player != null && dev.halo3mc.arena.Terrain.arrived(mc.level, mc.player.blockPosition()) && stands(mc)) {
             blink = Math.max(0, blink - 1);
         } else if (blink == 1 && ++stuck > 200) {
             blink = 0;
@@ -219,7 +257,7 @@ public final class FallView {
         if (told == null || mc.player == null) {
             return;
         }
-        if (!Fall.MAP.equals(dev.halo3mc.arena.Arenas.mapOf(mc.level))) {
+        if (!here(mc)) {
             if (ticks - came > 200) {
                 end();
             }
@@ -334,6 +372,19 @@ public final class FallView {
                 }
             }
         }
+        for (Deep d : DEEP) {
+            int beat = (ticks + (int) (d.x * 11 + d.z * 5) & 0xFFFFFF) % 53;
+            boolean lit = stage == Stage.WRECK && (d.calm || beat != 0 && beat != 2 && beat != 3);
+            Runnable stops = going.get(d);
+            if (lit && stops == null) {
+                stops = FxWorld.INSTANCE.keep(d.light, spot(d.x, d.y, d.z));
+                if (stops != null) {
+                    going.put(d, stops);
+                }
+            } else if (!lit && stops != null) {
+                going.remove(d).run();
+            }
+        }
         for (Spot s : SPOTS) {
             if ((stage != Stage.WRECK || s.effect.equals(SPARKS)) && run >= 0.0f && stage != Stage.DARK && !going.containsKey(s)) {
                 Runnable stops = FxWorld.INSTANCE.keep(s.effect, spot(s.x, s.y, s.z));
@@ -382,6 +433,11 @@ public final class FallView {
         return new Vector3f(hard * wave(t, 31.0f, 0.0f), hard * wave(t, 27.0f, 2.0f), roll() + hard * wave(t, 23.0f, 4.0f));
     }
 
+    /** Whether he is inside of the wreck, with earth around it: there is no sky behind the gaps. */
+    public static boolean buried() {
+        return told != null && stage() == Stage.WRECK;
+    }
+
     /** The land comes up, out there. */
     public static HaloSky.Space space() {
         if (told == null || stage() == Stage.WRECK) {
@@ -414,7 +470,7 @@ public final class FallView {
     }
 
     public static void draw(PoseStack pose, SubmitNodeCollector collector) {
-        if (told == null || stage() == Stage.DARK || !Fall.MAP.equals(dev.halo3mc.arena.Arenas.mapOf(Minecraft.getInstance().level))) {
+        if (told == null || stage() == Stage.DARK || !here(Minecraft.getInstance())) {
             return;
         }
         Vec3 eye = Minecraft.getInstance().gameRenderer.mainCamera().position();
@@ -522,7 +578,7 @@ public final class FallView {
             return;
         }
         float dt = Pictures.seconds();
-        boolean here = Fall.MAP.equals(dev.halo3mc.arena.Arenas.mapOf(Minecraft.getInstance().level));
+        boolean here = here(Minecraft.getInstance());
         white = Math.max(0.0f, white - dt * (stage() == Stage.DARK ? 4.0f : 1.1f));
         black = stage() == Stage.DARK || blink > 0 ? 1.0f : here && ready ? Math.max(0.0f, black - dt * 0.8f) : 1.0f;
         int w = gui.guiWidth(), h = gui.guiHeight();

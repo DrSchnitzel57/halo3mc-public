@@ -1115,7 +1115,7 @@ public final class Arms {
         for (var e : all.in("bodies").json().entrySet()) {
             bodies.put(e.getKey(), new Body(e.getKey(), new Row(e.getValue().getAsJsonObject()), this));
         }
-        ids = all.in("ids").texts();
+        ids = held(all.in("ids").texts());
         for (var e : all.in("whose").json().entrySet()) {
             var pair = e.getValue().getAsJsonArray();
             whose.put(e.getKey(), new String[] {pair.get(0).getAsString(), pair.get(1).getAsString()});
@@ -1172,6 +1172,15 @@ public final class Arms {
     }
 
     private static volatile Arms loaded;
+
+    /** What is ours and handled like something of Halo's. */
+    private static Map<String, String> held(Map<String, String> ids) {
+        Map<String, String> all = new java.util.HashMap<>(ids);
+        if (all.containsKey("assault_bomb")) {
+            all.put("power_cell", all.get("assault_bomb"));
+        }
+        return all;
+    }
 
     /** The armoury; empty when the player's own files have not been converted. */
     public static Arms get() {

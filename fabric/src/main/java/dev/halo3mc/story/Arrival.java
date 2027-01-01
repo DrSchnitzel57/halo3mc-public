@@ -52,6 +52,7 @@ public final class Arrival {
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             if (on != null && on.over()) {
                 on = null;
+                Deck.wanted(server);
             }
         });
         ServerLivingEntityEvents.AFTER_DEATH.register((who, source) -> {
@@ -143,7 +144,8 @@ public final class Arrival {
                 if (since == 60 && p != null) {
                     Story.show(p, "m01_stragglers", 0);
                 }
-                return since > 60;
+                // She has to have said it before she asks for something.
+                return since > 120 + (Script.scene("m01_stragglers") == null ? 0 : Script.scene("m01_stragglers").ticks(0));
             }
         }
         return false;

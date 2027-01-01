@@ -57,7 +57,7 @@ public final class HaloWeapons {
             List.of("sentinel_beam", "fuel_rod_gun", "detached_turret", "plasma_cannon");
 
     /** What games are about. Nobody shoots with these, but they hit hard. */
-    public static final List<String> BURDEN_IDS = List.of("flag", "oddball", "assault_bomb");
+    public static final List<String> BURDEN_IDS = List.of("flag", "oddball", "assault_bomb", "power_cell");
 
     public static final List<String> GRENADE_IDS = List.of("frag_grenade", "plasma_grenade", "spike_grenade",
             "firebomb_grenade");

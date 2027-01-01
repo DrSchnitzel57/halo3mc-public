@@ -29,7 +29,7 @@ from typing import Any, Callable
 
 import numpy as np
 
-from converter.h3ek import air, bitmaps, files, greenery, grounds, levels, marks, masonry, mirrors, models, objects, packed, solids, space, waters, wreck
+from converter.h3ek import air, bitmaps, deck, files, greenery, grounds, levels, marks, masonry, mirrors, models, objects, packed, solids, space, waters, wreck
 from converter.h3ek.archive import H3EKArchive
 from converter.h3ek.tagfile import TagFile
 
@@ -74,11 +74,13 @@ LEVELS = {
     "halo": ("Halo", "levels/solo/120_halo/120_halo", "player#_start"),
 }
 #: Rooms out of a level that are places of their own -> title, level, which section, and in Halo's units their middle, how far they
-#: reach each way, and the flags one comes in by.
+#: reach each way, and the flags one comes in by, or places for that.
 ROOMS = {"control_room": ("Control Room", "levels/solo/120_halo/120_halo", 5, (-118.6, -450.0, 8.0), (40.0, 44.0, 34.0), "control_room_player"),
          "dawn": ("Forward Unto Dawn", "levels/solo/130_epilogue/130_epilogue", 1, (-24.6, 118.7, 1.2), (16.5, 8.0, 4.0), "cin_flag_corridor")}
+#: The same rooms after the crash, with what ``deck.py`` adds to them.
+ROOMS["wreck"] = ("The Wreck", *ROOMS["dawn"][1:])
 #: Those of them that stay as Bungie made them, to the last curve: none of it becomes blocks.
-WHOLE = {"dawn"}
+WHOLE = {"dawn", "wreck"}
 #: What the pictures of waves are called when they are all on one.
 SHEET = "_sheet"
 #: What is drawn together is no bigger than this many blocks.
@@ -261,12 +263,12 @@ class Level:
         """What is solid: the level itself, then everything set down in it in the order of its list."""
         def one(bsp, matrix=None, place=None) -> masonry.Solid:
             planes = np.array([p["plane"] for p in bsp["planes"]], float).reshape(-1, 4)
-            nodes = np.array([q["node data designator"] for q in bsp["bsp3d nodes"]], np.int64)
+            nodes = masonry.forks(bsp["bsp3d nodes"])
             points = np.array([v["point"][:3] for v in bsp["vertices"]], float).reshape(-1, 3)
             return masonry.Solid(planes, nodes, points, self._faces(bsp, None, None)[1], matrix, place)
 
         raw = self.root["resource interface"]["raw_resources"][0]["raw_items"]
-        out = [one(raw["collision bsp"][0])]
+        out = [one((raw["collision bsp"] if len(raw["collision bsp"]) else raw["large collision bsp"])[0])]  # a large one differs only in how it counts
         known: dict[int, masonry.Solid] = {}
         for thing in self.root["instanced geometry instances"]:
             kind = thing["instance definition"]
@@ -721,12 +723,12 @@ def export(kit: H3EKArchive, out: Path, name: str, materials, say=lambda *_: Non
     part = room[0] if room else 0
     level = Level(kit, path, part)
     root = level.scenario
-    if name == wreck.ROOM:
+    if name in (wreck.ROOM, deck.ROOM):
         level.shut = wreck.shut
     if room:
         middle, reach = space.points(room[1])[0], np.abs(space.vectors([list(room[2])])[0]) * space.WU_TO_BLOCKS
         low, high = middle - reach, middle + reach
-        starts = [f for f in root["cutscene flags"] if f["name"].startswith(room[3])]
+        starts = [f for f in root["cutscene flags"] if f["name"].startswith(room[3])] if isinstance(room[3], str) else [{"position": p, "facing": (0.0,)} for p in room[3]]
         spots = np.array([space.points(f["position"])[0] for f in starts])
     else:
         spots = np.array([t["at"] for t in things(kit, root, np.zeros(3))])
@@ -735,6 +737,9 @@ def export(kit: H3EKArchive, out: Path, name: str, materials, say=lambda *_: Non
     shift = np.array([-round(middle[0]), 64 - math.floor(np.percentile(spots[:, 1], 2)), -round(middle[2])], float)
     low, high = np.floor(low + shift).astype(int), np.ceil(high + shift).astype(int)
     pieces, solids = list(level.pieces()), level.solids()
+    if name == deck.ROOM:
+        pieces, solids = deck.add(pieces, solids, [str(i["name"]) for i in level.root["instanced geometry instances"]], shift)
+        low, high = (v.astype(int) for v in deck.reaches(low, high))
     names = [m["render method"] for m in root_materials(level)]
     looks = [materials(n.group, n.path) if n else None for n in names]
     build = masonry.Masonry(pieces, solids, [(n.group, n.path) if n else None for n in names], [_opaque(n, l) for n, l in zip(names, looks)],

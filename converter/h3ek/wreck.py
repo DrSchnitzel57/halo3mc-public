@@ -201,8 +201,9 @@ def write(out: Path, objects: dict[str, Any]) -> None:
                   "points": [[round(float(v), 4) for v in (a, b, c)] for a in (p[0], q[0]) for b in (p[1], q[1]) for c in (p[2], q[2])]} for p, q in walls]
         files.put(out / "hulls" / f"{path}.json", json.dumps({"schema": 1, "id": f"film:{path}", "source": path, "lift": 0.0,
                                                              "bounds": [[-x, low, -wide], [x, high, wide]], "parts": solid}, separators=(",", ":")))
-    ground = out / "maps" / f"{ROOM}.ground"
-    files.put(ground, grounded(ground.read_bytes(), np.concatenate(walked)))
+    for room in (ROOM, "wreck"):
+        ground = out / "maps" / f"{room}.ground"
+        files.put(ground, grounded(ground.read_bytes(), np.concatenate(walked)))
 
 
 # ---------------------------------------------------------------------- what of the wreck is solid

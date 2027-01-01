@@ -60,7 +60,7 @@ final class Things implements SpecialModelRenderer<Things.Shown> {
         }
         String gun = Halo3Models.modelId(item);
         if (gun != null) {
-            return new Shown(HaloWeapons.GRENADE_IDS.contains(gun) || gun.equals("oddball") || gun.equals("assault_bomb") ? Kind.THING : Kind.GUN, gun, 0, true);
+            return new Shown(HaloWeapons.GRENADE_IDS.contains(gun) || gun.equals("oddball") || gun.equals("assault_bomb") || gun.equals("power_cell") ? Kind.THING : Kind.GUN, gun, 0, true);
         }
         if (GEAR.containsKey(id)) {
             return new Shown(Kind.THING, GEAR.get(id), 0, true);
