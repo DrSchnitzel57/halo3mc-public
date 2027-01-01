@@ -38,8 +38,9 @@ float ahead(float depth) {
 }
 
 // How much of a small disc about the point a glare comes from is in sight: whatever stands before it, blocks, machines or hands, hides
-// that much of the glare. The point itself comes where others have their normal.
-float seen(vec3 point) {
+// that much of the glare. The point itself comes where others have their normal, and how large it is where they have the light of lamps: a lamp on a
+// helmet hides behind the head that wears it, a headlight may sit deep in its housing.
+float seen(vec3 point, float large) {
     if (point == vec3(0.0)) {
         return 1.0; // in his own hands
     }
@@ -50,7 +51,7 @@ float seen(vec3 point) {
     }
     ivec2 size = textureSize(SceneDepth, 0);
     vec2 middle = (clip.xy / clip.w * 0.5 + 0.5) * vec2(size);
-    float wide = clamp(0.3 * abs(ProjMat[1][1]) * 0.5 * float(size.y) / own, 2.0, float(size.y) * 0.05);
+    float wide = clamp(min(0.3, large * 0.6) * abs(ProjMat[1][1]) * 0.5 * float(size.y) / own, 2.0, float(size.y) * 0.05);
     float open = 0.0;
     float all = 0.0;
     for (int i = 0; i < 24; i++) {
@@ -61,7 +62,7 @@ float seen(vec3 point) {
         }
         all += 1.0;
         // What carries the light may surround it a little.
-        open += ahead(texelFetch(SceneDepth, at, 0).r) > own - 0.45 ? 1.0 : 0.0;
+        open += ahead(texelFetch(SceneDepth, at, 0).r) > own - clamp(large * 0.5, 0.04, 0.45) ? 1.0 : 0.0;
     }
     return all < 1.0 ? 1.0 : open / all;
 }
@@ -73,14 +74,18 @@ void main() {
     vExtra = vec4(Extra, 0.0, 0.0);
     vNormal = Normal;
 #ifdef THROUGH
-    float share = seen(Normal);
+    float share = seen(Normal, Light.x);
     vColour.a *= share * share * (3.0 - 2.0 * share);
     vNormal = vec3(0.0, 1.0, 0.0);
 #endif
     vPlace = vec4(Position, dot(Position, -ViewToWorld2.xyz));
     vSquare = vec4(UV0, UV0);
     vAcross = vec4(0.0);
+#ifdef THROUGH
+    ivec2 light = ivec2(0, int(Light.y * 16.0 + 0.5));
+#else
     ivec2 light = ivec2(Light * 16.0 + 0.5);
+#endif
     vec3 both = pow(sample_lightmap(Sampler2, light).rgb, vec3(2.2));
     vec3 lamp = pow(sample_lightmap(Sampler2, ivec2(light.x, 0)).rgb, vec3(2.2));
     vLamp = lamp;

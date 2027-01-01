@@ -175,10 +175,10 @@ final class FxFlare extends FxActor {
             float cb = own.z * (plain ? 1.0f : b);
             int first = frame.corners();
             V.set(hand ? 0.0f : x, hand ? 0.0f : y, hand ? 0.0f : z);
-            corner(frame, cx - ax - bx, cy - ay - by, cz - az - bz, 0.0f, 1.0f, cr, cg, cb, shine, ray, V);
-            corner(frame, cx + ax - bx, cy + ay - by, cz + az - bz, 1.0f, 1.0f, cr, cg, cb, shine, ray, V);
-            corner(frame, cx + ax + bx, cy + ay + by, cz + az + bz, 1.0f, 0.0f, cr, cg, cb, shine, ray, V);
-            corner(frame, cx - ax + bx, cy - ay + by, cz - az + bz, 0.0f, 0.0f, cr, cg, cb, shine, ray, V);
+            corner(frame, cx - ax - bx, cy - ay - by, cz - az - bz, 0.0f, 1.0f, cr, cg, cb, shine, ray, V, radius);
+            corner(frame, cx + ax - bx, cy + ay - by, cz + az - bz, 1.0f, 1.0f, cr, cg, cb, shine, ray, V, radius);
+            corner(frame, cx + ax + bx, cy + ay + by, cz + az + bz, 1.0f, 0.0f, cr, cg, cb, shine, ray, V, radius);
+            corner(frame, cx - ax + bx, cy - ay + by, cz - az + bz, 0.0f, 0.0f, cr, cg, cb, shine, ray, V, radius);
             FxFrame.Batch batch = frame.add(FxTags.Material.flare(ray.map()), 0.0f, hand);
             batch.first = first;
             batch.count = 4;
@@ -188,7 +188,7 @@ final class FxFlare extends FxActor {
     }
 
     private static void corner(FxFrame frame, float x, float y, float z, float u, float v, float r, float g, float b, float shine,
-                               Ray ray, Vector3f from) {
-        frame.corner(x, y, z, u, v, r, g, b, shine, ray.modulation(), ray.tintPower(), from.x, from.y, from.z, 0.0f, 15.0f);
+                               Ray ray, Vector3f from, float large) {
+        frame.corner(x, y, z, u, v, r, g, b, shine, ray.modulation(), ray.tintPower(), from.x, from.y, from.z, large, 15.0f);
     }
 }
