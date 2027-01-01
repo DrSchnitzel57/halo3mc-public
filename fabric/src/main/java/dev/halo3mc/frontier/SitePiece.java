@@ -105,6 +105,25 @@ public final class SitePiece extends StructurePiece {
         }
     }
 
+    /** Ground that many have been walking about on, for a place that is made while somebody plays. */
+    public static void treads(net.minecraft.server.level.ServerLevel level, net.minecraft.world.phys.Vec3 middle, int reach) {
+        int mx = Mth.floor(middle.x), mz = Mth.floor(middle.z), seed = mx * 31 + mz * 17;
+        BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
+        for (int x = mx - reach; x <= mx + reach; x++) {
+            for (int z = mz - reach; z <= mz + reach; z++) {
+                float wild = noise(seed, x / 7.0f, z / 7.0f) * 0.65f + noise(seed + 7, x / 2.5f, z / 2.5f) * 0.35f, far = (float) Math.hypot(x - mx, z - mz) / reach;
+                if (far > 0.85f + wild * 0.2f) {
+                    continue;
+                }
+                at.set(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) - 1, z);
+                BlockState floor = level.getBlockState(at), now = trodden(floor, 0.15f + far * 0.6f, wild, noise(seed + 13, x / 4.5f, z / 4.5f), level.getRandom());
+                if (now != floor) {
+                    level.setBlock(at, now, Block.UPDATE_CLIENTS);
+                }
+            }
+        }
+    }
+
     /** Takes away what grew there. @return how high the ground is */
     private static int clear(WorldGenLevel level, BlockPos.MutableBlockPos at, int x, int z) {
         int top = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z) - 1, y = top;

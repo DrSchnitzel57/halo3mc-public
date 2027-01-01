@@ -27,8 +27,8 @@ public final class Reel {
     private static final int EYE = 8;
 
     /** @param id what of {@code objects.json} he is */
-    /** @param holds the gun in his right hand, by the game's own name; "" for none */
-    public record Actor(String name, String id, String holds) {
+    /** @param holds the gun in his right hand, by the name the game has for it; "" for none; @param floats whether the ground does not lift him */
+    public record Actor(String name, String id, String holds, boolean floats) {
     }
 
     /**
@@ -142,7 +142,7 @@ public final class Reel {
             JsonArray at = s.getAsJsonArray("at"), turn = s.getAsJsonArray("turn");
             List<Actor> actors = new ArrayList<>();
             for (JsonObject a : all(s, "actors")) {
-                actors.add(new Actor(text(a, "name"), text(a, "id"), ""));
+                actors.add(new Actor(text(a, "name"), text(a, "id"), "", false));
             }
             List<Shot> shots = new ArrayList<>();
             for (JsonObject x : all(s, "shots")) {

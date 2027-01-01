@@ -67,6 +67,53 @@ final class Scout {
         }, net.minecraft.util.Util.backgroundExecutor());
     }
 
+    /** An edge with a deep drop before it: where somebody stands on it, and as the last number which way he looks down. */
+    static CompletableFuture<Stand> edge(ServerLevel level, Vec3 from, float yaw, float round, int least, int most) {
+        return CompletableFuture.supplyAsync(() -> {
+            Stand best = null;
+            double worst = Double.MAX_VALUE;
+            int sea = level.getChunkSource().getGenerator().getSeaLevel();
+            for (int i = 0; i < 260 && worst > 2.0; i++) {
+                double turn = (i % 2 == 0 ? 1 : -1) * (i / 13) / 20.0 * round, far = least + (most - least) * (i % 13) / 12.0, a = Math.toRadians(yaw + turn);
+                double x = from.x - Math.sin(a) * far, z = from.z + Math.cos(a) * far;
+                int here = high(level, x, z);
+                if (here <= sea + 3) {
+                    continue;
+                }
+                for (int k = 0; k < 8; k++) {
+                    double b = k * Math.PI / 4.0, dx = Math.cos(b), dz = Math.sin(b);
+                    if (here - high(level, x + dx * 14.0, z + dz * 14.0) < 9) {
+                        continue;
+                    }
+                    // To the very edge, and then see how deep it is and how even it is behind.
+                    double ex = x, ez = z;
+                    int top = here;
+                    for (int s = 1; s < 14; s++) {
+                        int h = high(level, x + dx * s, z + dz * s);
+                        if (top - h > 3) {
+                            break;
+                        }
+                        ex = x + dx * s;
+                        ez = z + dz * s;
+                        top = h;
+                    }
+                    int deep = top - high(level, ex + dx * 9.0, ez + dz * 9.0), rough = 0;
+                    for (int s = 3; s <= 15; s += 4) {
+                        for (int w = -6; w <= 6; w += 6) {
+                            rough += Math.abs(high(level, ex - dx * s - dz * w, ez - dz * s + dx * w) - top);
+                        }
+                    }
+                    double off = Math.max(0, 20 - deep) * 2.0 + rough * 0.5 + Math.abs(turn) * 0.03;
+                    if (off < worst) {
+                        worst = off;
+                        best = new Stand(new Vec3(Math.floor(ex) + 0.5, top, Math.floor(ez) + 0.5), (float) Math.toDegrees(Math.atan2(-dx, dz)));
+                    }
+                }
+            }
+            return best;
+        }, net.minecraft.util.Util.backgroundExecutor());
+    }
+
     /** How high the ground was there when the world was new, whatever has been built or grown on it. */
     static int high(ServerLevel level, double x, double z) {
         var chunks = level.getChunkSource();
@@ -157,12 +204,17 @@ final class Scout {
 
     /** High ground some way off, from which one looks down on a place. */
     static Stand over(ServerLevel level, Vec3 what, double least, double most) {
+        return over(level, what, least, most, null);
+    }
+
+    /** @param side only on that side of it, or null for wherever it is highest */
+    static Stand over(ServerLevel level, Vec3 what, double least, double most, Vec3 side) {
         Stand best = null;
         double high = -Double.MAX_VALUE;
         for (int i = 0; i < 120; i++) {
             double a = i * 2.399963, far = least + (most - least) * (i % 7) / 6.0, x = what.x + Math.cos(a) * far, z = what.z + Math.sin(a) * far;
             int bx = Mth.floor(x), bz = Mth.floor(z);
-            if (level.getChunkSource().getChunkNow(bx >> 4, bz >> 4) == null) {
+            if (level.getChunkSource().getChunkNow(bx >> 4, bz >> 4) == null || side != null && Math.cos(a) * side.x + Math.sin(a) * side.z < 0.45) {
                 continue;
             }
             int h = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, bx, bz);

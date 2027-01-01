@@ -1,0 +1,679 @@
+{
+ "room": "",
+ "scenes": [
+  {
+   "talk": "m05_aboard",
+   "cast": {
+    "chief": {
+     "id": "masterchief",
+     "graph": "objects/characters/masterchief/masterchief",
+     "holds": "assault_rifle"
+    },
+    "arbiter": {
+     "id": "arbiter",
+     "graph": "objects/characters/elite/elite"
+    },
+    "m0": {
+     "id": "odst",
+     "graph": "objects/characters/marine/marine",
+     "holds": "battle_rifle"
+    },
+    "m1": {
+     "id": "marine",
+     "graph": "objects/characters/marine/marine",
+     "holds": "assault_rifle"
+    },
+    "m2": {
+     "id": "marine",
+     "graph": "objects/characters/marine/marine",
+     "holds": "battle_rifle"
+    },
+    "m3": {
+     "id": "odst",
+     "graph": "objects/characters/marine/marine",
+     "holds": "assault_rifle"
+    },
+    "m4": {
+     "id": "marine",
+     "graph": "objects/characters/marine/marine",
+     "holds": "battle_rifle"
+    },
+    "m5": {
+     "id": "marine",
+     "graph": "objects/characters/marine/marine",
+     "holds": "assault_rifle"
+    },
+    "m6": {
+     "id": "odst",
+     "graph": "objects/characters/marine/marine",
+     "holds": "battle_rifle"
+    }
+   },
+   "shots": [
+    {
+     "cut": 3.0,
+     "fades": [
+      [
+       0,
+       1,
+       0
+      ],
+      [
+       0.05,
+       0,
+       0.6
+      ]
+     ],
+     "eye": {
+      "keys": [
+       [
+        0,
+        [
+         5.0,
+         1.3,
+         15.5
+        ],
+        [
+         -0.6,
+         5.0,
+         -10
+        ],
+        60
+       ],
+       [
+        3.6,
+        [
+         4.4,
+         1.5,
+         13.5
+        ],
+        [
+         -0.6,
+         5.4,
+         -10
+        ],
+        60
+       ]
+      ],
+      "hand": 0.1,
+      "on": "chief"
+     },
+     "do": {
+      "chief": {
+       "motion": "070la01_cin_chief_6",
+       "from": 0,
+       "rate": 1,
+       "at": [
+        11.579,
+        -2.018,
+        44.688
+       ],
+       "turn": [
+        303.65,
+        0,
+        0
+       ],
+       "graph": "objects/characters/masterchief/cinematics/letterboxes/070lc_waypoint_reveal/070lc_waypoint_reveal"
+      },
+      "arbiter": {
+       "motion": "130lb03_cin_arbiter1_4",
+       "from": 0,
+       "rate": 1,
+       "at": [
+        -5.08,
+        0.741,
+        3.938
+       ],
+       "turn": [
+        -13.29,
+        0,
+        0
+       ],
+       "graph": "objects/characters/dervish/cinematics/letterboxes/130lb_earth/130lb_earth"
+      },
+      "m0": {
+       "motion": "combat:rifle:move_front",
+       "from": 0,
+       "rate": 1.0,
+       "loop": true,
+       "at": [
+        -0.8,
+        0,
+        8.0
+       ],
+       "turn": [
+        357.9,
+        0,
+        0
+       ],
+       "drift": [
+        0.18896601415714354,
+        0,
+        -5.196565389321447
+       ]
+      },
+      "m1": {
+       "motion": "combat:rifle:move_front",
+       "from": 7,
+       "rate": 1.0,
+       "loop": true,
+       "at": [
+        0.9,
+        0,
+        6.4
+       ],
+       "turn": [
+        2.5,
+        0,
+        0
+       ],
+       "drift": [
+        -0.22918883036802895,
+        0,
+        -5.194946821675322
+       ]
+      },
+      "m2": {
+       "motion": "combat:rifle:move_front",
+       "from": 14,
+       "rate": 1.0,
+       "loop": true,
+       "at": [
+        -1.5,
+        0,
+        11.0
+       ],
+       "turn": [
+        356.6,
+        0,
+        0
+       ],
+       "drift": [
+        0.31143991178532293,
+        0,
+        -5.1906651964220485
+       ]
+      },
+      "m3": {
+       "motion": "combat:rifle:move_front",
+       "from": 1,
+       "rate": 1.0,
+       "loop": true,
+       "at": [
+        0.4,
+        0,
+        12.8
+       ],
+       "turn": [
+        0.9,
+        0,
+        0
+       ],
+       "drift": [
+        -0.07760329706218705,
+        0,
+        -5.199420903166533
+       ]
+      },
+      "m4": {
+       "motion": "combat:rifle:move_front",
+       "from": 8,
+       "rate": 1.0,
+       "loop": true,
+       "at": [
+        1.6,
+        0,
+        15.0
+       ],
+       "turn": [
+        3.2,
+        0,
+        0
+       ],
+       "drift": [
+        -0.28646089021643995,
+        0,
+        -5.192103635172974
+       ]
+      },
+      "m5": {
+       "motion": "combat:rifle:move_front",
+       "from": 15,
+       "rate": 1.0,
+       "loop": true,
+       "at": [
+        -0.5,
+        0,
+        17.0
+       ],
+       "turn": [
+        359.1,
+        0,
+        0
+       ],
+       "drift": [
+        0.08386006053495237,
+        0,
+        -5.1993237531670475
+       ]
+      },
+      "m6": {
+       "motion": "combat:rifle:move_front",
+       "from": 2,
+       "rate": 1.0,
+       "loop": true,
+       "at": [
+        0.8,
+        0,
+        20.0
+       ],
+       "turn": [
+        1.3,
+        0,
+        0
+       ],
+       "drift": [
+        -0.1223190859070963,
+        0,
+        -5.198561151051592
+       ]
+      }
+     }
+    },
+    {
+     "lines": [
+      1
+     ],
+     "wait": 0.4,
+     "rest": 0.9,
+     "eye": {
+      "keys": [
+       [
+        0,
+        [
+         -1.6,
+         1.7,
+         -7.2
+        ],
+        [
+         2.0,
+         1.5,
+         -1.5
+        ],
+        42
+       ],
+       [
+        7,
+        [
+         -1.9,
+         1.75,
+         -7.4
+        ],
+        [
+         2.4,
+         1.5,
+         -2.0
+        ],
+        40
+       ]
+      ],
+      "hand": 0.1,
+      "on": "chief"
+     },
+     "do": {
+      "chief": {
+       "motion": "070la01_cin_chief_6",
+       "from": 20,
+       "rate": 1,
+       "at": [
+        11.579,
+        -2.018,
+        44.688
+       ],
+       "turn": [
+        303.65,
+        0,
+        0
+       ],
+       "graph": "objects/characters/masterchief/cinematics/letterboxes/070lc_waypoint_reveal/070lc_waypoint_reveal"
+      },
+      "arbiter": {
+       "motion": "130lb03_cin_arbiter1_4",
+       "from": 40,
+       "rate": 1,
+       "at": [
+        -5.669,
+        0.741,
+        3.79
+       ],
+       "turn": [
+        -17.5,
+        0,
+        0
+       ],
+       "graph": "objects/characters/dervish/cinematics/letterboxes/130lb_earth/130lb_earth"
+      },
+      "m0": {
+       "motion": "combat:rifle:move_front",
+       "from": 0,
+       "rate": 1.0,
+       "loop": true,
+       "at": [
+        -0.5354475801799992,
+        0,
+        0.7248084549499749
+       ],
+       "turn": [
+        357.9,
+        0,
+        0
+       ],
+       "drift": [
+        0.18896601415714354,
+        0,
+        -5.196565389321447
+       ]
+      },
+      "m1": {
+       "motion": "combat:rifle:move_front",
+       "from": 7,
+       "rate": 1.0,
+       "loop": true,
+       "at": [
+        0.5791356374847595,
+        0,
+        -0.8729255503454505
+       ],
+       "turn": [
+        2.5,
+        0,
+        0
+       ],
+       "drift": [
+        -0.22918883036802895,
+        0,
+        -5.194946821675322
+       ]
+      },
+      "m2": {
+       "motion": "combat:rifle:move_front",
+       "from": 14,
+       "rate": 1.0,
+       "loop": true,
+       "at": [
+        -1.063984123500548,
+        0,
+        3.733068725009133
+       ],
+       "turn": [
+        356.6,
+        0,
+        0
+       ],
+       "drift": [
+        0.31143991178532293,
+        0,
+        -5.1906651964220485
+       ]
+      },
+      "m3": {
+       "motion": "combat:rifle:move_front",
+       "from": 1,
+       "rate": 1.0,
+       "loop": true,
+       "at": [
+        0.29135538411293815,
+        0,
+        5.520810735566855
+       ],
+       "turn": [
+        0.9,
+        0,
+        0
+       ],
+       "drift": [
+        -0.07760329706218705,
+        0,
+        -5.199420903166533
+       ]
+      },
+      "m4": {
+       "motion": "combat:rifle:move_front",
+       "from": 8,
+       "rate": 1.0,
+       "loop": true,
+       "at": [
+        1.1989547536969842,
+        0,
+        7.731054910757837
+       ],
+       "turn": [
+        3.2,
+        0,
+        0
+       ],
+       "drift": [
+        -0.28646089021643995,
+        0,
+        -5.192103635172974
+       ]
+      },
+      "m5": {
+       "motion": "combat:rifle:move_front",
+       "from": 15,
+       "rate": 1.0,
+       "loop": true,
+       "at": [
+        -0.3825959152510667,
+        0,
+        9.720946745566135
+       ],
+       "turn": [
+        359.1,
+        0,
+        0
+       ],
+       "drift": [
+        0.08386006053495237,
+        0,
+        -5.1993237531670475
+       ]
+      },
+      "m6": {
+       "motion": "combat:rifle:move_front",
+       "from": 2,
+       "rate": 1.0,
+       "loop": true,
+       "at": [
+        0.6287532797300652,
+        0,
+        12.722014388527771
+       ],
+       "turn": [
+        1.3,
+        0,
+        0
+       ],
+       "drift": [
+        -0.1223190859070963,
+        0,
+        -5.198561151051592
+       ]
+      }
+     }
+    },
+    {
+     "lines": [
+      2
+     ],
+     "wait": 0.2,
+     "rest": 0.6,
+     "eye": {
+      "keys": [
+       [
+        0,
+        [
+         2.4,
+         1.85,
+         -0.6
+        ],
+        [
+         3.2,
+         1.92,
+         -3.0
+        ],
+        30
+       ],
+       [
+        3,
+        [
+         2.45,
+         1.85,
+         -0.7
+        ],
+        [
+         3.2,
+         1.93,
+         -3.0
+        ],
+        29
+       ]
+      ],
+      "hand": 0.1,
+      "on": "chief"
+     },
+     "do": {
+      "chief": {
+       "motion": "070la01_cin_chief_6",
+       "from": 60,
+       "rate": 1,
+       "at": [
+        20.708,
+        -2.018,
+        42.142
+       ],
+       "turn": [
+        314.89,
+        0,
+        0
+       ],
+       "graph": "objects/characters/masterchief/cinematics/letterboxes/070lc_waypoint_reveal/070lc_waypoint_reveal"
+      },
+      "arbiter": {
+       "motion": "130lb03_cin_arbiter1_4",
+       "from": 60,
+       "rate": 1,
+       "at": [
+        -5.986,
+        0.741,
+        3.691
+       ],
+       "turn": [
+        -19.81,
+        0,
+        0
+       ],
+       "graph": "objects/characters/dervish/cinematics/letterboxes/130lb_earth/130lb_earth"
+      },
+      "m0": null,
+      "m1": null,
+      "m2": null,
+      "m3": null,
+      "m4": null,
+      "m5": null,
+      "m6": null
+     }
+    },
+    {
+     "lines": [
+      3
+     ],
+     "wait": 0.6,
+     "rest": 1.7,
+     "fades": [
+      [
+       2.4,
+       1,
+       0.9
+      ]
+     ],
+     "eye": {
+      "keys": [
+       [
+        0,
+        [
+         -0.9,
+         1.8,
+         -1.2
+        ],
+        [
+         3.2,
+         1.7,
+         -3.0
+        ],
+        34
+       ],
+       [
+        5,
+        [
+         -0.4,
+         1.8,
+         -1.3
+        ],
+        [
+         3.2,
+         1.75,
+         -3.0
+        ],
+        31
+       ]
+      ],
+      "hand": 0.1,
+      "on": "chief"
+     },
+     "do": {
+      "chief": {
+       "motion": "070la01_cin_chief_6",
+       "from": 80,
+       "rate": 1,
+       "at": [
+        23.571,
+        -2.018,
+        40.924
+       ],
+       "turn": [
+        318.57,
+        0,
+        0
+       ],
+       "graph": "objects/characters/masterchief/cinematics/letterboxes/070lc_waypoint_reveal/070lc_waypoint_reveal"
+      },
+      "arbiter": {
+       "motion": "130lb03_cin_arbiter1_4",
+       "from": 90,
+       "rate": 1,
+       "at": [
+        -10.708,
+        0.741,
+        -0.25
+       ],
+       "turn": [
+        -63.25,
+        0,
+        0
+       ],
+       "graph": "objects/characters/dervish/cinematics/letterboxes/130lb_earth/130lb_earth"
+      },
+      "m0": null,
+      "m1": null,
+      "m2": null,
+      "m3": null,
+      "m4": null,
+      "m5": null,
+      "m6": null
+     }
+    }
+   ]
+  }
+ ]
+}

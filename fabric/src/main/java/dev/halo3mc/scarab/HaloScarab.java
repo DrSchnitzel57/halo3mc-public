@@ -17,6 +17,7 @@ import dev.halo3mc.net.Playback;
 import dev.halo3mc.physics.hull.HullCarrier;
 import dev.halo3mc.physics.hull.HullPose;
 import dev.halo3mc.physics.hull.HullSpec;
+import dev.halo3mc.physics.hull.HullWorld;
 import dev.halo3mc.physics.hull.Hulls;
 import dev.halo3mc.vehicle.HaloVehicleEntity;
 import java.util.ArrayList;
@@ -537,6 +538,7 @@ public final class HaloScarab extends Entity implements HullCarrier, Bodies.Fram
         mind = null;
         stance.beam = 0.0f;
         if (by != null && level() instanceof ServerLevel level) {
+            dev.halo3mc.story.Saga.notes(level.getServer(), "scarab");
             for (ServerPlayer p : level.players()) {
                 if (p == by || p.distanceToSqr(this) < 120.0 * 120.0) {
                     dev.halo3mc.frontier.FrontierNet.happens(p, "scarab_taken", null);
@@ -730,7 +732,7 @@ public final class HaloScarab extends Entity implements HullCarrier, Bodies.Fram
                 }
             }
             case DOWN -> {
-                if (stageTicks >= rest(level) * 20.0f) {
+                if (!parked && stageTicks >= rest(level) * 20.0f) {
                     go(Stage.RISING);
                     for (Section s : Section.values()) {
                         if (s.leg()) {
@@ -748,6 +750,49 @@ public final class HaloScarab extends Entity implements HullCarrier, Bodies.Fram
             }
             default -> { }
         }
+    }
+
+    /** Lies there until somebody lets it get up. */
+    private boolean parked;
+
+    public boolean parked() {
+        return parked;
+    }
+
+    /** Has it lie down here at once and stay that way, its crew about it; or lets it get up again. */
+    public void parks(boolean is) {
+        if (is && !parked && level() instanceof ServerLevel level) {
+            stance.beam = 0.0f;
+            lie(level, SUNK);
+            lower(1.0f);
+            go(Stage.DOWN);
+        }
+        parked = is;
+    }
+
+    /** Puts a crew aboard one that minds its own business. */
+    public void mans() {
+        if (level() instanceof ServerLevel level) {
+            boolean was = quiet;
+            quiet = false;
+            Scarabs.man(level, this);
+            quiet = was;
+        }
+    }
+
+    /** Stands somebody on a floor of it, counted as it was built: right, up from the ground, back. @return whether there is one */
+    public boolean stands(Entity who, float right, float up, float back) {
+        if (!(level() instanceof ServerLevel level) || Hulls.of(level) == null) {
+            return false;
+        }
+        Vec3 from = place(right, up + 1.5f, back);
+        HullWorld.Hit floor = Hulls.of(level).world().hit(from.x, from.y, from.z, 0, -5, 0, b -> b.owner() == this);
+        if (floor == null || floor.at() <= 0.0 || floor.ny() < 0.6f) {
+            return false;
+        }
+        who.stopRiding();
+        who.teleportTo(from.x, from.y - 5 * floor.at() + 0.05, from.z);
+        return true;
     }
 
     private static float rest(ServerLevel level) {
@@ -1205,6 +1250,7 @@ public final class HaloScarab extends Entity implements HullCarrier, Bodies.Fram
         output.putFloat("yaw", stance.yaw);
         output.putFloat("buckle", stance.buckle);
         output.putBoolean("quiet", quiet);
+        output.putBoolean("parked", parked);
         output.putBoolean("taken", taken());
         output.putBoolean("wars", wars);
         if (wounds != null) {
@@ -1220,6 +1266,7 @@ public final class HaloScarab extends Entity implements HullCarrier, Bodies.Fram
 
     @Override
     protected void readAdditionalSaveData(ValueInput input) {
+        parked = input.getBooleanOr("parked", false);
         Stage stage = Stage.values()[Math.clamp(input.getIntOr("stage", 1), 0, Stage.values().length - 1)];
         if (wounds != null) {
             for (Section s : Section.values()) {

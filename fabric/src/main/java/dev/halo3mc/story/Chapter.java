@@ -94,7 +94,7 @@ abstract class Chapter {
     /** Forgets what was said and done, but not where it is or who is in it. */
     void again() {
         for (String key : List.copyOf(kept.keySet())) {
-            if (!key.matches("(is|lost|even|made|band)_.*|.*_[xyz]|turned|faces|real|village")) {
+            if (!key.matches("(is|lost|even|made|band|turn)_.*|.*_[xyz]|turned|faces|real|village|scarab")) {
                 kept.remove(key);
             }
         }
@@ -151,6 +151,32 @@ abstract class Chapter {
     /** The same for a hill; @see Scout#climbs. */
     Vec3 hill(String name, Vec3 from, float yaw, float round, int least, int most, int reach) {
         return find(name, () -> Scout.climbs(level, from, yaw, round, least, most, reach));
+    }
+
+    private java.util.concurrent.CompletableFuture<Scout.Stand> edges;
+
+    /** The same for the edge of a cliff; @see Scout#edge. Where there is none it is only some even ground. */
+    Scout.Stand edge(String name, Vec3 from, float yaw, float round, int least, int most) {
+        Vec3 known = place(name);
+        if (known != null) {
+            return new Scout.Stand(known, kept.getFloatOr("turn_" + name, 0.0f));
+        }
+        if (edges == null) {
+            edges = Scout.edge(level, from, yaw, round, least, most);
+        } else if (edges.isDone()) {
+            Scout.Stand found = edges.join();
+            edges = null;
+            if (found == null) {
+                Vec3 flat = find("flat_" + name, from, yaw, round, least, most, 20);
+                found = flat == null ? null : new Scout.Stand(flat, yaw);
+            }
+            if (found != null) {
+                place(name, found.at());
+                kept.putFloat("turn_" + name, found.yaw());
+                dev.halo3mc.Halo3Mod.LOGGER.info("{}: {} is at {}, looking {}", title(), name, found.at(), found.yaw());
+            }
+        }
+        return null;
     }
 
     private Vec3 find(String name, Supplier<java.util.concurrent.CompletableFuture<net.minecraft.core.BlockPos>> how) {
@@ -246,6 +272,19 @@ abstract class Chapter {
             return Script.scene(scene) == null;
         }
         return quiet() || level.getServer().getTickCount() >= until;
+    }
+
+    /** One of the talks of a scene after the other, for those that have several. */
+    void saysNext(String scene) {
+        Script.Scene s = Script.scene(scene);
+        int next = count("next_" + scene);
+        if (s != null && next < s.talks().size() && quiet()) {
+            count("next_" + scene, next + 1);
+            until = level.getServer().getTickCount() + s.ticks(next) + 14;
+            for (ServerPlayer p : all) {
+                Story.show(p, scene, next, this::who);
+            }
+        }
     }
 
     /** The same, before anything else that waits. */

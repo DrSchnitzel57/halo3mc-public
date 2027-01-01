@@ -54,7 +54,7 @@ public final class Film {
             body.parts.forEach(part -> part.machine.values.mood(mood));
             var entry = HaloModels.entry(as.id());
             String model = entry == null || entry.modelPath() == null ? "" : entry.modelPath();
-            walks = model.contains("/characters/");
+            walks = model.contains("/characters/") && !as.floats();
             face = model.contains("/") ? model.substring(0, model.lastIndexOf('/')) : "";
             gun = as.holds().isEmpty() ? null : dev.halo3mc.client.render3d.Halo3Mesh.named(as.holds());
             thing = gun == null ? null : new dev.halo3mc.client.motion.HaloThing(gun.look().model, gun.look().object);
@@ -175,6 +175,12 @@ public final class Film {
 
     /** How much higher than where it plays the ground is at a place, which counts from there. */
     private double ground(float x, float z) {
+        double there = under(x, z);
+        return Double.isNaN(there) ? 0.0 : there;
+    }
+
+    /** The same, or not a number where it goes down too far to see. */
+    private double under(float x, float z) {
         var level = Minecraft.getInstance().level;
         if (level == null) {
             return 0.0;
@@ -186,7 +192,7 @@ public final class Film {
         return sum / 4.0 - here.y;
     }
 
-    /** What one stands on there, near the height it plays at, which may be a deck or a roof; that height itself where there is nothing. */
+    /** What one stands on there, near the height it plays at, which may be a deck or a roof; not a number where there is nothing. */
     private double floor(net.minecraft.client.multiplayer.ClientLevel level, int x, int z) {
         int y = (int) Math.floor(here.y + 0.01) + 2, most = 9;
         var at = new net.minecraft.core.BlockPos.MutableBlockPos(x, y, z);
@@ -200,7 +206,7 @@ public final class Film {
                 return at.getY() + Math.min(1.0, level.getBlockState(at).getCollisionShape(level, at).max(net.minecraft.core.Direction.Axis.Y));
             }
         }
-        return here.y;
+        return Double.NaN;
     }
 
     private static boolean solid(net.minecraft.client.multiplayer.ClientLevel level, net.minecraft.core.BlockPos at) {
@@ -445,7 +451,9 @@ public final class Film {
             float want = n == 0 ? 0.0f : sum / n;
             lift = Float.isNaN(lift) || shot != lifted ? want : lift + (want - lift) * Math.min(1.0f, Pictures.seconds() * 2.0f);
             lifted = shot;
-            from.y = (float) Math.max(from.y + lift, ground(from.x, from.z) + 0.45);
+            from.y += lift;
+            double low = under(from.x, from.z) + 0.45;
+            from.y = low > from.y ? (float) low : from.y; // over an edge it may go as far down as it likes
         }
         return (float) Math.toDegrees(wide);
     }

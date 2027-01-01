@@ -1,0 +1,337 @@
+{
+ "room": "",
+ "scenes": [
+  {
+   "talk": "m05_frame",
+   "cast": {
+    "gorvane": {
+     "id": "brute_chieftain",
+     "graph": "objects/characters/brute/brute"
+    },
+    "brute": {
+     "id": "brute_captain",
+     "graph": "objects/characters/brute/brute",
+     "holds": "spiker"
+    }
+   },
+   "shots": [
+    {
+     "cut": 4.0,
+     "fades": [
+      [
+       0,
+       1,
+       0
+      ],
+      [
+       0.3,
+       0,
+       1.6
+      ]
+     ],
+     "eye": {
+      "keys": [
+       [
+        0,
+        [
+         -2.2,
+         0.7,
+         7.2
+        ],
+        [
+         0.2,
+         2.4,
+         -5
+        ],
+        46
+       ],
+       [
+        4.4,
+        [
+         -1.8,
+         0.8,
+         5.6
+        ],
+        [
+         0.1,
+         2.6,
+         -5
+        ],
+        44
+       ]
+      ],
+      "hand": 0.1,
+      "on": "gorvane"
+     },
+     "do": {
+      "gorvane": {
+       "motion": "combat:hammer:walk_front",
+       "from": 0,
+       "rate": 1,
+       "loop": true,
+       "at": [
+        0,
+        0,
+        3.2
+       ],
+       "turn": [
+        0,
+        0,
+        0
+       ],
+       "drift": [
+        0,
+        0,
+        -1.5
+       ]
+      },
+      "brute": {
+       "motion": "act_guard_1:idle:var1",
+       "from": 0,
+       "rate": 1.0,
+       "loop": true,
+       "at": [
+        2.4,
+        0,
+        2.6
+       ],
+       "turn": [
+        10,
+        0,
+        0
+       ]
+      }
+     }
+    },
+    {
+     "lines": [
+      1
+     ],
+     "wait": 0.4,
+     "rest": 0.7,
+     "eye": {
+      "keys": [
+       [
+        0,
+        [
+         0.7,
+         1.8,
+         -2.6
+        ],
+        [
+         2.0,
+         2.2,
+         1.2
+        ],
+        38
+       ],
+       [
+        6,
+        [
+         0.8,
+         1.8,
+         -2.3
+        ],
+        [
+         2.0,
+         2.25,
+         1.2
+        ],
+        36
+       ]
+      ],
+      "hand": 0.1,
+      "on": "gorvane"
+     },
+     "do": {
+      "gorvane": {
+       "motion": "act_examine_1:idle",
+       "from": 10,
+       "rate": 0.8,
+       "loop": true,
+       "at": [
+        0.0,
+        0,
+        -3.3
+       ],
+       "turn": [
+        0,
+        0,
+        0
+       ]
+      },
+      "brute": {
+       "motion": "act_guard_1:idle:var1",
+       "from": 0,
+       "rate": 1.0,
+       "loop": true,
+       "at": [
+        2.0,
+        0,
+        1.2
+       ],
+       "turn": [
+        0,
+        0,
+        0
+       ]
+      }
+     }
+    },
+    {
+     "lines": [
+      2
+     ],
+     "wait": 0.9,
+     "rest": 1.2,
+     "eye": {
+      "keys": [
+       [
+        0,
+        [
+         3.2,
+         1.8,
+         -3.9
+        ],
+        [
+         0.1,
+         2.2,
+         -3.4
+        ],
+        42
+       ],
+       [
+        7,
+        [
+         2.9,
+         1.8,
+         -4.1
+        ],
+        [
+         0.1,
+         2.25,
+         -3.4
+        ],
+        38
+       ]
+      ],
+      "hand": 0.1,
+      "on": "gorvane"
+     },
+     "do": {
+      "gorvane": {
+       "motion": "act_examine_1:idle",
+       "from": 40,
+       "rate": 0.8,
+       "loop": true,
+       "at": [
+        0.0,
+        0,
+        -3.3
+       ],
+       "turn": [
+        0,
+        0,
+        0
+       ]
+      },
+      "brute": {
+       "motion": "act_guard_1:idle:var1",
+       "from": 0,
+       "rate": 1.0,
+       "loop": true,
+       "at": [
+        2.0,
+        0,
+        1.2
+       ],
+       "turn": [
+        0,
+        0,
+        0
+       ]
+      }
+     }
+    },
+    {
+     "cut": 3.6,
+     "fades": [
+      [
+       2.2,
+       1,
+       1.2
+      ]
+     ],
+     "eye": {
+      "keys": [
+       [
+        0,
+        [
+         0.0,
+         2.0,
+         3.2
+        ],
+        [
+         0,
+         2.8,
+         -5
+        ],
+        44
+       ],
+       [
+        4,
+        [
+         0.0,
+         1.7,
+         4.8
+        ],
+        [
+         0,
+         2.9,
+         -5
+        ],
+        46
+       ]
+      ],
+      "hand": 0.1,
+      "on": "gorvane"
+     },
+     "do": {
+      "gorvane": {
+       "motion": "act_examine_1:idle",
+       "from": 70,
+       "rate": 0.8,
+       "loop": true,
+       "at": [
+        0.0,
+        0,
+        -3.3
+       ],
+       "turn": [
+        0,
+        0,
+        0
+       ]
+      },
+      "brute": {
+       "motion": "act_guard_1:idle:var1",
+       "from": 0,
+       "rate": 1.0,
+       "loop": true,
+       "at": [
+        2.0,
+        0,
+        1.2
+       ],
+       "turn": [
+        0,
+        0,
+        0
+       ]
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

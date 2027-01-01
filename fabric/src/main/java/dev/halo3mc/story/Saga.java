@@ -78,6 +78,18 @@ public final class Saga extends SavedData {
         return all.getCompoundOrEmpty(id);
     }
 
+    /** Remembers that something has been done in this world, campaign or not, which somebody may speak of later. */
+    public static void notes(MinecraftServer server, String what) {
+        if (!noted(server, what)) {
+            of(server).own("notes").putBoolean(what, true);
+            of(server).setDirty();
+        }
+    }
+
+    public static boolean noted(MinecraftServer server, String what) {
+        return of(server).kept("notes").getBooleanOr(what, false);
+    }
+
     private static void close() {
         if (now != null) {
             now.ends();
@@ -99,6 +111,7 @@ public final class Saga extends SavedData {
             case Foothold.ID -> Foothold.can() ? new Foothold(level, saga, saga.own(step)) : null;
             case Builder.ID -> Builder.can() ? new Builder(level, saga, saga.own(step)) : null;
             case Broken.ID -> Broken.can() ? new Broken(level, saga, saga.own(step)) : null;
+            case Yard.ID -> Yard.can() ? new Yard(level, saga, saga.own(step)) : null;
             case Gate.ID -> Gate.can() ? new Gate(level, saga, saga.own(step)) : null;
             default -> null;
         };
