@@ -38,6 +38,7 @@ public final class Halo3Mod implements ModInitializer {
         dev.halo3mc.combat.HaloCoverBlock.register();
         dev.halo3mc.arena.Arenas.register();
         dev.halo3mc.net.Hello.register();
+        dev.halo3mc.vista.Vistas.register();
         HaloEntities.registerAll();
         HaloWeapons.registerAll();
         dev.halo3mc.combat.HaloPickups.init();

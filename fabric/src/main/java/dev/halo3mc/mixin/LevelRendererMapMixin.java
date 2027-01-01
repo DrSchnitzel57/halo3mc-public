@@ -24,6 +24,7 @@ abstract class LevelRendererMapMixin {
     private void halo3mc$ground(ChunkSectionsToRender sections, ChunkSectionsToRender.ImprovedFogTextures improvedFog,
                                 FeatureRenderDispatcher.PreparedFrame frame, RenderPass pass, boolean improvedFogEnabled,
                                 CallbackInfo ci) {
+        dev.halo3mc.client.vista.Vista.sampled(improvedFogEnabled);
         Maps.draw(pass, false);
     }
 

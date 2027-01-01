@@ -660,6 +660,14 @@ public final class HaloScarab extends Entity implements HullCarrier, Bodies.Fram
                 ScarabGround.crush(level, this, at, 2.0, 4.0, 24);
             }
         }
+        if (stance.march > 0.05f) {
+            // Nothing of a wood it walks through is left in the way of anybody who stands on it.
+            for (ServerPlayer who : level.players()) {
+                if (who.distanceToSqr(this) < 50.0 * 50.0 && !who.isSpectator() && aboard(who)) {
+                    ScarabGround.crush(level, this, who.position(), 2.5, 4.0, 60);
+                }
+            }
+        }
     }
 
     // ------------------------------------------------------------------ going down

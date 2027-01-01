@@ -12,7 +12,7 @@ import net.fabricmc.loader.api.FabricLoader;
 /** How somebody wants his own game to look, whatever world or server he is in; kept in {@code config/halo3mc/looks.json}. */
 public final class Looks {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
-    private static boolean loaded, daylight = true;
+    private static boolean loaded, daylight = true, horizon = true;
 
     private Looks() {
     }
@@ -30,6 +30,7 @@ public final class Looks {
             try {
                 JsonObject root = GSON.fromJson(Files.readString(file()), JsonObject.class);
                 daylight = !root.has("daylight") || root.get("daylight").getAsBoolean();
+                horizon = !root.has("horizon") || root.get("horizon").getAsBoolean();
             } catch (IOException | RuntimeException e) {
                 Halo3Mod.LOGGER.warn("Could not read {}: {}", file(), e.toString());
             }
@@ -45,8 +46,25 @@ public final class Looks {
     public static void daylight(boolean on) {
         load();
         daylight = on;
+        save();
+    }
+
+    /** The land beyond the chunks, as far as one can see. */
+    public static boolean horizon() {
+        load();
+        return horizon;
+    }
+
+    public static void horizon(boolean on) {
+        load();
+        horizon = on;
+        save();
+    }
+
+    private static void save() {
         JsonObject root = new JsonObject();
-        root.addProperty("daylight", on);
+        root.addProperty("daylight", daylight);
+        root.addProperty("horizon", horizon);
         try {
             Files.createDirectories(file().getParent());
             Files.writeString(file(), GSON.toJson(root));

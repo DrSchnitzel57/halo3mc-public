@@ -217,7 +217,7 @@ public final class FxRenderer {
                 .withCull(false));
     }
 
-    static GpuBufferSlice block(CommandEncoder encoder, int bytes, java.util.function.Consumer<ByteBuffer> writer) {
+    public static GpuBufferSlice block(CommandEncoder encoder, int bytes, java.util.function.Consumer<ByteBuffer> writer) {
         ByteBuffer block = MemoryUtil.memAlloc(bytes).order(ByteOrder.nativeOrder());
         try {
             writer.accept(block);
@@ -622,7 +622,7 @@ public final class FxRenderer {
         }
     }
 
-    static com.mojang.renderpearl.api.textures.GpuSampler exact() {
+    public static com.mojang.renderpearl.api.textures.GpuSampler exact() {
         return RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST);
     }
 

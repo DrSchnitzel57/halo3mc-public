@@ -181,6 +181,18 @@ public final class Hulls implements AutoCloseable {
         return body != null && body.insideCarryZone(entity.getX(), entity.getY() + entity.getBbHeight() * 0.5, entity.getZ());
     }
 
+    /** Whether a machine has somebody: in one of its seats, on its deck or in its rooms. */
+    public static boolean onBoard(Entity entity) {
+        if (entity.getVehicle() instanceof dev.halo3mc.vehicle.Carrier || entity.getVehicle() instanceof HaloVehicleEntity) return true;
+        if (deck(entity) != null) return true;
+        Hulls hulls = of(entity.level());
+        if (hulls == null) return false;
+        for (Entity carrier : hulls.placed.keySet()) {
+            if (carrier instanceof dev.halo3mc.vehicle.Carrier && aboard(entity, carrier)) return true;
+        }
+        return false;
+    }
+
     /** The big machine somebody stands on and is carried along by, or null. */
     public static HullWorld.Body deck(Entity entity) {
         HullRide ride = ((HullRide.Holder) entity).halo3mc$hullRide();

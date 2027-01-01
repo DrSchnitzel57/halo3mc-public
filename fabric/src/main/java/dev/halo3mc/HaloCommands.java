@@ -98,11 +98,11 @@ public final class HaloCommands {
                     return 1;
                 }))
                 .then(Commands.literal("mission").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
-                        .then(Commands.argument("number", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0, 30)).executes(ctx ->
-                                dev.halo3mc.story.Saga.back(ctx.getSource().getServer(), com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "number")) ? 1 : 0)))
+                        .then(Commands.argument("number", IntegerArgument.integer(0, 30)).executes(ctx ->
+                                dev.halo3mc.story.Saga.back(ctx.getSource().getServer(), IntegerArgument.getInteger(ctx, "number")) ? 1 : 0)))
                 .then(Commands.literal("goal").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
-                        .then(Commands.argument("number", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0, 30)).executes(ctx ->
-                                dev.halo3mc.story.Saga.skip(ctx.getSource().getServer(), com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "number")) ? 1 : 0)))
+                        .then(Commands.argument("number", IntegerArgument.integer(0, 30)).executes(ctx ->
+                                dev.halo3mc.story.Saga.skip(ctx.getSource().getServer(), IntegerArgument.getInteger(ctx, "number")) ? 1 : 0)))
                 .then(Commands.literal("scarab").executes(ctx -> {
                     String msg = dev.halo3mc.story.Campaign.of(ctx.getSource().getServer()).recallScarab(ctx.getSource().getPlayerOrException());
                     ctx.getSource().sendSuccess(() -> Component.literal("[halo3mc] " + msg), false);

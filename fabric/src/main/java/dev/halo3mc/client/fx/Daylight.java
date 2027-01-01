@@ -166,7 +166,7 @@ public final class Daylight {
     // ------------------------------------------------------------------ the light
 
     /** How much of it there is: less in rain, nothing while the sun and the moon take turns, and by moonlight never all. */
-    private static float force(ClientLevel in, float partial) {
+    public static float force(ClientLevel in, float partial) {
         float height = HaloLighting.height();
         return (1.0f - 0.85f * in.getRainLevel(partial)) * (height > 0.0f ? Math.min(1.0f, height * 2.5f) : Math.min(0.7f, -height * 1.4f));
     }

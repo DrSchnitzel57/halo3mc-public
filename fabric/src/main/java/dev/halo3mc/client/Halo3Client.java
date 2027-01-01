@@ -97,6 +97,8 @@ public final class Halo3Client implements ClientModInitializer {
         dev.halo3mc.client.grapple.Tether.init();
         dev.halo3mc.client.hud.HudCanvas.register();
         dev.halo3mc.client.sky.HaloSky.register();
+        dev.halo3mc.client.vista.Vista.register();
+        net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.registerGlobalReceiver(dev.halo3mc.vista.Vistas.Plot.TYPE, (plot, context) -> dev.halo3mc.client.vista.Vista.comes(plot));
         dev.halo3mc.client.story.FallView.init();
         dev.halo3mc.client.map.Giants.init();
         dev.halo3mc.arms.Bodies.setDrawn(new DrawnBodies());
@@ -241,6 +243,7 @@ public final class Halo3Client implements ClientModInitializer {
         ClientTickEvents.END_LEVEL_TICK.register(level -> FrameLog.watch("loose", dev.halo3mc.client.loose.Loose.INSTANCE::tick));
         ClientTickEvents.START_CLIENT_TICK.register(client -> FrameLog.watch("hands", Hands.INSTANCE::tick));
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            dev.halo3mc.client.vista.Vista.tick(client);
             FrameLog.watch("visor", HaloVisor::tick);
             FrameLog.watch("steps", HaloSteps::tick);
             if (client.player != null && client.player.tickCount % 10 == 0) {

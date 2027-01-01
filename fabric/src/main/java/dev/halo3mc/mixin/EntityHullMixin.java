@@ -32,6 +32,12 @@ abstract class EntityHullMixin implements HullRide.Holder {
         return Hulls.collide((Entity) (Object) this, wanted, clipped);
     }
 
+    /** A branch that goes through the cab, or a trunk a Scarab walks into, chokes nobody who is on board. */
+    @ModifyReturnValue(method = "isInWall", at = @At("RETURN"))
+    private boolean halo3mc$breathesOnBoard(boolean inside) {
+        return inside && !Hulls.onBoard((Entity) (Object) this);
+    }
+
     @Inject(method = "move", at = @At("TAIL"))
     private void halo3mc$keepSpeedAlongHulls(MoverType type, Vec3 movement, CallbackInfo ci) {
         if (halo3mc$hullRide != null) Hulls.afterMove((Entity) (Object) this);
