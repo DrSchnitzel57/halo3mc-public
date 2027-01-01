@@ -9,7 +9,7 @@
      "id": "film:objects/cinematics/human/frigate/frigate_destroyed_back/frigate_destroyed_back",
      "graph": "objects/cinematics/human/frigate/frigate_destroyed_back/cinematics/130lc_epilogue/130lc_epilogue",
      "do": {
-      "motion": "frigate_130lc02__2"
+      "motion": "frigate_130lc02___2"
      }
     }
    },

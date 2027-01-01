@@ -43,6 +43,11 @@ public final class Compat {
         return DH_LOADED;
     }
 
+    /** Whether the land beyond the chunks is there to be seen in this level: in Halo's own places Distant Horizons stays out. */
+    public static boolean distantHorizonsIn(net.minecraft.world.level.Level level) {
+        return DH_LOADED && dev.halo3mc.far.Far.sees(level);
+    }
+
     private static void resolveIris() {
         if (irisResolved) {
             return;

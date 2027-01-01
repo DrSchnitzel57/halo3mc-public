@@ -147,6 +147,8 @@ public final class Film {
     /** How much higher the camera is for the ground they stand on, and in which shot. */
     private float lift = Float.NaN;
     private int lifted = -1;
+    /** The last shot that somebody was missing from. */
+    private int lacks = -1;
 
     private Film(Reel reel, Vec3 here, float yaw) {
         this.reel = reel;
@@ -505,6 +507,10 @@ public final class Film {
             HaloMotions graph = who == null || p.graph().isEmpty() ? null : HaloMotions.get(p.graph());
             HaloMotions.Motion m = graph == null ? null : graph.named(p.motion());
             if (who == null || m == null && !p.graph().isEmpty()) {
+                if (lacks != shot) {
+                    lacks = shot;
+                    dev.halo3mc.Halo3Mod.LOGGER.warn("Film {} {}: {} is not there, for want of {}", scene().name(), shot, scene().actors().get(i).name(), who == null ? "a model" : p.motion());
+                }
                 continue;
             }
             HaloInputs values = who.body.hull.machine.values;

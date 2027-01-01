@@ -1,0 +1,7 @@
+{
+  "required": false,
+  "package": "dev.halo3mc.mixin.far",
+  "compatibilityLevel": "JAVA_25",
+  "mixins": ["FarWorldMixin", "FarChunkMixin"],
+  "injectors": {"defaultRequire": 0}
+}

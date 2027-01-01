@@ -12,7 +12,7 @@
     "client": ["dev.halo3mc.client.Halo3Client"]
   },
   "custom": {"halo3mc:build": "${build}"},
-  "mixins": ["halo3mc.mixins.json", "halo3mc.couch.mixins.json"],
+  "mixins": ["halo3mc.mixins.json", "halo3mc.couch.mixins.json", "halo3mc.far.mixins.json"],
   "accessWidener": "halo3mc.accesswidener",
   "depends": {
     "fabricloader": ">=0.20.1",
