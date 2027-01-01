@@ -96,7 +96,7 @@ public final class HaloMaterial {
 
     private static final List<String> ALBEDOS = List.of("default", "detail_blend", "constant_color",
             "two_change_color", "four_change_color", "three_detail_blend", "two_detail_overlay", "two_detail",
-            "color_mask", "two_detail_black_point", "change_color", "ground", "hologram");
+            "color_mask", "two_detail_black_point", "change_color", "ground", "hologram", "suit");
     private static final List<String> ILLUMS = List.of("off", "simple", "3_channel_self_illum", "plasma",
             "from_diffuse", "illum_detail", "meter", "self_illum_times_diffuse", "simple_with_alpha_mask",
             "illum_change_color", "scope_blur", "multilayer_additive");
@@ -137,7 +137,7 @@ public final class HaloMaterial {
         hologram = json.get("group").getAsString().equals("rmct");
 
         int f = 0;
-        int kindAlbedo = Math.max(0, ALBEDOS.indexOf(ground ? "ground" : hologram ? "hologram" : albedo));
+        int kindAlbedo = Math.max(0, ALBEDOS.indexOf(ground ? "ground" : hologram ? json.has("suit") ? "suit" : "hologram" : albedo));
         slot(maps, "base_map", BASE, false);
         slot(maps, "detail_map", DETAIL, false);
         slot(maps, "detail_map2", DETAIL2, false);
@@ -147,7 +147,7 @@ public final class HaloMaterial {
             case "two_detail_overlay" -> "detail_map_overlay";
             default -> "change_color_map";
         }, MASK, false);
-        if (!bump.equals("off") && !bump.isEmpty() && slot(maps, "bump_map", BUMP, true)) {
+        if (!bump.equals("off") && !bump.isEmpty() && !json.has("suit") && slot(maps, "bump_map", BUMP, true)) {
             f |= FLAG_BUMP;
             if (!bump.equals("standard") && slot(maps, "bump_detail_map", BUMP_DETAIL, true)) {
                 f |= FLAG_BUMP_DETAIL;

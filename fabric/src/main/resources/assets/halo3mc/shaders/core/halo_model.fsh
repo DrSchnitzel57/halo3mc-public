@@ -252,9 +252,13 @@ void main() {
         vec3 third = linear(texture(IllumMapA, place(uv, SLOT_ILLUM_A)), SLOT_ILLUM_A).rgb * linear(texture(IllumMapB, place(uv, SLOT_ILLUM_B)), SLOT_ILLUM_B).rgb;
         // Only the first kind shines.
         albedo = vec4((first.rgb * share.r + second * share.g + third * share.b) * DETAIL, first.a * share.r);
-    } else if (kindAlbedo == 12) {
+    } else if (kindAlbedo >= 12) {
         // Writing that runs many layers deep under a skin with the lines of a screen across it.
-        vec4 base = linear(texture(BaseMap, place(uv, SLOT_BASE)), SLOT_BASE) * AlbedoColour;
+        vec4 base = linear(texture(BaseMap, place(uv, SLOT_BASE)), SLOT_BASE);
+        if (kindAlbedo == 13) {
+            base.rgb = vec3(0.254, 0.291, 0.497); // a suit has the lines of the skin under it, and is as even as cloth
+        }
+        base *= AlbedoColour;
         vec4 lines = mix(vec4(1.0), linear(texture(MaskMap, place(gl_FragCoord.xy / ChannelA.w, SLOT_MASK)), SLOT_MASK), mix(ChannelA.z, ChannelA.y, base.a));
         vec2 at = place(uv, SLOT_DETAIL);
         vec2 deeper = vec2(dot(tangent, toEye), dot(binormal, toEye)) * Xform[SLOT_DETAIL].xy * vec2(ChannelA.x, 1.0) * Thin.x / Thin.z;
@@ -317,7 +321,7 @@ void main() {
         }
     }
 
-    if (on(FLAG_PREMULTIPLIED) && kindAlbedo != 12) {
+    if (on(FLAG_PREMULTIPLIED) && kindAlbedo < 12) {
         albedo.rgb *= albedo.a; // what glows by itself is there whether or not the rest can be seen
     }
 

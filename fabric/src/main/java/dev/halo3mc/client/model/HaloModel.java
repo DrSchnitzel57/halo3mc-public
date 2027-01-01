@@ -43,7 +43,7 @@ public final class HaloModel extends HaloBones {
 
     public final Region[] regions;
     public Mesh[] meshes;
-    public final HaloMaterial[] materials;
+    public HaloMaterial[] materials;
     private ByteBuffer vertexData;
     private ByteBuffer indexData;
     private GpuBuffer vertices;
@@ -86,6 +86,23 @@ public final class HaloModel extends HaloBones {
             }
             meshes[i] = new Mesh(m.get("vertex").getAsInt(), m.get("vertices").getAsInt(), kept.toArray(Part[]::new),
                     m.has("box") ? HaloFunction.floats(m.getAsJsonArray("box")) : new float[6]);
+        }
+        if (path.equals(Suit.WHOM) && region(Suit.PIECE) != null) {
+            dressed(region(Suit.PIECE).permutations().getFirst().mesh(), json);
+        }
+    }
+
+    /** Puts a suit on one of its pieces: another shape, and the same skin without what was painted under it. */
+    private void dressed(int piece, JsonObject json) {
+        Mesh m = meshes[piece];
+        vertexData = Suit.over(vertexData(), indexData(), m);
+        int cloth = materials.length;
+        JsonObject skin = json.getAsJsonArray("materials").get(m.parts()[0].material()).getAsJsonObject().deepCopy();
+        skin.addProperty("suit", true);
+        materials = java.util.Arrays.copyOf(materials, cloth + 1);
+        materials[cloth] = new HaloMaterial(skin);
+        for (int i = 0; i < m.parts().length; i++) {
+            m.parts()[i] = new Part(cloth, m.parts()[i].firstIndex(), m.parts()[i].indexCount(), true);
         }
     }
 
