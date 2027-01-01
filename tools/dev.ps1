@@ -174,11 +174,11 @@ function Invoke-BuildJar {
 # The cutscenes, out of the Halo files that are on this PC, and into the game.
 function Invoke-Films {
     $py = Get-PythonExe
-    $arguments = @((Join-Path $RepoRoot 'tools\films.py'))
+    $arguments = @('-u', (Join-Path $RepoRoot 'tools\films.py'))
     if ($InstanceDir) {
         $arguments += @('--mods', (Join-Path $InstanceDir 'mods'))
     }
-    & $py @arguments | Out-Host
+    & $py @arguments
     if ($LASTEXITCODE -ne 0) {
         throw "The cutscenes were not made (exit code $LASTEXITCODE)."
     }

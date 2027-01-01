@@ -141,6 +141,9 @@ final class Lane {
         int y = (int) even[i];
         for (double a = -HALF - SOFT; a <= HALF + SOFT; a += 0.7) {
             int x = (int) Math.floor(at[i].x + side.x * a), z = (int) Math.floor(at[i].z + side.z * a), off = (int) Math.round(Math.abs(a));
+            if (Site.made(level, x, z)) {
+                continue; // the road goes around nobody's house, but it does not go through one either
+            }
             int ground = floor(x, z);
             if (off <= HALF) {
                 road(x, y, z, off, ground, i);

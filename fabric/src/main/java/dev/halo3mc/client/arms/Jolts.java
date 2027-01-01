@@ -186,6 +186,12 @@ public final class Jolts {
         RUNNING.removeIf(Running::over);
         TINTS.forEach(t -> t.age += dt);
         TINTS.removeIf(t -> t.age >= t.flash.seconds());
+        if (!Float.isFinite(pitch + yaw + MOVED.x + MOVED.y + MOVED.z)) {
+            // Something went off that was nowhere. Minecraft would look for the edge of such a view for ever.
+            pitch = yaw = 0.0f;
+            MOVED.zero();
+            RUNNING.clear();
+        }
         pitch = Math.clamp(pitch, -12.0f, 12.0f);
         yaw = Math.clamp(yaw, -12.0f, 12.0f);
         if (MOVED.length() > 0.5f) {

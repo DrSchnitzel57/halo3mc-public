@@ -676,7 +676,7 @@ public class HaloVehicleEntity extends Entity implements HullCarrier, Bodies.Fra
 
     /** The server says where it is. */
     public void heard(HaloNetworking.VehiclePosePayload pose) {
-        if (pose.turn().isFinite() && Double.isFinite(pose.at().lengthSqr())) {
+        if (pose.turn().isFinite() && pose.turn().lengthSquared() > 0.5f && Double.isFinite(pose.at().lengthSqr() + pose.speed().lengthSquared())) {
             heard = pose;
             track.heard(pose.tick(), pose.at(), new Vec3(pose.speed()), pose.turn(), tickCount + 1); // the tick that takes it in
         }

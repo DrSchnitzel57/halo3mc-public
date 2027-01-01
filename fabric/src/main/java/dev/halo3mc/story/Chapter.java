@@ -189,6 +189,15 @@ abstract class Chapter {
         return null;
     }
 
+    /** A place that was found is not good after all: it is looked for again. */
+    void forgets(String name) {
+        for (String end : new String[] {"_x", "_y", "_z"}) {
+            kept.remove(name + end);
+        }
+        looks = null;
+        saga.setDirty();
+    }
+
     private Vec3 find(String name, Supplier<java.util.concurrent.CompletableFuture<net.minecraft.core.BlockPos>> how) {
         Vec3 known = place(name);
         if (known != null) {
@@ -342,7 +351,7 @@ abstract class Chapter {
         if (all.isEmpty() || Cutscene.watching(all.getFirst())) {
             return false;
         }
-        if (stand == null || !Campaign.cutscenesEnabled(level.getServer()) || CutsceneSpec.get(film) == null) {
+        if (stand == null || stand.at() == null || !Campaign.cutscenesEnabled(level.getServer()) || CutsceneSpec.get(film) == null) {
             boolean over = true;
             for (String t : talks) {
                 over &= says(t);

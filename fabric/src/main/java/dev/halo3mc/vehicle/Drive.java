@@ -107,6 +107,8 @@ final class Drive {
         return sim;
     }
 
+    private long lost = -1000L;
+
     void close() {
         if (sim != null) {
             try {
@@ -158,8 +160,15 @@ final class Drive {
                 return null;
             }
             VehicleSim.Snapshot now = body.snapshot();
-            if (!Double.isFinite(now.x() + now.y() + now.z())) {
-                throw new IllegalStateException("it is nowhere");
+            float turned = now.qx() * now.qx() + now.qy() * now.qy() + now.qz() * now.qz() + now.qw() * now.qw();
+            if (!Double.isFinite(now.x() + now.y() + now.z() + now.vx() + now.vy() + now.vz()) || !(turned > 0.5f && turned < 2.0f)) {
+                // Something has pressed it into something else until no number was left. It is made anew where it was, unless that has just been tried.
+                if (level.getGameTime() - lost < 200L) {
+                    throw new IllegalStateException("it is nowhere");
+                }
+                lost = level.getGameTime();
+                close();
+                return null;
             }
             over = now.flipped() ? over + 1 : 0;
             at = new Vec3(now.x(), now.y(), now.z());

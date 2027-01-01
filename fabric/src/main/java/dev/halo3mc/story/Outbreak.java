@@ -284,7 +284,11 @@ final class Outbreak extends Chapter {
             double low = z > 9 ? -26.0 : -9.0 + z * 0.35 * (z < 0 ? 1 : 0), high = z > 9 ? 4.0 : 9.0 - z * 0.35 * (z < 0 ? 1 : 0);
             for (double x = low; x <= high; x += 0.7) {
                 Vec3 p = stand.in(x, z);
-                int px = (int) Math.floor(p.x), pz = (int) Math.floor(p.z), top = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, px, pz);
+                int px = (int) Math.floor(p.x), pz = (int) Math.floor(p.z);
+                if (Site.made(level, px, pz)) {
+                    continue;
+                }
+                int top = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, px, pz);
                 for (int y = top; y > top - 40; y--) {
                     BlockState s = level.getBlockState(at.set(px, y, pz));
                     if (!s.isAir() && !dev.halo3mc.frontier.SitePiece.grown(s)) {

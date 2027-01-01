@@ -128,8 +128,15 @@ final class Road extends Chapter {
         }
         Vec3 base = base(), village = place(Broken.ID, "village");
         float away = village == null ? 0.0f : yaw(village, base);
-        Vec3 found = find("citadel", base, away, 80.0f, 620, 900, 62);
+        int tries = count("tries");
+        Vec3 found = find("citadel", base, away + tries * 47.0f, tries == 0 ? 80.0f : 25.0f, 620, 900, 62);
         if (found == null || !keeps(found, 7)) {
+            return false;
+        }
+        if (raise == null && tries < 7 && Site.made(level, found, 72, 6)) {
+            dev.halo3mc.Halo3Mod.LOGGER.info("Two Scarabs: somebody has built at {}, so it stands somewhere else", found);
+            count("tries", tries + 1);
+            forgets("citadel");
             return false;
         }
         if (raise == null) {
@@ -281,8 +288,8 @@ final class Road extends Chapter {
         if (!evens(name, 8.0, 7.0)) {
             return null;
         }
-        Vec3 at = place(name);
-        return new Scout.Stand(ground(at.x, at.z), yaw(Vec3.ZERO, Raise.way(new Vec3(1.0, 0.0, 0.0), count("turned"))));
+        Vec3 at = place(name), floor = ground(at.x, at.z);
+        return floor == null ? null : new Scout.Stand(floor, yaw(Vec3.ZERO, Raise.way(new Vec3(1.0, 0.0, 0.0), count("turned"))));
     }
 
     /** What stands at the beginning of the road. */
@@ -417,11 +424,11 @@ final class Road extends Chapter {
 
     private void field() {
         goal("Bring down both Scarabs");
-        if (!flag("made_scarabs")) {
+        if (!flag("put_scarabs")) {
             if (!keeps(world(0.0, 0.0, 110.0), 5)) {
                 return;
             }
-            flag("made_scarabs", true);
+            flag("put_scarabs", true);
             for (int i = 0; i < 2; i++) {
                 Vec3 at = world(i == 0 ? -40.0 : 40.0, 0.0, 104.0);
                 HaloScarab s = Scarabs.stand(level, at.x, at.z, yaw(Vec3.ZERO, front()));
@@ -440,26 +447,37 @@ final class Road extends Chapter {
         int standing = 0;
         for (int i = 0; i < 2; i++) {
             HaloScarab s = scarab("scarab_" + i);
+            if (flag("down_" + i)) {
+                continue;
+            }
             if (s != null && !s.wrecked() && !s.isRemoved() && !s.taken()) {
                 standing++;
+                if (s.stage() == HaloScarab.Stage.DYING) {
+                    count("seen_" + i, 1);
+                }
                 Marks.Mark m = Marks.Mark.at("scarab" + i, s.marker("fx_engine_core").add(0.0, 4.0, 0.0), Marks.Icon.TARGET, Marks.Tone.ENEMY, "Scarab");
                 also(m);
-            } else if (since > 5 * SECOND && level.isPositionEntityTicking(BlockPos.containing(world(0.0, 0.0, 104.0)))) {
-                flag("lost_" + i, true);
+            } else if (s != null) {
+                flag("down_" + i, true);
+            } else if (since > 15 * SECOND && level.isPositionEntityTicking(BlockPos.containing(world(0.0, 0.0, 104.0)))) {
+                flag("down_" + i, count("seen_" + i) > 0); // it has gone to pieces while nobody looked
+                if (!flag("down_" + i)) {
+                    flag("put_scarabs", false); // it never came
+                }
             }
         }
-        if (flag("lost_0") || flag("lost_1")) {
+        if (flag("down_0") || flag("down_1")) {
             for (int i = 0; i < 2; i++) {
                 HaloScarab s = scarab("scarab_" + i);
                 if (s != null && !s.wrecked() && !s.wars()) {
                     s.wars(true); // the battle goes on about the other one
                 }
             }
-            if (!(flag("lost_0") && flag("lost_1"))) {
+            if (!(flag("down_0") && flag("down_1"))) {
                 shouts("m09_one");
             }
         }
-        if (flag("lost_0") && flag("lost_1") && standing == 0) {
+        if (flag("down_0") && flag("down_1") && standing == 0) {
             step(THINKS);
         }
     }

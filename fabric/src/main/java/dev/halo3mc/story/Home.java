@@ -124,8 +124,8 @@ final class Home extends Chapter {
         if (!evens(name, flat, 5.0)) {
             return null;
         }
-        Vec3 at = place(name);
-        return new Scout.Stand(ground(at.x, at.z), kept.getFloatOr("turn_" + name, 0.0f));
+        Vec3 at = place(name), floor = ground(at.x, at.z);
+        return floor == null ? null : new Scout.Stand(floor, kept.getFloatOr("turn_" + name, 0.0f));
     }
 
     /** The same with a low wall, and turned to where the sun goes down. */

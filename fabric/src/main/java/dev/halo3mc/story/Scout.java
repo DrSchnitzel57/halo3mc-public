@@ -152,7 +152,7 @@ final class Scout {
                     there = level.getChunkSource().getChunkNow(wx >> 4, wz >> 4) != null;
                     if (there) {
                         int h = level.getHeight(Heightmap.Types.MOTION_BLOCKING, wx, wz);
-                        there = level.getFluidState(new BlockPos(wx, h - 1, wz)).isEmpty();
+                        there = level.getFluidState(new BlockPos(wx, h - 1, wz)).isEmpty() && !Site.made(level, wx, wz);
                         least = Math.min(least, h);
                         most = Math.max(most, h);
                         sum += h;

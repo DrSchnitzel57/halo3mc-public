@@ -40,7 +40,7 @@ final class Levels {
         for (; next < wide * wide && System.nanoTime() < until; next++) {
             int x = mx - reach + next % wide, z = mz - reach + next / wide;
             double far = Math.hypot(x - mx, z - mz) + (Mth.sin(x * 0.9f) + Mth.cos(z * 1.1f)) * rough;
-            if (far > flat + blend) {
+            if (far > flat + blend || Site.made(level, x, z)) {
                 continue;
             }
             int top = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z) - 1, y = top;

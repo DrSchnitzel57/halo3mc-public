@@ -104,6 +104,42 @@ record Site(float yaw, boolean free) {
         return true;
     }
 
+    private static final Map<net.minecraft.world.level.block.Block, Boolean> ORES = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** What the world has in its ground besides soil and stone. */
+    private static boolean ore(net.minecraft.world.level.block.Block block) {
+        String name = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(block).getPath();
+        return name.endsWith("_ore") || java.util.Set.of("calcite", "dripstone_block", "pointed_dripstone", "magma_block", "obsidian", "mud", "moss_block", "pale_moss_block", "infested_stone", "amethyst_block",
+                "budding_amethyst", "smooth_basalt", "raw_iron_block", "raw_copper_block", "bedrock", "deepslate", "tuff", "granite", "diorite", "andesite", "mossy_cobblestone").contains(name);
+    }
+
+    /** Whether somebody has put something there: then nobody digs, fills or cuts there. Looks at what stands on the ground, and a little into it. */
+    static boolean made(ServerLevel level, int x, int z) {
+        BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
+        int top = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z) - 1;
+        for (int y = top, solid = 0; y > level.getMinY() && solid < 3; y--) {
+            BlockState state = level.getBlockState(at.set(x, y, z));
+            if (state.hasBlockEntity() && !state.is(Blocks.BEE_NEST) || !wild(state) && !ORES.computeIfAbsent(state.getBlock(), Site::ore)) {
+                return true;
+            }
+            solid += SitePiece.grown(state) || state.liquid() ? 0 : 1;
+        }
+        return false;
+    }
+
+    /** The same for all of a place, looked at here and there. @param step blocks between two looks */
+    static boolean made(ServerLevel level, net.minecraft.world.phys.Vec3 middle, int reach, int step) {
+        for (int x = -reach; x <= reach; x += step) {
+            for (int z = -reach; z <= reach; z += step) {
+                int wx = (int) Math.floor(middle.x) + x, wz = (int) Math.floor(middle.z) + z;
+                if (level.getChunkSource().getChunkNow(wx >> 4, wz >> 4) != null && made(level, wx, wz)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
     private static boolean wild(BlockState state) {
         return state.isAir() || state.liquid() || HaloJoltChunkBridge.natural(state) || SitePiece.grown(state) && !put(state);
     }
