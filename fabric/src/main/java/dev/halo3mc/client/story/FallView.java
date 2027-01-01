@@ -42,7 +42,7 @@ import org.joml.Vector3f;
 public final class FallView {
     private static final String TORN = "film:halo3mc/torn/torn_", TUBE = "film:objects/cinematics/cryotube/cryotube",
             RACK = "film:objects/cinematics/human/gun_rack/gun_rack", BEAM = "film:objects/cinematics/human/frigate/frigate_debris/high_res/high_debris_b/high_debris_b",
-            MOVES = "objects/cinematics/cryotube/cinematics/letterboxes/130lc_epilogue/130lc_epilogue",
+            RIFLE = "film:objects/weapons/rifle/assault_rifle/assault_rifle", MOVES = "objects/cinematics/cryotube/cinematics/letterboxes/130lc_epilogue/130lc_epilogue",
             LAMP = "cinematics/ubercam_exports/130lc_epilogue/lights/space_bounce.light",
             FIRE = "levels/solo/050_floodvoi/fx/fire/fire_medium/fire_medium", SPARKS = "levels/solo/010_jungle/fx/sparks/sparks_medium/sparks_medium",
             STEAM = "levels/solo/010_jungle/fx/steam_burnoff/steam_burnoff_wall_small/steam_burnoff_wall_small",
@@ -50,6 +50,9 @@ public final class FallView {
     private static final String RUMBLE = "sound/levels/110_hc/hc_escape_rumble/hc_escape_rumble", ALARM = "sound/device_machines/hc_reactor_pylons/hc_alarm",
             CRASH = "sound/materials/havok/big_metal_crashes", CREAK = "sound/levels/110_hc/hc_escape_rumble/details/crunchy_creaks",
             BOOM = "sound/visual_fx/h3_lrg_explosion";
+    /** Which way the rack looks, and how Bungie stood the rifle in it. */
+    private static final float RACKED = -2.5f;
+    private static final Matrix4f HELD = new Matrix4f(0.01f, 0.003f, 1.0f, 0.0f, -0.993f, -0.119f, 0.01f, 0.0f, 0.119f, -0.993f, 0.002f, 0.0f, 0.0f, 0.536f, 0.0f, 1.0f);
     /** How high the middle of a piece lies, and where across. */
     private static final double HIGH = 67.051, ACROSS = -39.98;
     /** Where the scene with the tubes has its middle. */
@@ -60,7 +63,7 @@ public final class FallView {
     }
 
     private static final List<Lamp> LAMPS = List.of(new Lamp(-60, 68.4, ACROSS, 2), new Lamp(-51, 68.4, ACROSS, 6), new Lamp(-36, 68.4, ACROSS, 10),
-            new Lamp(-25, 68.4, ACROSS, 14), new Lamp(-10, 68.4, ACROSS, -3), new Lamp(3.5, 68.4, ACROSS, -9), new Lamp(5, 68.4, -29, -14), new Lamp(5, 68.4, -17, -21),
+            new Lamp(-25, 68.4, ACROSS, 14), new Lamp(-10, 68.4, ACROSS, -3), new Lamp(2.6, 67.3, -40.3, -24), new Lamp(5, 68.4, -29, -14), new Lamp(5, 68.4, -17, -21),
             new Lamp(5, 68.4, -5, -28), new Lamp(5, 68.4, 7, -34), new Lamp(4, 69.0, 22, -60), new Lamp(4, 69.0, 32, -60));
 
     /** Something that happens once somebody has come that far along the second corridor. */
@@ -123,6 +126,9 @@ public final class FallView {
                 rumble.stop();
                 rumble = null;
             }
+        }
+        if (told != null && told.rifle() && !m.rifle() && Minecraft.getInstance().player != null) {
+            Minecraft.getInstance().player.playSound(net.minecraft.sounds.SoundEvents.ITEM_PICKUP, 0.4f, 0.8f);
         }
         if (told != null && told.floor() < 0 && m.floor() >= 0) {
             HaloSound.play(CRASH, HaloSound.at(Fall.HOLE + 3.0, Fall.FLOOR, Fall.MIDDLE), 1.0f, false, FxModels.FILM);
@@ -223,7 +229,7 @@ public final class FallView {
         if (!dev.halo3mc.arena.Terrain.arrived(mc.level, mc.player.blockPosition()) || !HaloSky.uploaded() || HaloMotions.get(MOVES) == null) {
             return false;
         }
-        List<String> all = new ArrayList<>(List.of(TORN + "floor", RACK, BEAM, TUBE));
+        List<String> all = new ArrayList<>(List.of(TORN + "floor", RACK, RIFLE, BEAM, TUBE));
         for (int i = 0; i < Fall.LENGTHS; i++) {
             all.add(length(i));
         }
@@ -388,7 +394,11 @@ public final class FallView {
             show(pose, collector, 30, TORN + "floor", new Matrix4f().translation((float) (Fall.END - 8.0 * Fall.RIB), (float) (HIGH - 7.0 * a * a + early), (float) ACROSS)
                     .translate(0.0f, -1.7f, 0.0f).rotateXYZ(a * 0.5f, a * 0.2f, a * 0.35f).translate(0.0f, 1.7f, 0.0f), Fall.HOLE - front);
         }
-        show(pose, collector, 31, RACK, new Matrix4f().translation((float) Fall.RIFLE.x + 0.12f, (float) Fall.FLOOR, (float) Fall.RIFLE.z - 0.08f).rotateY(-1.1f), 60.0);
+        Matrix4f rack = new Matrix4f().translation((float) Fall.RIFLE.x, (float) Fall.FLOOR, (float) Fall.RIFLE.z).rotateY(RACKED);
+        show(pose, collector, 31, RACK, rack, 2.0);
+        if (told.rifle()) {
+            show(pose, collector, 34, RIFLE, rack.mul(HELD, new Matrix4f()), 2.0);
+        }
         double[][] bars = Fall.BARS;
         show(pose, collector, 32, BEAM, new Matrix4f().translation(4.9f, 65.75f, (float) bars[0][0] + 0.55f).rotateY(0.06f).rotateZ((float) Math.PI / 2.0f), 60.0);
         show(pose, collector, 33, BEAM, new Matrix4f().translation(5.1f, 68.0f, (float) bars[1][0] + 0.5f).rotateY(-0.1f).rotateZ((float) Math.PI / 2.0f + 0.10f), 60.0);

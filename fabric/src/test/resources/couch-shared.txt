@@ -173,6 +173,7 @@ sound.Noises.TUNES
 sound.Score.ENDING
 sound.Score.LATELY
 sound.Score.TOLD
+story.FallView.HELD
 story.FallView.MOOD
 story.FallView.ROOM
 story.Talks.COMING

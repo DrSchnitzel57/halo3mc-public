@@ -14,9 +14,10 @@ import net.minecraft.resources.Identifier;
  * @param falling ticks since the first length of the corridor broke away; all of them count from there
  * @param floor  ticks since the floor went, or -1 while it is there
  * @param tube   which one he lies in, or -1
+ * @param rifle  whether it is still on the rack
  * @param again  whether he has just been put back
  */
-public record FallMessage(int stage, int since, int falling, int floor, int tube, boolean again) implements CustomPacketPayload {
+public record FallMessage(int stage, int since, int falling, int floor, int tube, boolean rifle, boolean again) implements CustomPacketPayload {
     public static final Type<FallMessage> TYPE = new Type<>(Identifier.fromNamespaceAndPath(Halo3Mod.MOD_ID, "fall"));
     public static final StreamCodec<FriendlyByteBuf, FallMessage> CODEC = StreamCodec.of((b, m) -> {
         b.writeVarInt(m.stage + 1);
@@ -24,8 +25,9 @@ public record FallMessage(int stage, int since, int falling, int floor, int tube
         b.writeVarInt(m.falling);
         b.writeVarInt(m.floor + 1);
         b.writeVarInt(m.tube + 1);
+        b.writeBoolean(m.rifle);
         b.writeBoolean(m.again);
-    }, b -> new FallMessage(b.readVarInt() - 1, b.readVarInt(), b.readVarInt(), b.readVarInt() - 1, b.readVarInt() - 1, b.readBoolean()));
+    }, b -> new FallMessage(b.readVarInt() - 1, b.readVarInt(), b.readVarInt(), b.readVarInt() - 1, b.readVarInt() - 1, b.readBoolean(), b.readBoolean()));
 
     @Override
     public Type<FallMessage> type() {

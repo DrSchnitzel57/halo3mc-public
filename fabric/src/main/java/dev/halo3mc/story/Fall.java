@@ -17,6 +17,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -51,7 +53,7 @@ public final class Fall {
     /** Ticks there are to get to the tubes, and that the tubes take to close. */
     private static final int PATIENCE = 400;
     public static final int TIME = 800, CLOSING = 110;
-    public static final Vec3 RIFLE = new Vec3(3.55, FLOOR + 0.55, -40.9);
+    public static final Vec3 RIFLE = new Vec3(2.9, FLOOR, -40.5);
     private static final Vec3 START = new Vec3(-56.0, FLOOR + 0.02, MIDDLE), AGAIN = new Vec3(-3.0, FLOOR + 0.02, MIDDLE);
     /** Where the tubes stand, along z. */
     public static final double[] TUBES = {21.28, 24.32, 27.43, 30.46};
@@ -63,6 +65,7 @@ public final class Fall {
 
     private static final class Runner {
         int tube = -1;
+        boolean armed;
         /** Ticks he cannot be lost again. */
         int safe;
         /** Whether he sees it. Until all do, nobody falls and nothing breaks. */
@@ -79,7 +82,8 @@ public final class Fall {
     private int waits;
     private int falling;
     private int floor = -1;
-    private HaloGroundWeaponEntity rifle;
+    /** Whether it is still on the rack. */
+    private boolean rifle = true;
 
     private Fall(ServerLevel level, Runnable then) {
         this.level = level;
@@ -144,7 +148,7 @@ public final class Fall {
             if (here) {
                 out.add(p);
             } else if (p != null) {
-                ServerPlayNetworking.send(p, new FallMessage(-1, 0, 0, -1, -1, false));
+                ServerPlayNetworking.send(p, new FallMessage(-1, 0, 0, -1, -1, false, false));
             }
             return !here;
         });
@@ -154,7 +158,7 @@ public final class Fall {
     private void tell(List<ServerPlayer> to, boolean again) {
         for (ServerPlayer p : to) {
             if (ServerPlayNetworking.canSend(p, FallMessage.TYPE)) {
-                ServerPlayNetworking.send(p, new FallMessage(stage.ordinal(), since, falling, floor, who.get(p.getUUID()).tube, again));
+                ServerPlayNetworking.send(p, new FallMessage(stage.ordinal(), since, falling, floor, who.get(p.getUUID()).tube, rifle, again));
             }
         }
     }
@@ -185,19 +189,26 @@ public final class Fall {
             p.fallDistance = 0.0;
             n++;
         }
-        if (rifle == null || !rifle.isAlive()) {
-            lay();
-        }
         tell(all, again);
     }
 
-    /** One rifle is still on the rack. */
-    private void lay() {
-        var stack = HaloGroundWeaponEntity.freshStack("assault_rifle");
-        if (!stack.isEmpty()) {
-            rifle = HaloGroundWeaponEntity.create(level, RIFLE.x, RIFLE.y, RIFLE.z, stack, HaloGroundWeaponEntity.MODE_PLACED, "fall_rifle", 0.0f);
-            level.addFreshEntity(rifle);
+    /** Whoever comes by takes it. With friends there is one for everybody. */
+    private boolean arms(ServerPlayer p, Runner r) {
+        if (r.armed || p.distanceToSqr(RIFLE.x, p.getY(), RIFLE.z) > 2.3 * 2.3 || Math.abs(p.getY() - FLOOR) > 2.0) {
+            return false;
         }
+        r.armed = true;
+        ItemStack gun = HaloGroundWeaponEntity.freshStack("assault_rifle");
+        if (!gun.isEmpty() && !p.getInventory().contains(s -> s.is(gun.getItem()))) {
+            if (p.getMainHandItem().isEmpty()) {
+                p.setItemInHand(InteractionHand.MAIN_HAND, gun);
+            } else {
+                p.getInventory().add(gun);
+            }
+        }
+        boolean news = rifle;
+        rifle = false;
+        return news;
     }
 
     /** What lies across the way can be seen; what stops one there is not. */
@@ -249,6 +260,13 @@ public final class Fall {
         if (lost) {
             back(true);
             return;
+        }
+        boolean taken = false;
+        for (ServerPlayer p : all) {
+            taken |= arms(p, who.get(p.getUUID()));
+        }
+        if (taken) {
+            tell(all, false);
         }
         switch (stage) {
             case WAY -> {
@@ -349,15 +367,12 @@ public final class Fall {
 
     private void over() {
         bars(false);
-        if (rifle != null) {
-            rifle.discard();
-        }
         boolean made = stage == Stage.DARK;
         List<ServerPlayer> all = all();
         on = null;
         for (ServerPlayer p : all) {
             p.setNoGravity(false);
-            ServerPlayNetworking.send(p, new FallMessage(-1, 0, 0, -1, -1, false));
+            ServerPlayNetworking.send(p, new FallMessage(-1, 0, 0, -1, -1, false, false));
         }
         if (made && then != null) {
             then.run();
