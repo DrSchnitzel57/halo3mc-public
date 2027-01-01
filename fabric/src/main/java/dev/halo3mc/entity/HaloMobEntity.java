@@ -294,7 +294,7 @@ public class HaloMobEntity extends Monster implements Bodies.Wounded {
     /** Whether it would fight somebody. */
     public boolean foe(LivingEntity who) {
         if (who == null || who == this || !who.isAlive() || who.isRemoved() || outside(who) || outside(this)
-                || Field.apart != null && Field.apart.test(this, who)) {
+                || Field.apart != null && Field.apart.test(this, who) || who instanceof HaloMobEntity m && m.taken()) {
             return false;
         }
         if (who instanceof Player player) {
@@ -503,8 +503,18 @@ public class HaloMobEntity extends Monster implements Bodies.Wounded {
         if (faction == HaloFactions.FLOOD_INFECTION) {
             feeding().tick(level);
         }
-        if (eatenBy == null && !numb) {
-            brain.tick(level);
+        if (getVehicle() instanceof HaloMobEntity by && (by.snatch == null || by.snatch.whom() != this)) {
+            stopRiding(); // the world was closed in the meantime
+        }
+        if (snatch != null && !snatch.goesOn()) {
+            snatches(null, null);
+        }
+        if (taken()) {
+            dev.halo3mc.mind.Snatch.endures(this);
+        } else if (eatenBy == null && !numb) {
+            if (snatch == null || !snatch.tick(level)) {
+                brain.tick(level);
+            }
         } else if (!numb) {
             getNavigation().stop();
         }
@@ -1015,6 +1025,65 @@ public class HaloMobEntity extends Monster implements Bodies.Wounded {
         return feeding != null && feeding.on();
     }
 
+    // ------------------------------------------------------------------ carried off
+
+    /** What those wear who kneel and wait for somebody to free them. */
+    private static final String CAPTIVE = "halo3mc.captive";
+    private dev.halo3mc.mind.Snatch snatch;
+
+    /** Has it carry somebody off to a place; null lets him go. */
+    public void snatches(HaloMobEntity whom, Vec3 to) {
+        if (snatch != null) {
+            dev.halo3mc.mind.Snatch last = snatch;
+            snatch = null;
+            last.over();
+        }
+        if (whom != null) {
+            brain.forget();
+            snatch = dev.halo3mc.mind.Snatch.of(this, whom, to);
+        }
+    }
+
+    public dev.halo3mc.mind.Snatch snatch() {
+        return snatch;
+    }
+
+    /** Whether it kneels there and waits for somebody to free it. */
+    public boolean captive() {
+        return entityTags().contains(CAPTIVE);
+    }
+
+    public void captive(boolean is) {
+        if (is == captive()) {
+            return;
+        }
+        if (is) {
+            addTag(CAPTIVE);
+            brain.forget();
+            stage().stop();
+        } else {
+            removeTag(CAPTIVE);
+            dev.halo3mc.mind.Snatch.frees(this);
+        }
+    }
+
+    /** Whether somebody has it in his hands. */
+    public boolean slung() {
+        return getVehicle() instanceof HaloMobEntity;
+    }
+
+    /** Whether it can do nothing at all, and nobody means it any harm. */
+    public boolean taken() {
+        return slung() || !level().isClientSide() && captive();
+    }
+
+    /** Over the shoulder that has no gun before it. */
+    @Override
+    protected Vec3 getPassengerAttachmentPoint(Entity who, net.minecraft.world.entity.EntityDimensions size, float scale) {
+        double turn = Math.toRadians(yBodyRot), side = size.width() * 0.36, on = size.width() * 0.2;
+        return new Vec3(Math.cos(turn) * side - Math.sin(turn) * on, size.height() * 0.80, Math.sin(turn) * side + Math.cos(turn) * on);
+    }
+
     /** Something has got hold of it. */
     public boolean eaten() {
         return eatenBy != null;
@@ -1171,6 +1240,9 @@ public class HaloMobEntity extends Monster implements Bodies.Wounded {
         if (isInvulnerable() && source.getEntity() instanceof Player && team() != HaloFactions.Team.UNSC && team() != HaloFactions.Team.FORERUNNER
                 && !dev.halo3mc.arena.Arenas.apart(level)) {
             setPermanentlyInvulnerable(false); // it was only kept until somebody came
+        }
+        if (taken() && !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+            return false; // they want him alive, and so does everybody else
         }
         if (amount <= 0f || isInvulnerableTo(level, source)) {
             if (faction == HaloFactions.MONITOR && source.getEntity() instanceof net.minecraft.server.level.ServerPlayer p) {
@@ -1334,6 +1406,7 @@ public class HaloMobEntity extends Monster implements Bodies.Wounded {
             if (feeding != null) {
                 feeding.drop();
             }
+            snatches(null, null);
             LivingEntity by = source.getEntity() instanceof LivingEntity l ? l : null;
             brain.speech.cry(source instanceof Blow b && b.toTheHead(Bodies.of(this)) ? "dth_hdsht" : fallDistance > 8.0 ? "dth_fall" : "dth", "dth");
             Speech.happens(this, "death", by, kindOf(source));

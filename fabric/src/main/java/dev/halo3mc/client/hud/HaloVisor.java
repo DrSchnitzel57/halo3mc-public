@@ -316,6 +316,8 @@ public final class HaloVisor {
                 case "rest" -> "to rest until morning";
                 case "beacon" -> "to switch off the beacon";
                 case "begin" -> "to call them in now";
+                case "core" -> "to pull it out";
+                case "free" -> "to let them out";
                 default -> "to search it";
             };
         }

@@ -24,6 +24,49 @@ final class Scout {
         return CompletableFuture.supplyAsync(() -> search(level, from, yaw, round, least, most, reach), net.minecraft.util.Util.backgroundExecutor());
     }
 
+    /** The same for a hill that looks down on what is about it, and is even enough on its top. */
+    static CompletableFuture<BlockPos> climbs(ServerLevel level, Vec3 from, float yaw, float round, int least, int most, int reach) {
+        return CompletableFuture.supplyAsync(() -> {
+            BlockPos best = null;
+            double worst = Double.MAX_VALUE;
+            int sea = level.getChunkSource().getGenerator().getSeaLevel();
+            for (int i = 0; i < 150; i++) {
+                double turn = (i % 2 == 0 ? 1 : -1) * (i / 10) / 15.0 * round, far = least + (most - least) * (i % 10) / 9.0, a = Math.toRadians(yaw + turn);
+                int x = Mth.floor(from.x - Math.sin(a) * far), z = Mth.floor(from.z + Math.cos(a) * far), here = high(level, x, z);
+                // Up from there, as long as it goes up.
+                for (boolean up = true; up && from.subtract(x, from.y, z).horizontalDistance() > least * 0.8; ) {
+                    up = false;
+                    int sx = x, sz = z;
+                    for (int k = 0; k < 8; k++) {
+                        int nx = sx + Mth.floor(Math.cos(k * Math.PI / 4.0) * 14.0), nz = sz + Mth.floor(Math.sin(k * Math.PI / 4.0) * 14.0), h = high(level, nx, nz);
+                        if (h > here + 1) {
+                            here = h;
+                            x = nx;
+                            z = nz;
+                            up = true;
+                        }
+                    }
+                }
+                int low = here, top = here, wet = here <= sea ? 1 : 0;
+                double about = 0.0;
+                for (int k = 0; k < 8; k++) {
+                    double b = k * Math.PI / 4.0;
+                    int h = high(level, x + Math.cos(b) * reach, z + Math.sin(b) * reach), down = high(level, x + Math.cos(b) * 90.0, z + Math.sin(b) * 90.0);
+                    low = Math.min(low, h);
+                    top = Math.max(top, h);
+                    wet += h <= sea ? 1 : 0;
+                    about += Math.max(down, sea) / 8.0;
+                }
+                double over = here - about, off = Math.max(0, top - low - 7) * 1.5 - Math.clamp(over, -20.0, 34.0) * 1.5 + (over < 8.0 ? 20.0 : 0.0) + wet * 20.0 + Math.abs(turn) * 0.04;
+                if (off < worst) {
+                    worst = off;
+                    best = new BlockPos(x, here, z);
+                }
+            }
+            return best;
+        }, net.minecraft.util.Util.backgroundExecutor());
+    }
+
     /** How high the ground was there when the world was new, whatever has been built or grown on it. */
     static int high(ServerLevel level, double x, double z) {
         var chunks = level.getChunkSource();

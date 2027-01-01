@@ -97,6 +97,8 @@ public final class Saga extends SavedData {
         return switch (step) {
             case Foothold.ID -> Foothold.can() ? new Foothold(level, saga, saga.own(step)) : null;
             case Builder.ID -> Builder.can() ? new Builder(level, saga, saga.own(step)) : null;
+            case Broken.ID -> Broken.can() ? new Broken(level, saga, saga.own(step)) : null;
+            case Gate.ID -> Gate.can() ? new Gate(level, saga, saga.own(step)) : null;
             default -> null;
         };
     }

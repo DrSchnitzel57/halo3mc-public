@@ -38,6 +38,9 @@ public final class HaloActor {
     private final Matrix4f grip = new Matrix4f();
     /** Free for the owner: the last states it saw. */
     String lastAct = "";
+    /** Whether his pictures are there, and when somebody first wanted to see him. */
+    boolean coloured;
+    double seenFirst = Double.NaN;
     int lastShots = -1;
     int lastPing = -1;
     private int lastAmmo = -1;

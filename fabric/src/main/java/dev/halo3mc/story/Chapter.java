@@ -3,6 +3,10 @@ package dev.halo3mc.story;
 import dev.halo3mc.combat.HaloWeapons;
 import dev.halo3mc.entity.HaloMobEntity;
 import dev.halo3mc.mark.Marks;
+import dev.halo3mc.dropship.Dropships;
+import dev.halo3mc.dropship.HaloDropship;
+import dev.halo3mc.dropship.Loads;
+import dev.halo3mc.entity.HaloFactions.Team;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -22,6 +26,7 @@ import net.minecraft.world.phys.Vec3;
 abstract class Chapter {
     /** What everybody wears whom the story knows by name. */
     static final String NAMED = "halo3mc.saga.";
+    private static final String NOBODY = new UUID(0L, 0L).toString();
     private static final int SECOND = 20;
 
     final ServerLevel level;
@@ -84,7 +89,7 @@ abstract class Chapter {
     /** Forgets what was said and done, but not where it is or who is in it. */
     void again() {
         for (String key : List.copyOf(kept.keySet())) {
-            if (!key.matches("(is|lost)_.*|.*_[xyz]|turned")) {
+            if (!key.matches("(is|lost|even|made)_.*|.*_[xyz]|turned|faces|real|village")) {
                 kept.remove(key);
             }
         }
@@ -135,13 +140,22 @@ abstract class Chapter {
 
     /** Looks for even ground for something, once, somewhere else; @see Scout#looks. @return where that is, or null while it still looks */
     Vec3 find(String name, Vec3 from, float yaw, float round, int least, int most, int reach) {
+        return find(name, () -> Scout.looks(level, from, yaw, round, least, most, reach));
+    }
+
+    /** The same for a hill; @see Scout#climbs. */
+    Vec3 hill(String name, Vec3 from, float yaw, float round, int least, int most, int reach) {
+        return find(name, () -> Scout.climbs(level, from, yaw, round, least, most, reach));
+    }
+
+    private Vec3 find(String name, Supplier<java.util.concurrent.CompletableFuture<net.minecraft.core.BlockPos>> how) {
         Vec3 known = place(name);
         if (known != null) {
             return known;
         }
         if (looks == null || !looksFor.equals(name)) {
             looksFor = name;
-            looks = Scout.looks(level, from, yaw, round, least, most, reach);
+            looks = how.get();
         } else if (looks.isDone()) {
             place(name, Vec3.atBottomCenterOf(looks.join()));
             looks = null;
@@ -345,6 +359,75 @@ abstract class Chapter {
         return band(band).isEmpty();
     }
 
+    private final java.util.Map<String, List<HaloDropship>> ships = new java.util.HashMap<>();
+
+    /**
+     * Has one of their ships bring some of them, who then make for a place.
+     *
+     * @param side which way from that place they come down, as a yaw; @param far how far off
+     * @return whether one is on its way
+     */
+    boolean ship(String band, String kind, Team team, Vec3 to, double side, double far, String load) {
+        double a = Math.toRadians(side);
+        Vec3 zone = Dropships.zone(level, to.add(-Math.sin(a) * far, 0.0, Math.cos(a) * far), 0.0, 14.0);
+        if (zone == null) {
+            return false;
+        }
+        HaloDropship ship = Dropships.send(level, kind, team, zone, yaw(zone, to), Loads.of(kind, load), 60, mob -> {
+            joins(band, mob);
+            mob.order(to);
+        });
+        if (ship == null) {
+            return false;
+        }
+        ships.computeIfAbsent(band, k -> new ArrayList<>()).add(ship);
+        return true;
+    }
+
+    /** Whether one of those ships still has somebody to bring. */
+    boolean coming(String band) {
+        List<HaloDropship> all = ships.getOrDefault(band, List.of());
+        all.removeIf(s -> s.isRemoved() || !s.fightsOn());
+        return !all.isEmpty();
+    }
+
+    private int alone;
+
+    /**
+     * Wave after wave for a place. Whoever dies or runs finds the last one again when he is back.
+     *
+     * @param sends sends the one with that number, from 0 on. @return whether it came
+     * @return whether the last one is beaten
+     */
+    boolean waves(String band, Vec3 about, double reach, int many, int rest, java.util.function.IntPredicate sends) {
+        int wave = count("wave_" + band);
+        if (near(about, reach) == null) {
+            if (++alone == 45 * SECOND && wave > 0) {
+                leaves(band);
+                count("wave_" + band, wave - 1);
+            }
+            return false;
+        }
+        alone = 0;
+        last(band, 3);
+        int left = left(band).size();
+        boolean beaten = wave == 0 || !coming(band) && since > 10 * SECOND && (over(band) || left <= 1 && since > 90 * SECOND);
+        if (!beaten) {
+            return false;
+        }
+        if (wave >= many) {
+            leaves(band);
+            return true;
+        }
+        if (wave == 0 || since > rest * SECOND) {
+            if (sends.test(wave)) {
+                count("wave_" + band, wave + 1);
+                since = 1;
+            }
+        }
+        return false;
+    }
+
     /** Takes them away, as far as nobody sees it. */
     void leaves(String band) {
         for (HaloMobEntity m : left(band)) {
@@ -395,6 +478,7 @@ abstract class Chapter {
         if (m == null) {
             return null;
         }
+        gone(who);
         m.wield(gun);
         m.setCustomName(Component.literal(name));
         m.setCustomNameVisible(false);
@@ -404,6 +488,19 @@ abstract class Chapter {
         kept.putInt("lost_" + who, 0);
         saga.setDirty();
         return m;
+    }
+
+    /** Somebody with that name is not anywhere any more, wherever another mission has left him. */
+    void gone(String who) {
+        List<Entity> were = new ArrayList<>();
+        level.getAllEntities().forEach(e -> {
+            if (e.entityTags().contains(NAMED + who)) {
+                were.add(e);
+            }
+        });
+        were.forEach(Entity::discard);
+        kept.putString("is_" + who, NOBODY);
+        saga.setDirty();
     }
 
     /** Whether one of them, who has just been loaded, is not the one that counts any more. */
@@ -436,6 +533,20 @@ abstract class Chapter {
             level.getChunkSource().addTicketWithRadius(Finale.KEEP, new net.minecraft.world.level.ChunkPos(x, z), chunks);
         }
         return level.hasChunksAt(x - chunks + 1 << 4, z - chunks + 1 << 4, (x + chunks - 1 << 4) + 15, (z + chunks - 1 << 4) + 15);
+    }
+
+    private final java.util.Map<String, Levels> evens = new java.util.HashMap<>();
+
+    /** Evens the ground out about a place, once; @see Levels. @return whether that is done */
+    boolean evens(String name, double flat, double blend) {
+        if (flag("even_" + name)) {
+            return true;
+        }
+        if (evens.computeIfAbsent(name, n -> new Levels(level, place(n), flat, blend)).done()) {
+            evens.remove(name);
+            flag("even_" + name, true);
+        }
+        return flag("even_" + name);
     }
 
     /** On the ground there, or null when nobody can know. */

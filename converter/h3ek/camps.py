@@ -176,6 +176,12 @@ def _matrix(q) -> np.ndarray:
     return space.quat_matrix(q)
 
 
+def _turn(m: np.ndarray) -> list[float]:
+    """Such a matrix, which is in the game's axes already, as x, y, z, w."""
+    x, y, z, w = levels.quaternion(m)  # this one takes it for one of Halo's and turns it over
+    return [round(v, 5) for v in (-z, -x, y, w)]
+
+
 def build(kit: H3EKArchive) -> dict[str, Any]:
     out: dict[str, Any] = {}
     known: dict[str, tuple] = {}
@@ -213,7 +219,7 @@ def build(kit: H3EKArchive) -> dict[str, Any]:
                 if t is first or any(p in t["what"] for p in parts) and np.linalg.norm(at - foot) < far:
                     off = turned @ (at - foot)
                     where, level_out = [round(float(v), 3) for v in (foot[0] - centre[0] + off[0], up + off[1], foot[2] - centre[2] + off[2])], turned
-            one = {"what": t["what"], "kind": t["kind"], "at": where, "turn": [round(v, 5) for v in levels.quaternion(level_out @ stood)]}
+            one = {"what": t["what"], "kind": t["kind"], "at": where, "turn": _turn(level_out @ stood)}
             if "variant" in t:
                 one["variant"] = t["variant"]
             things.append(one)
@@ -241,7 +247,7 @@ def build(kit: H3EKArchive) -> dict[str, Any]:
             things.append({"what": what, "kind": "effect scenery", "at": [round(hull[0] + (0.0, 3.4, -2.6)[i], 3), up, round(hull[2] + (0.0, -2.8, 3.1)[i], 3)], "turn": [0, 0, 0, 1]})
         if name.startswith("store"):  # they came down into a hole of their own
             things = [t if "/fx/" in t["what"] or t["what"].startswith("fx/") else t | {"at": [t["at"][0], round(t["at"][1] + 0.45, 3), t["at"][2]]} for t in things]
-        out[name] = {"level": level.rpartition("/")[2], "wide": round(reach, 1), "things": things, "people": people}
+        out[name] = {"level": level.rpartition("/")[2], "wide": round(reach, 1), "stands": True, "things": things, "people": people}
     return out
 
 

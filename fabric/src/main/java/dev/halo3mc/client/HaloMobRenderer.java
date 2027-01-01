@@ -25,6 +25,9 @@ import net.minecraft.util.Mth;
 public class HaloMobRenderer extends EntityRenderer<HaloMobEntity, HaloMobRenderState> {
     static final Map<String, String> NO_SHIELD = Map.of("shield", "drained");
 
+    /** How far somebody is tipped over whom another one has on his shoulder, and how high his hip is. */
+    private static final float SLUNG = -98.0f, HIP = 3.05f;
+
     private final HaloAnimPlayers<HaloActor> actors = new HaloAnimPlayers<>();
 
     public HaloMobRenderer(EntityRendererProvider.Context context) {
@@ -70,6 +73,14 @@ public class HaloMobRenderer extends EntityRenderer<HaloMobEntity, HaloMobRender
             state.doing = vehicle.crew().of(mob);
             state.ride = state.seat < 0 ? null : HaloVehicleRenderer.ride(vehicle, partialTick);
         }
+        state.slung = mob.getVehicle() instanceof HaloMobEntity;
+        if (mob.getVehicle() instanceof HaloMobEntity by) {
+            // Over somebody's shoulder, with the head behind him.
+            state.slungYaw = Mth.rotLerp(partialTick, by.yBodyRotO, by.yBodyRot);
+            state.aimYaw = state.slungYaw + 180.0f;
+            state.aimPitch = 0.0f;
+            state.vx = state.vy = state.vz = 0.0;
+        }
         if (state.ride != null) {
             state.x = state.ride.x;
             state.y = state.ride.y;
@@ -95,8 +106,21 @@ public class HaloMobRenderer extends EntityRenderer<HaloMobEntity, HaloMobRender
             return;
         }
         pose(actor, state, faction);
+        if (!actor.coloured) {
+            // A black figure is nobody: he is there when his pictures are, which takes a moment the first time.
+            double now = HaloAnimClock.frameSeconds(mc);
+            actor.seenFirst = Double.isNaN(actor.seenFirst) ? now : actor.seenFirst;
+            actor.coloured = actor.mesh.look().prepare() || now - actor.seenFirst > 2.5;
+            if (!actor.coloured) {
+                return;
+            }
+        }
         poseStack.pushPose();
         poseStack.scale(state.scale, state.scale, state.scale);
+        if (state.slung) {
+            float turn = (float) Math.toRadians(state.slungYaw);
+            poseStack.mulPose(new org.joml.Matrix4f().rotateY(-turn).rotateX((float) Math.toRadians(SLUNG)).rotateY(turn).translate(0.0f, -HIP, 0.0f));
+        }
         var made = dev.halo3mc.arms.Arms.get().body(faction.modelId());
         if (made != null && made.raised > 0.0f) {
             poseStack.translate(0.0f, made.raised, 0.0f);

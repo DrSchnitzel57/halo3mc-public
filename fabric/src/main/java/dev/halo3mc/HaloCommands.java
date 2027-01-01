@@ -104,6 +104,19 @@ public final class HaloCommands {
                 .then(Commands.literal("goal").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                         .then(Commands.argument("number", IntegerArgument.integer(0, 30)).executes(ctx ->
                                 dev.halo3mc.story.Saga.skip(ctx.getSource().getServer(), IntegerArgument.getInteger(ctx, "number")) ? 1 : 0)))
+                // Has the nearest Brute carry off the nearest Marine, to a place some way off.
+                .then(Commands.literal("snatch").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS)).executes(ctx -> {
+                    var p = ctx.getSource().getPlayerOrException();
+                    var near = p.level().getEntitiesOfClass(dev.halo3mc.entity.HaloMobEntity.class, p.getBoundingBox().inflate(60.0));
+                    near.sort(java.util.Comparator.comparingDouble(p::distanceTo));
+                    var brute = near.stream().filter(m -> m.faction().id().startsWith("brute")).findFirst().orElse(null);
+                    var whom = near.stream().filter(m -> m.faction().id().startsWith("marine")).findFirst().orElse(null);
+                    if (brute == null || whom == null) {
+                        return 0;
+                    }
+                    brute.snatches(whom, p.position().add(net.minecraft.world.phys.Vec3.directionFromRotation(0.0f, p.getYRot()).scale(24.0)));
+                    return 1;
+                }))
                 .then(Commands.literal("scarab").executes(ctx -> {
                     String msg = dev.halo3mc.story.Campaign.of(ctx.getSource().getServer()).recallScarab(ctx.getSource().getPlayerOrException());
                     ctx.getSource().sendSuccess(() -> Component.literal("[halo3mc] " + msg), false);

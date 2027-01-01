@@ -39,4 +39,7 @@ public class HaloMobRenderState extends LivingEntityRenderState {
     public HaloRide ride;
     public dev.halo3mc.vehicle.HaloCrew.Rider doing;
     public int seat;
+    /** Whether somebody has him over his shoulder, and which way that one faces. */
+    boolean slung;
+    float slungYaw;
 }

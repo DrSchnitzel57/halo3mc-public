@@ -72,11 +72,14 @@ public final class Camps {
             for (Map.Entry<String, JsonElement> e : JsonParser.parseString(new String(file, StandardCharsets.UTF_8)).getAsJsonObject().entrySet()) {
                 JsonObject o = e.getValue().getAsJsonObject();
                 List<Thing> things = new ArrayList<>();
+                // Files made before 2027 have their turns in the wrong axes, so that everything lay on its side.
+                boolean lies = !o.has("stands") && !e.getKey().startsWith("flood");
                 for (JsonElement t : o.getAsJsonArray("things")) {
                     JsonObject i = t.getAsJsonObject();
                     JsonArray q = i.getAsJsonArray("turn");
                     things.add(new Thing(i.get("what").getAsString(), i.get("kind").getAsString(), place(i),
-                            new Quaternionf(q.get(0).getAsFloat(), q.get(1).getAsFloat(), q.get(2).getAsFloat(), q.get(3).getAsFloat()),
+                            lies ? new Quaternionf(-q.get(2).getAsFloat(), -q.get(0).getAsFloat(), q.get(1).getAsFloat(), q.get(3).getAsFloat())
+                                    : new Quaternionf(q.get(0).getAsFloat(), q.get(1).getAsFloat(), q.get(2).getAsFloat(), q.get(3).getAsFloat()),
                             i.has("variant") ? i.get("variant").getAsString() : ""));
                 }
                 List<Person> people = new ArrayList<>();
