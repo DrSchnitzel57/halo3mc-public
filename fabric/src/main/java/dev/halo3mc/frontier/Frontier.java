@@ -66,6 +66,9 @@ public final class Frontier extends SavedData {
     private final Long2ObjectMap<Site> sites = new Long2ObjectLinkedOpenHashMap<>();
     /** Where the nearest place is that each of them has not been to. */
     private final Map<UUID, Vec3> leads = new HashMap<>();
+    /** Which place each of them was at last that is not done with, and when: he finds back there, whatever became of him. */
+    private final Map<UUID, Long> left = new HashMap<>(), when = new HashMap<>();
+    private static final long REMEMBERS = 20 * 60 * 20;
     /** Confirmed structure starts, keyed by placement region. Negative results expire separately. */
     private final Map<Long, Vec3> rumours = new HashMap<>();
     private final Map<Long, Long> retryAfter = new HashMap<>();
@@ -385,12 +388,13 @@ public final class Frontier extends SavedData {
             }
         }
         for (Site s : sites.values()) {
-            if (!s.fighting() && (s.done || s.ours())) {
+            if (s.tells() || !s.fighting() && (s.done || s.ours())) {
                 continue;
             }
             for (ServerPlayer p : level.players()) {
                 double far = s.far(p.position());
-                if (s.known.contains(p.getUUID()) && far < (s.fighting() ? 1200.0 : HEAR)) {
+                boolean back = left.getOrDefault(p.getUUID(), 0L) == s.key && level.getGameTime() - when.getOrDefault(p.getUUID(), 0L) < REMEMBERS;
+                if (s.known.contains(p.getUUID()) && far < (s.fighting() ? 1200.0 : back ? 4000.0 : HEAR)) {
                     Marks.show(p, Marks.Mark.at("site" + s.key, s.at().add(0.0, 6.0, 0.0), s.fighting() ? Marks.Icon.DEFEND : Marks.Icon.PLACE,
                             s.fighting() ? Marks.Tone.NORMAL : Marks.Tone.ENEMY, s.fighting() ? s.name() : ""));
                 }
@@ -428,9 +432,9 @@ public final class Frontier extends SavedData {
         }
         leads.clear();
         for (ServerPlayer p : all) {
-            if (sites.values().stream().noneMatch(h -> h.known.contains(p.getUUID())
+            if (!dev.halo3mc.story.Campaign.leads(level.getServer()) && sites.values().stream().noneMatch(h -> h.known.contains(p.getUUID())
                     && (h.fighting() || !h.done && !h.ours()) && h.far(p.position()) < HEAR)) {
-                Site s = nearest(p.position(), HEAR, x -> !x.done && !x.known.contains(p.getUUID()));
+                Site s = nearest(p.position(), HEAR, x -> !x.done && !x.tells() && !x.known.contains(p.getUUID()) && (x.kind != Kind.NEST || dev.halo3mc.story.Campaign.floodAllowed(level.getServer())));
                 Vec3 lead = s != null ? s.at().add(0.0, 8.0, 0.0) : rumour(level, p.position());
                 if (lead != null) {
                     leads.put(p.getUUID(), lead);
@@ -499,6 +503,9 @@ public final class Frontier extends SavedData {
         if (s.kind == Kind.NEST && !dev.halo3mc.story.Campaign.floodAllowed(level.getServer())) {
             return; // not in this part of the story
         }
+        if (s.holder == Team.FLOOD && !s.manned && !dev.halo3mc.story.Campaign.floodAllowed(level.getServer())) {
+            s.holder = Team.COVENANT;
+        }
         if (!s.built) {
             build(level, s);
             return;
@@ -519,6 +526,15 @@ public final class Frontier extends SavedData {
             }
         }
         muster(level, s, far);
+        if (s.tells()) {
+            return;
+        }
+        for (ServerPlayer p : all) {
+            if (s.manned && !s.done && !s.ours() && s.far(p.position()) < FIND) {
+                left.put(p.getUUID(), s.key);
+                when.put(p.getUUID(), level.getGameTime());
+            }
+        }
         if (s.ours()) {
             if (!s.dressed) {
                 s.dressed = true;
@@ -554,7 +570,12 @@ public final class Frontier extends SavedData {
         }
         s.built = true;
         setDirty();
-        if (s.grown) {
+        if (s.tells() && !s.grown) {
+            // The world did not grow with it, so the ground is made ready now.
+            SitePiece ground = new SitePiece(s.kind, s.camp, s.turn, s.middle);
+            ground.postProcess(level, null, null, level.getRandom(), ground.getBoundingBox(), null, null);
+        }
+        if (s.grown || s.tells()) {
             Pitch.tidy(level, s.middle);
         }
         Nests.dress(Pitch.props(level, camp, s.at(), s.turn));
@@ -693,6 +714,12 @@ public final class Frontier extends SavedData {
             }
         }
         s.friends.clear();
+    }
+
+    /** The story is through with it, and somebody has won it for us. */
+    public void won(ServerLevel level, Site s) {
+        s.built = s.manned = true;
+        capture(level, s);
     }
 
     /** It is ours now. */

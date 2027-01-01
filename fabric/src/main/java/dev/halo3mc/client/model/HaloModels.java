@@ -91,7 +91,9 @@ public final class HaloModels {
         int cut = id.indexOf('@');
         if (cut >= 0) {
             Entry plain = entry(id.substring(0, cut)); // one of the variants that is not the usual one
-            return plain == null || plain.object() == null ? plain : new Entry(id, plain.object(), id.substring(cut + 1), plain.modelPath());
+            if (plain != null) {
+                return plain.object() == null ? plain : new Entry(id, plain.object(), id.substring(cut + 1), plain.modelPath());
+            }
         }
         Entry entry = entries.get(id);
         HaloObject object = entry == null ? objects.get(id) : null;

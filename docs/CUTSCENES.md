@@ -69,6 +69,25 @@ A new campaign begins with all of it (`story/Opening`): the two films, the run, 
 - Mouths move by Halo's own curves where Halo has them for a line (`lips.py`), and by the loudness of our recordings where not (`tools/story/lips.py`).
 - To try it out: `/halo3 campaign crash wreck` has it come down near you, `/halo3 campaign crash wake` wakes you in it.
 
+## Scenes out in the world
+
+A film without a `room` plays wherever the story puts it: on the ground, its -z along the way somebody looks.
+
+- Everybody walks on the ground as the world made it, and the camera goes up and down with whoever `on` names.
+- Motions come from the graphs of the library (`brute/brute` has kneeling, pointing, cheering and much more) or from Halo's other cutscenes. `films.BORROWED` names those, and
+  `films.MOVES` and `ALSO` say what of them is taken along. With `HALO3MC_BENCH=base` the converter takes a whole one, which `/reel` in the rig then shows.
+- `Scout.stands` looks for the evenest place near a spot, `Scout.over` for high ground that looks down on one, and `Scout.mows` takes away the grass before the camera.
+- While one plays nobody who really stands there is seen.
+- `landing:m02_landing_bare` is the scene `landing` with the words of another talk in its first part.
+
+## Missions
+
+`story/Saga` runs the missions that are played (`Chapter`), one after the other, in place of the steps of the old campaign. What counts is kept with the world, so that one can die,
+leave or close the game. Each has one golden mark and one line that says what to do, which the key for the list of players shows again.
+
+- `Foothold` is mission 2. Its base is a battery of the `Frontier` that the story holds on to (`Site.tells`) until the Marines have landed.
+- `/halo3 campaign mission 2` begins it again, `/halo3 campaign goal 5` goes on to a goal of it.
+
 ## Verify
 
 Close Minecraft first. From `fabric` with the project JDK, run these individually.

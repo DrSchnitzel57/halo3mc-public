@@ -140,12 +140,45 @@ public final class Campaign extends SavedData {
             return true;
         }
         Campaign c = of(server);
-        return c.done("first_contact") || Story.of(server).since("radio") >= 0;
+        return c.done(Foothold.ID) || !Foothold.can() && (c.done("first_contact") || Story.of(server).since("radio") >= 0);
     }
 
     /** Elites come after the Arbiter has been found. */
     public static boolean elitesAllowed(MinecraftServer server) {
         return !active(server) || of(server).done("arbiter_rally");
+    }
+
+    /** Whether the story says where to go next, so that nothing else has to. */
+    public static boolean leads(MinecraftServer server) {
+        return active(server) && of(server).current() != null;
+    }
+
+    /** For trying things out: everything from a step on is still to come. */
+    boolean back(int step) {
+        List<Milestone> all = milestones();
+        if (step < 0 || step >= all.size()) {
+            return false;
+        }
+        for (int i = 0; i < all.size(); i++) {
+            if (i < step) {
+                completed.add(all.get(i).id());
+            } else {
+                completed.remove(all.get(i).id());
+            }
+        }
+        setDirty();
+        return true;
+    }
+
+    /** A mission of the {@link Saga} is over. */
+    void told(String id, List<ServerPlayer> who) {
+        if (!completed.add(id)) {
+            return;
+        }
+        setDirty();
+        for (ServerPlayer p : who) {
+            Story.of(p.level().getServer()).happened(p, id);
+        }
     }
 
     /** There is no Flood about before the wall in the Nether has been broken. */
@@ -399,8 +432,11 @@ public final class Campaign extends SavedData {
             }
 
             Milestone next = campaign.current();
-            if (next == null || next.id().equals("first_contact") && Deck.busy(server)) {
+            if (next == null || next.id().equals("first_contact") && Deck.busy(server) || Saga.tells(server)) {
                 continue;
+            }
+            if (!next.trigger().equals("spawn")) {
+                Saga.aim(player, next.objective());
             }
 
             switch (next.trigger()) {
@@ -415,7 +451,7 @@ public final class Campaign extends SavedData {
                     } else if (player.level().dimension() == Level.OVERWORLD) {
                         Vec3 mark = campaign.landmarkPos(overworld, milestones().stream()
                                 .filter(m -> m.id().equals("vault_breach")).findFirst().orElse(next));
-                        Marks.show(player, Marks.Mark.at("campaign", mark, Marks.Icon.PLACE, Marks.Tone.NORMAL, "ENTER NETHER: " + next.title()));
+                        Marks.show(player, Marks.Mark.at("campaign", mark, Marks.Icon.GEM, Marks.Tone.STORY, "ENTER NETHER: " + next.title()));
                     }
                 }
                 case "end" -> {
@@ -423,7 +459,7 @@ public final class Campaign extends SavedData {
                         campaign.trigger(player, next);
                     } else if (player.level().dimension() == Level.OVERWORLD) {
                         Vec3 mark = campaign.landmarkPos(overworld, next);
-                        Marks.show(player, Marks.Mark.at("campaign", mark, Marks.Icon.PLACE, Marks.Tone.NEUTRAL, next.title()));
+                        Marks.show(player, Marks.Mark.at("campaign", mark, Marks.Icon.GEM, Marks.Tone.STORY, next.title()));
                         // Arriving at the Overworld Slipspace Gate landmark builds Humble Corner's pre-lit End Gate live.
                         if (player.position().distanceToSqr(mark) < 28.0 * 28.0 && Story.isChief(player)) {
                             campaign.trigger(player, next);
@@ -433,7 +469,7 @@ public final class Campaign extends SavedData {
                 default -> {
                     if (player.level().dimension() == Level.OVERWORLD) {
                         Vec3 mark = campaign.landmarkPos(overworld, next);
-                        Marks.show(player, Marks.Mark.at("campaign", mark, Marks.Icon.PLACE, Marks.Tone.NORMAL, next.title()));
+                        Marks.show(player, Marks.Mark.at("campaign", mark, Marks.Icon.GEM, Marks.Tone.STORY, next.title()));
                         if (player.position().distanceToSqr(mark) < 28.0 * 28.0 && Story.isChief(player)) {
                             campaign.trigger(player, next);
                         }

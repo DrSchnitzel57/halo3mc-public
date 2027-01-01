@@ -11,6 +11,11 @@ public final class HudFrontier {
     private static final HudCanvas.Paint PAINT = new HudCanvas.Paint();
 
     private static String title = "", line = "";
+    /** What the story wants now, and when that was said. */
+    private static String goal = "";
+    private static float aimed = -100.0f;
+    private static final float SHOWS = 9.0f;
+    private static final int STORYS = 0xFFC45A;
     private static float titled = -100.0f;
     private static FrontierNet.Taking taking;
     private static float told = -100.0f;
@@ -28,8 +33,9 @@ public final class HudFrontier {
     }
 
     public static void clear() {
-        titled = told = spoken = -100.0f;
+        titled = told = spoken = aimed = -100.0f;
         taking = null;
+        goal = "";
     }
 
     /** Says something large, with something small under it. */
@@ -38,6 +44,29 @@ public final class HudFrontier {
         line = under;
         titled = HaloVisor.now();
         told = -100.0f;
+    }
+
+    /** What is to be done now. */
+    public static void goal(String what) {
+        goal = what;
+        aimed = HaloVisor.now();
+    }
+
+    /** It is there for a while, and as long as he holds the key for the list of players. */
+    private static void goal(HudCanvas canvas, float now) {
+        float age = now - aimed;
+        boolean asks = net.minecraft.client.Minecraft.getInstance().options.keyPlayerList.isDown();
+        if (goal.isEmpty() || !asks && (age < 0.0f || age > SHOWS) || speaks()) {
+            if (speaks() && age < 2.0f) {
+                aimed = now; // it waits until that has been read
+            }
+            return;
+        }
+        float alpha = asks ? 1.0f : Math.min(1.0f, Math.min(age / 0.3f, (SHOWS - age) / 0.8f)), middle = canvas.wide * 0.5f, y = HudFile.HIGH * 0.2f;
+        canvas.text(HudFont.of("full_screen_hud_message"), asks && age > SHOWS ? "OBJECTIVE" : "NEW OBJECTIVE", middle, y, 0.85f, 0.0f, 0.0f, 0xFF000000 | STORYS, alpha);
+        // It is written out as one watches.
+        String says = asks ? goal : goal.substring(0, Math.min(goal.length(), (int) (age * 42.0f)));
+        canvas.text(HudFont.of("full_screen_hud_message"), says, middle, y + 18.0f, 1.1f, 0.0f, 0.0f, 0xFFFFFFFF, alpha);
     }
 
     /** What somebody says, for whoever wants to read it. */
@@ -172,6 +201,7 @@ public final class HudFrontier {
 
     static void draw(HudCanvas canvas, HudFile.Skin skin, float now, float dt) {
         foe(canvas, skin, now, dt);
+        goal(canvas, now);
         int colour = 0xFF000000 | skin.colour("highlight");
         float middle = canvas.wide * 0.5f;
         float age = now - titled;

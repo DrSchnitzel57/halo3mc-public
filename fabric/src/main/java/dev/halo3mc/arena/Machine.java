@@ -80,6 +80,18 @@ public final class Machine {
         new HaloPose(skeleton).rest().add(motion, Math.clamp(position, 0.0f, 1.0f) * (motion.frames - 1), 1.0f).place(root, out);
     }
 
+    /** The same in the order the model itself has them, which is how {@link dev.halo3mc.arms.Frame} counts. */
+    Matrix4f[] stands(float position, Matrix4f root) {
+        Matrix4f[] all = HaloPose.matrices(skeleton.size());
+        pose(position, root, all);
+        HaloSkeleton own = HaloSkeleton.of(bones);
+        Matrix4f[] out = HaloPose.matrices(own.size());
+        for (HaloBones.Node n : bones.nodes) {
+            out[own.bone(n.name())].set(all[skeleton.bone(n.name())]);
+        }
+        return out;
+    }
+
     /** Where a marker is, or null when it has none of that name; an empty one stands for the first thing of it that moves. */
     Matrix4f marker(String name, float position, Matrix4f root) {
         HaloBones.Marker m = name.isEmpty() ? null : bones.marker(name);

@@ -1,0 +1,184 @@
+package dev.halo3mc.story;
+
+import com.mojang.serialization.Codec;
+import dev.halo3mc.Halo3Mod;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.saveddata.SavedData;
+import net.minecraft.world.level.saveddata.SavedDataType;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * The missions of the campaign that are played, one after the other; {@link Chapter} is what each of them is. Those which are not made yet are still
+ * steps of the {@link Campaign}, and it asks here first.
+ */
+public final class Saga extends SavedData {
+    private static final Codec<Saga> CODEC = CompoundTag.CODEC.xmap(Saga::new, s -> s.all);
+    private static final SavedDataType<Saga> TYPE = new SavedDataType<>(Identifier.fromNamespaceAndPath(Halo3Mod.MOD_ID, "saga"), () -> new Saga(new CompoundTag()), CODEC, null);
+
+    /** Every mission's own, by its name. */
+    private final CompoundTag all;
+
+    private static Chapter now;
+
+    private Saga(CompoundTag all) {
+        this.all = all;
+    }
+
+    static Saga of(MinecraftServer server) {
+        return server.overworld().getDataStorage().computeIfAbsent(TYPE);
+    }
+
+    static void init() {
+        PayloadTypeRegistry.clientboundPlay().register(Goal.TYPE, Goal.CODEC);
+        ServerTickEvents.END_SERVER_TICK.register(Saga::tick);
+        ServerPlayerEvents.LEAVE.register(p -> TOLD.remove(p.getUUID()));
+        ServerLifecycleEvents.SERVER_STOPPED.register(s -> {
+            close();
+            TOLD.clear();
+        });
+        ServerPlayerEvents.AFTER_RESPAWN.register((old, now, alive) -> {
+            if (!alive) {
+                TOLD.remove(now.getUUID());
+            }
+        });
+        ServerEntityEvents.ENTITY_LOAD.register((e, level) -> {
+            if (e.entityTags().stream().anyMatch(t -> t.startsWith(Chapter.NAMED)) && (now == null ? !named(level.getServer(), e) : now.stray(e))) {
+                e.discard(); // somebody else is him by now
+            }
+        });
+    }
+
+    /** Whether one of them still is who he was, by what any mission has kept. */
+    private static boolean named(MinecraftServer server, Entity e) {
+        return of(server).all.keySet().stream().map(k -> of(server).all.getCompoundOrEmpty(k)).anyMatch(t -> t.keySet().stream()
+                .anyMatch(k -> k.startsWith("is_") && t.getStringOr(k, "").equals(e.getStringUUID())));
+    }
+
+    private static void close() {
+        if (now != null) {
+            now.ends();
+            now = null;
+        }
+    }
+
+    private CompoundTag own(String id) {
+        if (!all.contains(id)) {
+            all.put(id, new CompoundTag());
+        }
+        return all.getCompoundOrEmpty(id);
+    }
+
+    /** The mission instead of a step of the old campaign, or null while there is none. */
+    private static Chapter chapter(ServerLevel level, String step) {
+        Saga saga = of(level.getServer());
+        return switch (step) {
+            case Foothold.ID -> Foothold.can() ? new Foothold(level, saga, saga.own(step)) : null;
+            default -> null;
+        };
+    }
+
+    /** @return whether a mission of its own is what the campaign is about now */
+    public static boolean tells(MinecraftServer server) {
+        if (!Campaign.active(server)) {
+            close();
+            return false;
+        }
+        Campaign.Milestone step = Campaign.of(server).current();
+        if (step == null || Deck.busy(server)) {
+            close();
+            return false;
+        }
+        if (now == null || !now.id().equals(step.id())) {
+            close();
+            now = chapter(server.overworld(), step.id());
+        }
+        return now != null;
+    }
+
+    private static void tick(MinecraftServer server) {
+        if (!tells(server)) {
+            return;
+        }
+        List<ServerPlayer> awake = new ArrayList<>();
+        for (ServerPlayer p : server.overworld().players()) {
+            if (p.isAlive() && !p.isSpectator() && p.connection.hasClientLoaded() && !Cutscene.watching(p)) {
+                awake.add(p);
+            }
+        }
+        Vec3 about = now.wakes();
+        if (about != null) {
+            awake.sort(Comparator.comparingDouble(p -> p.position().distanceToSqr(about)));
+        }
+        if (!now.tick(awake)) {
+            Chapter over = now;
+            over.ends();
+            now = null;
+            Campaign.of(server).told(over.id(), awake);
+        }
+    }
+
+    /** Where somebody who has died near what the story is about wakes up again, or null. */
+    static BlockPos wakes(ServerPlayer p, Vec3 died) {
+        Vec3 at = now == null ? null : now.wakes();
+        return at == null || at.subtract(died).horizontalDistance() > 260.0 ? null : BlockPos.containing(at);
+    }
+
+    /** What everybody has been shown last. */
+    private static final Map<UUID, String> TOLD = new HashMap<>();
+
+    /** Shows somebody what is to be done, when it is something new to him; whoever has been dead is told again. */
+    static void aim(ServerPlayer p, String goal) {
+        if (!goal.isEmpty() && !goal.equals(TOLD.put(p.getUUID(), goal)) && ServerPlayNetworking.canSend(p, Goal.TYPE)) {
+            ServerPlayNetworking.send(p, new Goal(goal));
+        }
+    }
+
+    /** Somebody has put his hand on something that belongs to the story. */
+    public static void uses(ServerPlayer p, dev.halo3mc.arena.HaloProp what) {
+        if (now instanceof Foothold f) {
+            f.uses(p, what);
+        }
+    }
+
+    /** What is to be done, for whoever asks. */
+    static String goal(MinecraftServer server) {
+        return tells(server) ? now.title() + ": " + now.goal() : "";
+    }
+
+    /** For trying things out: goes on to a goal of the mission that is on. */
+    public static boolean skip(MinecraftServer server, int step) {
+        if (!tells(server)) {
+            return false;
+        }
+        now.again();
+        now.step(step);
+        return true;
+    }
+
+    /** The same, back to a mission that is over already, by its number among the steps of the campaign. */
+    public static boolean back(MinecraftServer server, int mission) {
+        if (!Campaign.active(server) || !Campaign.of(server).back(mission)) {
+            return false;
+        }
+        close();
+        return tells(server);
+    }
+}

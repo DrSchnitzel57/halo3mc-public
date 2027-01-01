@@ -25,10 +25,11 @@ import org.joml.Vector3f;
  * Our own scenes, {@code halo3mc/films/<name>.json}, put together from whatever Halo's have: actors, motions, places and cameras.
  *
  * <pre>
- * {"room": map, "scenes": [{"at": "film/scene" or [x, y, z], "talk": scene of the script,
+ * {"room": map, or empty for the world itself, "scenes": [{"at": "film/scene" or [x, y, z] or nothing in the world, "talk": scene of the script,
  *   "cast": {name: {"id": of objects.json, "graph": his motions, "do": what he does when a shot says nothing of him}},
  *   "shots": [{"seconds": at least, "cut": exactly, and whoever talks goes on over the next one, "lines": [numbers in the talk], "wait": before the first of them, "rest": after the last,
  *     "eye": {"film": "film/scene/shot", "from": picture, "rate"} or {"keys": [[seconds, [at], [looks at], degrees wide, roll]], "hand": how unsteady},
+ *       "on": who it looks at, out in the world where everybody stands as high as the ground does,
  *     "do": {name: what he does, or null for not there}, "light": as in Halo's, "values": {"name.function": [[seconds, value, over]]},
  *     "sounds": [[seconds, path, or "-" and the path to end it]], "fades": [[seconds, 1 for black, over]], "shake": [[seconds, how hard, over]],
  *     "space": {"sun": [towards it], "through": [the way through the ring], "ring": [[seconds, [where its middle is from us, in its own blocks]]],
@@ -36,7 +37,7 @@ import org.joml.Vector3f;
  *     "title": words in the middle of a black picture}]}]}
  * </pre>
  *
- * What somebody does is {@code {"motion", "from", "rate", "at", "turn", "drift", "pull", "after", "spin"}}: a motion from a picture on, or only a place,
+ * What somebody does is {@code {"motion", "from", "rate", "loop", "at", "turn", "drift", "pull", "after", "spin"}}: a motion from a picture on, or only a place,
  * with the way it drifts in a second, how that grows from a second on, and how it turns. Places are blocks from the scene's own; turns are degrees. A shot is as long
  * as its lines need. Time is never stretched.
  */
@@ -57,7 +58,7 @@ final class Cut {
     }
 
     static boolean known(String name) {
-        try (InputStream in = open(name)) {
+        try (InputStream in = open(name.split(":")[0])) {
             return in != null;
         } catch (IOException e) {
             return false;
@@ -68,9 +69,11 @@ final class Cut {
         if (!BENCH.isEmpty()) {
             MADE.clear();
         }
+        // landing:m02_landing_bare is the scene with other words in its first part.
+        String file = name.split(":")[0], words = name.length() > file.length() ? name.substring(file.length() + 1) : "";
         return MADE.computeIfAbsent(name, n -> {
-            try (InputStream in = open(n)) {
-                return read(n, JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject());
+            try (InputStream in = open(file)) {
+                return read(n, words, JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject());
             } catch (IOException | RuntimeException e) {
                 Halo3Mod.LOGGER.error("Could not put {} together", n, e);
                 return null;
@@ -91,12 +94,14 @@ final class Cut {
         return film.scenes.get(Integer.parseInt(way[1]));
     }
 
-    private static Reel read(String name, JsonObject o) {
+    private static Reel read(String name, String words, JsonObject o) {
         List<Reel.Scene> scenes = new ArrayList<>();
         for (JsonObject s : Reel.all(o, "scenes")) {
             Vec3 at;
             Quaternionf turn = new Quaternionf();
-            if (s.get("at").isJsonArray()) {
+            if (!s.has("at")) {
+                at = Vec3.ZERO; // wherever it is played
+            } else if (s.get("at").isJsonArray()) {
                 float[] p = Reel.numbers(s.getAsJsonArray("at"));
                 at = new Vec3(p[0], p[1], p[2]);
             } else {
@@ -110,7 +115,7 @@ final class Cut {
                 cast.add(e.getValue().getAsJsonObject());
                 actors.add(new Reel.Actor(e.getKey(), Reel.text(cast.getLast(), "id")));
             }
-            List<List<Script.Line>> talks = s.has("talk") ? Script.scene(s.get("talk").getAsString()).talks() : List.of(List.of());
+            List<List<Script.Line>> talks = s.has("talk") ? Script.scene(scenes.isEmpty() && !words.isEmpty() ? words : s.get("talk").getAsString()).talks() : List.of(List.of());
             List<Reel.Shot> shots = new ArrayList<>();
             for (JsonObject x : Reel.all(s, "shots")) {
                 shots.add(shot(x, actors, cast, talks.getFirst()));
@@ -183,7 +188,7 @@ final class Cut {
             }
         }
         List<Reel.Light> light = Reel.lights(x, l -> who(actors, l.get("on").getAsString()));
-        Reel.Eye eye = eye(x.getAsJsonObject("eye"));
+        Reel.Eye eye = on(eye(x.getAsJsonObject("eye")), x.getAsJsonObject("eye"), actors);
         return new Reel.Shot(long_, x.has("shake") ? shaken(eye, x.getAsJsonArray("shake")) : eye, List.copyOf(plays), light, List.copyOf(lines), List.copyOf(sounds), List.of(),
                 List.copyOf(values), List.copyOf(fades), x.has("space") ? space(x.getAsJsonObject("space")) : null, x.has("title") ? Reel.text(x, "title") : "");
     }
@@ -220,7 +225,7 @@ final class Cut {
         }
         boolean moves = does.has("motion");
         return new Reel.Play(who, moves ? does.has("graph") ? Reel.text(does, "graph") : Reel.text(cast, "graph") : "", moves ? Reel.text(does, "motion") : "",
-                number(does, "from", 0.0f), number(does, "rate", 1.0f), place);
+                number(does, "from", 0.0f), number(does, "rate", 1.0f), does.has("loop") && does.get("loop").getAsBoolean(), place);
     }
 
     private static Vector3f three(JsonObject o, String name) {
@@ -234,6 +239,24 @@ final class Cut {
     // ------------------------------------------------------------------ the camera
 
     private record Key(float at, Vector3f from, Vector3f to, float wide, float roll) {
+    }
+
+    private static Reel.Eye on(Reel.Eye eye, JsonObject o, List<Reel.Actor> actors) {
+        if (!o.has("on")) {
+            return eye;
+        }
+        int who = who(actors, o.get("on").getAsString());
+        return new Reel.Eye() {
+            @Override
+            public float at(double frame, Vector3f at, Quaternionf turn) {
+                return eye.at(frame, at, turn);
+            }
+
+            @Override
+            public int on() {
+                return who;
+            }
+        };
     }
 
     private static Reel.Eye eye(JsonObject o) {

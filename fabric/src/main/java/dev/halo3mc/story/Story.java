@@ -89,6 +89,7 @@ public final class Story extends SavedData {
         Wreck.init();
         Inside.init();
         Arrival.init();
+        Saga.init();
         Campaign.init();
         Together.init();
         Moments.init();

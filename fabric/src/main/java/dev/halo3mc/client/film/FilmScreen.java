@@ -24,7 +24,8 @@ public final class FilmScreen extends Screen implements LiveCamera {
 
     /** @return whether the files have it */
     public static boolean open(String name) {
-        Film film = Film.start(name);
+        var player = Minecraft.getInstance().player;
+        Film film = Film.start(name, player == null ? net.minecraft.world.phys.Vec3.ZERO : player.position(), player == null ? 0.0f : player.getYRot());
         if (film != null) {
             Minecraft.getInstance().gui.setScreen(new FilmScreen(film));
         }

@@ -196,6 +196,26 @@
       ]
     },
     {
+      "id": "landing",
+      "film": "landing",
+      "duration": 52.0
+    },
+    {
+      "id": "landing_other",
+      "film": "landing:m02_landing_other",
+      "duration": 52.0
+    },
+    {
+      "id": "landing_bare",
+      "film": "landing:m02_landing_bare",
+      "duration": 52.0
+    },
+    {
+      "id": "ridge",
+      "film": "ridge",
+      "duration": 28.0
+    },
+    {
       "id": "adrift",
       "film": "adrift",
       "room": "dawn",

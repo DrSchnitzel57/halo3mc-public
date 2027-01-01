@@ -42,7 +42,9 @@ public final class Marks {
     }
 
     /** What it is to the one who sees it, which is its colour. */
-    public enum Tone { NORMAL, NEUTRAL, ENEMY, DEAD }
+    public enum Tone { NORMAL, NEUTRAL, ENEMY, DEAD,
+        /** Where the story goes on. */
+        STORY }
 
     /**
      * One waypoint.

@@ -46,9 +46,10 @@ final class Together {
             if (!alive && Inside.again(old, now)) {
                 return;
             }
-            Site base = alive ? null : base(now);
-            if (base != null) {
-                BlockPos at = floor(server.overworld(), base.middle, now);
+            BlockPos story = alive || old.level() != server.overworld() ? null : Saga.wakes(now, old.position());
+            Site base = alive || story != null ? null : base(now);
+            if (base != null || story != null) {
+                BlockPos at = floor(server.overworld(), story != null ? story : base.middle, now);
                 if (at != null) {
                     WAKING.put(now.getUUID(), at); // his connection still belongs to the dead one
                     return;

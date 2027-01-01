@@ -96,4 +96,10 @@ public abstract class EntityRenderDispatcherMixin {
             if (renderer != null) cir.setReturnValue(renderer);
         }
     }
+
+    /** While a scene plays in the world, those who play in it are somebody else. */
+    @com.llamalad7.mixinextras.injector.ModifyReturnValue(method = "shouldRender", at = @At("RETURN"))
+    private boolean halo3mc$onStage(boolean seen, @com.llamalad7.mixinextras.sugar.Local(argsOnly = true) Entity who) {
+        return seen && !dev.halo3mc.client.film.Film.hides(who);
+    }
 }

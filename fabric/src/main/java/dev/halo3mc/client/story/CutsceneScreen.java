@@ -79,7 +79,7 @@ public final class CutsceneScreen extends Screen implements LiveCamera {
 
     private void begin(CutsceneSpec.Definition part) {
         def = part;
-        film = part.film().isEmpty() ? null : dev.halo3mc.client.film.Film.start(part.film());
+        film = part.film().isEmpty() ? null : dev.halo3mc.client.film.Film.start(part.film(), anchor, baseYaw);
         totalDuration = film == null ? part.playbackSeconds() : film.seconds();
         dialogue = Script.scene(part.scene());
         Talks.prepare(dialogue);
@@ -170,7 +170,7 @@ public final class CutsceneScreen extends Screen implements LiveCamera {
 
     private boolean ready() {
         if (film != null) {
-            return film.reel.room.equals(dev.halo3mc.arena.Arenas.mapOf(minecraft.level)) && film.ready();
+            return (film.reel.room.isEmpty() || film.reel.room.equals(dev.halo3mc.arena.Arenas.mapOf(minecraft.level))) && film.ready();
         }
         if (!minecraft.level.isLoaded(BlockPos.containing(anchor))) return false;
         for (var shot : def.shots()) {

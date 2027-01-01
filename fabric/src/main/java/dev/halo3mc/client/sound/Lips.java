@@ -96,6 +96,15 @@ public interface Lips {
         }
     }
 
+    /** What somebody's face does by itself when nothing else moves it: his lids, and now and then he blinks. @param who so that not all do at once */
+    static void lids(HaloPose pose, String id, double seconds, int who) {
+        float[] how = new float[SHAPES];
+        double beat = (seconds + who * 1.37) % 4.3, second = (seconds + who * 1.37) % 11.7;
+        float shut = (float) Math.max(0.0, 1.0 - Math.min(Math.abs(beat - 0.2), Math.abs(second - 7.1)) / 0.11);
+        how[17] = Math.max(0.45f, shut);
+        wear(pose, id, how);
+    }
+
     /** Where the shapes of a mood begin in {@code facial_animation_overlay}; the first mood is none. */
     int FIRST = 4, SILENCE = 16, BROWS = 17, BLINK = 19;
 

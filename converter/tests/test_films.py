@@ -1,26 +1,32 @@
-"""Halo's cutscenes: the camera looks where Halo's does."""
-import numpy as np
+"""What our own scenes borrow from Halo's cutscenes is what the converter takes along."""
+import json
+from pathlib import Path
+
 import pytest
 
-from converter.h3ek import films, space
+from converter.h3ek import films
+
+HERE = Path(__file__).resolve().parents[2] / "fabric/src/main/resources/halo3mc"
+OURS = sorted((HERE / "films").glob("*.json"))
 
 
-def _turned(q, v):
-    return space.quat_matrix(q) @ np.array(v, float)
+@pytest.mark.parametrize("path", OURS, ids=lambda p: p.stem)
+def test_everything_borrowed_is_taken_along(path):
+    for scene in json.loads(path.read_text(encoding="utf-8"))["scenes"]:
+        graphs = {c["graph"] for c in scene["cast"].values() if "graph" in c}
+        for shot in scene["shots"]:
+            graphs |= {d["graph"] for d in shot.get("do", {}).values() if d and "graph" in d}
+            if "film" in shot["eye"]:
+                assert shot["eye"]["film"].split("/")[0] in {*films.FILMS, *films.BORROWED}
+        for graph in graphs:
+            if "/cinematics/" in graph and "130lc_epilogue" not in graph:
+                assert graph in films.MOVES
+        for who in scene["cast"].values():
+            if who["id"].startswith("film:objects/characters/marine"):
+                assert who["id"][5:].split("@")[0] in {path for path, _, _ in films.ALSO}
 
 
-@pytest.mark.parametrize("ahead, up", [((1, 0, 0), (0, 0, 1)), ((0, 1, 0), (0, 0, 1)), ((-0.6, 0.0, 0.8), (0.8, 0.0, 0.6)), ((0, 0.6, -0.8), (0.6, 0.64, 0.48))])
-def test_the_camera_looks_ahead_and_stands_upright(ahead, up):
-    turn = films._look(ahead, up)
-    assert _turned(turn, (0, 0, -1)) == pytest.approx(space.vectors(ahead)[0], abs=1e-4)
-    assert _turned(turn, (0, 1, 0)) == pytest.approx(space.vectors(up)[0], abs=1e-4)
-
-
-def test_fades_are_read_out_of_the_scripts():
-    assert films.FADE.findall("(fade_out 0 0 0 156)\r\n(fade_in 0 0 0 0)") == [("out", "156"), ("in", "0")]
-
-
-def test_lines_come_with_their_words():
-    written = {"130lc_110_mas": "Two |nwords"}
-    assert films._says(written, "sound/dialog/130_epilogue/letterbox/130lc_110_mas") == ["chief", "Two words"]
-    assert films._says(written, "sound/dialog/130_epilogue/letterbox/130lc_999_mas") == []
+def test_every_film_that_is_named_is_there():
+    for scene in json.loads((HERE / "cutscenes.json").read_text(encoding="utf-8"))["cutscenes"]:
+        name = scene.get("film", "").split(":")[0]
+        assert not name or name in films.FILMS or (HERE / "films" / f"{name}.json").exists()

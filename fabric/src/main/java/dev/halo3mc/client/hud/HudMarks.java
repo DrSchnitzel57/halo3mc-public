@@ -20,6 +20,7 @@ public final class HudMarks {
     private static final String SHEET = "ui/chud/bitmaps/waypoints";
     /** Its pictures are drawn at twice the size they have on a screen this high. */
     private static final int NOBODYS = 0xFFD7DCE2;
+    private static final int STORYS = 0xFFFFC45A;
     private static final float SIZE = 0.5f;
     /** Shares of the sheet, from its middle, that waypoints for unseen things keep to. */
     private static final float RIM_X = 0.86f, RIM_Y = 0.64f;
@@ -116,12 +117,17 @@ public final class HudMarks {
                 case NEUTRAL -> "navpt_neutral";
                 case ENEMY -> "navpt_enemy";
                 case DEAD -> "navpt_dead";
+                case STORY -> "navpt_normal";
             });
+            boolean story = m.tone() == Marks.Tone.STORY;
+            if (story) {
+                colour = STORYS;
+            }
             if (m.tone() == Marks.Tone.NEUTRAL) {
                 colour = NOBODYS; // Halo's grey is light added to the picture, not paint
             }
             if (m.icon() != null && (!rim || m.far())) {
-                sprite(canvas, sheet, picture, m.icon().row, m.icon().at, at.x, at.y, 0.0f, SIZE, colour);
+                sprite(canvas, sheet, picture, m.icon().row, m.icon().at, at.x, at.y, 0.0f, story ? SIZE * 1.3f : SIZE, colour);
             } else if (rim) {
                 continue; // only what matters shows at the rim
             }

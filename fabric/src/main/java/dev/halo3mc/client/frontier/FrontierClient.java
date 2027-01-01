@@ -18,6 +18,7 @@ public final class FrontierClient {
 
     public static void init() {
         ClientPlayNetworking.registerGlobalReceiver(FrontierNet.News.TYPE, (news, context) -> happens(news));
+        ClientPlayNetworking.registerGlobalReceiver(dev.halo3mc.story.Goal.TYPE, (goal, context) -> HudFrontier.goal(goal.says()));
         ClientPlayNetworking.registerGlobalReceiver(FrontierNet.Taking.TYPE, (taking, context) -> HudFrontier.taking(taking));
         ClientPlayNetworking.registerGlobalReceiver(FrontierNet.Foe.TYPE, (foe, context) -> HudFrontier.foe(foe));
         ClientPlayNetworking.registerGlobalReceiver(FrontierNet.Places.TYPE, (all, context) -> {

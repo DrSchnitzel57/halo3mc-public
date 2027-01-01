@@ -357,9 +357,10 @@ public final class Deck {
             if (wreck.step() == NOTHING) {
                 for (ServerPlayer p : server.getPlayerList().getPlayers()) {
                     if (MAP.equals(Arenas.mapOf(p.level())) && !p.isSpectator() && !Cutscene.watching(p) && !Fall.in(p)) {
-                        Marks.show(p, Marks.Mark.at("campaign", Inside.way(), Marks.Icon.PLACE, Marks.Tone.NEUTRAL, "Way out"));
+                        Saga.aim(p, "Find a way out");
+                        Marks.show(p, Marks.Mark.at("campaign", Inside.way(), Marks.Icon.GEM, Marks.Tone.STORY, "Way out"));
                     } else if (Campaign.active(server) && far(wreck, p, 120.0)) {
-                        Marks.show(p, Marks.Mark.at("campaign", entrance(wreck), Marks.Icon.PLACE, Marks.Tone.NEUTRAL, "Forward Unto Dawn"));
+                        Marks.show(p, Marks.Mark.at("campaign", entrance(wreck), Marks.Icon.GEM, Marks.Tone.STORY, "Forward Unto Dawn"));
                     }
                 }
             }
@@ -405,6 +406,7 @@ public final class Deck {
             return;
         }
         boolean rooms = MAP.equals(Arenas.mapOf(p.level())), has = slot(p) >= 0;
+        Saga.aim(p, wreck.step() == TAKEN ? "Carry the power cell to the antenna on top of the ship" : "Get a power cell from the reactor, deep in the wreck");
         Vec3 at;
         String word = has ? "Antenna" : "Power cell";
         if (has) {
@@ -412,7 +414,7 @@ public final class Deck {
         } else if (wreck.step() == TAKEN) {
             if (lies == null) {
                 if (carries != null && carries.level() == p.level()) {
-                    Marks.show(p, Marks.Mark.on("campaign", carries, "", carries.getBbHeight() + 0.5f, Marks.Icon.PLACE, Marks.Tone.NORMAL, word));
+                    Marks.show(p, Marks.Mark.on("campaign", carries, "", carries.getBbHeight() + 0.5f, Marks.Icon.GEM, Marks.Tone.STORY, word));
                 }
                 return;
             }
@@ -420,7 +422,7 @@ public final class Deck {
         } else {
             at = !rooms ? entrance(wreck) : p.getX() > 6.0 && p.getZ() < -40.0 ? WAITS.add(0.0, 0.8, 0.0) : DOWN;
         }
-        Marks.show(p, Marks.Mark.at("campaign", at, Marks.Icon.PLACE, Marks.Tone.NORMAL, word));
+        Marks.show(p, Marks.Mark.at("campaign", at, Marks.Icon.GEM, Marks.Tone.STORY, word));
     }
 
     private static Vec3 entrance(Wreck wreck) {

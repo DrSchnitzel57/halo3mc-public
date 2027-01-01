@@ -313,6 +313,8 @@ public final class HaloVisor {
                 case "ammo" -> "to resupply";
                 case "guns" -> "to take a weapon";
                 case "radio" -> "to use the radio";
+                case "beacon" -> "to switch off the beacon";
+                case "begin" -> "to call them in now";
                 default -> "to search it";
             };
         }

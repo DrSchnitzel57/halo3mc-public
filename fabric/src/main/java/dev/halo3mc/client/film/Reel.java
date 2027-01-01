@@ -33,10 +33,10 @@ public final class Reel {
     /**
      * What somebody does in a shot.
      *
-     * @param from the picture of the motion he begins with, @param rate how fast it goes, below 0 for backwards; it stands still at either end
+     * @param from the picture of the motion he begins with, @param rate how fast it goes, below 0 for backwards; it stands still at either end, or begins again
      * @param place where the motion has its middle, from the scene's own; null for right there
      */
-    public record Play(int who, String graph, String motion, float from, float rate, Place place) {
+    public record Play(int who, String graph, String motion, float from, float rate, boolean loops, Place place) {
     }
 
     /** Where something is at a picture of the shot, from the scene's own place. */
@@ -55,6 +55,11 @@ public final class Reel {
          * @return how wide it sees from top to bottom, in radians
          */
         float at(double frame, Vector3f at, Quaternionf turn);
+    
+        /** Whom it looks at, when it goes up and down with the ground he stands on; -1 for everybody. */
+        default int on() {
+            return -1;
+        }
     }
 
     /** Light from all around or from one side. @param round degrees round the camera's axis, @param front and from in front of it */
@@ -144,7 +149,7 @@ public final class Reel {
                 int who = 0;
                 for (JsonObject a : all(s, "actors")) {
                     if ((a.get("shots").getAsInt() >> shots.size() & 1) != 0) {
-                        plays.add(new Play(who, text(a, "graph"), text(a, "motion") + "_" + (shots.size() + 1), 0.0f, 1.0f, null));
+                        plays.add(new Play(who, text(a, "graph"), text(a, "motion") + "_" + (shots.size() + 1), 0.0f, 1.0f, false, null));
                     }
                     who++;
                 }

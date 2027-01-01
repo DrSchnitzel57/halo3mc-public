@@ -31,6 +31,8 @@ public final class Site {
     /** Whether what stands there has been set up, and those who hold it have come. */
     boolean built;
     boolean manned;
+    /** Whether the story says what happens there just now, and not the war. */
+    private boolean tells;
     /** Whether nobody has anything left to do there. */
     boolean done;
     /** How well a base of ours is kept, 0 to 3, and how often one may still call for something. */
@@ -72,6 +74,15 @@ public final class Site {
         this.name = name;
         key = ChunkPos.pack(middle.getX() >> 4, middle.getZ() >> 4);
         holder = kind.first;
+    }
+
+    public void tells(boolean now) {
+        tells = now;
+        boss = now ? -1 : boss;
+    }
+
+    public boolean tells() {
+        return tells;
     }
 
     /** Whether the Covenant is there and has not lost it yet. */
@@ -116,6 +127,7 @@ public final class Site {
         t.putBoolean("built", built);
         t.putBoolean("manned", manned);
         t.putBoolean("done", done);
+        t.putBoolean("tells", tells);
         t.putInt("level", level);
         t.putInt("orders", orders);
         t.putInt("boss", boss);
@@ -145,6 +157,7 @@ public final class Site {
         s.built = t.getBooleanOr("built", false);
         s.manned = t.getBooleanOr("manned", false);
         s.done = t.getBooleanOr("done", false);
+        s.tells = t.getBooleanOr("tells", false);
         s.level = t.getIntOr("level", 0);
         s.orders = t.getIntOr("orders", 0);
         s.boss = t.getIntOr("boss", -1);

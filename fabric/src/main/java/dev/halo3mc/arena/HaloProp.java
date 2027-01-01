@@ -60,6 +60,8 @@ public class HaloProp extends Entity implements Bodies.Framed, HullCarrier {
 
     private Wounds wounds;
     private float health;
+    /** How much more it takes from whoever shoots at it than its files say. */
+    private float frail = 1.0f;
     private Frame frame;
     private boolean frameless;
     /** Which one of the map's things it is, for putting it back; -1 for one of its own. */
@@ -497,6 +499,12 @@ public class HaloProp extends Entity implements Bodies.Framed, HullCarrier {
         }
     }
 
+    /** Where a marker of it is, or null. */
+    public Vec3 spot(String marker) {
+        Matrix4f at = markerOf(this, marker);
+        return at == null ? null : position().add(at.m30(), at.m31(), at.m32());
+    }
+
     /** Where a marker of something is, counted from that; null when it has none of the name. */
     private static Matrix4f markerOf(Entity on, String name) {
         if (on instanceof HaloProp p && p.machine() != null) {
@@ -527,8 +535,12 @@ public class HaloProp extends Entity implements Bodies.Framed, HullCarrier {
         origin[0] = getX() + offset().x();
         origin[1] = getY() + offset().y();
         origin[2] = getZ() + offset().z();
-        if (frame != null) {
-            frame.place(new Matrix4f().rotation(turn()), true, m -> null);
+        Machine m = frame == null ? null : machine();
+        if (m != null && body() != null && body().vitality > 0.0f) {
+            // What has opened can be hit there, and not where it was while it was shut.
+            frame.place(m.stands(position(0.0f), new Matrix4f().rotation(turn())), at -> null);
+        } else if (frame != null) {
+            frame.place(new Matrix4f().rotation(turn()), true, at -> null);
         }
         return frame;
     }
@@ -573,16 +585,21 @@ public class HaloProp extends Entity implements Bodies.Framed, HullCarrier {
             discard();
             return true;
         }
-        if (body == null || body.vitality <= 0.0f || !(source instanceof Blow blow)) {
+        if (body == null || body.vitality <= 0.0f || !(source instanceof Blow blow) || machine() != null && broken().containsValue("destroyed")) {
             return false;
         }
         if (wounds == null) {
             wounds = new Wounds(body, body.vitality);
             health = body.vitality;
         }
-        Wounds.Harm harm = wounds.take(blow, 0.0f, 1.0f);
+        Wounds.Harm harm = wounds.take(blow, 0.0f, frail);
         health -= harm.body;
         if (harm.kills || health <= 0.0f) {
+            if (machine() != null) {
+                // A machine stays where it is, and looks like what was done to it.
+                broke(level, harm, blow.getEntity());
+                return true;
+            }
             spend(level, body, blow);
             return true;
         }
@@ -602,6 +619,10 @@ public class HaloProp extends Entity implements Bodies.Framed, HullCarrier {
     /** Whether it holds guns nobody can get at yet. */
     boolean shut() {
         return what().endsWith("/resupply_capsule_unfired") && !regionState("capsule").equals("destroyed");
+    }
+
+    public void frail(float much) {
+        frail = much;
     }
 
     /** Takes a share of one part off it, as a script may. */
@@ -633,6 +654,7 @@ public class HaloProp extends Entity implements Bodies.Framed, HullCarrier {
         entityData.set(OFFSET, new Vector3f(in.getFloatOr("dx", 0), in.getFloatOr("dy", 0), in.getFloatOr("dz", 0)));
         entityData.set(WHAT, in.getStringOr("what", ""));
         entityData.set(TURN, new Quaternionf(in.getFloatOr("qx", 0), in.getFloatOr("qy", 0), in.getFloatOr("qz", 0), in.getFloatOr("qw", 1)));
+        entityData.set(BROKEN, in.getStringOr("broken", ""));
         place = in.getIntOr("place", -1);
         entityData.set(TO, in.getFloatOr("open", 0.0f));
         use(in.getStringOr("use", ""));
@@ -653,6 +675,9 @@ public class HaloProp extends Entity implements Bodies.Framed, HullCarrier {
         out.putFloat("qy", turn().y());
         out.putFloat("qz", turn().z());
         out.putFloat("qw", turn().w());
+        if (!entityData.get(BROKEN).isEmpty()) {
+            out.putString("broken", entityData.get(BROKEN));
+        }
         out.putInt("place", place);
         out.putFloat("open", entityData.get(TO));
         out.putString("use", use());

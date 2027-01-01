@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import json
 import math
+import os
 import re
 from pathlib import Path
 from typing import Any
@@ -30,6 +31,18 @@ FILMS = {"epilogue": ("cinematics/ubercam_exports/130lc_epilogue/130lc_epilogue"
 #: Where what is said in them is written down, and who speaks, by the last letters of a line's name.
 WORDS = {"epilogue": "130_epilogue"}
 SPEAKERS = {"cor": "cortana", "mas": "chief"}
+#: Halo's other cutscenes, out of which ours take motions and cameras. They are written down without a room, and nobody can watch them.
+BORROWED = {"base": "020la_secret_base", "shadow": "050lb_shadow_of_intent", "found": "070lb_343_found", "reveal": "070lc_waypoint_reveal", "pickup": "070ld_pelican_pickup",
+            "citadel": "100la_citadel_arrival", "captive": "100lc_miranda", "truth": "100ld_confront_truth", "johnson": "120lb_johnson", "core": "120lc_activation",
+            "escape": "130la_escape", "earth": "130lb_earth"}
+#: Who and what ours have in them that none of :data:`FILMS` has: path, kind, variant.
+ALSO: tuple[tuple[str, str, str], ...] = (("objects/characters/marine/marine_female/marine_female", "biped", ""),)
+#: And by which graphs they move.
+MOVES: tuple[str, ...] = tuple(f"objects/characters/{w}/020la_secret_base" for w in (
+    "masterchief/cinematics/letterboxes/020la_secret_base", "miranda/cinematics/letterboxes/020la_secret_base", "marine/cinematics/letterboxes/020la_secret_base")) + (
+    "objects/vehicles/pelican/cinematics/letterboxes/020la_secret_base/020la_secret_base",)
+#: For whoever works on a new one: the names of those that are taken along with everybody in them, so that they can be watched.
+BENCH = tuple(n for n in os.environ.get("HALO3MC_BENCH", "").split(",") if n)
 KINDS = {"bipd": "biped", "weap": "weapon", "scen": "scenery", "bloc": "crate", "mach": "device_machine", "vehi": "vehicle", "eqip": "equipment"}
 #: Pictures a second, and how much wider than high Halo's are.
 RATE, WIDE = 30, 16 / 9
@@ -40,8 +53,12 @@ def _root(kit, path: str):
     return TagFile(kit.read(f"tags/{path}")).root
 
 
+def _film(name: str) -> str:
+    return FILMS[name][0] if name in FILMS else f"cinematics/ubercam_exports/{BORROWED[name]}/{BORROWED[name]}"
+
+
 def _scenes(kit, name: str):
-    return [_root(kit, f"{s['scene'].path}.cinematic_scene") for s in _root(kit, f"{FILMS[name][0]}.cinematic")["scenes"]]
+    return [_root(kit, f"{s['scene'].path}.cinematic_scene") for s in _root(kit, f"{_film(name)}.cinematic")["scenes"]]
 
 
 def _id(actor) -> str:
@@ -50,19 +67,20 @@ def _id(actor) -> str:
 
 
 def _actors(kit):
-    for name in FILMS:
+    for name in (*FILMS, *BENCH):
         for scene in _scenes(kit, name):
             yield from (a for a in scene["objects"] if a["object type"])
 
 
 def entries(kit) -> dict[str, tuple[str, str, str]]:
     """Everybody and everything in them, for ``library.describe``."""
-    return {_id(a): (a["object type"].path, KINDS[a["object type"].group.strip()], a["variant name"]) for a in _actors(kit)}
+    return {_id(a): (a["object type"].path, KINDS[a["object type"].group.strip()], a["variant name"]) for a in _actors(kit)} | {
+        f"film:{path}" + (f"@{variant}" if variant else ""): (path, kind, variant) for path, kind, variant in ALSO}
 
 
 def graphs(kit) -> set[str]:
     """All of their motions, and the shapes of every mouth there is."""
-    return {a["model animation graph"].path for a in _actors(kit) if a["model animation graph"]} | set(lips.FACES)
+    return {a["model animation graph"].path for a in _actors(kit) if a["model animation graph"]} | set(lips.FACES) | set(MOVES)
 
 
 def played(kit) -> tuple[set[tuple[str, str]], set[tuple[str, str]]]:
@@ -118,13 +136,13 @@ def _says(written: dict[str, str], path: str) -> list[str]:
 
 def export(kit, out: Path, name: str, shift) -> None:
     """Writes one. ``shift`` is how far the room was moved from where Halo has it."""
-    path, room = FILMS[name]
+    path, room = _film(name), FILMS[name][1] if name in FILMS else ""
     level = _root(kit, f"{path}.cinematic")["scenario and zone set"]["scenario"].path
-    flags = {f["name"]: f for f in _root(kit, f"{level}.scenario")["cutscene flags"]}
-    written = matches.words(kit, f"cinematics/subtitles/{WORDS[name]}")
+    flags = {f["name"]: f for f in _root(kit, f"{level}.scenario")["cutscene flags"]} if name in FILMS else {}  # the others play wherever they are put
+    written = matches.words(kit, f"cinematics/subtitles/{WORDS[name]}") if name in WORDS else {}
     eye, scenes = [], []
     for scene in _scenes(kit, name):
-        flag = flags[scene["anchor"]]
+        flag = flags.get(scene["anchor"], {"facing": (0.0, 0.0), "position": (0.0, 0.0, 0.0)})
         cast = [a for a in scene["objects"]]
         actors = [{"name": a["name"], "id": _id(a), "graph": a["model animation graph"].path, "motion": a["identifier"], "shots": a["shots active flags"]} for a in cast]
         shots = []
@@ -134,6 +152,9 @@ def export(kit, out: Path, name: str, shift) -> None:
                 p = picture["camera frame"]
                 high = 2 * math.atan(math.tan(math.radians(p["horizontal field of view"]) / 2) / WIDE)
                 eye.append([*space.points(p["camera position"])[0], *_look(p["camera forward"], p["camera up"]), high])
+            if name in BORROWED:
+                shots.append(row)
+                continue
             row["light"] = [_light(kit, l) for l in shot["lighting"] if l["lighting"]]
             row["lines"] = [[d["frame"], d["dialogue"].path, *_says(written, d["dialogue"].path)] for d in shot["dialogue"] if d["dialogue"]]
             for line in row["lines"]:

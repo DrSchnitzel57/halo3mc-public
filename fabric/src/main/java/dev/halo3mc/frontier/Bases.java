@@ -331,7 +331,7 @@ public final class Bases {
                     FrontierNet.open(p, prop.use(), s);
                 }
             }
-            default -> { }
+            default -> dev.halo3mc.story.Saga.uses(p, prop);
         }
     }
 

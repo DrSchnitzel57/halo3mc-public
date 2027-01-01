@@ -961,7 +961,16 @@ public final class Moments {
 
     /** Whose voice of the story somebody has, or empty. */
     static String voice(HaloMobEntity m) {
+        for (String tag : m.entityTags()) {
+            if (tag.startsWith(Chapter.NAMED)) {
+                return tag.substring(Chapter.NAMED.length());
+            }
+        }
         String id = m.faction().id();
+        // While the campaign is on there is one Vance and one Dunn.
+        if (m.level() instanceof ServerLevel level && Campaign.active(level.getServer()) && (id.equals("marine") || id.equals("marine_sgt") || id.equals("odst"))) {
+            return id.equals("marine_sgt") ? "" : "ruiz";
+        }
         boolean odd = (m.getUUID().getLeastSignificantBits() & 1) != 0;
         return switch (id) {
             case "marine_sgt" -> "vance";

@@ -143,7 +143,7 @@ public final class Cutscene {
         var sequence = def.sequence();
         double seconds = sequence.stream().mapToDouble(CutsceneSpec.Definition::playbackSeconds).sum();
         // Clients end on their actual final frame. Bound protection if a client never responds.
-        long deadline = server.getTickCount() + (long) Math.ceil((seconds + 30) * 20);
+        long deadline = server.getTickCount() + (long) Math.ceil((seconds * 2 + 60) * 20);
         Active active = new Active(level, anchor, server.getTickCount() + WAITS, deadline, onEnd);
         StartPayload packet = new StartPayload(id, anchor.x, anchor.y, anchor.z, yaw, focusEntityId, active.session);
         Story story = Story.of(server);
