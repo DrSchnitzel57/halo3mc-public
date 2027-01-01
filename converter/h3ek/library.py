@@ -545,8 +545,6 @@ class Library:
     def films(self) -> None:
         for name, (_, room) in films.FILMS.items():
             films.export(self.kit, self.out, name, json.loads((self.out / "maps" / f"{room}.json").read_text())["shift"])
-        for name in films.BORROWED:
-            films.export(self.kit, self.out, name, (0.0, 0.0, 0.0))
 
     def only_films(self) -> bool:
         """Writes what Halo's cutscenes need on top of files that were made before there were any: a small pack of its own, or beside those."""

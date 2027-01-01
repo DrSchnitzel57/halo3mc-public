@@ -34,16 +34,9 @@ public final class Reel {
     /**
      * What somebody does in a shot.
      *
-     * @param from the picture of the motion he begins with, @param rate how fast it goes, below 0 for backwards; it stands still at either end, or begins again
-     * @param place where the motion has its middle, from the scene's own; null for right there
+     * @param from the picture of the motion he begins with, @param rate how fast it goes, below 0 for backwards; it stands still at either end
      */
-    public record Play(int who, String graph, String motion, float from, float rate, boolean loops, Place place) {
-    }
-
-    /** Where something is at a picture of the shot, from the scene's own place. */
-    @FunctionalInterface
-    public interface Place {
-        org.joml.Matrix4f at(double frame);
+    public record Play(int who, String graph, String motion, float from, float rate) {
     }
 
     /** The camera of a shot. */
@@ -56,15 +49,13 @@ public final class Reel {
          * @return how wide it sees from top to bottom, in radians
          */
         float at(double frame, Vector3f at, Quaternionf turn);
-    
-        /** Whom it looks at, when it goes up and down with the ground he stands on; -1 for everybody. */
-        default int on() {
-            return -1;
         }
-    }
 
-    /** Light from all around or from one side. @param round degrees round the camera's axis, @param front and from in front of it */
-    public record Around(float round, float front, Vector3f colour, float soft) {
+    /** Light from all around or from one side. @param round degrees round the camera's axis, @param front and from in front of it; @param from where it comes from on the stage instead, or null */
+    public record Around(float round, float front, Vector3f colour, float soft, Vector3f from) {
+        public Around(float round, float front, Vector3f colour, float soft) {
+            this(round, front, colour, soft, null);
+        }
     }
 
     /** @param far how far off it is; @param worn whether it goes by the marker it hangs on and not by the camera */
@@ -77,7 +68,7 @@ public final class Reel {
 
     /** @param says the words, for whoever reads them; empty for a noise. @param who says them, @param mouth how his goes with them, or null */
     public record Cue(int at, String sound, String says, String who, dev.halo3mc.client.sound.Lips mouth) {
-        Cue(int at, String sound) {
+        public Cue(int at, String sound) {
             this(at, sound, "", "", null);
         }
     }
@@ -113,7 +104,12 @@ public final class Reel {
             Out out, String title) {
     }
 
-    public record Scene(String name, Vec3 at, Quaternionf turn, List<Actor> actors, List<Shot> shots) {
+    /** @param troupe those who act it by themselves, or null where everybody has his motions; @param line the side of them that the camera keeps to */
+    public record Scene(String name, Vec3 at, Quaternionf turn, List<Actor> actors, List<Shot> shots, dev.halo3mc.client.film.act.Troupe troupe, dev.halo3mc.client.film.act.Lens.Line line, dev.halo3mc.client.film.act.Lamps lamps) {
+        public Scene(String name, Vec3 at, Quaternionf turn, List<Actor> actors, List<Shot> shots) {
+            this(name, at, turn, actors, shots, null, null, null);
+        }
+
         public int frames() {
             return shots.stream().mapToInt(Shot::frames).sum();
         }
@@ -127,7 +123,7 @@ public final class Reel {
     public final List<Scene> scenes = new ArrayList<>();
 
     /** One that is put together elsewhere. */
-    Reel(String name, String room, List<Scene> scenes) {
+    public Reel(String name, String room, List<Scene> scenes) {
         this.name = name;
         this.room = room;
         this.scenes.addAll(scenes);
@@ -150,7 +146,7 @@ public final class Reel {
                 int who = 0;
                 for (JsonObject a : all(s, "actors")) {
                     if ((a.get("shots").getAsInt() >> shots.size() & 1) != 0) {
-                        plays.add(new Play(who, text(a, "graph"), text(a, "motion") + "_" + (shots.size() + 1), 0.0f, 1.0f, false, null));
+                        plays.add(new Play(who, text(a, "graph"), text(a, "motion") + "_" + (shots.size() + 1), 0.0f, 1.0f));
                     }
                     who++;
                 }

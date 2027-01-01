@@ -372,7 +372,12 @@ void main() {
     vec3 burst = vec3(0.0);
     vec3 burstShine = vec3(0.0);
     float shine = kindModel == 1 ? Fresnel.w : clamp(sqrt(2.0 / (NormalLobe.w + 2.0)), 0.05, 1.0);
-    for (int i = 0; i < min(LampCount.x, 16); i++) {
+#if defined(HALO_MAP) || defined(HALO_BLOCK)
+    int lamps = min(LampCount.x, 16);
+#else
+    int lamps = min(LampCount.w, 16);
+#endif
+    for (int i = 0; i < lamps; i++) {
         vec3 to = LampPlace[i].xyz - vPosition;
         float far = length(to);
         float reach = LampPlace[i].w;

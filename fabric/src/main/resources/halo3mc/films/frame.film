@@ -1,0 +1,28 @@
+# A door for which he has no hand.
+talk m05_frame
+cast gorvane brute_chieftain holds gravity_hammer
+cast brute brute_captain holds spiker
+mark frame 0 2.6 -5.2
+gorvane at 0 6.5 facing frame
+gorvane looks frame
+gorvane walks to 0 -3.2 pace 1.45
+brute at 2.5 2.2 facing gorvane
+brute looks gorvane
+cut at -2.4 0.6 7.6 > -1.9 0.8 5.9 on 0.2 2.4 -5 mm 24
+fade in 1.5
+wait 4.6
+cut medium brute from -30 low
+brute looks freely
+brute faces gorvane
+say 1 rest 0.5
+<2.4 brute does shrug
+cut at 3.0 1.8 -4.6 > 2.7 1.9 -4.6 on gorvane mm 30
++0.3 gorvane does grip left to frame for 6.5
+say 2 after 0.9
+<1.8 cut close gorvane from 32 push 0.14
+<3.4 gorvane looks brute
+cut at 0 1.9 3.2 > 0 1.6 4.9 on 0 2.8 -5 mm 25
+gorvane looks frame
+wait 1.9
+fade out 1.2
+wait 1.25

@@ -1,0 +1,70 @@
+# One of the two he could have had. He did not think about it.
+talk m07_always
+cast chief masterchief
+cast arbiter arbiter
+prop index film:objects/cinematics/forerunner/index_holo_human/index_holo_human at -1.9 1.5 -0.3
+cast gorvane brute_chieftain holds gravity_hammer
+mark out -2.0 1.9 -14
+lamp index on index rgb 0.5 1.6 2.6 reach 7
+chief at -2.7 -0.2 facing gorvane
+arbiter at -1.0 -0.9 facing gorvane
+gorvane at 1.2 -2.5 facing arbiter
+gorvane plays combat:hammer:melee:var1 once
++1.5 gorvane plays nothing
+cut at -2.2 0.8 2.4 > -2.3 0.8 2.6 on 0.6 1.7 -2.0 mm 18
+fade in 0.15
++0.55 shake 1.0 0.03
++1.1 shake 0.1 0.6
++0.55 arbiter moves -3.3 0 1.9 turn 320 over 0.42
++0.55 arbiter leans -86 0 over 0.36
++0.55 index moves -1.3 0.14 1.0 over 0.4
++0.95 index moves 1.5 0.14 -1.0 over 1.4
++0.55 chief leans -16 0 over 0.15
++0.95 chief leans 0 0 over 0.8
+wait 1.3
+shake 0 0.8
+cut at 1.5 0.35 1.9 > 1.7 0.35 1.3 on -0.1 0.15 0.2 mm 25
+wait 1.3
+# the Index slides one way; his friend lies the other way
+cut close chief from 20
+chief looks index
+wait 0.9
+chief looks arbiter
+wait 0.7
+cut at -7.4 1.2 4.9 > -7.0 1.25 4.5 on -2.9 0.8 1.2 mm 24
+chief walks to -2.35 1.35 pace 2.3 facing arbiter
++1.1 chief plays crouch:rifle:idle
+gorvane looks index
+gorvane walks to 2.4 -2.2 pace 1.3 facing index
++1.4 gorvane leans 26 0 over 0.8
++1.4 gorvane does grip left to index for 1.6
++2.3 index moves 1.75 1.75 -1.5 over 0.8
++2.5 gorvane leans 0 0 over 0.9
+wait 2.6
+cut at 0.1 1.5 -0.2 > 0.25 1.55 -0.4 on gorvane mm 27
+gorvane looks index
+wait 1.1
+gorvane looks chief
+say 1 to chief after 0.3 rest 1.0
+cut at -5.6 2.5 7.2 > -5.4 2.5 6.9 on -0.3 1.0 -5 mm 23
+index gone
+gorvane faces out
+gorvane looks out
+gorvane walks to 0.6 -11 pace 1.9
+chief looks out
+wait 2.3
+# he gives him a hand
+cut at -0.9 1.2 3.6 > -1.0 1.35 3.5 on -2.8 1.0 1.6 mm 27
+chief plays nothing
+chief looks arbiter
+chief does grip right to arbiter for 2.6
+arbiter does grip left to chief for 2.6
++0.3 arbiter leans 0 0 over 1.5
+arbiter looks chief
+wait 2.1
+cut close arbiter
+say 2 to chief rest 0.6
+cut close chief push 0.1
+say 3 to arbiter rest 0.5
+fade out 0.6
+wait 0.65

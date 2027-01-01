@@ -36,17 +36,17 @@ public final class Film {
         final HaloPose pose;
         final HaloInputs.Mood mood = new HaloInputs.Mood();
         boolean here;
-        /** Whether he stands on the ground, out in the world, and how much higher that is just now. */
+        /** Whether he has a face that moves by itself. */
         final boolean walks;
         /** The folder of his body, which his face is beside. */
         final String face;
-        float up = Float.NaN;
-        int stood = -1;
         /** What he has in his right hand, or null. */
         final dev.halo3mc.client.render3d.Halo3Mesh gun;
         final dev.halo3mc.client.motion.HaloThing thing;
         final Matrix4f grip = new Matrix4f();
         final HaloInputs gunValues = new HaloInputs();
+        /** His bones in the world, when he acts by himself. */
+        final Matrix4f[] placed;
 
         Player(Reel.Actor as, HaloAssembly body) {
             this.as = as;
@@ -58,6 +58,7 @@ public final class Film {
             walks = model.contains("/characters/") && !as.floats();
             face = model.contains("/") ? model.substring(0, model.lastIndexOf('/')) : "";
             gun = as.holds().isEmpty() ? null : dev.halo3mc.client.render3d.Halo3Mesh.named(as.holds());
+            placed = HaloPose.matrices(body.hull.machine.skeleton.size());
             thing = gun == null ? null : new dev.halo3mc.client.motion.HaloThing(gun.look().model, gun.look().object);
         }
     }
@@ -144,9 +145,6 @@ public final class Film {
     private final float way;
     /** Whether it is one of ours that is made for the open, and not one of Halo's that somebody only looks at. */
     private final boolean outside;
-    /** How much higher the camera is for the ground they stand on, and in which shot. */
-    private float lift = Float.NaN;
-    private int lifted = -1;
     /** The last shot that somebody was missing from. */
     private int lacks = -1;
 
@@ -176,7 +174,6 @@ public final class Film {
         }
     }
 
-    /** How much higher than where it plays the ground is at a place, which counts from there. */
     /** What light there is for them: that of the day, or where no sky ever is, of whatever burns there. */
     private int lit() {
         var level = Minecraft.getInstance().level;
@@ -190,12 +187,7 @@ public final class Film {
         return net.minecraft.util.LightCoordsUtil.pack(Math.clamp(near, 11, 14), 0);
     }
 
-    private double ground(float x, float z) {
-        double there = under(x, z);
-        return Double.isNaN(there) ? 0.0 : there;
-    }
-
-    /** The same, or not a number where it goes down too far to see. */
+    /** How much higher than where it plays the ground is at a place, which counts from there; not a number where it goes down too far to see. */
     private double under(float x, float z) {
         var level = Minecraft.getInstance().level;
         if (level == null) {
@@ -313,6 +305,10 @@ public final class Film {
             all = dev.halo3mc.client.sky.HaloSky.uploaded();
         }
         s.shots().forEach(x -> x.plays().forEach(p -> HaloMotions.get(p.graph())));
+        if (s.troupe() != null) {
+            s.troupe().faces((i, pose) -> face(s, i, pose));
+            s.troupe().parts.stream().map(p -> p.number).filter(i -> s.troupe().graph(i).length() > 1).forEach(i -> HaloMotions.get(s.troupe().graph(i)));
+        }
         for (Reel.Actor a : s.actors()) {
             boolean known = !asked.add(s.name() + "/" + a.name());
             Player who = player(s, a);
@@ -332,6 +328,50 @@ public final class Film {
             }
             return body == null ? null : new Player(a, body);
         });
+    }
+
+    /** Gives those who act by themselves their bodies, each as soon as it is there. */
+    private void bodies(Reel.Scene s) {
+        for (int i = 0; i < s.actors().size(); i++) {
+            if (!s.troupe().ready(i)) {
+                Player who = player(s, s.actors().get(i));
+                if (who != null) {
+                    s.troupe().body(i, who.body.hull.machine.skeleton, g -> g.equals("?") ? who.body.hull.machine.graph : HaloMotions.get(g));
+                }
+            }
+        }
+    }
+
+    /** What somebody's face does just now who acts by himself. */
+    private void face(Reel.Scene s, int number, HaloPose pose) {
+        Player who = player(s, s.actors().get(number));
+        if (who != null && who.walks) {
+            Lips.lids(pose, who.face, frame / Reel.RATE, number);
+            speak(who, pose);
+        }
+    }
+
+    /** From the stage into the world. */
+    private Vector3f out(Vector3f v) {
+        return turned.transform(new Vector3f(v));
+    }
+
+    private float stageGround(float x, float z) {
+        Vector3f w = out(new Vector3f(x, 0.0f, z));
+        double y = under(w.x, w.z);
+        return Double.isNaN(y) ? Float.NaN : (float) y;
+    }
+
+    /** How much of the way between two places of the stage nothing stands in. */
+    private float clear(Vector3f from, Vector3f to) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null || mc.player == null) {
+            return 1.0f;
+        }
+        Vector3f a = out(from), b = out(to);
+        Vec3 start = origin.add(a.x, a.y, a.z), end = origin.add(b.x, b.y, b.z);
+        var hit = mc.level.clip(new net.minecraft.world.level.ClipContext(start, end, net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, mc.player));
+        return hit.getType() == net.minecraft.world.phys.HitResult.Type.MISS ? 1.0f : (float) (hit.getLocation().distanceTo(start) / Math.max(end.distanceTo(start), 1.0e-3));
     }
 
     // ------------------------------------------------------------------ time
@@ -355,6 +395,10 @@ public final class Film {
         }
         within = left;
         settle();
+        if (scene().troupe() != null) {
+            bodies(scene());
+            scene().troupe().at(frame / Reel.RATE, outside ? this::stageGround : null);
+        }
         if (number != shot) {
             shot = number;
             hung.forEach(Hung::stop);
@@ -449,30 +493,19 @@ public final class Film {
 
     /** Where the camera is in the world. @return how wide it sees from top to bottom, in degrees */
     public float eye(Vector3f from, Quaternionf turn) {
+        if (scene().shots().get(Math.max(shot, 0)).eye() instanceof dev.halo3mc.client.film.act.Screenplay.Eyes own) {
+            double across = own.lens().at(own.since() + within / Reel.RATE, scene().line(), this::clear, outside ? this::stageGround : null, from, turn);
+            float hard = scene().troupe().shaken(frame / Reel.RATE);
+            if (hard > 0.001f) {
+                Cut.shake(hard, (float) (frame / Reel.RATE), from, turn);
+            }
+            from.rotate(turned);
+            turn.premul(turned);
+            return (float) Math.toDegrees(2.0 * Math.atan(Math.tan(across / 2.0) * 9.0 / 16.0));
+        }
         float wide = scene().shots().get(Math.max(shot, 0)).eye().at(within, from, turn);
         from.rotate(turned);
         turn.premul(turned);
-        if (outside) {
-            // It goes up and down with those it looks at, and no hill comes between.
-            float sum = 0.0f;
-            int n = 0;
-            boolean settled = true;
-            for (Reel.Play p : scene().shots().get(Math.max(shot, 0)).plays()) {
-                Player who = player(scene(), scene().actors().get(p.who()));
-                int on = scene().shots().get(Math.max(shot, 0)).eye().on();
-                if (who != null && who.walks && !Float.isNaN(who.up) && (on < 0 || on == p.who())) {
-                    settled &= who.stood == shot;
-                    sum += who.up;
-                    n++;
-                }
-            }
-            float want = n == 0 ? 0.0f : sum / n;
-            lift = Float.isNaN(lift) || shot != lifted ? want : lift + (want - lift) * Math.min(1.0f, Pictures.seconds() * 2.0f);
-            lifted = settled ? shot : lifted;
-            from.y += lift;
-            double low = under(from.x, from.z) + 0.45;
-            from.y = low > from.y ? (float) low : from.y; // over an edge it may go as far down as it likes
-        }
         return (float) Math.toDegrees(wide);
     }
 
@@ -501,6 +534,9 @@ public final class Film {
         Matrix4f root = new Matrix4f().rotation(turned);
         poseStack.pushPose();
         poseStack.translate(origin.x - camera.position().x, origin.y - camera.position().y, origin.z - camera.position().z);
+        if (scene().troupe() != null) {
+            act(now, root, poseStack, collector);
+        }
         for (Reel.Play p : now.plays()) {
             int i = p.who();
             Player who = player(scene(), scene().actors().get(i));
@@ -519,30 +555,19 @@ public final class Film {
                     values.set(v.name(), v.at(within));
                 }
             }
-            light(now, i, who);
+            light(now, i, who, turned);
             who.body.update(held ? 0.0f : Pictures.seconds());
-            Matrix4f there = p.place() == null ? root : new Matrix4f(root).mul(p.place().at(within));
             if (m == null) {
-                who.body.place(there);
+                who.body.place(root);
             } else {
                 Matrix4f[] bones = HaloPose.matrices(who.pose.skeleton.size());
                 double at = p.from() + within * p.rate();
-                who.pose.rest().play(m, (float) (p.loops() ? (at % (m.frames - 1) + m.frames - 1) % (m.frames - 1) : Math.clamp(at, 0.0, m.frames - 1.0)));
+                who.pose.rest().play(m, (float) Math.clamp(at, 0.0, m.frames - 1.0));
                 if (who.walks && !p.graph().startsWith(who.face + "/")) {
                     Lips.lids(who.pose, who.face, frame / Reel.RATE, i); // somebody else's motions know nothing of his face
                 }
-                speak(who);
-                who.pose.place(there, bones);
-                if (outside && who.walks) {
-                    // The ground there is as the world made it: he goes up and down with it.
-                    Matrix4f hips = bones[0];
-                    float want = (float) ground(hips.m30(), hips.m32());
-                    who.up = Float.isNaN(who.up) || who.stood != shot || Math.abs(want - who.up) > 2.0f ? want : who.up + (want - who.up) * Math.min(1.0f, Pictures.seconds() * 7.0f);
-                    who.stood = shot;
-                    for (Matrix4f bone : bones) {
-                        bone.m31(bone.m31() + who.up);
-                    }
-                }
+                speak(who, who.pose);
+                who.pose.place(root, bones);
                 who.body.place(bones);
             }
             FxModels.begin(FxModels.FILM - i);
@@ -560,17 +585,47 @@ public final class Film {
         }
     }
 
+    /** Those who act by themselves, as they stand just now. */
+    private void act(Reel.Shot now, Matrix4f root, PoseStack poseStack, SubmitNodeCollector collector) {
+        var troupe = scene().troupe();
+        double t = frame / Reel.RATE;
+        for (var part : troupe.parts) {
+            Player who = player(scene(), scene().actors().get(part.number));
+            if (who == null || part.bones == null || !part.here(t)) {
+                continue;
+            }
+            part.values.stream().map(v -> v.name()).distinct().forEach(name -> {
+                float v = dev.halo3mc.client.film.act.Troupe.value(part, name, t);
+                if (!Float.isNaN(v)) {
+                    who.body.hull.machine.values.set(name, v);
+                }
+            });
+            light(now, part.number, who, turned);
+            who.body.update(held ? 0.0f : Pictures.seconds());
+            for (int b = 0; b < who.placed.length; b++) {
+                root.mulAffine(part.bones[b], who.placed[b]);
+            }
+            who.body.place(who.placed);
+            FxModels.begin(FxModels.FILM - part.number);
+            who.body.draw(poseStack, collector, lit());
+            if (who.gun != null && part.armed(t) && who.body.hull.machine.marker("right_hand", who.grip) != null) {
+                dev.halo3mc.client.render3d.Halo3MeshRenderer.renderPosed(who.gun, poseStack, collector, lit(), who.thing.place(who.grip, who.gunValues));
+            }
+            FxModels.end();
+        }
+    }
+
     private final float[] mouth = new float[Lips.SHAPES];
 
     /** Moves his lips, if it is he who says something just now. */
-    private void speak(Player who) {
+    private void speak(Player who, HaloPose pose) {
         int before = 0;
         for (Reel.Shot s : scene().shots()) {
             for (Reel.Cue c : s.lines()) {
                 double since = (frame - before - c.at()) / Reel.RATE;
                 if (c.mouth() != null && since > -0.3 && since < HaloSound.seconds(c.sound()) + 0.3 && who.as.name().replace("cin_", "").equals(c.who())) {
                     c.mouth().at(since, mouth);
-                    Lips.wear(who.pose, who.face, mouth);
+                    Lips.wear(pose, who.face, mouth);
                     return;
                 }
             }
@@ -597,6 +652,42 @@ public final class Film {
         return space;
     }
 
+    /** Adds the lamps that hang over a stage to those that burn in the world just now. @param sheets those that shine on figures alone */
+    public static void lamps(List<dev.halo3mc.client.fx.FxLights.Light> into, List<dev.halo3mc.client.fx.FxLights.Light> sheets) {
+        if (on == null || on.shot < 0 || !on.ready || on.scene().troupe() == null) {
+            return;
+        }
+        for (var l : on.scene().lamps().at(on.frame / Reel.RATE, on.scene().troupe())) {
+            Vector3f at = on.out(l.at());
+            into.add(new dev.halo3mc.client.fx.FxLights.Light(on.origin.x + at.x, on.origin.y + at.y, on.origin.z + at.z, l.reach(), 1.0f, l.colour().x, l.colour().y, l.colour().z,
+                    l.way() == null ? null : on.out(l.way()), l.cone(), false));
+        }
+        if (on.outside && on.scene().shots().get(on.shot).eye() instanceof dev.halo3mc.client.film.act.Screenplay.Eyes own) {
+            on.sheet(own.lens(), sheets);
+        }
+    }
+
+    /**
+     * Out there nobody has set up any lamps, and with the sun behind somebody his face would be black. So somebody holds up a white sheet beside the camera, as one
+     * does: the nearer the camera the more comes from it, and never more than the hour can give.
+     */
+    private void sheet(dev.halo3mc.client.film.act.Lens lens, List<dev.halo3mc.client.fx.FxLights.Light> sheets) {
+        var level = Minecraft.getInstance().level;
+        if (level == null) {
+            return;
+        }
+        float day = !level.dimensionType().hasSkyLight() ? 0.35f : Math.clamp((dev.halo3mc.client.model.HaloLighting.height() + 0.2f) / 0.2f, 0.10f, 0.7f) * (1.0f - 0.4f * level.getRainLevel(1.0f));
+        float much = day * switch (lens.kind) {
+            case TIGHT, CLOSE -> 1.0f;
+            case MEDIUM, OVER, TWO, LEAD -> 0.8f;
+            default -> 0.5f;
+        };
+        var camera = Minecraft.getInstance().gameRenderer.mainCamera();
+        float far = 7.0f;
+        Vector3f at = way(128.0f, 52.0f).mul(far * 1.6f).add(new Vector3f(0.0f, 0.0f, -3.0f).rotate(camera.rotation()));
+        sheets.add(new dev.halo3mc.client.fx.FxLights.Light(camera.position().x + at.x, camera.position().y + at.y, camera.position().z + at.z, 400.0f, 400.0f, 1.0f * much, 0.92f * much, 0.80f * much, null, 0.0f, false));
+    }
+
     /** Towards a light that Bungie placed by the camera: degrees round its axis, and from in front of what it looks at. */
     private static Vector3f way(float round, float front) {
         double r = Math.toRadians(round), f = Math.toRadians(front);
@@ -605,7 +696,7 @@ public final class Film {
     }
 
     /** What falls on somebody: a share of the room's light, and what Bungie set up for this shot, which goes by the camera. */
-    private static void light(Reel.Shot now, int number, Player who) {
+    private static void light(Reel.Shot now, int number, Player who, Quaternionf turned) {
         who.mood.reset();
         boolean first = true;
         for (Reel.Light l : now.light()) {
@@ -615,7 +706,7 @@ public final class Film {
             who.mood.room = first ? l.room() : Math.min(who.mood.room, l.room());
             first = false;
             for (Reel.Around a : l.around()) {
-                who.mood.add(way(a.round(), a.front()), a.colour(), a.soft());
+                who.mood.add(a.from() != null ? turned.transform(new Vector3f(a.from())) : way(a.round(), a.front()), a.colour(), a.soft());
             }
         }
     }

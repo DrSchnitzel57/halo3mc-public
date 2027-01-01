@@ -30,14 +30,67 @@ end of Halo 3 in the rooms it plays in, the map `dawn`.
 
 ## Our own scenes
 
-A `film` that is not one of Bungie's is one of ours: `fabric/src/main/resources/halo3mc/films/<name>.json`, put together by `client/film/Cut` from
-what Halo's scenes hold: their actors, motions, rooms and cameras. The comment at the top of `Cut` explains every field. `/halo3 campaign cutscene adrift`
-plays the opening of the story.
+A `film` that is not one of Bungie's is one of ours: `fabric/src/main/resources/halo3mc/films/<name>.film`. Nobody in them plays a recording. The script says who
+is there, what they say, where they go and what the camera is to show; all the rest is made up as it goes, by `client/film/act`:
 
-- A scene names its `talk` in the script. A shot lists which `lines` are said in it and is as long as they need; nothing is stretched.
-- A camera is one of Halo's (`"film": "epilogue/2/1"`, from a picture on, at a rate) or our own `keys`.
-- A shot with a `title` is a black picture with those words in the middle, in Halo's letters.
-- Start the game with `-Dhalo3mc.films=<folder>` and a scene is read from there anew whenever it begins. Only the JSON has to change then.
+- `Troupe` is the acting. Everybody breathes, shifts his weight, walks, turns his head to whoever speaks (a moment late, and not all the time), turns round when somebody
+  behind him speaks to him, stresses his words with his head and his hands, and listens. It goes by the time of the whole scene, so a cut never changes what somebody was doing.
+- `Flesh` is a body: it finds the bones by what they are, looks, leans, and puts hands and feet somewhere. Marines, Elites, Brutes, Cortana and monitors all go through it.
+- `Gesture` has what hands do, counted in lengths of one's own arm.
+- `Lens` is the camera. It is told whom to show and how near, and finds its place: on the same side of two people all through a scene, off the line of their eyes, with room before
+  a face, never through a wall or a shoulder. Out in the world it goes up and down with the ground and holds a white sheet beside itself (`FxLights.sheets`), so that no face is black.
+- `Lamps` are what somebody hangs over the stage. `Screenplay` reads the script and makes the cuts where nobody says anything of them.
+
+```
+talk m08_ridge                                   # the words, by their name in the story script
+cast chief masterchief holds assault_rifle
+cast arbiter arbiter
+mark village 0 -2 -40                            # a place with a name
+chief at 0.6 0 facing village                    # the stage looks along -z, +x is its right
+arbiter at -1.3 0.5 facing village
+auto                                             # the cuts make themselves
+cut wide chief arbiter from behind on village
+say 1-9
+fade out 1.2
+wait 1.3
+```
+
+Time goes on with `say` and `wait`. All else happens at once: at the present moment, `+1.5` seconds after it, or `<0.8` seconds after the last `say` or `wait` began.
+
+| | |
+|---|---|
+| `scene <name>` | begins another scene, elsewhere or later; what stands before the first of them holds for all |
+| `room <map> at x y z turn d` or `room <map> <film>/<n>` | plays in one of Halo's maps, there or where that scene of Halo's is; without it the film plays where the story puts it |
+| `cast <name> <id> [holds <gun>] [like <class>] [graph <g>] [as <temper>] [scale s] [floats] [hovers]` | somebody; `as` borrows how lively another one is, `floats` does without the ground, `hovers` has no legs |
+| `prop <name> <id> at x y z [turn yaw pitch roll] [spin a b c] [drift x y z] [graph <g> plays <motion> rate r from n]` | a thing |
+| `mark <name> x [y] z` | a place to look at, point to or walk to |
+| `say n`, `say a-b` `[to <who>] [after s] [rest s] [quiet] [over]` | lines of the talk; `over` lets time stand, so that something can go on meanwhile |
+| `wait s` | nobody says anything |
+| `cut <kind> <who>…` | `tight`, `close`, `medium`, `full`, `two`, `wide`, `insert` (hands), `over a b` (past a at b), `pov`, `follow`, `lead` |
+| … `[mm n] [push n] [orbit n] [crane n] [roll n] [height n] [away n] [low] [high] [cross] [still] [from front, behind, left, right or degrees] [on <target>]` | `push 0.1` goes a tenth nearer, `cross` changes sides, `on` is what it looks at besides |
+| `cut at x y z [> x y z] on <target> [mm n]` | a camera where you want it |
+| `auto` | makes all the cuts that are not written |
+| `fade in s`, `fade out s`, `black`, `title "…"`, `shake n [over]` | every scene fades in and out by itself unless it says so |
+| `light <who or all> [room k] from x y z rgb r g b [soft s]…` | light on somebody from one side; `room` is how much of the place's own is left |
+| `lamp <name> at x y z rgb r g b [reach r] [to <target> cone d] [flicker f]`, `lamp <name> on <who>…`, `lamp <name> dims 0 over s` | something that shines on everything |
+| `space sun … ring … > … over s through … [alone]` | the ring and the sun from outside |
+| `sound <path>`, `stop <path>`, `fx <effect> on <who> [marker]` | |
+
+What somebody does, after his name (or several: `chief,arbiter look village`):
+
+| | |
+|---|---|
+| `at x z [facing …]`, `walks to …`, `runs to …` `[pace v] [leaves d] [facing …]` | to a place, a mark or somebody, as near as `leaves` |
+| `faces <target>`, `looks <target>`, `looks freely` | all of him, or only his head; `up`, `down`, `left`, `right`, `ahead`, `away` are ways |
+| `does <gesture> [to <target>] [left] [right] [for s] [much k]`, `stops` | `beat open sweep no count point offer grip stop shrug fist heart lap hip fold wave salute radio chin` |
+| `holds ease`, `holds ready`, `holds aim <target>`, `takes`, `puts` | his gun; `takes` and `puts` have it come into his hands and go again |
+| `plays <motion> [rate r] [from n] [once]`, `plays nothing` | a motion of ordinary play, such as sitting or kneeling; it goes over softly |
+| `leans ahead [aside] [over s]`, `moves x y z [turn d] over s` | all of him about his feet; a thing, a monitor, or somebody who is thrown |
+| `gone`, `here`, `shows <value> v [over s]` | |
+
+- No motion of Halo's cutscenes is used for anybody, and none of their cameras. `converter/tests/test_films.py` sees to that.
+- A word that nobody knows is an error with the line it stands in, and `FilmsTest` reads every film. It also says what `duration` belongs into `cutscenes.json`.
+- Start the game with `-Dhalo3mc.films=<folder>` and a film is read from there anew whenever it begins. `/halo3 campaign cutscene <name>` plays one.
 - The models and sounds come with `--films`, listed in `films/objects.json` next to the big `objects.json`.
 
 ## The run through the falling ship
@@ -74,9 +127,6 @@ A new campaign begins with all of it (`story/Opening`): the two films, the run, 
 
 A film without a `room` plays wherever the story puts it: on the ground, its -z along the way somebody looks.
 
-- Everybody walks on the ground as the world made it, and the camera goes up and down with whoever `on` names.
-- Motions come from the graphs of the library (`brute/brute` has kneeling, pointing, cheering and much more) or from Halo's other cutscenes. `films.BORROWED` names those, and
-  `films.MOVES` and `ALSO` say what of them is taken along. With `HALO3MC_BENCH=base` the converter takes a whole one, which `/reel` in the rig then shows.
 - `Scout.stands` looks for the evenest place near a spot, `Scout.over` for high ground that looks down on one, and `Scout.mows` takes away the grass before the camera.
 - While one plays nobody who really stands there is seen.
 - `landing:m02_landing_bare` is the scene `landing` with the words of another talk in its first part.

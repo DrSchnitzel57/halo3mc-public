@@ -16,7 +16,6 @@ from __future__ import annotations
 
 import json
 import math
-import os
 import re
 from pathlib import Path
 from typing import Any
@@ -31,19 +30,9 @@ FILMS = {"epilogue": ("cinematics/ubercam_exports/130lc_epilogue/130lc_epilogue"
 #: Where what is said in them is written down, and who speaks, by the last letters of a line's name.
 WORDS = {"epilogue": "130_epilogue"}
 SPEAKERS = {"cor": "cortana", "mas": "chief"}
-#: Halo's other cutscenes, out of which ours take motions and cameras. They are written down without a room, and nobody can watch them.
-BORROWED = {"base": "020la_secret_base", "shadow": "050lb_shadow_of_intent", "found": "070lb_343_found", "reveal": "070lc_waypoint_reveal", "pickup": "070ld_pelican_pickup",
-            "citadel": "100la_citadel_arrival", "captive": "100lc_miranda", "truth": "100ld_confront_truth", "johnson": "120lb_johnson", "core": "120lc_activation",
-            "escape": "130la_escape", "earth": "130lb_earth"}
 #: Who and what ours have in them that none of :data:`FILMS` has: path, kind, variant.
 ALSO: tuple[tuple[str, str, str], ...] = (("objects/characters/marine/marine_female/marine_female", "biped", ""),
                                           ("objects/cinematics/forerunner/index_holo_human/index_holo_human", "scenery", ""))
-#: Our own scenes as the mod has them: whatever graph somebody in them moves by is taken along. More of them, for trying out, in ``HALO3MC_MOVES``.
-OURS = Path(__file__).parents[2] / "fabric" / "src" / "main" / "resources" / "halo3mc" / "films"
-MOVES: tuple[str, ...] = tuple(sorted({g for f in OURS.glob("*.json") for g in re.findall(r'"graph": ?"([^"]*/cinematics/[^"]+)"', f.read_text(encoding="utf-8"))}
-                                      | {g for g in os.environ.get("HALO3MC_MOVES", "").split(",") if g}))
-#: For whoever works on a new one: the names of those that are taken along with everybody in them, so that they can be watched.
-BENCH = tuple(n for n in os.environ.get("HALO3MC_BENCH", "").split(",") if n)
 KINDS = {"bipd": "biped", "weap": "weapon", "scen": "scenery", "bloc": "crate", "mach": "device_machine", "vehi": "vehicle", "eqip": "equipment"}
 #: Pictures a second, and how much wider than high Halo's are.
 RATE, WIDE = 30, 16 / 9
@@ -55,7 +44,7 @@ def _root(kit, path: str):
 
 
 def _film(name: str) -> str:
-    return FILMS[name][0] if name in FILMS else f"cinematics/ubercam_exports/{BORROWED[name]}/{BORROWED[name]}"
+    return FILMS[name][0]
 
 
 def _scenes(kit, name: str):
@@ -68,7 +57,7 @@ def _id(actor) -> str:
 
 
 def _actors(kit):
-    for name in (*FILMS, *BENCH):
+    for name in FILMS:
         for scene in _scenes(kit, name):
             yield from (a for a in scene["objects"] if a["object type"])
 
@@ -81,7 +70,7 @@ def entries(kit) -> dict[str, tuple[str, str, str]]:
 
 def graphs(kit) -> set[str]:
     """All of their motions, and the shapes of every mouth there is."""
-    return {a["model animation graph"].path for a in _actors(kit) if a["model animation graph"]} | set(lips.FACES) | set(MOVES)
+    return {a["model animation graph"].path for a in _actors(kit) if a["model animation graph"]} | set(lips.FACES)
 
 
 def played(kit) -> tuple[set[tuple[str, str]], set[tuple[str, str]]]:
@@ -153,9 +142,6 @@ def export(kit, out: Path, name: str, shift) -> None:
                 p = picture["camera frame"]
                 high = 2 * math.atan(math.tan(math.radians(p["horizontal field of view"]) / 2) / WIDE)
                 eye.append([*space.points(p["camera position"])[0], *_look(p["camera forward"], p["camera up"]), high])
-            if name in BORROWED:
-                shots.append(row)
-                continue
             row["light"] = [_light(kit, l) for l in shot["lighting"] if l["lighting"]]
             row["lines"] = [[d["frame"], d["dialogue"].path, *_says(written, d["dialogue"].path)] for d in shot["dialogue"] if d["dialogue"]]
             for line in row["lines"]:

@@ -36,6 +36,8 @@ public final class CutsceneScreen extends Screen implements LiveCamera {
     private final org.joml.Vector3f filmed = new org.joml.Vector3f();
     private final org.joml.Quaternionf turned = new org.joml.Quaternionf();
     private float wide = 50.0f;
+    private long seen;
+    private Pose pose;
     private int nextTalk;
     private double cueAt;
     private double totalDuration;
@@ -203,8 +205,17 @@ public final class CutsceneScreen extends Screen implements LiveCamera {
         return rise;
     }
 
+    /** Worked out once for every picture: the game wants to know how wide it sees before it asks where it is, and both must be of the same shot. */
     @Override
     public Pose camera() {
+        if (seen != Pictures.number() || pose == null) {
+            seen = Pictures.number();
+            pose = look();
+        }
+        return pose;
+    }
+
+    private Pose look() {
         if (film != null) {
             film.at(elapsed());
             wide = film.eye(filmed, turned);
@@ -249,6 +260,7 @@ public final class CutsceneScreen extends Screen implements LiveCamera {
 
     @Override
     public float fov() {
+        camera();
         return film == null ? Float.NaN : wide;
     }
 

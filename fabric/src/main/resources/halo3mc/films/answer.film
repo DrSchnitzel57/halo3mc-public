@@ -1,0 +1,60 @@
+# He calls them, and somebody has answered long ago.
+talk m08_answer
+cast gorvane brute_chieftain holds gravity_hammer
+cast captain brute_captain holds brute_shot
+cast guard brute holds spiker
+prop radio map:objects/gear/covenant/military/antennae_comm/antennae_comm at -2.2 0 -3.4 turn 30
+prop index film:objects/cinematics/forerunner/index_holo_human/index_holo_human at -0.35 1.62 -2.5 spin 22 0 0
+mark radio1 -2.1 1.8 -3.3
+mark sky 2 24 -60
+gorvane at 0 -1.6 facing radio1
+gorvane looks radio1
+captain at 2.5 0.4 facing gorvane
+guard at -4.6 2.6 facing 190
+guard looks at -8 1.6 12
+index gone
+lamp radio at -2.1 1.9 -3.2 rgb 1.4 0.6 2.6 reach 7 flicker 0.15
+cut at 6.4 2.4 5.6 > 5.0 2.2 4.2 on -0.8 1.9 -3 mm 24
+fade in 1.3
+wait 0.8
+say 1 rest 0.8
+<2.2 cut close gorvane from 30
+# it is an old message, and it goes round and round
+cut at -1.5 1.5 -3.9 > -1.2 1.6 -3.3 on gorvane mm 28
+say 2
+<4.0 cut medium captain
+<4.4 captain looks gorvane
+<6.6 cut close gorvane push 0.18
+<7.4 gorvane looks down
+cut medium captain from -30
+say 3 to gorvane rest 0.2
+<3.4 cut over captain gorvane
+<5.6 cut close captain
+<6.2 captain looks sky
+cut tight gorvane push 0.12
+gorvane looks freely
+gorvane looks at 0 0.6 -6
+say 4 rest 1.3
+cut at 1.8 1.7 2.8 > 1.3 1.75 1.9 on -0.2 2.0 -3.4 mm 27
+captain looks gorvane
+say 5 rest 0.4
+<2.2 gorvane looks sky
+<3.6 cut close gorvane from -34
+<4.4 gorvane does fist left
+cut close captain
+say 6 to gorvane rest 0.9
+index here
+gorvane does offer left to index for 5
+gorvane looks index
+lamp index on index rgb 0.5 1.6 2.6 reach 7
+cut at -0.9 1.5 -4.2 > -0.75 1.6 -3.6 on gorvane mm 30
+say 7 rest 0.6
+gorvane faces sky
+gorvane looks sky
+index gone
+lamp index dims 0
+cut at 0.7 1.3 1.6 > 1.2 2.7 5.6 on -0.1 2.3 -5 mm 27
+say 8 rest 0.5
+<1.0 gorvane does sweep left
+fade out 1.3
+wait 1.4

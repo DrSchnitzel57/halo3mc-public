@@ -1,0 +1,57 @@
+# Two old soldiers, and a greeting that neither of them understands.
+talk m04_arbiter
+cast chief masterchief holds assault_rifle
+cast arbiter arbiter
+mark houses 2.4 1.0 -11
+chief at 0.3 9.5 facing arbiter
+arbiter at 0 -2.2 facing 180
+chief walks to 0 1.3 facing arbiter
+arbiter looks houses
+cut at 3.3 1.0 11.2 > 2.8 1.1 8.4 on -0.2 1.9 -3 mm 25
+fade in 0.9
++2.4 arbiter looks chief
+wait 4.0
+cut over chief arbiter
+say 1 rest 0.5
+cut close chief
+say 2 rest 0.5
+cut medium arbiter
+say 3 rest 0.3
+<0.5 arbiter does offer to chief
+cut close chief cross
+say 4 rest 0.5
+cut close arbiter
+say 5 rest 0.1
+<1.4 arbiter does no much 0.6
+cut two arbiter chief
+say 6
+cut close arbiter
+say 7 rest 0.3
+<0.2 chief looks away
+# the people here greet one another like this
+chief looks arbiter
+arbiter faces houses
+arbiter looks houses
+cut at -3.6 1.5 1.6 > -3.4 1.5 1.3 on 1.0 1.25 -2.6 mm 27
+wait 0.8
+arbiter plays crouch:sword:idle
++0.42 arbiter plays combat:sword:idle
++0.84 arbiter plays crouch:sword:idle
++1.26 arbiter plays combat:sword:idle
++2.3 arbiter plays nothing
+wait 2.5
+cut close chief
+chief looks arbiter
+say 8 rest 0.5
+cut medium arbiter
+arbiter faces chief
+arbiter looks chief
+say 9 rest 0.2
+<0.6 arbiter does shrug much 0.7
+<2.4 cut over arbiter chief
+<3.6 cut close arbiter
+<3.7 arbiter looks houses
+cut wide chief arbiter from 150 crane 1.4 mm 26
+wait 1.6
+fade out 1.0
+wait 1.05

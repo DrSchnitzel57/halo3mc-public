@@ -1,0 +1,31 @@
+# From the hill one sees all that is left of it.
+talk m10_after
+cast chief masterchief
+cast arbiter arbiter
+cast corner monitor graph objects/characters/monitor/monitor hovers
+mark ruin 0.4 0.6 -14
+chief at 0.4 0 facing ruin
+arbiter at -1.9 0.8 facing ruin
+corner at 2.4 1.6 -0.4
+chief looks ruin
+arbiter looks ruin
+corner looks ruin
+cut at 1.2 2.8 7.6 > 1.0 2.7 6.3 on 0.2 0.7 -14 mm 23
+fade in 1.8
+wait 4.2
+cut medium corner from 40 push 0.1
+say 1 rest 0.7
+cut close chief
+chief looks corner
+say 2 rest 0.3
+corner looks freely
+cut at 3.8 1.9 1.9 > 3.4 1.9 1.4 on 1.9 1.45 -3 mm 29
+corner looks ruin
+chief looks ruin
+say 3 rest 1.0
+cut close arbiter from 30 push 0.12
+say 4 rest 1.2
+cut at 0.6 2.3 6.0 > 0.6 4.3 8.8 on 0.2 1.5 -11 mm 25
+wait 3.6
+fade out 1.7
+wait 1.8

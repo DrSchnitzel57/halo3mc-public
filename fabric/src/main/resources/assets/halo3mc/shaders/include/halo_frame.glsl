@@ -11,7 +11,7 @@ layout(std140) uniform HaloFrame {
     vec4 ViewToWorld0;    // columns
     vec4 ViewToWorld1;
     vec4 ViewToWorld2;
-    ivec4 LampCount;      // y: what is drawn has to say that these lamps shine on it already
+    ivec4 LampCount;      // y: what is drawn has to say that these lamps shine on it already; w: with those that shine on figures alone
     vec4 LampPlace[16];   // relative to the camera; w: reach in blocks
     vec4 LampColour[16];  // w: how slowly it gets weaker, in square blocks
     vec4 LampWay[16];     // the way a spotlight points; w: how narrow it is, below 0 with a flashlight's glass, 0 for a bulb

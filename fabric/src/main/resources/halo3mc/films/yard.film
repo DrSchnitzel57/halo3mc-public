@@ -1,0 +1,74 @@
+# A dirty hand is enough to open it.
+talk m05_yard
+cast gorvane brute_chieftain
+cast dunn marine graph objects/characters/marine/marine
+cast captain brute_captain holds brute_shot
+cast guard brute holds spiker
+mark panel 0 1.35 -4.2
+mark men 7.0 1.2 3.0
+mark hill 17 9 21
+gorvane at -1.9 1.6 facing panel
+gorvane walks to -1.65 -0.7 facing dunn
+captain at 2.2 -0.1 facing dunn
+guard at -4.6 1.8 facing men
+dunn at 0.1 -1.5 facing panel
+dunn plays act_cower_2:idle:var1
+cut at 8.2 3.6 7.4 > 6.2 2.6 5.4 on -0.3 1.4 -1.6 mm 24
+fade in 1.0
+wait 2.6
+cut medium gorvane low
+say 1 to dunn rest 0.15
+<0.3 gorvane does point right to panel
+cut at -1.3 0.85 -3.2 > -1.2 0.9 -3.0 on dunn mm 30
+say 2 to gorvane
+<1.6 dunn looks panel
+<3.0 dunn looks gorvane
+cut medium captain from 30
+say 3 to gorvane rest 0.1
+cut over dunn gorvane
+say 4 to captain
+<1.2 cut close gorvane
+<2.0 gorvane does no
+<3.6 gorvane looks dunn
+# he gets up, and his hand shakes
+cut at 0.5 1.95 1.3 > 0.3 1.85 0.2 on 0.0 1.4 -3.6 mm 25
+dunn plays nothing
+dunn looks panel
++0.5 dunn walks to 0 -3.45 facing panel
++1.9 dunn does grip right to panel for 60
+wait 2.7
+lamp panel at 0 1.6 -4.0 rgb 0.8 2.2 4.6 reach 8
+say 5 to dunn rest 0.15
+<0.2 dunn looks freely
+<0.6 gorvane looks panel
+<0.9 captain looks panel
+cut close gorvane from -28
+gorvane faces panel
+say 6 to dunn
+# two hundred metres away, through a scope
+cut at 17 9 21 on -0.4 1.4 -2.0 mm 88 hand 0.35
+say 7
+cut at 1.4 1.7 -1.8 > 1.0 1.7 -2.2 on panel mm 26
+say 8
+<2.6 cut close dunn from 40
+<4.4 cut close gorvane
+<5.2 gorvane looks men
+cut at 17 9 21 on -0.4 1.4 -2.0 mm 96 hand 0.35
+say 9 rest 0.2
+lamp panel dims 0.25 over 1.0
+cut medium gorvane low
+gorvane faces dunn
+gorvane looks dunn
+say 10 to dunn rest 0.9
+<0.3 dunn stops
+<0.4 dunn faces gorvane
+<2.2 cut close dunn
+<2.6 dunn looks down
+<3.3 dunn looks gorvane
+<3.5 dunn does no left much 0.6
+cut medium gorvane cross push 0.18
+say 11 to dunn
+<1.2 gorvane looks men
+<1.7 gorvane faces men
+fade out 0.9
+wait 1.0

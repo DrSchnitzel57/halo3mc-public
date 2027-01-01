@@ -1,0 +1,110 @@
+# The Commander comes down with the first ship, and looks at what he has built.
+
+scene ground
+talk m02_landing
+prop pelican pelican at -44 24 46 turn 262 graph objects/vehicles/pelican/pelican plays combat:fully_closed rate 0
+cast chief masterchief holds assault_rifle
+cast adeyemi film:objects/characters/marine/marine_female/marine_female@fem1 graph objects/characters/marine/marine
+cast sarge marine_sgt graph objects/characters/marine/marine holds battle_rifle
+cast one marine graph objects/characters/marine/marine holds assault_rifle
+cast two marine graph objects/characters/marine/marine holds battle_rifle
+mark ramp -3.2 2.2
+mark wall -26 2.6 15
+chief at -10.6 6.6 facing ramp
+chief looks pelican
+adeyemi gone
+sarge gone
+one gone
+two gone
+sound sound/vehicles/pelican/pelican_hover_left/pelican_hover_left
+cut at -15.6 1.0 11.2 > -14.9 1.15 10.4 on pelican mm 21
+pelican moves 2.0 -0.25 -1.0 turn 301 over 5.4
+fade in 1.0
++2.6 chief looks ramp
++3.4 shake 0.10 1.0
+wait 5.1
+shake 0 0.9
+# the ramp goes down and they come out
+cut at -7.6 0.75 1.2 > -7.9 0.85 1.5 on -2.4 1.3 1.7 mm 24
+pelican plays combat:opening once
+one at -0.2 0.35 0.9 facing ramp
+two at -0.9 0.35 2.0 facing ramp
++0.2 one here
++0.2 two here
++1.0 one runs to -6.2 -2.6 facing 20
++1.4 two runs to -5.4 8.6 facing 160
+wait 2.2
+sarge at 0.3 0.35 0.6 facing ramp
+sarge here
+sarge walks to -5.2 1.2 pace 2.0 facing chief
++0.3 adeyemi at -0.2 0.35 1.0 facing ramp
++0.9 adeyemi here
++1.1 adeyemi walks to -8.5 5.1 pace 1.75 facing chief
+adeyemi looks chief
+wait 1.1
+cut lead adeyemi hand 0.2
+wait 2.3
+cut over chief adeyemi
++0.9 adeyemi looks wall
+wait 1.5
+say 1 to chief rest 0.3
+cut close chief
+say 2 rest 0.1
+cut medium adeyemi
+adeyemi looks wall
+say 3 rest 0.35
+adeyemi looks chief
+cut close chief cross
+say 4 rest 0.45
+cut wide adeyemi sarge chief from 158 mm 26
+adeyemi faces sarge
+adeyemi looks sarge
++0.5 adeyemi does sweep
+say 5 after 0.5
+<0.6 sarge looks wall
+<1.0 sarge does point to wall
+one runs to -17 8.6
+two runs to -15.5 12.5
++0.5 sarge runs to -14 10.5
+fade out 0.9
+wait 1.0
+
+scene later
+talk m02_signal
+prop pelican pelican at 24 -0.25 -10 turn 301 graph objects/vehicles/pelican/pelican plays combat:fully_opened rate 0
+cast chief masterchief holds assault_rifle
+cast adeyemi film:objects/characters/marine/marine_female/marine_female@fem1 graph objects/characters/marine/marine
+cast one marine graph objects/characters/marine/marine holds battle_rifle
+mark hills -18 3.0 -40
+mark above -60 70 -120
+one at 7.6 -2.0 facing 40
+one looks hills
+adeyemi at -2.4 0.4 facing hills
+adeyemi looks hills
+adeyemi does radio right for 3.4
+chief at 2.6 6.4 facing adeyemi
+chief walks to -0.9 1.9 facing adeyemi
+cut at -5.6 1.3 5.2 > -4.9 1.35 4.0 on adeyemi mm 27
+fade in 0.9
+wait 2.4
+cut medium adeyemi
+adeyemi faces chief
+adeyemi looks freely
+say 1 to chief
+<3.4 cut over adeyemi chief
+<5.4 cut close adeyemi
+<5.8 adeyemi does count
+cut close chief
+say 2 rest 0.1
+cut medium adeyemi cross
+say 3
+<1.4 adeyemi does offer
+<3.0 adeyemi does no much 0.7
+cut close chief push 0.16
+say 4 rest 0.3
+chief looks above
+adeyemi looks above
+cut at 1.7 1.2 6.6 > 1.9 0.7 7.3 on -18 15 -44 mm 21
+wait 2.3
+fade out 1.0
+wait 1.05

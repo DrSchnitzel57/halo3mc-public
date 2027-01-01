@@ -127,7 +127,7 @@ public final class FxWorld {
     void stage(org.joml.Vector3f eye, Matrix3f look, float dt) {
         time = (time + dt) % 3600.0f;
         frame.begin(eye.x, eye.y, eye.z, look, time);
-        FxLights.INSTANCE.lights.clear();
+        FxLights.INSTANCE.clear();
         screen.clear();
         arrive();
         FxLibrary.warm();
@@ -187,7 +187,7 @@ public final class FxWorld {
         var camera = mc.gameRenderer.mainCamera();
         var eye = camera.position();
         frame.begin(eye.x, eye.y, eye.z, camera.rotation().get(new Matrix3f()), time);
-        FxLights.INSTANCE.lights.clear();
+        FxLights.INSTANCE.clear();
         screen.clear();
         FxModels.attach();
         arrive();
@@ -200,6 +200,7 @@ public final class FxWorld {
         }
         FxMarks.INSTANCE.gather(frame);
         torch(mc, camera);
+        dev.halo3mc.client.film.Film.lamps(FxLights.INSTANCE.lights, FxLights.INSTANCE.sheets);
         lastPlaying = playing.size();
         lastNanosSpent = System.nanoTime() - now;
     }

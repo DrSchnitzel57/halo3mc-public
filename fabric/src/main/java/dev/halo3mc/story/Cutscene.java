@@ -170,6 +170,9 @@ public final class Cutscene {
 
     /** Shows somebody one of Halo's own, in the rooms it plays in, and brings him back afterwards. */
     public static boolean film(ServerPlayer player, String id) {
+        if (CutsceneSpec.get(id).room().isEmpty()) {
+            return play(player, id, player.position(), player.getYRot(), -1, () -> { });
+        }
         if (!dev.halo3mc.arena.Arenas.visit(player, CutsceneSpec.get(id).room())) {
             return false;
         }

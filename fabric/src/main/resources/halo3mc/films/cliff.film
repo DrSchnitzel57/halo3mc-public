@@ -1,0 +1,98 @@
+# He holds one man over the edge, because he knows who will come for him.
+talk m05_cliff
+cast gorvane brute_chieftain
+cast dunn marine graph objects/characters/marine/marine floats
+cast chief masterchief holds assault_rifle
+prop ship phantom at -16 2.2 9 turn 300
+mark void 0 1.4 -30
+mark down 1.0 -14 -5
+mark hatch -11.5 7.0
+mark hands 1.10 -0.38 -1.05
+gorvane at 0 0.35 facing void
+gorvane does grip right to dunn for 60
+gorvane looks dunn
+dunn at 0.25 -1.55 -0.80 facing gorvane
+dunn plays held_by_bug
+dunn looks gorvane
+chief at 12 9 facing gorvane
+chief walks to 5.2 3.4 pace 2.4 facing gorvane
+chief looks dunn
++1.0 chief holds aim gorvane
+cut at 12.6 2.3 10.0 > 9.0 1.9 7.0 on -0.4 1.6 0.2 mm 24
+fade in 0.9
+wait 3.3
+cut at 3.0 1.3 -2.6 > 2.5 1.4 -2.4 on gorvane mm 26
+say 1 to chief
+<0.5 gorvane looks chief
+cut close chief
+say 2 rest 0.2
+cut at 3.2 1.9 -3.4 > 2.7 1.9 -4.0 on gorvane mm 25
+say 3
+<1.4 gorvane looks dunn
+<4.6 cut over chief gorvane
+<5.2 gorvane looks chief
+<7.2 cut close gorvane
+cut medium chief from -32 push 0.14
+say 4
+<1.8 chief holds ready
+<2.6 chief holds ease
+cut close gorvane
+say 5 rest 0.8
+<2.4 gorvane looks void
+cut close chief cross
+wait 0.9
+gorvane looks chief
+cut medium gorvane from 30 push 0.16
+say 6 rest 0.25
+# and he lets go
++0.02 gorvane stops
++0.12 dunn moves 0.5 -2.2 -1.0 over 0.34
++0.44 dunn moves 1.0 -4.15 -1.25 over 0.36
+cut at 3.4 0.7 -2.8 on 0.2 0.8 -0.6 mm 24
+chief puts
+chief runs to 1.75 0.75 pace 9 facing 25
+chief looks down
+wait 0.5
+cut at 4.2 0.55 -1.3 > 3.8 0.5 -1.2 on 1.5 0.4 0.2 mm 22
+chief leans 80 0 over 0.42
+chief does grip to hands for 60
+dunn does grip to hands for 60
+wait 0.66
+shake 0.5 0.03
++0.05 shake 0 0.5
+cut at -1.4 -2.2 -3.4 > -1.3 -2.0 -3.1 on 1.1 -0.7 -1.1 mm 25
+dunn looks chief
+chief looks dunn
+wait 2.0
+# the other one does not even look back
+gorvane looks ahead
+gorvane faces hatch
+gorvane walks to -9.5 6.0 pace 1.5
+cut at 2.6 0.3 -0.6 > 2.4 0.35 -0.5 on -5 1.7 4.0 mm 27
+wait 2.5
+ship moves -24 14 22 turn 282 over 5
++0.7 gorvane gone
+cut at 0.1 1.9 1.3 > 0.3 1.6 0.9 on 1.1 -0.6 -1.2 mm 30
+wait 1.5
+fade out 0.4
+wait 0.42
+chief stops
+dunn stops
+chief leans 0
+chief at 1.5 1.6 facing dunn
+dunn at 0.25 0 2.4 facing 230
+dunn plays act_captured_sit_wall:idle:var1
+dunn looks chief
+chief looks dunn
+wait 0.6
+cut at 3.2 1.15 6.6 > 2.8 1.15 6.0 on 0.8 1.15 2.0 mm 27
+fade in 0.5
+ship moves -60 34 60 turn 282 over 9
+wait 1.0
+say 7 to chief rest 0.6
+cut medium chief low
+chief faces hatch
+chief looks at -60 30 60
+wait 2.0
+fade out 1.1
+wait 1.15

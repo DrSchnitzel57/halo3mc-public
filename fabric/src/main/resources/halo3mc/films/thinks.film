@@ -1,0 +1,54 @@
+# It has come straight at them every time. Until now.
+talk m09_thinks
+cast m1 marine graph objects/characters/marine/marine holds battle_rifle
+cast m2 marine graph objects/characters/marine/marine holds assault_rifle
+cast f0 flood_combat_elite
+f0 at 0 -15 facing 180
+cast f1 flood
+f1 at -1.6 -17 facing 180
+cast f2 flood
+f2 at 1.3 -16.5 facing 180
+cast f3 flood_combat_elite
+f3 at -3.0 -19 facing 180
+cast f4 flood
+f4 at 2.9 -18.5 facing 180
+cast f5 flood
+f5 at -0.6 -21 facing 180
+cast f6 flood_combat_elite
+f6 at 0.9 -23 facing 180
+mark road 0 1.3 -14
+m1 at -1.7 6.4 facing road
+m2 at 1.5 7.0 facing road
+m1 holds aim f0
+m2 holds aim f2
+f0 runs to 0 -6.5 pace 4
+f1 runs to -1.3 -7.4 pace 4
+f2 runs to 1.2 -7.0 pace 4
+f3 runs to -2.6 -8.2 pace 4.1
+f4 runs to 2.6 -8.0 pace 4.1
+f5 runs to -0.5 -9.6 pace 4.1
+f6 runs to 0.8 -10.6 pace 4.1
++2.4 f0 runs to -7.5 -1.5 pace 4.8
++2.4 f1 runs to -8.6 -3.0 pace 4.8
++2.5 f2 runs to 8.2 -1.8 pace 4.8
++2.5 f3 runs to -10 -4.2 pace 4.9
++2.5 f4 runs to 9.4 -3.4 pace 4.8
++2.6 f5 runs to -8.6 -6.2 pace 4.8
++2.6 f6 runs to 9.0 -6.0 pace 4.8
++5.0 f0 runs to -6.5 7 pace 4.8
++5.0 f1 runs to -7.6 6 pace 4.8
++5.0 f2 runs to 7.0 7 pace 4.8
++5.0 f3 runs to -9 5 pace 4.8
++5.0 f4 runs to 8.2 6 pace 4.8
+cut at 2.7 1.5 10.4 > 2.5 1.5 9.6 on -0.2 1.6 -12 mm 25
+fade in 0.5
++0.2 shake 0.3 0.1
++1.0 shake 0 0.9
+wait 2.5
+cut at 0 13 11 > 0 14.5 9.5 on 0 0 -2 mm 20
+say 1 after 0.5
+<2.4 m1 looks f1
+<3.0 cut close m1
+<3.6 m1 looks at 9 1.5 2
+fade out 0.4
+wait 0.45

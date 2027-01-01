@@ -1,0 +1,73 @@
+# He has made something, and he would like to hear that it is good.
+talk m06_surprise
+cast chief masterchief holds assault_rifle
+cast corner monitor graph objects/characters/monitor/monitor hovers
+mark work 0 6.0 -4.5
+mark spot 1.3 1.0 4.4
+chief at 1.5 10.4 facing work
+chief walks to 1.3 4.4 facing work
+chief looks work
+corner at -0.4 1.5 3.0
+corner looks chief
+cut at 3.6 1.1 10.9 > 3.2 1.1 9.0 on 0.2 2.3 0.8 mm 22
+fade in 0.9
+wait 1.0
+say 1 to chief
+<0.9 corner moves 0.9 1.5 3.2 over 0.8
+<1.9 corner moves -1.5 1.6 1.8 over 1.1
+cut medium corner
+corner looks work
+say 2
+<0.9 cut at 0.9 1.5 7.4 > 0.5 1.5 5.9 on 0 7.0 -6 mm 21
+chief looks work
+say 3
+<1.0 corner looks chief
+<2.0 cut medium corner
+<3.6 corner moves -2.4 2.5 0.2 over 2.4
+<4.4 corner looks work
+<4.8 cut at -5.8 0.9 7.4 > -5.0 0.9 7.0 on 0.4 5.2 -3.5 mm 18
+corner moves -1.5 1.6 1.8 over 1.6
+cut close chief
+chief looks corner
+say 4 rest 0.1
+corner looks chief
+cut close corner
+say 5 rest 0.35
+cut medium chief
+say 6 rest 0.2
+cut close corner
+say 7 rest 0.5
+cut close chief cross
+say 8 rest 0.25
+cut medium corner
+say 9
+<0.4 corner moves -0.9 1.8 2.5 over 1.2
+<3.2 cut over corner chief
+<4.8 cut close corner
+<5.0 corner moves -1.4 1.6 2.0 over 1.4
+cut at 4.4 1.6 1.2 > 4.1 1.6 1.4 on -0.2 1.75 3.0 mm 22
+say 10 rest 0.15
+cut close corner
+say 11 rest 0.5
+cut tight chief push 0.12
+say 12 rest 0.45
+cut close corner
+corner moves -1.5 1.4 1.8 over 0.5
+say 13 rest 0.3
+cut medium chief from -30
+say 14 rest 0.3
+cut medium corner
+say 15
+<0.2 corner moves -1.5 1.55 1.9 over 1.0
+<3.0 cut close chief
+<4.6 cut close corner push 0.14
+<5.4 corner looks work
+<6.8 corner looks chief
+<7.2 corner moves -1.2 1.35 2.3 over 2.0
+cut at 4.6 1.3 9.0 > 5.0 1.5 10.0 on -0.4 4.8 -4.0 mm 19
+chief looks work
+say 16
+<0.3 corner moves -1.9 1.5 0.6 over 2.4
+<2.6 corner looks work
+fade out 1.3
+wait 1.4

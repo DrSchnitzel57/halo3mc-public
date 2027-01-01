@@ -198,163 +198,163 @@
     {
       "id": "landing",
       "film": "landing",
-      "duration": 52.0
+      "duration": 44.5
     },
     {
       "id": "landing_other",
       "film": "landing:m02_landing_other",
-      "duration": 52.0
+      "duration": 45.5
     },
     {
       "id": "landing_bare",
       "film": "landing:m02_landing_bare",
-      "duration": 52.0
+      "duration": 45.5
     },
     {
       "id": "ridge",
       "film": "ridge",
-      "duration": 28.0
+      "duration": 26.5
     },
     {
       "id": "corner",
       "film": "corner",
-      "duration": 60.0
+      "duration": 43.5
     },
     {
       "id": "yard",
       "film": "yard",
-      "duration": 80.0
+      "duration": 44.5
     },
     {
       "id": "aboard",
       "film": "aboard",
-      "duration": 22.0
+      "duration": 11.5
     },
     {
       "id": "cliff",
       "film": "cliff",
-      "duration": 75.0
+      "duration": 46.5
     },
     {
       "id": "fire",
       "film": "fire",
-      "duration": 62.0
+      "duration": 33.5
     },
     {
       "id": "frame",
       "film": "frame",
-      "duration": 24.0
+      "duration": 19.5
     },
     {
       "id": "unveiling",
       "film": "unveiling",
-      "duration": 90.0
+      "duration": 57.5
     },
     {
       "id": "door",
       "film": "door",
-      "duration": 62.0
+      "duration": 55.5
     },
     {
       "id": "door_seen",
       "film": "door_seen",
-      "duration": 65.0
+      "duration": 59.5
     },
     {
       "id": "step",
       "film": "step",
-      "duration": 16.0
+      "duration": 14.5
     },
     {
       "id": "thanks",
       "film": "thanks",
-      "duration": 14.0
+      "duration": 11.5
     },
     {
       "id": "always",
       "film": "always",
-      "duration": 17.0
+      "duration": 20.5
     },
     {
       "id": "dusk",
       "film": "dusk",
-      "duration": 37.0
+      "duration": 34.5
     },
     {
       "id": "gate",
       "film": "gate",
-      "duration": 25.0
+      "duration": 24.5
     },
     {
       "id": "morning",
       "film": "morning",
-      "duration": 17.0
+      "duration": 14.5
     },
     {
       "id": "answer",
       "film": "answer",
-      "duration": 51.0
+      "duration": 49.5
     },
     {
       "id": "thinks",
       "film": "thinks",
-      "duration": 9.0
+      "duration": 8.5
     },
     {
       "id": "gates",
       "film": "gates",
-      "duration": 16.0
+      "duration": 17.5
     },
     {
       "id": "question",
       "film": "question",
-      "duration": 80.0
+      "duration": 74.5
     },
     {
       "id": "bridge",
       "film": "bridge",
-      "duration": 32.0
+      "duration": 31.5
     },
     {
       "id": "core",
       "film": "core",
-      "duration": 56.0
+      "duration": 51.5
     },
     {
       "id": "after",
       "film": "after",
-      "duration": 25.0
+      "duration": 20.5
     },
     {
       "id": "names",
       "film": "names",
-      "duration": 21.0
+      "duration": 19.5
     },
     {
       "id": "room",
       "film": "room",
-      "duration": 20.0
+      "duration": 18.5
     },
     {
       "id": "sunset",
       "film": "sunset",
-      "duration": 16.0
+      "duration": 21.5
     },
     {
       "id": "arbiter",
       "film": "arbiter",
-      "duration": 62.0
+      "duration": 33.5
     },
     {
       "id": "asked",
       "film": "asked",
-      "duration": 75.0
+      "duration": 45.5
     },
     {
       "id": "adrift",
       "film": "adrift",
       "room": "dawn",
-      "duration": 101.7
+      "duration": 74.5
     },
     {
       "id": "halo_epilogue",

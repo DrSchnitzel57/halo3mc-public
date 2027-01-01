@@ -1,5 +1,6 @@
 package dev.halo3mc.client.film;
 
+import dev.halo3mc.client.Pictures;
 import dev.halo3mc.client.story.LiveCamera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -16,6 +17,8 @@ public final class FilmScreen extends Screen implements LiveCamera {
     private final Vector3f at = new Vector3f();
     private final Quaternionf turn = new Quaternionf();
     private float wide = 50.0f;
+    private long seen;
+    private Pose pose;
 
     public FilmScreen(Film film) {
         super(Component.empty());
@@ -34,13 +37,18 @@ public final class FilmScreen extends Screen implements LiveCamera {
 
     @Override
     public Pose camera() {
-        Film.frame();
-        wide = film.eye(at, turn);
-        return new Pose(film.origin().add(at.x, at.y, at.z), new Quaternionf(turn));
+        if (seen != Pictures.number() || pose == null) {
+            seen = Pictures.number();
+            Film.frame();
+            wide = film.eye(at, turn);
+            pose = new Pose(film.origin().add(at.x, at.y, at.z), new Quaternionf(turn));
+        }
+        return pose;
     }
 
     @Override
     public float fov() {
+        camera(); // the game asks for this first
         return wide;
     }
 

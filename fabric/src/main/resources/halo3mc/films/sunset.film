@@ -1,0 +1,21 @@
+# Nothing happens, and it is a very good day.
+talk m10_sunset
+cast chief masterchief
+mark sun 0 2.0 -40
+chief at 0 0.42 -0.15 facing sun
+chief plays mongoose_p:any:idle
+chief does lap for 90
+chief looks sun
+cut at 1.9 1.9 4.9 > 1.2 1.8 3.7 on 0 1.5 -6 mm 25
+fade in 2.0
+wait 2.6
+say 1 rest 1.1
+cut close chief from 38 push 0.08
+wait 0.8
+say 2 rest 1.6
+<0.8 chief looks down
+<2.6 chief looks sun
+cut at 0 2.0 5.6 > 0 4.4 13.5 on 0 2.4 -10 mm 27
+wait 7.0
+fade out 3.0
+wait 3.1

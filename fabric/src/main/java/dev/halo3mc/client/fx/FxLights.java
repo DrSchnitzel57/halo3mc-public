@@ -17,6 +17,13 @@ public final class FxLights {
     public record Light(double x, double y, double z, float reach, float soft, float r, float g, float b, Vector3f way, float fov, boolean gel) { }
 
     public final List<Light> lights = new ArrayList<>();
+    /** Those that shine on figures alone and neither on the ground nor on walls, such as what is held up beside a camera. */
+    public final List<Light> sheets = new ArrayList<>();
+
+    void clear() {
+        lights.clear();
+        sheets.clear();
+    }
 
     private FxLights() {
     }

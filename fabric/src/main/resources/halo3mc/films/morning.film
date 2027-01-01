@@ -1,0 +1,28 @@
+# She said two minutes.
+talk m08_morning
+cast dunn marine graph objects/characters/marine/marine
+cast chief masterchief holds assault_rifle
+mark gate -0.6 1.8 -9
+mark ground -1.1 0.1 1.4
+dunn at -1.9 0.6 facing 200
+dunn plays act_captured_sit_wall:idle:var1
+dunn looks ground
+chief at 2.4 7.6 facing dunn
+chief walks to 0.3 2.3 pace 1.25 facing dunn
+chief looks gate
+cut at 4.7 1.4 8.0 > 4.1 1.4 6.6 on -0.6 1.6 -4 mm 23
+fade in 1.6
+wait 3.6
+chief looks dunn
+cut at -0.6 0.85 2.1 > -0.7 0.85 1.9 on dunn mm 32
+say 1 to chief rest 1.0
+<2.0 dunn looks chief
+<4.2 dunn looks gate
+cut close chief from 30 low push 0.1
+say 2 rest 0.5
+chief looks gate
+chief faces gate
+cut at 3.0 2.2 8.4 > 3.0 2.8 9.6 on -0.6 2.0 -8 mm 27
+wait 2.6
+fade out 1.4
+wait 1.5

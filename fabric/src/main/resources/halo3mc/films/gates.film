@@ -1,0 +1,49 @@
+# He is let in. That is the worst of it.
+talk m09_door
+cast chief masterchief holds assault_rifle
+cast arbiter arbiter
+cast adeyemi film:objects/characters/marine/marine_female/marine_female@fem1 graph objects/characters/marine/marine holds battle_rifle
+cast m1 marine graph objects/characters/marine/marine holds battle_rifle
+cast m2 odst graph objects/characters/marine/marine holds assault_rifle
+mark gate 0 4.4 -11
+mark road 1 1.6 18
+chief at 0 3.4 facing gate
+chief walks to 0 0 pace 1.6 facing gate
+arbiter at -1.7 3.9 facing gate
+arbiter walks to -1.8 0.7 pace 1.6 facing gate
+adeyemi at 2.3 1.9 facing road
+m1 at 4.2 3.6 facing road
+m2 at -3.9 4.4 facing road
+chief looks gate
+arbiter looks gate
+m1 looks road
+m2 looks road
+m1 holds ready
+m2 holds aim road
+cut at 3.3 1.0 7.4 > 2.6 1.0 5.6 on -0.2 4.3 -11 mm 19
+fade in 0.8
+wait 1.0
++1.4 chief holds ready
+say 1 after 0.5 rest 1.2
+<1.8 chief holds ease
+cut close chief from 28
+say 2 to chief rest 0.1
+say 3 rest 0.2
+<0.1 adeyemi faces chief
+<0.1 adeyemi looks chief
+cut medium adeyemi
+chief looks adeyemi
+say 4 to chief rest 0.2
+<1.4 adeyemi looks road
+<2.3 cut over chief adeyemi
+<2.6 adeyemi looks chief
+<2.8 adeyemi does no left
+chief looks gate
+cut at 1.3 1.4 5.9 > 1.2 1.5 5.0 on -0.3 3.2 -11 mm 24
+chief walks to 0 -8 pace 2.3
++0.4 arbiter walks to -1.7 -7 pace 2.3
+adeyemi faces road
+adeyemi holds ready
+wait 2.6
+fade out 0.9
+wait 1.0

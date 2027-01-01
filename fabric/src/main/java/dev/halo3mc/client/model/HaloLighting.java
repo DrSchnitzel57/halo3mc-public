@@ -107,7 +107,7 @@ public final class HaloLighting {
         Vec3 eye = camera.position();
         List<FxLights.Light> lit = lamps(eye);
         int count = lit.size();
-        out.putInt(count).putInt(1).putInt(dev.halo3mc.client.sky.Round.ready() ? 1 : 0).putInt(0);
+        out.putInt(count - FxLights.INSTANCE.sheets.size()).putInt(1).putInt(dev.halo3mc.client.sky.Round.ready() ? 1 : 0).putInt(count);
         for (int part = 0; part < 3; part++) {
             for (int i = 0; i < LAMPS; i++) {
                 FxLights.Light l = i < count ? lit.get(i) : null;
@@ -153,11 +153,14 @@ public final class HaloLighting {
     /** The lamps of this frame in the order they are written: when there are too many, those that matter most where the player stands. */
     public static List<FxLights.Light> lamps(Vec3 eye) {
         List<FxLights.Light> lit = new ArrayList<>(FxLights.INSTANCE.lights);
-        if (lit.size() > LAMPS) {
+        int most = LAMPS - FxLights.INSTANCE.sheets.size();
+        if (lit.size() > most) {
             lit.sort(java.util.Comparator.comparingDouble(l -> eye.distanceToSqr(l.x(), l.y(), l.z()) / (l.reach() * l.reach()
                     * Math.max(l.r() + l.g() + l.b(), 0.01f))));
         }
-        return lit.subList(0, Math.min(LAMPS, lit.size()));
+        lit = new ArrayList<>(lit.subList(0, Math.min(most, lit.size())));
+        lit.addAll(FxLights.INSTANCE.sheets);
+        return lit;
     }
 
     /** How dark the shadows of the sun or the moon are, 0 to 1, and where it stands. */

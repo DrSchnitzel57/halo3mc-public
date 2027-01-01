@@ -1,0 +1,36 @@
+# One more door. He only ever warns them of the step.
+talk m07_step
+cast chief masterchief holds assault_rifle
+cast corner monitor graph objects/characters/monitor/monitor hovers
+cast arbiter arbiter
+mark gate 0 3.8 -11
+chief at 1.0 5.4 facing gate
+chief walks to 0.9 -0.6 facing gate
+arbiter at -1.4 7.0 facing gate
+arbiter walks to -1.0 0.9 facing gate
+corner at -2.2 1.6 -3.6
+corner looks gate
+chief looks gate
+arbiter looks gate
+cut at 2.6 1.4 -3.9 > 2.3 1.5 -4.0 on -0.2 1.7 3.0 mm 24
+fade in 0.8
+wait 3.6
+cut medium arbiter
+say 1 to chief rest 0.2
+<1.0 arbiter looks chief
+cut close chief
+say 2 rest 0.5
+<0.6 arbiter looks gate
+cut at 1.9 1.6 4.8 > 1.4 1.6 3.3 on 0 3.8 -11 mm 24
++0.5 shake 0.5 0.2
++1.6 shake 0 1.2
++0.9 chief holds ready
++2.4 chief walks to 0.5 -7 pace 1.7
++2.9 arbiter walks to -0.9 -6 pace 1.7
+wait 3.6
+cut medium corner
+corner moves -1.8 1.45 -3.0 over 1.2
+corner looks chief
+say 3 rest 0.5
+fade out 0.9
+wait 0.95

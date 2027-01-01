@@ -1,0 +1,39 @@
+# There is room for him. There is also the matter of the doors.
+talk m10_room
+cast chief masterchief
+cast adeyemi film:objects/characters/marine/marine_female/marine_female@fem1 graph objects/characters/marine/marine
+cast corner monitor graph objects/characters/monitor/monitor hovers
+mark ship 4 3 -14
+adeyemi at 0.9 -0.9 facing chief
+chief at -0.9 0.8 facing adeyemi
+corner at -5.5 2.2 2.8
+corner looks at 0 2 -8
+adeyemi looks ship
+cut at 4.2 1.9 5.0 > 3.4 1.8 3.6 on -0.4 1.5 -2 mm 23
+fade in 1.0
+wait 1.9
+cut over chief adeyemi
+adeyemi looks chief
+say 1 to chief rest 0.3
+<2.2 cut close adeyemi
+<3.2 adeyemi does offer
+cut close chief
+wait 0.9
+# a small light comes round the corner
+corner moves -2.5 1.7 -0.5 over 1.6
+corner looks chief
+chief looks corner
+adeyemi looks corner
+wait 1.1
+cut medium corner
+say 2 to chief rest 0.5
+<2.6 cut close chief
+<4.8 cut close corner
+<6.2 corner moves -2.3 1.5 -0.4 over 1.4
+cut medium adeyemi
+adeyemi looks chief
+say 3 to chief rest 0.9
+<0.9 adeyemi does no much 0.6
+chief looks adeyemi
+fade out 0.8
+wait 0.9
