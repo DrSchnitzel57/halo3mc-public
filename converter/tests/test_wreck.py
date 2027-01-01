@@ -36,3 +36,15 @@ def test_ground_added_twice_is_there_once():
     assert wreck.grounded(once, faces) == once
     head = json.loads(once[8:8 + struct.unpack_from("<I", once, 4)[0]])
     assert head["triangles"] == 2 and head["low"][0] == -10 and head["low"][0] + head["size"][0] == 4 and once.endswith(b"rest")
+
+
+def test_the_deck_stays_open_and_everything_else_solid():
+    box = [[x, y, z] for x in (-200.0, 50.0) for y in (-20.0, 50.0) for z in (-16.0, 17.0)]
+    parts = wreck.body({"parts": [{"points": box, "node": "a"}], "id": "", "source": "", "bounds": []})["parts"]
+    boxes = [(np.min(p["points"], 0) - wreck.BACK, np.max(p["points"], 0) - wreck.BACK) for p in parts]
+    inside = lambda at: any((lo - 1e-3 <= at).all() and (at <= hi + 1e-3).all() for lo, hi in boxes)
+    rng = np.random.default_rng(3)
+    for at in rng.uniform([wreck.TORN + 0.5, -19, -15.9], [49, 49, 16], (400, 3)):
+        free = ((at > wreck.FREE[0]) & (at < wreck.FREE[1])).all()
+        assert inside(at) != free, at
+    assert not inside(np.array([-100.0, 0, 0]))

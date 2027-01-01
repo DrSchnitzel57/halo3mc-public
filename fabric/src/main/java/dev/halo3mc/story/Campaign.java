@@ -292,6 +292,12 @@ public final class Campaign extends SavedData {
             story.happened(player, "monitor");
         }
         boolean opening = m.id().equals("dawn_awakening") && level.dimension() == Level.OVERWORLD;
+        if (opening && Opening.begin(player, cutscenesEnabled(level.getServer()), at -> {
+            origin = at.immutable();
+            setDirty();
+        })) {
+            return;
+        }
         Vec3 before = player.position();
         CutsceneStage.Staged staged = opening ? CutsceneStage.land(player)
                 : CutsceneStage.stage(level, player, m.cutscene(), player.position(), player.getYRot());

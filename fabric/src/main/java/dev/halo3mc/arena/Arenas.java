@@ -318,6 +318,13 @@ public final class Arenas {
         return true;
     }
 
+    /** He has found his own way out of there: nothing takes him back to where he once came from. */
+    public static void forget(ServerPlayer player) {
+        WayBack back = player.level().getServer().overworld().getDataStorage().computeIfAbsent(WayBack.TYPE);
+        back.from.remove(player.getUUID());
+        back.setDirty();
+    }
+
     /**
      * The place on the ground nearest to a mark where somebody has room to stand; what is made of blocks lies a little off
      * from where it was, and may have swallowed the mark.

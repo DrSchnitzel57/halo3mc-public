@@ -17,6 +17,7 @@ import dev.halo3mc.client.sound.HaloSound;
 import dev.halo3mc.motion.HaloMotions;
 import dev.halo3mc.motion.HaloPose;
 import dev.halo3mc.story.Fall.Stage;
+import dev.halo3mc.story.Blink;
 import dev.halo3mc.story.Fall;
 import dev.halo3mc.story.FallMessage;
 import dev.halo3mc.story.FallReady;
@@ -66,6 +67,9 @@ public final class FallView {
             new Lamp(-25, 68.4, ACROSS, 14), new Lamp(-10, 68.4, ACROSS, -3), new Lamp(2.6, 67.3, -40.3, -24), new Lamp(5, 68.4, -29, -14), new Lamp(5, 68.4, -17, -21),
             new Lamp(5, 68.4, -5, -28), new Lamp(5, 68.4, 7, -34), new Lamp(4, 69.0, 22, -60), new Lamp(4, 69.0, 32, -60));
 
+    /** Which of them still burn when it lies there. */
+    private static final Set<Integer> LEFT = Set.of(5, 8, 10);
+
     /** Something that happens once somebody has come that far along the second corridor. */
     private record Event(double z, String effect, Vec3 at, float hard) {
     }
@@ -90,6 +94,8 @@ public final class FallView {
     private static Set<Object> done = new HashSet<>();
     private static HaloSound.Going rumble;
     private static float white, black;
+    /** Ticks until he sees again after going from one place to another. */
+    private static int blink, stuck, blinked = -1000;
     private static final HaloInputs.Mood MOOD = new HaloInputs.Mood();
 
     private FallView() {
@@ -97,6 +103,10 @@ public final class FallView {
 
     public static void init() {
         ClientPlayNetworking.registerGlobalReceiver(FallMessage.TYPE, (m, c) -> c.client().execute(() -> take(m)));
+        ClientPlayNetworking.registerGlobalReceiver(Blink.TYPE, (m, c) -> c.client().execute(() -> {
+            blink = m.ticks();
+            blinked = ticks;
+        }));
         ClientTickEvents.END_CLIENT_TICK.register(FallView::tick);
         dev.halo3mc.client.Farewell.when(handler -> end());
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(Halo3Mod.MOD_ID, "fall"), FallView::cover);
@@ -108,8 +118,11 @@ public final class FallView {
             return;
         }
         boolean first = told == null;
+        boolean lies = m.stage() == Stage.WRECK.ordinal();
         if (first) {
             black = 1.0f;
+        }
+        if (first && !lies) {
             rumble = HaloSound.loop(RUMBLE, HaloSound.at(0.0, 0.0, 0.0), 1.0f, true, FxModels.FILM);
         }
         if (m.again()) {
@@ -158,7 +171,11 @@ public final class FallView {
         bodies.clear();
         done.clear();
         white = 0.0f;
-        black = 0.0f;
+    }
+
+    /** Whether he sees nothing just now because he goes from one place to another. */
+    public static boolean blind() {
+        return blink > 0 || ticks - blinked < 200;
     }
 
     public static boolean on() {
@@ -176,6 +193,19 @@ public final class FallView {
 
     private static void tick(Minecraft mc) {
         ticks++;
+        if (mc.gui.screen() instanceof net.minecraft.client.gui.screens.LevelLoadingScreen && ticks - blinked < 200) {
+            blink = 3;
+            blinked = ticks;
+        }
+        // Not before the land around him is there; but nobody waits for ever.
+        if (blink > 1 || blink == 1 && mc.player != null && dev.halo3mc.arena.Terrain.arrived(mc.level, mc.player.blockPosition())) {
+            blink = Math.max(0, blink - 1);
+        } else if (blink == 1 && ++stuck > 200) {
+            blink = 0;
+        }
+        if (blink == 0) {
+            stuck = 0;
+        }
         if (told == null || mc.player == null) {
             return;
         }
@@ -195,7 +225,7 @@ public final class FallView {
         }
         Stage stage = stage();
         float falling = since(told.falling());
-        for (int i = 0; i < Fall.LENGTHS; i++) {
+        for (int i = 0; i < Fall.LENGTHS && stage != Stage.WRECK; i++) {
             if (falling > falls(i) && falling < falls(i) + 20.0f && done.add(i)) {
                 double far = Math.max(0.0, mc.player.getX() - middle(i));
                 HaloSound.play(i % 3 == 0 ? CREAK : CRASH, HaloSound.at(middle(i), HIGH, ACROSS), 1.0f, false, FxModels.FILM);
@@ -277,9 +307,9 @@ public final class FallView {
     private static void keep(Stage stage, float falling) {
         float run = stage.ordinal() < Stage.RUN.ordinal() ? -1.0f : stage == Stage.RUN ? since(told.since()) / 20.0f : 100.0f;
         for (Lamp l : LAMPS) {
-            boolean gone = l.goes >= 0 ? falling > falls((int) l.goes) - 8 : run > -l.goes;
+            boolean gone = stage == Stage.WRECK ? !LEFT.contains(LAMPS.indexOf(l)) : l.goes >= 0 ? falling > falls((int) l.goes) - 8 : run > -l.goes;
             // They flicker, each in its own time.
-            int beat = (ticks + (int) (l.x * 7 + l.z * 13)) % 47;
+            int beat = (ticks + (int) (l.x * 7 + l.z * 13) & 0xFFFFFF) % (stage == Stage.WRECK ? 31 : 47);
             boolean lit = !gone && !(beat == 0 || beat == 3 || beat == 4) && stage != Stage.DARK;
             Runnable stops = going.get(l);
             if (lit && stops == null) {
@@ -295,7 +325,7 @@ public final class FallView {
             }
         }
         for (Spot s : SPOTS) {
-            if (run >= 0.0f && stage != Stage.DARK && !going.containsKey(s)) {
+            if ((stage != Stage.WRECK || s.effect.equals(SPARKS)) && run >= 0.0f && stage != Stage.DARK && !going.containsKey(s)) {
                 Runnable stops = FxWorld.INSTANCE.keep(s.effect, spot(s.x, s.y, s.z));
                 if (stops != null) {
                     going.put(s, stops);
@@ -314,7 +344,7 @@ public final class FallView {
             case LOCKER -> 0.25f;
             case RUN -> 0.3f + Math.min(s / 40.0f, 1.0f) * 0.6f;
             case TUBE -> 0.9f + s * 0.25f;
-            case DARK -> 0.0f;
+            case DARK, WRECK -> 0.0f;
         };
     }
 
@@ -329,7 +359,7 @@ public final class FallView {
             case WAY, LOCKER -> 0.035f * wave(t, 0.9f, 0.0f);
             case RUN -> 0.11f * wave(t, 0.8f, 1.0f) * Math.min(1.0f, since(told.since()) / 60.0f);
             case TUBE -> 0.06f * wave(t, 2.1f, 0.0f);
-            case DARK -> 0.0f;
+            case DARK, WRECK -> 0.0f;
         };
     }
 
@@ -344,7 +374,7 @@ public final class FallView {
 
     /** The land comes up, out there. */
     public static HaloSky.Space space() {
-        if (told == null) {
+        if (told == null || stage() == Stage.WRECK) {
             return null;
         }
         float s = since(told.since()) / 20.0f;
@@ -352,7 +382,7 @@ public final class FallView {
             case WAY -> 92.0f - Math.min(s, 30.0f) * 0.6f;
             case LOCKER -> 74.0f - Math.min(s, 8.0f) * 0.5f;
             case RUN -> 70.0f - Math.min(s, 40.0f) * 1.4f;
-            case TUBE, DARK -> 14.0f - Math.min(s, 5.5f) * 1.8f;
+            case TUBE, DARK, WRECK -> 14.0f - Math.min(s, 5.5f) * 1.8f;
         };
         final float radius = 420.0f;
         Vector3f down = new Vector3f(-0.66f, -0.75f, 0.05f).normalize();
@@ -382,7 +412,7 @@ public final class FallView {
         pose.translate(-eye.x, -eye.y, -eye.z);
         float falling = since(told.falling());
         double front = Math.max(Fall.front((int) falling), Fall.END - Fall.LENGTHS * Fall.RIB);
-        for (int i = 0; i < Fall.LENGTHS; i++) {
+        for (int i = 0; i < Fall.LENGTHS && stage() != Stage.WRECK; i++) {
             float age = (falling - falls(i)) / 20.0f;
             if (age < 3.0f) {
                 show(pose, collector, 1 + i, length(i), flies(middle(i), age, i), middle(i) - front);
@@ -449,7 +479,7 @@ public final class FallView {
             }
             String which = t == 0 ? "" : String.valueOf(t);
             // It shuts as Halo shuts it, only faster.
-            float shut = stage() == Stage.TUBE ? since(told.since()) / Fall.CLOSING * 215.0f : -1.0f;
+            float shut = stage() == Stage.TUBE ? since(told.since()) / Fall.CLOSING * 215.0f : stage() == Stage.WRECK && t > 0 ? 215.0f : -1.0f;
             HaloMotions.Motion m = moves.named(shut < 0.0f ? "130lc03_cin_cryo_tube" + which + "_2" : shut < 46.0f ? "130lc04_cin_cryo_tube" + which + "_1"
                     : "130lc04_cin_cryo_tube" + which + "_2");
             if (m == null) {
@@ -473,13 +503,18 @@ public final class FallView {
     // ------------------------------------------------------------------ over the picture
 
     private static void cover(GuiGraphicsExtractor gui) {
+        if (told == null && blink <= 0 && black <= 0.0f) {
+            return;
+        }
         if (told == null) {
+            black = blink > 0 ? 1.0f : Math.max(0.0f, black - Pictures.seconds() * 1.2f);
+            gui.fill(0, 0, gui.guiWidth(), gui.guiHeight(), Math.round(Math.min(black, 1.0f) * 255.0f) << 24);
             return;
         }
         float dt = Pictures.seconds();
         boolean here = Fall.MAP.equals(dev.halo3mc.arena.Arenas.mapOf(Minecraft.getInstance().level));
         white = Math.max(0.0f, white - dt * (stage() == Stage.DARK ? 4.0f : 1.1f));
-        black = stage() == Stage.DARK ? 1.0f : here && ready ? Math.max(0.0f, black - dt * 0.8f) : 1.0f;
+        black = stage() == Stage.DARK || blink > 0 ? 1.0f : here && ready ? Math.max(0.0f, black - dt * 0.8f) : 1.0f;
         int w = gui.guiWidth(), h = gui.guiHeight();
         if (black > 0.0f) {
             gui.fill(0, 0, w, h, Math.round(Math.min(black, 1.0f) * 255.0f) << 24);

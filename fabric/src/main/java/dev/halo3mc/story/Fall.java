@@ -40,7 +40,9 @@ public final class Fall {
         /** Everybody lies in his tube. */
         TUBE,
         /** The screen is black. */
-        DARK
+        DARK,
+        /** It lies there, and one can walk about in it. */
+        WRECK
     }
 
     /** The torn corridor runs along x, {@link #LENGTHS} times as far as its ribs are apart, until {@link #END}. {@code wreck.py} says the same. */
@@ -308,6 +310,7 @@ public final class Fall {
                     become(Stage.DARK, all);
                 }
             }
+            case WRECK -> over();
             case DARK -> {
                 if (since == 50) {
                     Story.show(all.getFirst(), "m01_dark", 0);

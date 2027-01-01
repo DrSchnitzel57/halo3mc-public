@@ -192,5 +192,70 @@ def write(out: Path, objects: dict[str, Any]) -> None:
                                                  "variants": [], "default": ""}
         if name != "torn_floor":
             walked += [f[:, :, :3] + SHIFT for f in faces.values()]
+        else:
+            continue
+        # A tunnel: floor, ceiling and two walls, from its own middle.
+        x, low, high, wide = RIB / 2, LOW[1] + 0.5 - 99.8, 2.3, 4.57
+        walls = [((-x, low, -wide), (x, -1.69, wide)), ((-x, 1.9, -wide), (x, high, wide)), ((-x, low, -wide), (x, high, -3.6)), ((-x, low, 3.6), (x, high, wide))]
+        solid = [{"node": name, "name": name, "region": "", "permutation": "", "material": STUFF, "zone": "solid",
+                  "points": [[round(float(v), 4) for v in (a, b, c)] for a in (p[0], q[0]) for b in (p[1], q[1]) for c in (p[2], q[2])]} for p, q in walls]
+        files.put(out / "hulls" / f"{path}.json", json.dumps({"schema": 1, "id": f"film:{path}", "source": path, "lift": 0.0,
+                                                             "bounds": [[-x, low, -wide], [x, high, wide]], "parts": solid}, separators=(",", ":")))
     ground = out / "maps" / f"{ROOM}.ground"
     files.put(ground, grounded(ground.read_bytes(), np.concatenate(walked)))
+
+
+# ---------------------------------------------------------------------- what of the wreck is solid
+
+#: Bungie gave only the whole frigate a body. From the torn half to that one: this much back.
+WHOLE_SHIP = "objects/cinematics/human/frigate/frigate/frigate"
+BACK = np.array([35.25, 89.5, 0.0])
+#: Where the torn half begins, in the whole ship.
+TORN = -30.0
+#: The deck one climbs out of, two over the corridor: open to where the ship is torn, twelve blocks deep. In the whole ship.
+FREE = np.array([[-60.0, 20.83, -14.3], [-9.9, 24.6, -7.0]])
+
+
+def _clipped(points: np.ndarray, axis: int, at: float, above: bool) -> np.ndarray | None:
+    """The corners of the part of something solid without hollows on one side of a plane; None when there is nothing to speak of."""
+    from scipy.spatial import ConvexHull, QhullError
+
+    far = (points[:, axis] - at) * (1 if above else -1)
+    if (far >= 0).all():
+        return points
+    if (far <= 0.05).all():
+        return None
+    kept, gone = points[far >= 0], points[far < 0]
+    a, b = far[far >= 0], far[far < 0]
+    share = (a[:, None] / (a[:, None] - b[None]))[..., None]
+    out = np.concatenate([kept, (kept[:, None] + (gone[None] - kept[:, None]) * share).reshape(-1, 3)])
+    try:
+        out = out[ConvexHull(out).vertices]
+    except QhullError:
+        return None
+    return out if np.ptp(out, axis=0).min() > 0.2 else None
+
+
+def body(ship: dict[str, Any]) -> dict[str, Any]:
+    """What is solid of the torn half: Bungie's body of the whole ship, cut where it is torn, with one deck left open. :param ship: ``hulls.py`` of it"""
+    parts = []
+    for part in ship["parts"]:
+        whole = _clipped(np.array(part["points"], float).reshape(-1, 3), 0, TORN, True)
+        if whole is None:
+            continue
+        some = [whole]
+        low, high = whole.min(0), whole.max(0)
+        if (low < FREE[1]).all() and (high > FREE[0]).all():
+            some, rest = [], whole
+            # Whatever is behind it, over it, under it and to either side.
+            for axis, at, above in ((0, FREE[1][0], True), (1, FREE[1][1], True), (1, FREE[0][1], False), (2, FREE[1][2], True), (2, FREE[0][2], False)):
+                beside = _clipped(rest, axis, at, above)
+                if beside is not None:
+                    some.append(beside)
+                rest = _clipped(rest, axis, at, not above)
+                if rest is None:
+                    break
+        for points in some:
+            parts.append({**part, "points": np.round(points + BACK, 4).tolist()})
+    every = np.concatenate([np.array(p["points"]) for p in parts])
+    return {**ship, "id": f"film:{HULL}", "source": HULL, "bounds": [every.min(0).round(4).tolist(), every.max(0).round(4).tolist()], "parts": parts}

@@ -319,6 +319,13 @@ class Library:
                 continue
             files.put(folder / f"{path}.json", json.dumps(shape, separators=(",", ":")))
 
+    def wreck(self) -> None:
+        """What is solid of the ship the story begins in."""
+        known = objects.describe(self.kit.read, wreck.WHOLE_SHIP, "scenery")
+        ship = hulls.HullReader(TagFile(self.kit.read(f"tags/{known['physics']}.physics_model")),
+                                TagFile(self.kit.read(f"tags/{known['model']}.render_model"))).export(f"map:{wreck.WHOLE_SHIP}", known["physics"])
+        files.put(self.out / "hulls" / f"{wreck.HULL}.json", json.dumps(wreck.body(ship), separators=(",", ":")))
+
     def build(self, budget: float) -> bool:
         """Builds what is missing for at most ``budget`` seconds; True once everything is there."""
         start = time.monotonic()
@@ -493,6 +500,7 @@ class Library:
                 self._wrong(f"model {path}", error)
         torn: dict[str, Any] = {"ids": {}, "objects": {}}
         wreck.write(self.out, torn)
+        self.wreck()
         files.put(self.out / "films" / "objects.json", json.dumps(torn, separators=(",", ":")))
         self.photos(PHOTOS)
         needs[""] |= textures
@@ -543,6 +551,7 @@ class Library:
             textures |= maps.pictures(self.out, room)
         self.films()
         wreck.write(self.out, more)
+        self.wreck()
         for n, path in enumerate(sorted(textures)):
             self.step("Pictures", n, len(textures))
             self.texture(path)

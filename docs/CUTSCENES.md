@@ -43,6 +43,16 @@ plays the opening of the story.
   (`models/halo3mc/torn`). `Fall` and `wreck.py` both know how long it is.
 - There is one ship, so one party at a time. Up to four, for there are four tubes.
 
+## The wreck
+
+A new campaign begins with all of it (`story/Opening`): the film, the run, and then one wakes in the wreck. Without the film files it begins as it did before.
+
+- `story/Wreck` looks for dry and fairly flat land, asking the world's generator before anything is there, and changes it a few milliseconds a tick while the film plays: the
+  trench, the earth the ship pushed up, no trees under it. The ship is one `HaloProp` whose hull `wreck.py` cuts out of Bungie's whole frigate, with one deck left open. Kept with
+  the world; what was not done when it was closed goes on later. There is one in a world.
+- `story/Inside` has the rooms, which are the level `dawn`: a tunnel through real dirt leads from the corridor to that deck and back. `Blink` is the moment of black between.
+- To try it out: `/halo3 campaign crash wreck` has it come down near you, `/halo3 campaign crash wake` wakes you in it.
+
 ## Verify
 
 Close Minecraft first. From `fabric` with the project JDK, run these individually.

@@ -30,7 +30,7 @@ public final class HullLibrary {
 
     private static Optional<HullSpec> load(String id) {
         try {
-            byte[] file = HaloFiles.read("hulls/" + (id.startsWith("map:") ? id.substring(4) : id) + ".json");
+            byte[] file = HaloFiles.read("hulls/" + id.substring(id.indexOf(':') + 1) + ".json");
             return file == null ? Optional.empty() : Optional.of(HullSpec.read(new StringReader(new String(file, StandardCharsets.UTF_8))));
         } catch (IOException | RuntimeException e) {
             LOG.warn("halo3mc: could not read the {} hull", id, e);
