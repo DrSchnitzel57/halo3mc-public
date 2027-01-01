@@ -37,10 +37,10 @@ BORROWED = {"base": "020la_secret_base", "shadow": "050lb_shadow_of_intent", "fo
             "escape": "130la_escape", "earth": "130lb_earth"}
 #: Who and what ours have in them that none of :data:`FILMS` has: path, kind, variant.
 ALSO: tuple[tuple[str, str, str], ...] = (("objects/characters/marine/marine_female/marine_female", "biped", ""),)
-#: And by which graphs they move.
-MOVES: tuple[str, ...] = tuple(f"objects/characters/{w}/020la_secret_base" for w in (
-    "masterchief/cinematics/letterboxes/020la_secret_base", "miranda/cinematics/letterboxes/020la_secret_base", "marine/cinematics/letterboxes/020la_secret_base")) + (
-    "objects/vehicles/pelican/cinematics/letterboxes/020la_secret_base/020la_secret_base",)
+#: Our own scenes as the mod has them: whatever graph somebody in them moves by is taken along. More of them, for trying out, in ``HALO3MC_MOVES``.
+OURS = Path(__file__).parents[2] / "fabric" / "src" / "main" / "resources" / "halo3mc" / "films"
+MOVES: tuple[str, ...] = tuple(sorted({g for f in OURS.glob("*.json") for g in re.findall(r'"graph": ?"([^"]*/cinematics/[^"]+)"', f.read_text(encoding="utf-8"))}
+                                      | {g for g in os.environ.get("HALO3MC_MOVES", "").split(",") if g}))
 #: For whoever works on a new one: the names of those that are taken along with everybody in them, so that they can be watched.
 BENCH = tuple(n for n in os.environ.get("HALO3MC_BENCH", "").split(",") if n)
 KINDS = {"bipd": "biped", "weap": "weapon", "scen": "scenery", "bloc": "crate", "mach": "device_machine", "vehi": "vehicle", "eqip": "equipment"}

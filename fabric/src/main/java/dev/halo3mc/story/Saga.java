@@ -37,6 +37,7 @@ public final class Saga extends SavedData {
     private final CompoundTag all;
 
     private static Chapter now;
+    private static int stumbled = -9999;
 
     private Saga(CompoundTag all) {
         this.all = all;
@@ -135,7 +136,17 @@ public final class Saga extends SavedData {
         if (about != null) {
             awake.sort(Comparator.comparingDouble(p -> p.position().distanceToSqr(about)));
         }
-        if (!now.tick(awake)) {
+        boolean on = true;
+        try {
+            on = now.tick(awake);
+        } catch (RuntimeException e) {
+            // Whatever goes wrong in a story, the world it happens in is his.
+            if (server.getTickCount() - stumbled > 1200) {
+                dev.halo3mc.Halo3Mod.LOGGER.error("{} stumbled at goal {}", now.title(), now.step(), e);
+                stumbled = server.getTickCount();
+            }
+        }
+        if (!on) {
             Chapter over = now;
             over.ends();
             now = null;
@@ -170,6 +181,11 @@ public final class Saga extends SavedData {
     public static boolean fights(ServerPlayer p) {
         Vec3 at = now == null || !now.fights() ? null : now.wakes();
         return at != null && at.subtract(p.position()).horizontalDistance() < 260.0;
+    }
+
+    /** Whether somebody may talk about this and that; whom a mission is about has something else on his mind. */
+    static boolean chats(Entity who) {
+        return now == null || now.chats() || who.entityTags().stream().noneMatch(t -> t.startsWith(Chapter.NAMED));
     }
 
     /** What is to be done, for whoever asks. */

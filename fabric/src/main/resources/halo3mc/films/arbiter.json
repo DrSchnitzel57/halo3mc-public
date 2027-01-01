@@ -11,8 +11,7 @@
     },
     "arbiter": {
      "id": "arbiter",
-     "graph": "objects/characters/elite/elite",
-     "holds": "energy_sword"
+     "graph": "objects/characters/elite/elite"
     }
    },
    "shots": [
@@ -87,20 +86,20 @@
        ]
       },
       "arbiter": {
-       "motion": "patrol:sword:idle",
+       "motion": "130lb03_cin_arbiter1_4",
        "from": 0,
-       "rate": 0.7,
-       "loop": true,
+       "rate": 1,
        "at": [
-        0.0,
-        0,
-        -2.2
+        2.615,
+        0.741,
+        5.688
        ],
        "turn": [
-        180,
+        16.71,
         0,
         0
-       ]
+       ],
+       "graph": "objects/characters/dervish/cinematics/letterboxes/130lb_earth/130lb_earth"
       }
      }
     },
@@ -116,29 +115,29 @@
         0,
         [
          0.95,
-         1.95,
-         3.3
+         2.0,
+         3.4
         ],
         [
          0.0,
-         1.95,
+         1.9,
          -2.2
         ],
-        30
+        32
        ],
        [
         4,
         [
          0.85,
-         1.95,
-         3.0
+         2.0,
+         3.1
         ],
         [
          0.0,
-         1.95,
+         1.9,
          -2.2
         ],
-        29
+        31
        ]
       ],
       "hand": 0.1,
@@ -146,36 +145,36 @@
      },
      "do": {
       "chief": {
-       "motion": "combat:rifle:idle",
-       "from": 10,
-       "rate": 0.8,
-       "loop": true,
+       "motion": "070la01_cin_chief_6",
+       "from": 0,
+       "rate": 1,
        "at": [
-        0.0,
-        0,
-        1.6
+        8.437,
+        -2.018,
+        -46.078
        ],
        "turn": [
-        0,
+        103.65,
         0,
         0
-       ]
+       ],
+       "graph": "objects/characters/masterchief/cinematics/letterboxes/070lc_waypoint_reveal/070lc_waypoint_reveal"
       },
       "arbiter": {
-       "motion": "patrol:sword:idle",
-       "from": 10,
-       "rate": 0.7,
-       "loop": true,
+       "motion": "130lb03_cin_arbiter1_4",
+       "from": 20,
+       "rate": 1,
        "at": [
-        0.0,
-        0,
-        -2.2
+        2.34,
+        0.741,
+        5.772
        ],
        "turn": [
-        180,
+        14.72,
         0,
         0
-       ]
+       ],
+       "graph": "objects/characters/dervish/cinematics/letterboxes/130lb_earth/130lb_earth"
       }
      }
     },
@@ -192,28 +191,28 @@
         [
          -0.85,
          1.9,
-         -1.2
+         -1.0
         ],
         [
          0.0,
-         1.95,
+         1.9,
          1.6
         ],
-        30
+        32
        ],
        [
         3,
         [
          -0.8,
          1.92,
-         -1.1
+         -0.9
         ],
         [
          0.0,
-         1.97,
+         1.92,
          1.6
         ],
-        29
+        31
        ]
       ],
       "hand": 0.1,
@@ -221,36 +220,36 @@
      },
      "do": {
       "chief": {
-       "motion": "combat:rifle:idle",
-       "from": 30,
-       "rate": 0.8,
-       "loop": true,
+       "motion": "070la01_cin_chief_6",
+       "from": 20,
+       "rate": 1,
        "at": [
-        0.0,
-        0,
-        1.6
+        8.437,
+        -2.018,
+        -46.078
        ],
        "turn": [
-        0,
+        103.65,
         0,
         0
-       ]
+       ],
+       "graph": "objects/characters/masterchief/cinematics/letterboxes/070lc_waypoint_reveal/070lc_waypoint_reveal"
       },
       "arbiter": {
-       "motion": "patrol:sword:idle",
-       "from": 30,
-       "rate": 0.7,
-       "loop": true,
+       "motion": "130lb03_cin_arbiter1_4",
+       "from": 50,
+       "rate": 1,
        "at": [
-        0.0,
-        0,
-        -2.2
+        1.869,
+        0.741,
+        5.891
        ],
        "turn": [
-        180,
+        11.35,
         0,
         0
-       ]
+       ],
+       "graph": "objects/characters/dervish/cinematics/letterboxes/130lb_earth/130lb_earth"
       }
      }
     },
@@ -266,29 +265,29 @@
         0,
         [
          0.75,
-         2.0,
-         0.5
+         1.95,
+         0.6
         ],
         [
-         -0.05,
+         -0.02,
          2.0,
          -2.2
         ],
-        28
+        30
        ],
        [
         4,
         [
          0.65,
-         2.0,
-         0.3
+         1.95,
+         0.4
         ],
         [
-         -0.05,
+         -0.02,
          2.0,
          -2.2
         ],
-        26
+        28
        ]
       ],
       "hand": 0.1,
@@ -296,36 +295,36 @@
      },
      "do": {
       "chief": {
-       "motion": "combat:rifle:idle",
+       "motion": "070la01_cin_chief_6",
        "from": 40,
-       "rate": 0.8,
-       "loop": true,
+       "rate": 1,
        "at": [
-        0.0,
-        0,
-        1.6
+        11.538,
+        -2.018,
+        -45.423
        ],
        "turn": [
-        0,
+        99.9,
         0,
         0
-       ]
+       ],
+       "graph": "objects/characters/masterchief/cinematics/letterboxes/070lc_waypoint_reveal/070lc_waypoint_reveal"
       },
       "arbiter": {
-       "motion": "patrol:sword:idle",
-       "from": 50,
-       "rate": 0.7,
-       "loop": true,
+       "motion": "130lb03_cin_arbiter1_2",
+       "from": 0,
+       "rate": 1,
        "at": [
-        0.0,
-        0,
-        -2.2
+        4.328,
+        0.741,
+        3.261
        ],
        "turn": [
-        180,
+        25.56,
         0,
         0
-       ]
+       ],
+       "graph": "objects/characters/dervish/cinematics/letterboxes/130lb_earth/130lb_earth"
       }
      }
     },
@@ -341,29 +340,29 @@
         0,
         [
          0.8,
-         1.9,
-         -1.2
+         1.85,
+         -0.9
         ],
         [
          0.0,
-         1.95,
+         1.92,
          1.6
         ],
-        28
+        30
        ],
        [
         4,
         [
          0.72,
-         1.92,
-         -1.0
+         1.88,
+         -0.8
         ],
         [
          0.0,
-         1.97,
+         1.94,
          1.6
         ],
-        27
+        29
        ]
       ],
       "hand": 0.1,
@@ -371,36 +370,36 @@
      },
      "do": {
       "chief": {
-       "motion": "combat:rifle:idle",
+       "motion": "070la01_cin_chief_6",
        "from": 50,
-       "rate": 0.8,
-       "loop": true,
+       "rate": 1,
        "at": [
-        0.0,
-        0,
-        1.6
+        11.618,
+        -2.018,
+        -45.404
        ],
        "turn": [
-        0,
+        99.8,
         0,
         0
-       ]
+       ],
+       "graph": "objects/characters/masterchief/cinematics/letterboxes/070lc_waypoint_reveal/070lc_waypoint_reveal"
       },
       "arbiter": {
-       "motion": "patrol:sword:idle",
+       "motion": "130lb03_cin_arbiter1_4",
        "from": 5,
-       "rate": 0.7,
-       "loop": true,
+       "rate": 1,
        "at": [
-        0.0,
-        0,
-        -2.2
+        2.553,
+        0.741,
+        5.708
        ],
        "turn": [
-        180,
+        16.27,
         0,
         0
-       ]
+       ],
+       "graph": "objects/characters/dervish/cinematics/letterboxes/130lb_earth/130lb_earth"
       }
      }
     },
@@ -416,29 +415,29 @@
         0,
         [
          0.6,
-         2.0,
-         0.1
+         1.95,
+         0.3
         ],
         [
-         -0.05,
+         -0.02,
          2.0,
          -2.2
         ],
-        26
+        28
        ],
        [
         5,
         [
          0.5,
-         2.0,
-         -0.1
+         1.97,
+         0.1
         ],
         [
-         -0.05,
+         -0.02,
          2.0,
          -2.2
         ],
-        25
+        27
        ]
       ],
       "hand": 0.1,
@@ -446,36 +445,36 @@
      },
      "do": {
       "chief": {
-       "motion": "combat:rifle:idle",
+       "motion": "070la01_cin_chief_6",
        "from": 5,
-       "rate": 0.8,
-       "loop": true,
+       "rate": 1,
        "at": [
-        0.0,
-        0,
-        1.6
+        8.437,
+        -2.018,
+        -46.078
        ],
        "turn": [
-        0,
+        103.65,
         0,
         0
-       ]
+       ],
+       "graph": "objects/characters/masterchief/cinematics/letterboxes/070lc_waypoint_reveal/070lc_waypoint_reveal"
       },
       "arbiter": {
-       "motion": "patrol:sword:idle",
-       "from": 20,
-       "rate": 0.7,
-       "loop": true,
+       "motion": "130lb03_cin_arbiter1_14",
+       "from": 10,
+       "rate": 1,
        "at": [
-        0.0,
-        0,
-        -2.2
+        -10.13,
+        -1.444,
+        -4.913
        ],
        "turn": [
-        180,
+        143.99,
         0,
         0
-       ]
+       ],
+       "graph": "objects/characters/dervish/cinematics/letterboxes/130lb_earth/130lb_earth"
       }
      }
     },
@@ -490,30 +489,30 @@
        [
         0,
         [
-         5.2,
+         5.4,
          1.5,
          0.6
         ],
         [
          0.0,
-         1.7,
+         1.5,
          -0.3
         ],
-        38
+        42
        ],
        [
         6,
         [
-         4.8,
+         5.0,
          1.5,
          -0.5
         ],
         [
          0.0,
-         1.7,
+         1.5,
          -0.3
         ],
-        38
+        42
        ]
       ],
       "hand": 0.1,
@@ -521,36 +520,36 @@
      },
      "do": {
       "chief": {
-       "motion": "combat:rifle:idle",
+       "motion": "070la01_cin_chief_6",
        "from": 20,
-       "rate": 0.8,
-       "loop": true,
+       "rate": 1,
        "at": [
-        0.0,
-        0,
-        1.6
+        8.437,
+        -2.018,
+        -46.078
        ],
        "turn": [
-        0,
+        103.65,
         0,
         0
-       ]
+       ],
+       "graph": "objects/characters/masterchief/cinematics/letterboxes/070lc_waypoint_reveal/070lc_waypoint_reveal"
       },
       "arbiter": {
-       "motion": "patrol:sword:idle",
+       "motion": "130lb03_cin_arbiter1_4",
        "from": 40,
-       "rate": 0.7,
-       "loop": true,
+       "rate": 1,
        "at": [
-        0.0,
-        0,
-        -2.2
+        2.03,
+        0.741,
+        5.854
        ],
        "turn": [
-        180,
+        12.5,
         0,
         0
-       ]
+       ],
+       "graph": "objects/characters/dervish/cinematics/letterboxes/130lb_earth/130lb_earth"
       }
      }
     },
@@ -566,29 +565,29 @@
         0,
         [
          0.7,
-         2.0,
-         0.3
+         1.95,
+         0.4
         ],
         [
-         -0.05,
+         -0.02,
          2.0,
          -2.2
         ],
-        27
+        29
        ],
        [
         6,
         [
          0.55,
-         2.0,
-         0.1
+         1.95,
+         0.2
         ],
         [
-         -0.05,
+         -0.02,
          2.0,
          -2.2
         ],
-        25
+        27
        ]
       ],
       "hand": 0.1,
@@ -596,36 +595,36 @@
      },
      "do": {
       "chief": {
-       "motion": "combat:rifle:idle",
+       "motion": "070la01_cin_chief_6",
        "from": 35,
-       "rate": 0.8,
-       "loop": true,
+       "rate": 1,
        "at": [
-        0.0,
-        0,
-        1.6
+        10.835,
+        -2.018,
+        -45.59
        ],
        "turn": [
-        0,
+        100.75,
         0,
         0
-       ]
+       ],
+       "graph": "objects/characters/masterchief/cinematics/letterboxes/070lc_waypoint_reveal/070lc_waypoint_reveal"
       },
       "arbiter": {
-       "motion": "patrol:sword:idle",
-       "from": 15,
-       "rate": 0.7,
-       "loop": true,
+       "motion": "130lb04_cin_arbiter1_4",
+       "from": 60,
+       "rate": 1,
        "at": [
-        0.0,
-        0,
-        -2.2
+        2.141,
+        -0.312,
+        -1.692
        ],
        "turn": [
-        190,
+        181.44,
         0,
         0
-       ]
+       ],
+       "graph": "objects/characters/dervish/cinematics/letterboxes/130lb_earth/130lb_earth"
       }
      }
     },
@@ -636,13 +635,13 @@
        [
         0,
         [
-         -3.0,
+         -3.2,
          1.9,
-         0.1
+         0.3
         ],
         [
          1.0,
-         1.35,
+         1.25,
          -2.5
         ],
         40
@@ -650,13 +649,13 @@
        [
         3,
         [
-         -3.0,
+         -3.2,
          1.9,
-         0.1
+         0.3
         ],
         [
          1.0,
-         1.35,
+         1.25,
          -2.5
         ],
         40
@@ -666,22 +665,7 @@
       "on": "arbiter"
      },
      "do": {
-      "chief": {
-       "motion": "combat:rifle:idle",
-       "from": 0,
-       "rate": 0.8,
-       "loop": true,
-       "at": [
-        -0.6,
-        0,
-        1.9
-       ],
-       "turn": [
-        0,
-        0,
-        0
-       ]
-      },
+      "chief": null,
       "arbiter": {
        "motion": "combat:sword:idle",
        "from": 0,
@@ -707,13 +691,13 @@
        [
         0,
         [
-         -3.0,
+         -3.2,
          1.9,
-         0.1
+         0.3
         ],
         [
          1.0,
-         1.35,
+         1.25,
          -2.5
         ],
         40
@@ -721,13 +705,13 @@
        [
         3,
         [
-         -3.0,
+         -3.2,
          1.9,
-         0.1
+         0.3
         ],
         [
          1.0,
-         1.35,
+         1.25,
          -2.5
         ],
         40
@@ -762,13 +746,13 @@
        [
         0,
         [
-         -3.0,
+         -3.2,
          1.9,
-         0.1
+         0.3
         ],
         [
          1.0,
-         1.35,
+         1.25,
          -2.5
         ],
         40
@@ -776,13 +760,13 @@
        [
         3,
         [
-         -3.0,
+         -3.2,
          1.9,
-         0.1
+         0.3
         ],
         [
          1.0,
-         1.35,
+         1.25,
          -2.5
         ],
         40
@@ -818,13 +802,13 @@
        [
         0,
         [
-         -3.0,
+         -3.2,
          1.9,
-         0.1
+         0.3
         ],
         [
          1.0,
-         1.35,
+         1.25,
          -2.5
         ],
         40
@@ -832,13 +816,13 @@
        [
         3,
         [
-         -3.0,
+         -3.2,
          1.9,
-         0.1
+         0.3
         ],
         [
          1.0,
-         1.35,
+         1.25,
          -2.5
         ],
         40
@@ -873,13 +857,13 @@
        [
         0,
         [
-         -3.0,
+         -3.2,
          1.9,
-         0.1
+         0.3
         ],
         [
          1.0,
-         1.35,
+         1.25,
          -2.5
         ],
         40
@@ -887,13 +871,13 @@
        [
         3,
         [
-         -3.0,
+         -3.2,
          1.9,
-         0.1
+         0.3
         ],
         [
          1.0,
-         1.35,
+         1.25,
          -2.5
         ],
         40
@@ -928,13 +912,13 @@
        [
         0,
         [
-         -3.0,
+         -3.2,
          1.9,
-         0.1
+         0.3
         ],
         [
          1.0,
-         1.35,
+         1.25,
          -2.5
         ],
         40
@@ -942,13 +926,13 @@
        [
         3,
         [
-         -3.0,
+         -3.2,
          1.9,
-         0.1
+         0.3
         ],
         [
          1.0,
-         1.35,
+         1.25,
          -2.5
         ],
         40
@@ -984,13 +968,13 @@
        [
         0,
         [
-         -3.0,
+         -3.2,
          1.9,
-         0.1
+         0.3
         ],
         [
          1.0,
-         1.35,
+         1.25,
          -2.5
         ],
         40
@@ -998,13 +982,13 @@
        [
         3,
         [
-         -3.0,
+         -3.2,
          1.9,
-         0.1
+         0.3
         ],
         [
          1.0,
-         1.35,
+         1.25,
          -2.5
         ],
         40
@@ -1039,13 +1023,13 @@
        [
         0,
         [
-         -3.0,
+         -3.2,
          1.9,
-         0.1
+         0.3
         ],
         [
          1.0,
-         1.35,
+         1.25,
          -2.5
         ],
         40
@@ -1053,13 +1037,13 @@
        [
         3,
         [
-         -3.0,
+         -3.2,
          1.9,
-         0.1
+         0.3
         ],
         [
          1.0,
-         1.35,
+         1.25,
          -2.5
         ],
         40
@@ -1100,29 +1084,29 @@
         0,
         [
          -0.75,
-         1.92,
-         -1.0
+         1.88,
+         -0.8
         ],
         [
          0.0,
-         1.97,
+         1.93,
          1.6
         ],
-        27
+        29
        ],
        [
         3,
         [
          -0.72,
-         1.92,
-         -0.95
+         1.88,
+         -0.75
         ],
         [
          0.0,
-         1.98,
+         1.94,
          1.6
         ],
-        26
+        28
        ]
       ],
       "hand": 0.1,
@@ -1130,36 +1114,36 @@
      },
      "do": {
       "chief": {
-       "motion": "combat:rifle:idle",
+       "motion": "070la01_cin_chief_6",
        "from": 25,
-       "rate": 0.8,
-       "loop": true,
+       "rate": 1,
        "at": [
-        0.0,
-        0,
-        1.6
+        8.946,
+        -2.018,
+        -45.985
        ],
        "turn": [
-        0,
+        103.04,
         0,
         0
-       ]
+       ],
+       "graph": "objects/characters/masterchief/cinematics/letterboxes/070lc_waypoint_reveal/070lc_waypoint_reveal"
       },
       "arbiter": {
-       "motion": "patrol:sword:idle",
+       "motion": "130lb03_cin_arbiter1_4",
        "from": 0,
-       "rate": 0.7,
-       "loop": true,
+       "rate": 1,
        "at": [
-        0.0,
-        0,
-        -2.2
+        2.615,
+        0.741,
+        5.688
        ],
        "turn": [
-        180,
+        16.71,
         0,
         0
-       ]
+       ],
+       "graph": "objects/characters/dervish/cinematics/letterboxes/130lb_earth/130lb_earth"
       }
      }
     },
@@ -1175,29 +1159,29 @@
         0,
         [
          0.6,
-         2.0,
-         0.2
+         1.95,
+         0.4
         ],
         [
-         -0.05,
+         -0.02,
          2.0,
          -2.2
         ],
-        27
+        29
        ],
        [
         5,
         [
          0.55,
-         2.02,
-         0.1
+         1.97,
+         0.3
         ],
         [
-         -0.05,
+         -0.02,
          2.0,
          -2.2
         ],
-        26
+        28
        ]
       ],
       "hand": 0.1,
@@ -1205,36 +1189,36 @@
      },
      "do": {
       "chief": {
-       "motion": "combat:rifle:idle",
+       "motion": "070la01_cin_chief_6",
        "from": 45,
-       "rate": 0.8,
-       "loop": true,
+       "rate": 1,
        "at": [
-        0.0,
-        0,
-        1.6
+        11.601,
+        -2.018,
+        -45.408
        ],
        "turn": [
-        0,
+        99.82,
         0,
         0
-       ]
+       ],
+       "graph": "objects/characters/masterchief/cinematics/letterboxes/070lc_waypoint_reveal/070lc_waypoint_reveal"
       },
       "arbiter": {
-       "motion": "patrol:sword:idle",
-       "from": 30,
-       "rate": 0.7,
-       "loop": true,
+       "motion": "130lb03_cin_arbiter1_4",
+       "from": 40,
+       "rate": 1,
        "at": [
-        0.0,
-        0,
-        -2.2
+        2.03,
+        0.741,
+        5.854
        ],
        "turn": [
-        180,
+        12.5,
         0,
         0
-       ]
+       ],
+       "graph": "objects/characters/dervish/cinematics/letterboxes/130lb_earth/130lb_earth"
       }
      }
     },
@@ -1283,36 +1267,36 @@
      },
      "do": {
       "chief": {
-       "motion": "combat:rifle:idle",
+       "motion": "070la01_cin_chief_6",
        "from": 10,
-       "rate": 0.8,
-       "loop": true,
+       "rate": 1,
        "at": [
-        0.0,
-        0,
-        1.6
+        8.437,
+        -2.018,
+        -46.078
        ],
        "turn": [
-        0,
+        103.65,
         0,
         0
-       ]
+       ],
+       "graph": "objects/characters/masterchief/cinematics/letterboxes/070lc_waypoint_reveal/070lc_waypoint_reveal"
       },
       "arbiter": {
-       "motion": "patrol:sword:idle",
-       "from": 50,
-       "rate": 0.7,
-       "loop": true,
+       "motion": "130lb03_cin_arbiter1_4",
+       "from": 100,
+       "rate": 1,
        "at": [
-        0.0,
-        0,
-        -2.2
+        1.052,
+        0.741,
+        6.041
        ],
        "turn": [
-        180,
+        5.64,
         0,
         0
-       ]
+       ],
+       "graph": "objects/characters/dervish/cinematics/letterboxes/130lb_earth/130lb_earth"
       }
      }
     }

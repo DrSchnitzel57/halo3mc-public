@@ -218,7 +218,8 @@ public final class Film {
 
     /** Whether somebody is not to be seen because one of our scenes plays where he stands. */
     public static boolean hides(net.minecraft.world.entity.Entity who) {
-        return on != null && on.outside && on.ready && (who instanceof net.minecraft.world.entity.player.Player || who instanceof dev.halo3mc.entity.HaloMobEntity)
+        return on != null && on.outside && on.ready && (who instanceof net.minecraft.world.entity.player.Player || who instanceof dev.halo3mc.entity.HaloMobEntity
+                || who instanceof dev.halo3mc.entity.HaloCorpse || who instanceof net.minecraft.world.entity.item.ItemEntity)
                 && who.position().distanceToSqr(on.here) < 90.0 * 90.0;
     }
 

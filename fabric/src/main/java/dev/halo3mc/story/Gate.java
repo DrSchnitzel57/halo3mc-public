@@ -76,6 +76,11 @@ final class Gate extends Chapter {
         return step() == SIEGE;
     }
 
+    @Override
+    boolean chats() {
+        return false; // the Chief does not even know yet that he is alive
+    }
+
     /** Out of the gate, towards whoever comes. */
     private Vec3 out() {
         return switch (count("faces")) {
@@ -141,6 +146,11 @@ final class Gate extends Chapter {
                     return true;
                 }
                 Scout.Stand stand = new Scout.Stand(gate.add(out().scale(4.5)), yaw(out(), Vec3.ZERO));
+                // So much has been blown up there that they would stand in a hole.
+                place("stage", gate.add(out().scale(6.0)));
+                if (!flag("saw_arbiter") && !evens("stage", 4.6, 0.8)) {
+                    return true;
+                }
                 if (greets == null && !flag("saw_arbiter")) {
                     greets(stand);
                 }
@@ -205,6 +215,17 @@ final class Gate extends Chapter {
         if (!keeps(village, 8)) {
             return;
         }
+        if (place("gate") != null) {
+            if (evens("gate", 11.0, 9.0)) {
+                Vec3 out = out(), side = new Vec3(-out.z, 0.0, out.x), gate = place("gate").subtract(out.scale(5.0));
+                fence(gate, out, side);
+                burns(gate, out, side);
+                place("gate", gate);
+                flag("made_gate", true);
+                dev.halo3mc.Halo3Mod.LOGGER.info("Broken Static: the gate is at {}", gate);
+            }
+            return;
+        }
         if (!saga.kept(Broken.ID).getBooleanOr("real", false) && !flag("made_village")) {
             flag("made_village", true);
             var biome = level.getBiome(BlockPos.containing(village));
@@ -250,12 +271,8 @@ final class Gate extends Chapter {
         if (gate == null) {
             return;
         }
-        gate = Vec3.atBottomCenterOf(BlockPos.containing(gate));
-        place("gate", gate);
-        fence(gate, out, side);
-        burns(gate, out, side);
-        flag("made_gate", true);
-        dev.halo3mc.Halo3Mod.LOGGER.info("Broken Static: the gate is at {}", gate);
+        // The ground before it is trodden flat; so the middle of that is some steps farther out.
+        place("gate", Vec3.atBottomCenterOf(BlockPos.containing(gate)).add(out.scale(5.0)));
     }
 
     private static boolean natural(BlockState s) {

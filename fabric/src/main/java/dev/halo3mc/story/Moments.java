@@ -952,7 +952,7 @@ public final class Moments {
 
     /** Those on his side near him who have something to say. */
     private static List<HaloMobEntity> friends(ServerPlayer p) {
-        return p.level().getEntitiesOfClass(HaloMobEntity.class, p.getBoundingBox().inflate(16.0, 8.0, 16.0), m -> m.isAlive() && m.team() == Team.UNSC && !voice(m).isEmpty());
+        return p.level().getEntitiesOfClass(HaloMobEntity.class, p.getBoundingBox().inflate(16.0, 8.0, 16.0), m -> m.isAlive() && m.team() == Team.UNSC && !voice(m).isEmpty() && Saga.chats(m));
     }
 
     private static boolean elite(String voice) {

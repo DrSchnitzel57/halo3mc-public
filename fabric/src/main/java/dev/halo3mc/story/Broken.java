@@ -67,6 +67,11 @@ final class Broken extends Chapter {
     }
 
     @Override
+    boolean chats() {
+        return step() >= GRAVES && quiet();
+    }
+
+    @Override
     boolean goesOn() {
         if (all.isEmpty()) {
             return true;
@@ -248,12 +253,12 @@ final class Broken extends Chapter {
         }
         Vec3 from = step() <= BELOW ? foot : null;
         HaloMobEntity vance = person("vance", "marine_sgt", "battle_rifle", "Sgt. Vance", () -> from != null ? ground(from.x, from.z) : behind(close, 24.0));
-        HaloMobEntity ruiz = person("ruiz", "marine", "assault_rifle", "Pvt. Ruiz", () -> from != null ? ground(from.x + 3.0, from.z + 1.5) : behind(close, 26.0));
+        HaloMobEntity ruiz = person("ruiz", "marine", "assault_rifle", "Cpl. Ruiz", () -> from != null ? ground(from.x + 3.0, from.z + 1.5) : behind(close, 26.0));
         if (vance == null || ruiz == null) {
             return vance;
         }
-        if (!flag("squad")) {
-            flag("squad", true);
+        if (!flag("made_squad")) {
+            flag("made_squad", true);
             comes(SQUAD, foot, 6.0, "marine", "marine", "marine").get(0).wield("sniper_rifle");
             left(SQUAD).forEach(m -> m.hold(m.position()));
             vance.hold(vance.position());

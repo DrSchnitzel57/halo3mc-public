@@ -35,10 +35,11 @@ final class Levels {
             return false;
         }
         long until = System.nanoTime() + EACH_TICK;
+        double rough = Math.min(0.8, blend * 0.08);
         BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
         for (; next < wide * wide && System.nanoTime() < until; next++) {
             int x = mx - reach + next % wide, z = mz - reach + next / wide;
-            double far = Math.hypot(x - mx, z - mz) + Mth.sin(x * 0.9f) * 0.8 + Mth.cos(z * 1.1f) * 0.8;
+            double far = Math.hypot(x - mx, z - mz) + (Mth.sin(x * 0.9f) + Mth.cos(z * 1.1f)) * rough;
             if (far > flat + blend) {
                 continue;
             }

@@ -70,6 +70,11 @@ abstract class Chapter {
         return false;
     }
 
+    /** Whether those who have a name in it may talk about this and that by the way. */
+    boolean chats() {
+        return quiet() && !fights();
+    }
+
     /** The world is closed, or it is over. */
     void ends() {
     }
@@ -89,7 +94,7 @@ abstract class Chapter {
     /** Forgets what was said and done, but not where it is or who is in it. */
     void again() {
         for (String key : List.copyOf(kept.keySet())) {
-            if (!key.matches("(is|lost|even|made)_.*|.*_[xyz]|turned|faces|real|village")) {
+            if (!key.matches("(is|lost|even|made|band)_.*|.*_[xyz]|turned|faces|real|village")) {
                 kept.remove(key);
             }
         }
@@ -284,6 +289,7 @@ abstract class Chapter {
             flag(seen, over);
             return over;
         }
+        sweeps(stand);
         Cutscene.play(all.getFirst(), film, stand.at(), stand.yaw(), -1, () -> {
             flag(seen, true);
             for (String t : talks) {
@@ -291,6 +297,11 @@ abstract class Chapter {
             }
         });
         return false;
+    }
+
+    /** No grass stands before the camera; whoever lies about there is not shown, see Film. */
+    void sweeps(Scout.Stand stand) {
+        Scout.mows(level, stand, new Vec3(-7.0, 0.0, -9.0), new Vec3(7.0, 0.0, 12.0));
     }
 
     // ------------------------------------------------------------------ those who come for a fight
@@ -386,9 +397,11 @@ abstract class Chapter {
 
     /** Whether one of those ships still has somebody to bring. */
     boolean coming(String band) {
-        List<HaloDropship> all = ships.getOrDefault(band, List.of());
-        all.removeIf(s -> s.isRemoved() || !s.fightsOn());
-        return !all.isEmpty();
+        List<HaloDropship> flying = ships.get(band);
+        if (flying != null) {
+            flying.removeIf(s -> s.isRemoved() || !s.fightsOn());
+        }
+        return flying != null && !flying.isEmpty();
     }
 
     private int alone;
