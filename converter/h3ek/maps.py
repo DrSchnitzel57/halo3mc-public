@@ -25,11 +25,11 @@ import json
 import math
 import struct
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 import numpy as np
 
-from converter.h3ek import air, bitmaps, files, greenery, grounds, levels, marks, masonry, mirrors, models, objects, packed, solids, space, waters
+from converter.h3ek import air, bitmaps, files, greenery, grounds, levels, marks, masonry, mirrors, models, objects, packed, solids, space, waters, wreck
 from converter.h3ek.archive import H3EKArchive
 from converter.h3ek.tagfile import TagFile
 
@@ -171,6 +171,8 @@ class Level:
         self.shell = levels.Shell(kit.read(f"tags/{name}.scenario_structure_bsp"))
         self.root = self.shell.root
         self._unlit: bool | None = None
+        #: Which faces are to be left out, because something else goes on there; or None.
+        self.shut: Callable[[np.ndarray], np.ndarray] | None = None
         folder, _, own = name.rpartition("/")
         found = [n for n in kit.entries if n.startswith(f"tags/{folder}/") and n.endswith(".scenario_lightmap_bsp_data")]
         found.sort(key=lambda n: not n.endswith(f"/{own}.scenario_lightmap_bsp_data"))
@@ -338,6 +340,8 @@ class Level:
                     continue
                 run = piece.indices[part["start"]:part["start"] + part["count"]].astype(np.int64).reshape(-1, 3)
                 clear = part.get("clear", 0)
+                if self.shut is not None:
+                    run = run[~self.shut(made["position"][run].astype(float))]
                 if core is not None:
                     run = run[_over(made["position"][run], core)]
                 if not len(run):
@@ -505,6 +509,8 @@ class Level:
             keep = ((tri.max(1) > build.low) & (tri.min(1) < build.high)).all(1) if len(tri) else np.zeros(0, bool)
             if build.built[i]:
                 keep &= glass[material]
+            if self.shut is not None and len(tri):
+                keep &= ~self.shut(tri)
             corners.append(tri[keep])
             kinds += [number(int(m)) for m in material[keep]]
             flags.append(flag[keep])
@@ -715,6 +721,8 @@ def export(kit: H3EKArchive, out: Path, name: str, materials, say=lambda *_: Non
     part = room[0] if room else 0
     level = Level(kit, path, part)
     root = level.scenario
+    if name == wreck.ROOM:
+        level.shut = wreck.shut
     if room:
         middle, reach = space.points(room[1])[0], np.abs(space.vectors([list(room[2])])[0]) * space.WU_TO_BLOCKS
         low, high = middle - reach, middle + reach

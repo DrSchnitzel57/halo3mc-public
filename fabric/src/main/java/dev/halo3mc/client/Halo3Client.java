@@ -97,6 +97,7 @@ public final class Halo3Client implements ClientModInitializer {
         dev.halo3mc.client.grapple.Tether.init();
         dev.halo3mc.client.hud.HudCanvas.register();
         dev.halo3mc.client.sky.HaloSky.register();
+        dev.halo3mc.client.story.FallView.init();
         dev.halo3mc.arms.Bodies.setDrawn(new DrawnBodies());
         ClientPlayNetworking.registerGlobalReceiver(dev.halo3mc.arms.ShotEvents.TYPE,
                 (payload, context) -> FxShots.INSTANCE.receive(payload, Hands.INSTANCE::felt));
@@ -112,6 +113,7 @@ public final class Halo3Client implements ClientModInitializer {
             dev.halo3mc.client.loose.Dangles.INSTANCE.draw(context.poseStack(), context.submitNodeCollector());
             dev.halo3mc.client.grapple.Tether.draw(context.poseStack(), context.submitNodeCollector());
             dev.halo3mc.client.film.Film.draw(context.poseStack(), context.submitNodeCollector());
+            dev.halo3mc.client.story.FallView.draw(context.poseStack(), context.submitNodeCollector());
             dev.halo3mc.client.fx.FxZone.draw(context.poseStack(), context.submitNodeCollector());
             dev.halo3mc.client.mission.Flocks.INSTANCE.draw(context.poseStack(), context.submitNodeCollector());
             FrameLog.watch("effects", FxWorld.INSTANCE::update);

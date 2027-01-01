@@ -171,6 +171,12 @@ public final class Cutscene {
         return play(player, id, player.position(), player.getYRot(), -1, () -> dev.halo3mc.arena.Arenas.leave(player));
     }
 
+    /** The opening of the story: how the ship is found, and then the run through it. */
+    public static boolean crash(ServerPlayer player) {
+        return dev.halo3mc.arena.Arenas.visit(player, CutsceneSpec.get("adrift").room())
+                && play(player, "adrift", player.position(), player.getYRot(), -1, () -> Fall.begin(player));
+    }
+
     private static void hears(ServerPlayer player, SayPayload said) {
         UUID uid = player.getUUID();
         Active active = WATCHING.get(uid);

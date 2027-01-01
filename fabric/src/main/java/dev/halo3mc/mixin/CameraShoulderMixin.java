@@ -82,6 +82,13 @@ public abstract class CameraShoulderMixin {
         if (Jolts.yaw() != 0.0f || Jolts.pitch() != 0.0f) {
             setRotation(self.yRot() + Jolts.yaw(), self.xRot() + Jolts.pitch());
         }
+        if (dev.halo3mc.client.story.FallView.on()) {
+            var sway = dev.halo3mc.client.story.FallView.sway();
+            rotation.rotateXYZ(sway.x, sway.y, sway.z);
+            forwards.set(0.0f, 0.0f, -1.0f).rotate(rotation);
+            up.set(0.0f, 1.0f, 0.0f).rotate(rotation);
+            left.set(-1.0f, 0.0f, 0.0f).rotate(rotation);
+        }
         var moved = Jolts.moved();
         if (moved.lengthSquared() > 1e-8f) {
             Vec3 from = self.position();

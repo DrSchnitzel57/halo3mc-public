@@ -407,7 +407,10 @@ public final class Film {
 
     /** What is out there just now, or null for whatever sky the map has. */
     public static dev.halo3mc.client.sky.HaloSky.Space space() {
-        if (on == null || on.shot < 0 || !on.ready) {
+        if (on == null) {
+            return dev.halo3mc.client.story.FallView.space();
+        }
+        if (on.shot < 0 || !on.ready) {
             return null;
         }
         Reel.Out out = on.scene().shots().get(on.shot).out();

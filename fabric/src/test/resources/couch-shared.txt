@@ -22,6 +22,7 @@ HaloActor.PAINTS
 HaloGearRenderer.SHOWN
 HaloScarabRenderer.MACHINES
 HaloVehicleRenderer.RIDES
+Looks.GSON
 Stalls.busy
 Stalls.late
 Stalls.looks
@@ -73,6 +74,7 @@ fx.FxValue.ZERO
 fx.FxZone.FENCES
 fx.FxZone.TONES
 hud.HaloVisor.CANVAS
+hud.Hints.GSON
 hud.HudBoard.TO
 hud.HudFile.NONE
 hud.HudFont.BY_USE
@@ -92,8 +94,6 @@ hud.HudSensor.PAINT
 hud.HudSensor.TO
 hud.HudState.IDS
 hud.HudText.SAID
-hud.Hints.GSON
-Looks.GSON
 input.PadSettings.GSON
 input.PadSettings.MINE
 item.Showcase.LIGHT
@@ -173,5 +173,7 @@ sound.Noises.TUNES
 sound.Score.ENDING
 sound.Score.LATELY
 sound.Score.TOLD
+story.FallView.MOOD
+story.FallView.ROOM
 story.Talks.COMING
 story.Talks.LATER

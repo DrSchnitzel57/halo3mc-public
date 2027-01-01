@@ -102,6 +102,10 @@ public final class HaloCommands {
                     ctx.getSource().sendSuccess(() -> Component.literal("[halo3mc] " + msg), false);
                     return 1;
                 }))
+                // The opening: what one watches, and then what one plays; or only that.
+                .then(Commands.literal("crash").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
+                        .executes(ctx -> dev.halo3mc.story.Cutscene.crash(ctx.getSource().getPlayerOrException()) ? 1 : 0)
+                        .then(Commands.literal("run").executes(ctx -> dev.halo3mc.story.Fall.begin(ctx.getSource().getPlayerOrException()) ? 1 : 0)))
                 .then(Commands.literal("cutscene").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                         .then(Commands.argument("id", StringArgument.word())
                                 .suggests(suggest(() -> dev.halo3mc.story.CutsceneSpec.all().keySet()))

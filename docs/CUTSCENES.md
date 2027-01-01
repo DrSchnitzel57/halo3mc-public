@@ -33,6 +33,16 @@ plays the opening of the story.
 - Start the game with `-Dhalo3mc.films=<folder>` and a scene is read from there anew whenever it begins. Only the JSON has to change then.
 - The models and sounds come with `--films`, listed in `films/objects.json` next to the big `objects.json`.
 
+## The run through the falling ship
+
+`/halo3 campaign crash` plays the opening: the film `adrift`, then the run. `/halo3 campaign crash run` is only the run.
+
+- `story/Fall` has the stages (`WAY`, `LOCKER`, `RUN`, `TUBE`, `DARK`), who is in it and when somebody is lost. `client/story/FallView` has everything one sees, hears and
+  feels: the lengths that break away, lamps, fires, the leaning deck, the tubes and the land outside (`HaloSky.Space`). Nothing begins until everybody's files are in.
+- `converter/h3ek/wreck.py` cuts the torn corridor out of the frigate, puts it before the open end of the level's, and makes every length of it a model of its own
+  (`models/halo3mc/torn`). `Fall` and `wreck.py` both know how long it is.
+- There is one ship, so one party at a time. Up to four, for there are four tubes.
+
 ## Verify
 
 Close Minecraft first. From `fabric` with the project JDK, run these individually.

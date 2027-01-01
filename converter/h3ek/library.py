@@ -38,7 +38,7 @@ from typing import Any
 
 import numpy as np
 
-from converter.h3ek import air, animations, armory, bitmaps, bodies, camps, crews, dangles, effects, files, films, hud, hulls, journeys, levels, maps, matches, minds, missions, models, objects, screens, sky, solids, sounds, stage, tether, vehicles, waters
+from converter.h3ek import air, animations, armory, bitmaps, bodies, camps, crews, dangles, effects, files, films, hud, hulls, journeys, levels, maps, matches, minds, missions, models, objects, screens, sky, solids, sounds, stage, tether, vehicles, waters, wreck
 from converter.h3ek.archive import H3EKArchive, H3EKFolder, NotInKit, open_kit
 from converter.h3ek.materials import ShaderLibrary
 from converter.h3ek.tagfile import TagFile
@@ -491,6 +491,9 @@ class Library:
                     needs[pack] |= self.model(path)
             except Exception as error:  # noqa: BLE001 - told at the end, the rest still builds
                 self._wrong(f"model {path}", error)
+        torn: dict[str, Any] = {"ids": {}, "objects": {}}
+        wreck.write(self.out, torn)
+        files.put(self.out / "films" / "objects.json", json.dumps(torn, separators=(",", ":")))
         self.photos(PHOTOS)
         needs[""] |= textures
         files.put(self.out / "packs.json", json.dumps(_packs(self.out, needs), separators=(",", ":")))
@@ -539,6 +542,7 @@ class Library:
                 maps.export(self.kit, self.out, room, self._material, shaders=self.shaders)
             textures |= maps.pictures(self.out, room)
         self.films()
+        wreck.write(self.out, more)
         for n, path in enumerate(sorted(textures)):
             self.step("Pictures", n, len(textures))
             self.texture(path)
