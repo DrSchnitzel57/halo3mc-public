@@ -88,6 +88,7 @@ public final class Story extends SavedData {
         Fall.init();
         Wreck.init();
         Inside.init();
+        Arrival.init();
         Campaign.init();
         Together.init();
         Moments.init();
@@ -350,12 +351,17 @@ public final class Story extends SavedData {
 
     /** For {@code /halo3 story say}: at once, whatever else goes on. */
     public static boolean show(ServerPlayer p, String scene, int talk) {
+        return show(p, scene, talk, l -> Moments.voice(p, l.who()));
+    }
+
+    /** @param by who of those around says each line */
+    public static boolean show(ServerPlayer p, String scene, int talk, Function<Script.Line, Integer> by) {
         Script.Scene s = Script.scene(scene);
         if (s == null || talk < 0 || talk >= s.talks().size()) {
             return false;
         }
         Story story = of(p.level().getServer());
-        story.begin(p, story.ears.computeIfAbsent(p.getUUID(), u -> new Ear()), scene, talk, l -> Moments.voice(p, l.who()), Rank.STORY, p.level().getServer().getTickCount());
+        story.begin(p, story.ears.computeIfAbsent(p.getUUID(), u -> new Ear()), scene, talk, by, Rank.STORY, p.level().getServer().getTickCount());
         return true;
     }
 

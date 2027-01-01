@@ -183,7 +183,9 @@ public final class Inside {
                     first.accept(BlockPos.containing(wreck.sill()));
                     first = null;
                 }
-                say(p, "m01_outside");
+                if (say(p, "m01_outside")) {
+                    Arrival.follows(p, Script.scene("m01_outside").ticks(0));
+                }
                 continue;
             }
             talk(p, since);
@@ -209,16 +211,29 @@ public final class Inside {
         }
     }
 
-    private static void say(ServerPlayer p, String scene) {
-        if (Script.scene(scene) != null && SAID.add(scene)) {
-            Story.show(p, scene, 0);
+    private static boolean say(ServerPlayer p, String scene) {
+        if (Script.scene(scene) == null || !SAID.add(scene)) {
+            return false;
         }
+        Story.show(p, scene, 0);
+        return true;
     }
 
     /** For {@code /halo3 campaign crash wake}: they talk even without the campaign, and say everything again. */
     public static void again() {
         SAID.clear();
         SAID.add("test");
+    }
+
+    /** Wakes somebody in there, as soon as there is a wreck. @return false when there will be none, or the files lack the rooms */
+    public static boolean again(ServerPlayer p) {
+        MinecraftServer server = p.level().getServer();
+        if (Wreck.share(server) <= 0.0f || !Fall.MAP.equals(Arenas.mapOf(p.level())) && !Arenas.visit(p, Fall.MAP)) {
+            return false;
+        }
+        Fall.stop(server);
+        wakes(List.of(p), at -> again());
+        return true;
     }
 
     private static boolean enters(Wreck wreck, ServerPlayer p) {

@@ -555,7 +555,17 @@ public final class HaloDropship extends HaloVehicleEntity implements Carrier, de
 
     // ------------------------------------------------------------------ its gun
 
+    /** Whether its own gun stays silent. */
+    private boolean peaceful;
+
+    public void peaceful(boolean is) {
+        peaceful = is;
+    }
+
     private void shoot(ServerLevel level) {
+        if (peaceful) {
+            return;
+        }
         if (!armed) {
             armed = true;
             if (vehicleId().equals("phantom")) {

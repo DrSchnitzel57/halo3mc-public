@@ -103,6 +103,8 @@ public final class Brain {
     private long heardUntil;
     /** Dead to the world: he hears, but he sees nothing. */
     boolean asleep;
+    /** He has other things on his mind: nobody a little way off is noticed until something happens. */
+    private boolean busy;
     /** When something stuck to him that will go off. */
     int stuckAt = -10000;
     int foughtAt = -10000;
@@ -322,7 +324,17 @@ public final class Brain {
     }
 
     /** He heard something there. */
+    /** @param is whether he notices only who comes right up to him, until he hears or feels something */
+    public void busy(boolean is) {
+        busy = is;
+    }
+
+    public boolean busy() {
+        return busy;
+    }
+
     public void hear(Vec3 at) {
+        busy = false;
         heard = at;
         heardAt = now();
         heardUntil = heardAt + 200 + random.nextInt(100);
@@ -487,6 +499,9 @@ public final class Brain {
         k.moved = e instanceof Player pl ? pl.getKnownMovement() : e.getDeltaMovement();
         k.seenAt = now();
         k.faces = faces(e, mob);
+        if (!k.sure && busy && far > 9.0) {
+            return;
+        }
         if (!k.sure) {
             double angle = Math.acos(Math.clamp(look.dot(k.eye().subtract(eye).normalize()), -1.0, 1.0));
             float quick = (angle < p.centralVisionAngle() || far < p.peripheralDistance() ? 1.0f : 0.5f) * (far > p.maxVisionDistance() * 0.5 ? 0.6f : 1.0f);
@@ -573,6 +588,7 @@ public final class Brain {
 
     /** He knows what he has in front of him, and so do those around him. */
     private void learned(Known k, boolean tells) {
+        busy = false;
         boolean first = status() == Status.IDLE;
         k.sure = true;
         k.scary = scariness(k.who);

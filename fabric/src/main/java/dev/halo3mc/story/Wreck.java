@@ -49,6 +49,8 @@ public final class Wreck extends SavedData {
     private static final int RAISED = 11, RUNS_OUT = 34;
     /** The trench: where it begins under the ship, where it ends, half its width and how deep it is at most. */
     private static final int BEGINS = 110, ENDS = 480, HALF = 31, DEPTH = 15;
+    /** How far before the sill no tree stands any more, so that one sees the land and something can come down there. */
+    private static final int OPEN = 100;
     /** As far to either side as anything is changed. */
     private static final int ASIDE = 84;
     private static final TicketType LOADS = new TicketType(0L, TicketType.FLAG_LOADING | TicketType.FLAG_KEEP_DIMENSION_ACTIVE);
@@ -226,7 +228,7 @@ public final class Wreck extends SavedData {
         }
 
         private int height(double x, double z, Heightmap.Types type) {
-            return level.getChunkSource().getGenerator().getBaseHeight(Mth.floor(x), Mth.floor(z), type, level, level.getChunkSource().randomState());
+            return 1 + level.getChunkSource().getGenerator().getFirstOccupiedHeight(Mth.floor(x), Mth.floor(z), type, level, level.getChunkSource().randomState());
         }
 
         /** The flattest dry land around, and the best way to lie on it. */
@@ -348,8 +350,9 @@ public final class Wreck extends SavedData {
             aside = new Vec3(-out.z, 0.0, out.x);
             java.util.Set<ChunkPos> seen = new java.util.LinkedHashSet<>();
             // First where one climbs out, then away from there.
-            for (int a = -RUNS_OUT - 8; a <= ENDS; a += 8) {
-                for (int s = -ASIDE; s <= ASIDE; s += 8) {
+            for (int a = -OPEN - 2; a <= ENDS; a += 8) {
+                int wide = a < -RUNS_OUT - 8 ? 44 : ASIDE;
+                for (int s = -wide; s <= wide; s += 8) {
                     seen.add(ChunkPos.containing(BlockPos.containing(at.x + ahead.x * a + aside.x * s, 0.0, at.z + ahead.z * a + aside.z * s)));
                 }
             }
@@ -372,7 +375,7 @@ public final class Wreck extends SavedData {
                 int x = x0 + (i & 15), z = z0 + (i >> 4);
                 double dx = x + 0.5 - at.x, dz = z + 0.5 - at.z;
                 double along = dx * ahead.x + dz * ahead.z, across = dx * aside.x + dz * aside.z;
-                if (along < -RUNS_OUT - 6 || along > ENDS + 4 || Math.abs(across) > ASIDE) {
+                if (along < -OPEN || along > ENDS + 4 || Math.abs(across) > ASIDE) {
                     continue;
                 }
                 column(chunk, p, x, z, along, across);
@@ -383,6 +386,9 @@ public final class Wreck extends SavedData {
             double rough = rough(x, z), by = shape(along, across, rough);
             boolean under = along > -2.0 && along < 285.0;
             if (Math.abs(by) < 0.5 && !under) {
+                if (along < 0.0 && Math.hypot((along + 50.0) * 0.72, across) < 34.0 + 8.0 * lumps(x / 9.0, z / 9.0)) {
+                    fell(chunk, p, x, z);
+                }
                 return;
             }
             int top = chunk.getHeight(Heightmap.Types.WORLD_SURFACE, x & 15, z & 15), y = top;
@@ -433,6 +439,19 @@ public final class Wreck extends SavedData {
                     if (Math.abs(in.z) < 4.1 && in.y > -0.35 && in.y < 4.3 || along < 1.0 && h + 0.9 > at.y) {
                         level.setBlock(p.set(x, h, z), Blocks.AIR.defaultBlockState(), QUIET);
                     }
+                }
+            }
+        }
+
+        /** Trees go, and what is low stays. */
+        private void fell(LevelChunk chunk, BlockPos.MutableBlockPos p, int x, int z) {
+            for (int y = chunk.getHeight(Heightmap.Types.WORLD_SURFACE, x & 15, z & 15); y > level.getMinY(); y--) {
+                BlockState s = chunk.getBlockState(p.set(x, y, z));
+                if (s.is(BlockTags.LOGS) || s.is(BlockTags.LEAVES) || s.is(Blocks.BROWN_MUSHROOM_BLOCK) || s.is(Blocks.RED_MUSHROOM_BLOCK) || s.is(Blocks.MUSHROOM_STEM)
+                        || s.is(Blocks.BEE_NEST) || s.is(Blocks.VINE) || s.is(Blocks.BAMBOO)) {
+                    level.setBlock(p, Blocks.AIR.defaultBlockState(), QUIET);
+                } else if (!s.isAir() && !s.canBeReplaced()) {
+                    return;
                 }
             }
         }

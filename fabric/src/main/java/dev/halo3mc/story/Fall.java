@@ -83,6 +83,7 @@ public final class Fall {
     /** Ticks it has been waiting for somebody's files, or -1 once it has begun. */
     private int waits;
     private int falling;
+    private boolean stopped;
     private int floor = -1;
     /** Whether it is still on the rack. */
     private boolean rifle = true;
@@ -370,7 +371,7 @@ public final class Fall {
 
     private void over() {
         bars(false);
-        boolean made = stage == Stage.DARK;
+        boolean made = stage == Stage.DARK && !stopped;
         List<ServerPlayer> all = all();
         on = null;
         for (ServerPlayer p : all) {
@@ -385,6 +386,7 @@ public final class Fall {
     /** For tests, and for whoever wants to get out. */
     public static void stop(MinecraftServer server) {
         if (on != null) {
+            on.stopped = true;
             on.over();
         }
     }

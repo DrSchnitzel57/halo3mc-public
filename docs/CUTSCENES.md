@@ -51,6 +51,7 @@ A new campaign begins with all of it (`story/Opening`): the film, the run, and t
   trench, the earth the ship pushed up, no trees under it. The ship is one `HaloProp` whose hull `wreck.py` cuts out of Bungie's whole frigate, with one deck left open. Kept with
   the world; what was not done when it was closed goes on later. There is one in a world.
 - `story/Inside` has the rooms, which are the level `dawn`: a tunnel through real dirt leads from the corridor to that deck and back. `Blink` is the moment of black between.
+- `story/Arrival` is the first fight: a Phantom a while after somebody has climbed out. Its troops are `busy` (`Brain.busy`): they notice only who comes close, shoots or hurts one.
 - To try it out: `/halo3 campaign crash wreck` has it come down near you, `/halo3 campaign crash wake` wakes you in it.
 
 ## Verify

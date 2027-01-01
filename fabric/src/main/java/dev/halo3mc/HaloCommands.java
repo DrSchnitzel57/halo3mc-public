@@ -110,8 +110,8 @@ public final class HaloCommands {
                             return dev.halo3mc.story.Wreck.comes(p.level(), p.blockPosition()) ? 1 : 0;
                         }))
                         .then(Commands.literal("wake").executes(ctx -> {
-                            dev.halo3mc.story.Inside.again();
-                            return dev.halo3mc.story.Inside.wake(java.util.List.of(ctx.getSource().getPlayerOrException())) ? 1 : 0;
+                            var p = ctx.getSource().getPlayerOrException();
+                            return dev.halo3mc.story.Inside.again(p) ? 1 : 0;
                         }))
                         .then(Commands.literal("run").executes(ctx -> dev.halo3mc.story.Fall.begin(ctx.getSource().getPlayerOrException()) ? 1 : 0)))
                 .then(Commands.literal("cutscene").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
