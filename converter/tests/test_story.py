@@ -17,7 +17,11 @@ def test_the_open_world_says_all_of_it():
 
 
 def test_every_line_has_its_sound_and_every_sound_its_line():
-    assert {p.stem for p in script.SOUNDS.glob("*.hks")} == script.files(script.read()[1]).keys()
+    """New lines are words only until they have been spoken, but only those that are on the list for it."""
+    waiting = {l.strip() for l in (Path(script.__file__).parent / "to_record.txt").read_text(encoding="utf-8").splitlines() if l.strip() and not l.startswith("#")}
+    spoken = {p.stem for p in script.SOUNDS.glob("*.hks")}
+    assert not waiting & spoken
+    assert waiting | spoken == script.files(script.read()[1]).keys()
 
 
 def test_the_old_campaign_has_all_it_asks_for():

@@ -1,0 +1,3 @@
+# Lines that are words on the visor for now, until they have been spoken. One name of a sound on each line; take it out when its sound is there.
+chief_bunks_a2
+cortana_bunks_a1
