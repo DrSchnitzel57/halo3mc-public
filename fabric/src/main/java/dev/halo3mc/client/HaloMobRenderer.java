@@ -41,6 +41,7 @@ public class HaloMobRenderer extends EntityRenderer<HaloMobEntity, HaloMobRender
     public void extractRenderState(HaloMobEntity mob, HaloMobRenderState state, float partialTick) {
         super.extractRenderState(mob, state, partialTick);
         state.faction = mob.faction().id();
+        state.guise = mob.guise();
         state.weapon = mob.weaponId().isEmpty() ? null : mob.weaponId();
         state.entityId = mob.getId();
         state.act = mob.act();
@@ -87,7 +88,7 @@ public class HaloMobRenderer extends EntityRenderer<HaloMobEntity, HaloMobRender
         Minecraft mc = Minecraft.getInstance();
         actors.bindLevel(mc.level);
         long tick = mc.level != null ? mc.level.getGameTime() : 0L;
-        HaloActor actor = actors.acquire(state.entityId, tick, () -> HaloActor.of(faction.modelId()));
+        HaloActor actor = actors.acquire(state.entityId, tick, () -> HaloActor.of(state.guise, faction.modelId()));
         if (actor == null) {
             HaloFallbackBox.submit(poseStack, collector, Math.max(0.5f, state.boundingBoxWidth * 0.9f),
                     Math.max(0.8f, state.boundingBoxHeight), Math.max(0.5f, state.boundingBoxWidth * 0.9f), 0xFF8090A0);

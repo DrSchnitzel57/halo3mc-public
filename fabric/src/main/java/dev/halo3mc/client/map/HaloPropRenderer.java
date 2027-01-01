@@ -60,6 +60,18 @@ public final class HaloPropRenderer extends EntityRenderer<HaloProp, HaloPropRen
         return box.minmax(box.move(entity.moved(partialTick)));
     }
 
+    /** Something large stands in the light that is around it, not in that of the one block its middle is in. */
+    @Override
+    protected int getSkyLightLevel(HaloProp prop, net.minecraft.core.BlockPos at) {
+        int light = super.getSkyLightLevel(prop, at);
+        if (light < 15 && prop.what().contains("/tower/")) {
+            for (int i = 0; i < 4; i++) {
+                light = Math.max(light, super.getSkyLightLevel(prop, at.offset((i & 1) == 0 ? i * 40 - 40 : 0, 40, (i & 1) == 1 ? i * 40 - 80 : 0)));
+            }
+        }
+        return light;
+    }
+
     @Override
     public State createRenderState() {
         return new State();

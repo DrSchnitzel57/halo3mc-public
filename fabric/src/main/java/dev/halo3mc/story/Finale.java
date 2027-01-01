@@ -44,7 +44,7 @@ import org.joml.Quaternionf;
 public final class Finale {
     private static final String ROOM = "control_room", GATE = "halo3mc.gate", HOST = "halo3mc.host";
     private static final String DOOR = "map:objects/gear/forerunner/forerunner_door_grand/forerunner_door_grand", RING = "map:objects/halograms/120_halo/haloring_alpha/haloring_alpha";
-    private static final TicketType KEEP = Registry.register(BuiltInRegistries.TICKET_TYPE, Identifier.fromNamespaceAndPath(Halo3Mod.MOD_ID, "citadel"),
+    static final TicketType KEEP = Registry.register(BuiltInRegistries.TICKET_TYPE, Identifier.fromNamespaceAndPath(Halo3Mod.MOD_ID, "citadel"),
             new TicketType(100L, TicketType.FLAG_LOADING | TicketType.FLAG_SIMULATION));
     /** Blocks from where it is looked for, and how uneven the ground may be there. */
     private static final double LEAST = 500.0, MOST = 1100.0;

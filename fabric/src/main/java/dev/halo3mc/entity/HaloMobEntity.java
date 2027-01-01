@@ -69,6 +69,8 @@ public class HaloMobEntity extends Monster implements Bodies.Wounded {
     /** What it holds instead of what its kind usually does; {@link #USUAL} for that. */
     private static final EntityDataAccessor<String> DATA_WEAPON = SynchedEntityData.defineId(HaloMobEntity.class, EntityDataSerializers.STRING);
     private static final String USUAL = "usual";
+    /** A model it is seen as instead of that of its kind, for somebody there is only one of; "" for none. */
+    private static final EntityDataAccessor<String> DATA_GUISE = SynchedEntityData.defineId(HaloMobEntity.class, EntityDataSerializers.STRING);
     private static final EntityDataAccessor<String> DATA_STANCE = SynchedEntityData.defineId(HaloMobEntity.class, EntityDataSerializers.STRING);
     /** The last blow that shook it: how hard (0, 1), from where (0-3), and which one that is by number. */
     private static final EntityDataAccessor<Integer> DATA_PING = SynchedEntityData.defineId(HaloMobEntity.class, EntityDataSerializers.INT);
@@ -174,6 +176,7 @@ public class HaloMobEntity extends Monster implements Bodies.Wounded {
         builder.define(DATA_ACT, "");
         builder.define(DATA_STANCE, "");
         builder.define(DATA_WEAPON, USUAL);
+        builder.define(DATA_GUISE, "");
         builder.define(DATA_PING, 0);
         builder.define(DATA_GONE, false);
         builder.define(DATA_SHOTS, 0);
@@ -839,6 +842,14 @@ public class HaloMobEntity extends Monster implements Bodies.Wounded {
         return !own.equals(USUAL) ? own : faction.weaponId() == null ? "" : faction.weaponId();
     }
 
+    public String guise() {
+        return entityData.get(DATA_GUISE);
+    }
+
+    public void guise(String model) {
+        entityData.set(DATA_GUISE, model);
+    }
+
     /** Puts something else in its hands; empty for nothing at all. */
     public void wield(String id) {
         entityData.set(DATA_WEAPON, id);
@@ -1437,6 +1448,7 @@ public class HaloMobEntity extends Monster implements Bodies.Wounded {
     protected void addAdditionalSaveData(ValueOutput output) {
         super.addAdditionalSaveData(output);
         output.putString("HaloWeapon", entityData.get(DATA_WEAPON));
+        output.putString("Guise", guise());
         put(output, "SquadLeaderId", squadLeaderId);
         put(output, "Follows", followed);
         if (overrunSite != null) {
@@ -1465,6 +1477,7 @@ public class HaloMobEntity extends Monster implements Bodies.Wounded {
         // Map makers can stand somebody without a mind of his own in any stance of his animation graph.
         input.getString("HaloPose").filter(p -> stage().knows(p)).ifPresent(p -> entityData.set(DATA_STANCE, p));
         wield(input.getStringOr("HaloWeapon", USUAL));
+        guise(input.getStringOr("Guise", ""));
         squadLeaderId = uuid(input.getStringOr("SquadLeaderId", ""));
         followed = uuid(input.getStringOr("Follows", ""));
         overrunSite = input.getLong("HaloOverrunAnchor").map(BlockPos::of).orElse(null);

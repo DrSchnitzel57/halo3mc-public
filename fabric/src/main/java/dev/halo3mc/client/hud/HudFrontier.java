@@ -62,7 +62,7 @@ public final class HudFrontier {
             }
             return;
         }
-        float alpha = asks ? 1.0f : Math.min(1.0f, Math.min(age / 0.3f, (SHOWS - age) / 0.8f)), middle = canvas.wide * 0.5f, y = HudFile.HIGH * 0.2f;
+        float alpha = asks ? 1.0f : Math.min(1.0f, Math.min(age / 0.3f, (SHOWS - age) / 0.8f)), middle = canvas.wide * 0.5f, y = HudFile.HIGH * 0.145f;
         canvas.text(HudFont.of("full_screen_hud_message"), asks && age > SHOWS ? "OBJECTIVE" : "NEW OBJECTIVE", middle, y, 0.85f, 0.0f, 0.0f, 0xFF000000 | STORYS, alpha);
         // It is written out as one watches.
         String says = asks ? goal : goal.substring(0, Math.min(goal.length(), (int) (age * 42.0f)));

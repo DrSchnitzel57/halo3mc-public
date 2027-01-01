@@ -72,6 +72,11 @@ public final class Saga extends SavedData {
                 .anyMatch(k -> k.startsWith("is_") && t.getStringOr(k, "").equals(e.getStringUUID())));
     }
 
+    /** What a mission has kept. */
+    CompoundTag kept(String id) {
+        return all.getCompoundOrEmpty(id);
+    }
+
     private static void close() {
         if (now != null) {
             now.ends();
@@ -91,6 +96,7 @@ public final class Saga extends SavedData {
         Saga saga = of(level.getServer());
         return switch (step) {
             case Foothold.ID -> Foothold.can() ? new Foothold(level, saga, saga.own(step)) : null;
+            case Builder.ID -> Builder.can() ? new Builder(level, saga, saga.own(step)) : null;
             default -> null;
         };
     }
@@ -177,6 +183,18 @@ public final class Saga extends SavedData {
         now.again();
         now.step(step);
         return true;
+    }
+
+    /** The same: begins the mission that is on as if nothing of it had ever been, its places too. */
+    public static boolean forget(MinecraftServer server) {
+        if (!tells(server)) {
+            return false;
+        }
+        String id = now.id();
+        close();
+        of(server).all.remove(id);
+        of(server).setDirty();
+        return tells(server);
     }
 
     /** The same, back to a mission that is over already, by its number among the steps of the campaign. */

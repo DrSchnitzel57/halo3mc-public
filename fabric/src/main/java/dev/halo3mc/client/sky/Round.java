@@ -43,6 +43,7 @@ public final class Round {
     private static long painted = Long.MIN_VALUE;
     private static int pictures;
     private static ClientLevel of;
+    private static Vec3 was;
 
     private Round() {
     }
@@ -53,9 +54,11 @@ public final class Round {
             of = null;
             return;
         }
-        boolean all = of != mc.level;
-        of = mc.level;
         Vec3 eye = mc.gameRenderer.mainCamera().position();
+        // Somewhere else all at once, as in a film, it cannot wait until it has looked all the way round.
+        boolean all = of != mc.level || was == null || was.distanceToSqr(eye) > 36.0;
+        was = eye;
+        of = mc.level;
         for (int i = 0; i < (all ? ROUND : A_TICK); i++) {
             turn = (turn + 1) % ROUND;
             double a = (turn + 0.5) / ROUND * Math.PI * 2.0 - Math.PI;

@@ -142,6 +142,18 @@ public final class Halo3Mesh {
         return cached;
     }
 
+    /** Anything the files know by a name of their own, such as somebody out of a film; null when they lack it. */
+    public static Halo3Mesh named(String id) {
+        Halo3Mesh cached = IN_HAND.get(id);
+        if (cached != null || IN_HAND.containsKey(id)) {
+            return cached;
+        }
+        HaloLook look = HaloLook.of(id);
+        cached = look == null ? null : new Halo3Mesh(Identifier.fromNamespaceAndPath("halo3mc", "model3d/named"), id, false, false, look);
+        IN_HAND.put(id, cached);
+        return cached;
+    }
+
     /** A weapon as its holder sees it, made for the given arms; the world model when it has no other. */
     public static Halo3Mesh inHand(Identifier location, boolean elite) {
         String key = location + (elite ? "#elite" : "#spartan");

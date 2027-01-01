@@ -24,6 +24,12 @@ final class Scout {
         return CompletableFuture.supplyAsync(() -> search(level, from, yaw, round, least, most, reach), net.minecraft.util.Util.backgroundExecutor());
     }
 
+    /** How high the ground was there when the world was new, whatever has been built or grown on it. */
+    static int high(ServerLevel level, double x, double z) {
+        var chunks = level.getChunkSource();
+        return 1 + chunks.getGenerator().getFirstOccupiedHeight(Mth.floor(x), Mth.floor(z), Heightmap.Types.WORLD_SURFACE_WG, level, chunks.randomState());
+    }
+
     /** Where a scene is put down, and which way it looks. */
     record Stand(Vec3 at, float yaw) {
         /** A place of the scene in the world. */
@@ -162,6 +168,14 @@ final class Scout {
             }
             Arrays.sort(high);
             double off = high[22] - high[2] + wet * 12.0 + Math.abs(turn) * 0.03;
+            if (off >= worst) {
+                continue;
+            }
+            // One wants to get there on wheels.
+            for (int k = 1; k < 14; k++) {
+                int px = Mth.floor(from.x + (x - from.x) * k / 14.0), pz = Mth.floor(from.z + (z - from.z) * k / 14.0);
+                off += chunks.getGenerator().getFirstOccupiedHeight(px, pz, Heightmap.Types.WORLD_SURFACE_WG, level, chunks.randomState()) + 1 <= sea ? 1.6 : 0.0;
+            }
             if (off < worst) {
                 worst = off;
                 best = new BlockPos(x, high[12], z);

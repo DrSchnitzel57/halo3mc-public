@@ -81,6 +81,18 @@ public final class HaloActor {
         return graph == null ? null : new HaloActor(mesh, entry.object(), graph, Arms.get().body(id));
     }
 
+    /** Somebody who moves like all of his kind and looks like nobody else, if the files have that look. */
+    public static HaloActor of(String guise, String id) {
+        Halo3Mesh mesh = guise.isEmpty() ? null : Halo3Mesh.named(guise);
+        HaloModels.Entry entry = HaloModels.entry(id);
+        HaloMotions graph = mesh == null || entry.object() == null ? null : HaloMotions.get(entry.object().animation);
+        if (graph == null) {
+            return of(id);
+        }
+        mesh.look().prepare();
+        return new HaloActor(mesh, entry.object(), graph, Arms.get().body(id));
+    }
+
     /** Puts a weapon in its hands; null or empty for bare hands or claws. */
     public void hold(String id, boolean dual) {
         String wanted = id == null ? "" : id;

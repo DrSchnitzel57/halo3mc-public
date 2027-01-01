@@ -84,7 +84,7 @@ abstract class Chapter {
     /** Forgets what was said and done, but not where it is or who is in it. */
     void again() {
         for (String key : List.copyOf(kept.keySet())) {
-            if (!key.matches("(is|lost)_.*|.*_[xyz]")) {
+            if (!key.matches("(is|lost)_.*|.*_[xyz]|turned")) {
                 kept.remove(key);
             }
         }
@@ -102,6 +102,57 @@ abstract class Chapter {
         kept.putDouble(name + "_y", at.y);
         kept.putDouble(name + "_z", at.z);
         saga.setDirty();
+    }
+
+    /** What another mission has kept, such as where its base is. */
+    Vec3 place(String mission, String name) {
+        CompoundTag t = saga.kept(mission);
+        return t.contains(name + "_x") ? new Vec3(t.getDoubleOr(name + "_x", 0.0), t.getDoubleOr(name + "_y", 0.0), t.getDoubleOr(name + "_z", 0.0)) : null;
+    }
+
+    boolean flag(String name) {
+        return kept.getBooleanOr(name, false);
+    }
+
+    void flag(String name, boolean is) {
+        if (flag(name) != is) {
+            kept.putBoolean(name, is);
+            saga.setDirty();
+        }
+    }
+
+    int count(String name) {
+        return kept.getIntOr(name, 0);
+    }
+
+    void count(String name, int is) {
+        kept.putInt(name, is);
+        saga.setDirty();
+    }
+
+    private java.util.concurrent.CompletableFuture<net.minecraft.core.BlockPos> looks;
+    private String looksFor = "";
+
+    /** Looks for even ground for something, once, somewhere else; @see Scout#looks. @return where that is, or null while it still looks */
+    Vec3 find(String name, Vec3 from, float yaw, float round, int least, int most, int reach) {
+        Vec3 known = place(name);
+        if (known != null) {
+            return known;
+        }
+        if (looks == null || !looksFor.equals(name)) {
+            looksFor = name;
+            looks = Scout.looks(level, from, yaw, round, least, most, reach);
+        } else if (looks.isDone()) {
+            place(name, Vec3.atBottomCenterOf(looks.join()));
+            looks = null;
+            dev.halo3mc.Halo3Mod.LOGGER.info("{}: {} is at {}", title(), name, place(name));
+        }
+        return place(name);
+    }
+
+    /** Which way one place is from another, as somebody looks. */
+    static float yaw(Vec3 from, Vec3 to) {
+        return (float) Math.toDegrees(Math.atan2(from.x - to.x, to.z - from.z));
     }
 
     boolean said(String scene) {
@@ -197,6 +248,128 @@ abstract class Chapter {
         return e == null || all.isEmpty() || e.distanceTo(all.getFirst()) > 48.0 ? Talk.NOBODY : e.getId();
     }
 
+    /**
+     * Plays a scene that is a film, once; whoever has them off, or whose files do not have it, hears its words instead.
+     *
+     * @param talks what is said in it, for those
+     * @return whether it is over
+     */
+    boolean plays(String film, Scout.Stand stand, String... talks) {
+        String seen = "saw_" + film;
+        if (flag(seen)) {
+            return true;
+        }
+        if (all.isEmpty() || Cutscene.watching(all.getFirst())) {
+            return false;
+        }
+        if (stand == null || !Campaign.cutscenesEnabled(level.getServer()) || CutsceneSpec.get(film) == null) {
+            boolean over = true;
+            for (String t : talks) {
+                over &= says(t);
+            }
+            flag(seen, over);
+            return over;
+        }
+        Cutscene.play(all.getFirst(), film, stand.at(), stand.yaw(), -1, () -> {
+            flag(seen, true);
+            for (String t : talks) {
+                kept.putBoolean("said_" + t, true);
+            }
+        });
+        return false;
+    }
+
+    // ------------------------------------------------------------------ those who come for a fight
+
+    private List<UUID> band(String name) {
+        List<UUID> out = new ArrayList<>();
+        for (String id : kept.getStringOr("band_" + name, "").split(" ")) {
+            if (!id.isEmpty()) {
+                out.add(UUID.fromString(id));
+            }
+        }
+        return out;
+    }
+
+    private void band(String name, List<UUID> now) {
+        kept.putString("band_" + name, String.join(" ", now.stream().map(UUID::toString).toList()));
+        saga.setDirty();
+    }
+
+    /** One more of them. */
+    HaloMobEntity joins(String band, HaloMobEntity one) {
+        if (one != null) {
+            List<UUID> now = band(band);
+            now.add(one.getUUID());
+            band(band, now);
+        }
+        return one;
+    }
+
+    /** Some of them, on the ground about a place. */
+    List<HaloMobEntity> comes(String band, Vec3 about, double round, String... kinds) {
+        List<HaloMobEntity> out = new ArrayList<>();
+        for (int i = 0; i < kinds.length; i++) {
+            double a = (i + level.getRandom().nextDouble() * 0.6) / kinds.length * Math.PI * 2.0, far = round * (0.45 + level.getRandom().nextDouble() * 0.55);
+            Vec3 at = ground(about.x + Math.cos(a) * far, about.z + Math.sin(a) * far);
+            HaloMobEntity m = at == null ? null : joins(band, HaloWeapons.spawnFaction(level, kinds[i], at));
+            if (m != null) {
+                out.add(m);
+            }
+        }
+        return out;
+    }
+
+    /** Those of them who are alive and here. Whoever has not been seen for a while, with somebody close by, has gone. */
+    List<HaloMobEntity> left(String band) {
+        List<UUID> ids = band(band);
+        List<HaloMobEntity> out = new ArrayList<>();
+        int before = ids.size();
+        ids.removeIf(id -> {
+            net.minecraft.world.entity.Entity e = level.getEntity(id);
+            if (e instanceof HaloMobEntity m && m.isAlive()) {
+                out.add(m);
+                return false;
+            }
+            return e != null || since > 8 * SECOND;
+        });
+        if (ids.size() != before) {
+            band(band, ids);
+        }
+        return out;
+    }
+
+    /** Whether nobody of them is left. */
+    boolean over(String band) {
+        left(band);
+        return band(band).isEmpty();
+    }
+
+    /** Takes them away, as far as nobody sees it. */
+    void leaves(String band) {
+        for (HaloMobEntity m : left(band)) {
+            if (near(m.position(), 48.0) == null) {
+                m.discard();
+            }
+        }
+        band(band, List.of());
+    }
+
+    /** Points out the last of them, who come to him by themselves. */
+    void last(String band, int most) {
+        List<HaloMobEntity> left = left(band);
+        if (left.isEmpty() || left.size() > most) {
+            return;
+        }
+        for (HaloMobEntity m : left) {
+            also(Marks.Mark.on("foe" + m.getId(), m, "", 0.4f, Marks.Icon.TARGET, Marks.Tone.ENEMY, ""));
+            ServerPlayer to = near(m.position(), 200.0);
+            if (to != null && since % 100 == 0) {
+                m.order(to.position());
+            }
+        }
+    }
+
     // ------------------------------------------------------------------ people with a name
 
     /** One of them, if he is here. */
@@ -254,6 +427,15 @@ abstract class Chapter {
         if (hour < from || hour > to) {
             server.clockManager().setTotalTicks(clock, now - hour + (hour > then ? 24000L : 0L) + then);
         }
+    }
+
+    /** Has the land about a place be there for as long as this is asked for. @return whether it is */
+    boolean keeps(Vec3 at, int chunks) {
+        int x = (int) Math.floor(at.x) >> 4, z = (int) Math.floor(at.z) >> 4;
+        if (since % SECOND == 0 || since < 3) {
+            level.getChunkSource().addTicketWithRadius(Finale.KEEP, new net.minecraft.world.level.ChunkPos(x, z), chunks);
+        }
+        return level.hasChunksAt(x - chunks + 1 << 4, z - chunks + 1 << 4, (x + chunks - 1 << 4) + 15, (z + chunks - 1 << 4) + 15);
     }
 
     /** On the ground there, or null when nobody can know. */

@@ -28,7 +28,7 @@ final class Citadel {
     private Citadel() {
     }
 
-    private static BlockState of(String name) {
+    static BlockState of(String name) {
         return of(name, Form.FULL);
     }
 

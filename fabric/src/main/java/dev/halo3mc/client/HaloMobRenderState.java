@@ -5,6 +5,8 @@ import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 /** What the picture of one Halo creature needs from the creature. */
 public class HaloMobRenderState extends LivingEntityRenderState {
     public String faction = "grunt";
+    /** What it is seen as, if not as what it is. */
+    public String guise = "";
     public int entityId = -1;
     /** What it acts out, and how it stands; see {@link dev.halo3mc.entity.HaloMobEntity#act()}. */
     public String act = "";

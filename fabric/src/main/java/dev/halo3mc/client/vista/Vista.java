@@ -198,7 +198,8 @@ public final class Vista {
             for (int z = Mth.floor((eye.z - FAR) / wide); z <= Mth.floor((eye.z + FAR) / wide); z++) {
                 if (apart(top, x, z, eye) < FAR) {
                     want(top, x, z, eye, wants);
-                    all &= plots.containsKey(key(top, x, z));
+                    // Once it is there, what comes up at its far end may come up late.
+                    all &= apart(top, x, z, eye) > (whole ? 1800.0 : FAR * 0.75) || plots.containsKey(key(top, x, z));
                 }
             }
         }

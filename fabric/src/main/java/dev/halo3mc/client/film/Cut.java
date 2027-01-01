@@ -26,7 +26,7 @@ import org.joml.Vector3f;
  *
  * <pre>
  * {"room": map, or empty for the world itself, "scenes": [{"at": "film/scene" or [x, y, z] or nothing in the world, "talk": scene of the script,
- *   "cast": {name: {"id": of objects.json, "graph": his motions, "do": what he does when a shot says nothing of him}},
+ *   "cast": {name: {"id": of objects.json, "graph": his motions, "holds": a gun, "do": what he does when a shot says nothing of him}},
  *   "shots": [{"seconds": at least, "cut": exactly, and whoever talks goes on over the next one, "lines": [numbers in the talk], "wait": before the first of them, "rest": after the last,
  *     "eye": {"film": "film/scene/shot", "from": picture, "rate"} or {"keys": [[seconds, [at], [looks at], degrees wide, roll]], "hand": how unsteady},
  *       "on": who it looks at, out in the world where everybody stands as high as the ground does,
@@ -113,7 +113,7 @@ final class Cut {
             List<JsonObject> cast = new ArrayList<>();
             for (Map.Entry<String, JsonElement> e : s.getAsJsonObject("cast").entrySet()) {
                 cast.add(e.getValue().getAsJsonObject());
-                actors.add(new Reel.Actor(e.getKey(), Reel.text(cast.getLast(), "id")));
+                actors.add(new Reel.Actor(e.getKey(), Reel.text(cast.getLast(), "id"), cast.getLast().has("holds") ? Reel.text(cast.getLast(), "holds") : ""));
             }
             List<List<Script.Line>> talks = s.has("talk") ? Script.scene(scenes.isEmpty() && !words.isEmpty() ? words : s.get("talk").getAsString()).talks() : List.of(List.of());
             List<Reel.Shot> shots = new ArrayList<>();

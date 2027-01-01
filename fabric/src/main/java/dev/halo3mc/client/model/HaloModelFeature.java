@@ -310,7 +310,7 @@ public final class HaloModelFeature implements FeatureRenderer<HaloModelFeature.
             int[] bases = new int[crowd.size()];
             for (int i = 0; i < bases.length; i++) {
                 bases[i] = palette(crowd.get(i));
-                if (throwing() && !key.clear()) {
+                if (throwing() && !key.clear() && !key.model().path.endsWith("/tower/tower")) { // that is so tall that it would darken whatever is on it
                     Shadows.INSTANCE.add(crowd.get(i), bases[i]);
                 }
             }

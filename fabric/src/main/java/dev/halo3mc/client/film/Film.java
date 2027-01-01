@@ -41,6 +41,11 @@ public final class Film {
         /** The folder of his body, which his face is beside. */
         final String face;
         float up = Float.NaN;
+        /** What he has in his right hand, or null. */
+        final dev.halo3mc.client.render3d.Halo3Mesh gun;
+        final dev.halo3mc.client.motion.HaloThing thing;
+        final Matrix4f grip = new Matrix4f();
+        final HaloInputs gunValues = new HaloInputs();
 
         Player(Reel.Actor as, HaloAssembly body) {
             this.as = as;
@@ -51,6 +56,8 @@ public final class Film {
             String model = entry == null || entry.modelPath() == null ? "" : entry.modelPath();
             walks = model.contains("/characters/");
             face = model.contains("/") ? model.substring(0, model.lastIndexOf('/')) : "";
+            gun = as.holds().isEmpty() ? null : dev.halo3mc.client.render3d.Halo3Mesh.named(as.holds());
+            thing = gun == null ? null : new dev.halo3mc.client.motion.HaloThing(gun.look().model, gun.look().object);
         }
     }
 
@@ -174,10 +181,31 @@ public final class Film {
         }
         double sum = 0.0;
         for (int i = 0; i < 4; i++) {
-            sum += level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(here.x + x + (i % 2 - 0.5) * 0.5), (int) Math.floor(here.z + z + (i / 2 - 0.5) * 0.5));
+            sum += floor(level, (int) Math.floor(here.x + x + (i % 2 - 0.5) * 0.5), (int) Math.floor(here.z + z + (i / 2 - 0.5) * 0.5));
         }
-        double up = sum / 4.0 - here.y;
-        return Math.abs(up) > 9.0 ? 0.0 : up; // no ground at all, or a tree
+        return sum / 4.0 - here.y;
+    }
+
+    /** What one stands on there, near the height it plays at, which may be a deck or a roof; that height itself where there is nothing. */
+    private double floor(net.minecraft.client.multiplayer.ClientLevel level, int x, int z) {
+        int y = (int) Math.floor(here.y + 0.01) + 2, most = 9;
+        var at = new net.minecraft.core.BlockPos.MutableBlockPos(x, y, z);
+        if (solid(level, at)) {
+            while (most-- > 0 && solid(level, at.move(0, 1, 0))) {
+            }
+            return most < 0 ? here.y : at.getY();
+        }
+        for (int i = 0; i < most + 2; i++) {
+            if (solid(level, at.move(0, -1, 0))) {
+                return at.getY() + Math.min(1.0, level.getBlockState(at).getCollisionShape(level, at).max(net.minecraft.core.Direction.Axis.Y));
+            }
+        }
+        return here.y;
+    }
+
+    private static boolean solid(net.minecraft.client.multiplayer.ClientLevel level, net.minecraft.core.BlockPos at) {
+        var s = level.getBlockState(at);
+        return !s.isAir() && !dev.halo3mc.frontier.SitePiece.grown(s) && !s.getCollisionShape(level, at).isEmpty();
     }
 
     public static void stop() {
@@ -487,6 +515,9 @@ public final class Film {
             }
             FxModels.begin(FxModels.FILM - i);
             who.body.draw(poseStack, collector, 0x00F00000);
+            if (who.gun != null && who.body.hull.machine.marker("right_hand", who.grip) != null) {
+                dev.halo3mc.client.render3d.Halo3MeshRenderer.renderPosed(who.gun, poseStack, collector, 0x00F00000, who.thing.place(who.grip, who.gunValues));
+            }
             FxModels.end();
         }
         poseStack.popPose();

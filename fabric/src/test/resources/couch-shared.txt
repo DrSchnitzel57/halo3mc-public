@@ -123,6 +123,7 @@ model.HaloLook.CACHE
 model.HaloModelDrawer.PLAIN
 model.HaloModelFeature.NONE
 model.HaloModelFeature.PROBED
+model.HaloModelFeature.ROUND
 model.HaloModelFeature.SPOT
 model.HaloModels.FAILED
 model.HaloModels.MODELS

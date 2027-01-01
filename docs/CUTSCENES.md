@@ -86,6 +86,11 @@ A film without a `room` plays wherever the story puts it: on the ground, its -z 
 leave or close the game. Each has one golden mark and one line that says what to do, which the key for the list of players shows again.
 
 - `Foothold` is mission 2. Its base is a battery of the `Frontier` that the story holds on to (`Site.tells`) until the Marines have landed.
+- `Builder` is mission 3: one of Halo's own towers, and the steps Humble Corner has put around it, which are worked out block by block (`way`, `steps`) and put up by `Raise`.
+- `Chapter` has what they share: `find` looks for a place somewhere else, `plays` shows a film or has its words said, `comes`/`left`/`last` keep a fight, `person` keeps somebody with
+  a name. `HaloMobEntity.guise` gives one of them a face out of a film, as `Commander` has.
+- An actor of a film can hold a gun: `"holds": "assault_rifle"`.
+- `/halo3 campaign anew` begins a mission as if nothing of it had ever been, its places too.
 - `/halo3 campaign mission 2` begins it again, `/halo3 campaign goal 5` goes on to a goal of it.
 
 ## Verify

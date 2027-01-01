@@ -100,6 +100,7 @@ public final class HaloCommands {
                 .then(Commands.literal("mission").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                         .then(Commands.argument("number", IntegerArgument.integer(0, 30)).executes(ctx ->
                                 dev.halo3mc.story.Saga.back(ctx.getSource().getServer(), IntegerArgument.getInteger(ctx, "number")) ? 1 : 0)))
+                .then(Commands.literal("anew").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS)).executes(ctx -> dev.halo3mc.story.Saga.forget(ctx.getSource().getServer()) ? 1 : 0))
                 .then(Commands.literal("goal").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                         .then(Commands.argument("number", IntegerArgument.integer(0, 30)).executes(ctx ->
                                 dev.halo3mc.story.Saga.skip(ctx.getSource().getServer(), IntegerArgument.getInteger(ctx, "number")) ? 1 : 0)))
