@@ -225,7 +225,7 @@ public final class HaloSky {
             float sum = 0.0f;
             for (int i = -2; i <= 2; i++) {
                 double turn = RUNS + Math.PI * end + i * 0.16;
-                double land = level.getLevelData().getHorizonHeight(level);
+                double land = level.getSeaLevel();
                 // The outermost chunks may not be there yet: then it is the next one in that counts.
                 for (double at = far; at >= far * 0.6; at -= 16.0) {
                     int x = (int) Math.floor(eye.x + Math.sin(turn) * at);
