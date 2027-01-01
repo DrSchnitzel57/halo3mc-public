@@ -73,7 +73,7 @@ class FilmsTest {
                 a walks to there
                 +0.5 cut close a
                 wait 2
-                <0.5 cut over a b
+                <1.5 cut over a b
                 wait 1
                 """);
         assertEquals(4.0, seconds(film), 0.05);
