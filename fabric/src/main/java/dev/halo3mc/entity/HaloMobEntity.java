@@ -858,6 +858,9 @@ public class HaloMobEntity extends Monster implements Bodies.Wounded {
 
     public void guise(String model) {
         entityData.set(DATA_GUISE, model);
+        if (brain != null) {
+            brain.speech.anew();
+        }
     }
 
     /** Puts something else in its hands; empty for nothing at all. */

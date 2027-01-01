@@ -10,6 +10,7 @@
     .\tools\dev.ps1 test-all
     .\tools\dev.ps1 build -AllInOne -Classifier remaster22
     .\tools\dev.ps1 install -AllInOne -Classifier remaster22
+    .\tools\dev.ps1 films
     .\tools\dev.ps1 laptop
     .\tools\dev.ps1 clean
     .\tools\dev.ps1 speed
@@ -18,7 +19,7 @@
 [CmdletBinding()]
 param(
     [Parameter(Position = 0)]
-    [ValidateSet('check', 'test-converter', 'test', 'gametest', 'test-all', 'client', 'rigClient', 'live', 'speed', 'build-core-assets', 'build', 'install', 'laptop', 'clean', 'logs')]
+    [ValidateSet('check', 'test-converter', 'test', 'gametest', 'test-all', 'client', 'rigClient', 'live', 'speed', 'build-core-assets', 'build', 'install', 'films', 'laptop', 'clean', 'logs')]
     [string]$Action = 'check',
 
     [string]$Classifier = 'all-in-one',
@@ -168,6 +169,19 @@ function Invoke-BuildJar {
     $info = Get-JarInfo -JarPath $jarPath
     Write-Host ("Built: {0} ({1} MB, {2} entries, objects.json={3})" -f $info.Name, $info.SizeMB, $info.Entries, $info.HasObjects)
     return $info
+}
+
+# The cutscenes, out of the Halo files that are on this PC, and into the game.
+function Invoke-Films {
+    $py = Get-PythonExe
+    $arguments = @((Join-Path $RepoRoot 'tools\films.py'))
+    if ($InstanceDir) {
+        $arguments += @('--mods', (Join-Path $InstanceDir 'mods'))
+    }
+    & $py @arguments | Out-Host
+    if ($LASTEXITCODE -ne 0) {
+        throw "The cutscenes were not made (exit code $LASTEXITCODE)."
+    }
 }
 
 function Invoke-Install {
@@ -536,6 +550,7 @@ switch ($Action) {
     }
     'build'          { Invoke-BuildJar | Out-Null }
     'install'        { Invoke-Install }
+    'films'          { Invoke-Films }
     'laptop'         { Invoke-Laptop }
     'clean'          { Invoke-Clean }
     'logs'           { Invoke-Logs }

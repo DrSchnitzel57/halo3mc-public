@@ -5,7 +5,7 @@
    "talk": "m05_fire",
    "cast": {
     "vance": {
-     "id": "marine_sgt",
+     "id": "film:objects/characters/marine/marine_female/marine_female@fem3",
      "graph": "objects/characters/marine/marine"
     },
     "dunn": {

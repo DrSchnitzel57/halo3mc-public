@@ -17,7 +17,8 @@ A cutscene with a `film` and a `room` instead of `shots` is one of Bungie's. `co
 it: actors are drawn in the world without being entities, each in light of his own (`HaloInputs.Mood`). `/halo3 campaign cutscene halo_epilogue` shows the
 end of Halo 3 in the rooms it plays in, the map `dawn`.
 
-- `python -m converter.h3ek.library --kit <kit> --out <library> --films` adds them to files that are there already. It takes a minute.
+- `python tools/films.py --mods <mods folder>` (or `tools\dev.ps1 films`) makes the jar with all of them out of your own Halo files and puts it into the game. It takes a minute or two.
+- `python -m converter.h3ek.library --kit <kit> --out <library> --films` adds them to files that are there already.
 - The Editing Kit has the music and the noises, but no voices: those are in the game. With `--voices <english.fsb>` they come along. Without it `films/voices.json`
   keeps what is missing, and `python -m installer.voices <mods folder>` puts it into the jar on a computer that has the Master Chief Collection. `tools/dev.ps1 install`
   does that by itself.

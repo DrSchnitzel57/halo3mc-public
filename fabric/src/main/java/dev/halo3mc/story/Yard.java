@@ -231,7 +231,9 @@ final class Yard extends Chapter {
                 old.discard();
             }
         }
-        HaloScarab s = Scarabs.stand(level, yard.x, yard.z, yaw(Vec3.ZERO, f));
+        // Its back, where one gets in, is to whoever comes, and its head to where it will go.
+        Scout.Stand edge = cliff(yard);
+        HaloScarab s = Scarabs.stand(level, yard.x, yard.z, edge == null ? yaw(f, Vec3.ZERO) : yaw(yard, edge.at()));
         if (s != null) {
             s.setQuiet(true);
             s.parks(true);
@@ -429,6 +431,9 @@ final class Yard extends Chapter {
             return;
         }
         s.parks(false);
+        if (s.driver() != null) {
+            s.driver().forceSetRotation(s.getYRot(), false, 8.0f, false);
+        }
         float[][] spots = {{-5.5f, 13.0f, 5.0f}, {5.5f, 13.0f, 5.0f}, {-3.5f, 13.0f, 7.0f}, {3.5f, 13.0f, 7.0f}, {-6.0f, 19.0f, -4.0f}, {6.0f, 19.0f, -4.0f}, {-6.0f, 19.0f, 2.0f}, {6.0f, 19.0f, 2.0f},
                 {-3.0f, 19.0f, 8.0f}, {3.0f, 19.0f, 8.0f}};
         List<HaloMobEntity> all = new ArrayList<>(left(TAKEN));
@@ -501,7 +506,7 @@ final class Yard extends Chapter {
             hunts(s, edge, "wraith", "wraith");
             saysNext("m05_ride");
         }
-        if (to < 170.0) {
+        if (to < 170.0 || near(edge.at(), 80.0) != null) {
             says("m05_kept");
         }
         if (to < 62.0 && quiet() || near(edge.at(), 12.0) != null && said("m05_kept") && quiet()) {

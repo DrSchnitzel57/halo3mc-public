@@ -41,6 +41,7 @@ public final class Film {
         /** The folder of his body, which his face is beside. */
         final String face;
         float up = Float.NaN;
+        int stood = -1;
         /** What he has in his right hand, or null. */
         final dev.halo3mc.client.render3d.Halo3Mesh gun;
         final dev.halo3mc.client.motion.HaloThing thing;
@@ -174,6 +175,19 @@ public final class Film {
     }
 
     /** How much higher than where it plays the ground is at a place, which counts from there. */
+    /** What light there is for them: that of the day, or where no sky ever is, of whatever burns there. */
+    private int lit() {
+        var level = Minecraft.getInstance().level;
+        if (!outside || level == null || level.dimensionType().hasSkyLight()) {
+            return 0x00F00000;
+        }
+        int near = 0;
+        for (int i = 0; i < 9; i++) {
+            near = Math.max(near, level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, net.minecraft.core.BlockPos.containing(here.x + (i % 3 - 1) * 3, here.y + 2.5, here.z + (i / 3 - 1) * 3)));
+        }
+        return net.minecraft.util.LightCoordsUtil.pack(Math.clamp(near, 11, 14), 0);
+    }
+
     private double ground(float x, float z) {
         double there = under(x, z);
         return Double.isNaN(there) ? 0.0 : there;
@@ -440,17 +454,19 @@ public final class Film {
             // It goes up and down with those it looks at, and no hill comes between.
             float sum = 0.0f;
             int n = 0;
+            boolean settled = true;
             for (Reel.Play p : scene().shots().get(Math.max(shot, 0)).plays()) {
                 Player who = player(scene(), scene().actors().get(p.who()));
                 int on = scene().shots().get(Math.max(shot, 0)).eye().on();
                 if (who != null && who.walks && !Float.isNaN(who.up) && (on < 0 || on == p.who())) {
+                    settled &= who.stood == shot;
                     sum += who.up;
                     n++;
                 }
             }
             float want = n == 0 ? 0.0f : sum / n;
             lift = Float.isNaN(lift) || shot != lifted ? want : lift + (want - lift) * Math.min(1.0f, Pictures.seconds() * 2.0f);
-            lifted = shot;
+            lifted = settled ? shot : lifted;
             from.y += lift;
             double low = under(from.x, from.z) + 0.45;
             from.y = low > from.y ? (float) low : from.y; // over an edge it may go as far down as it likes
@@ -515,7 +531,8 @@ public final class Film {
                     // The ground there is as the world made it: he goes up and down with it.
                     Matrix4f hips = bones[0];
                     float want = (float) ground(hips.m30(), hips.m32());
-                    who.up = Float.isNaN(who.up) || Math.abs(want - who.up) > 2.0f ? want : who.up + (want - who.up) * Math.min(1.0f, Pictures.seconds() * 7.0f);
+                    who.up = Float.isNaN(who.up) || who.stood != shot || Math.abs(want - who.up) > 2.0f ? want : who.up + (want - who.up) * Math.min(1.0f, Pictures.seconds() * 7.0f);
+                    who.stood = shot;
                     for (Matrix4f bone : bones) {
                         bone.m31(bone.m31() + who.up);
                     }
@@ -523,9 +540,9 @@ public final class Film {
                 who.body.place(bones);
             }
             FxModels.begin(FxModels.FILM - i);
-            who.body.draw(poseStack, collector, 0x00F00000);
+            who.body.draw(poseStack, collector, lit());
             if (who.gun != null && who.body.hull.machine.marker("right_hand", who.grip) != null) {
-                dev.halo3mc.client.render3d.Halo3MeshRenderer.renderPosed(who.gun, poseStack, collector, 0x00F00000, who.thing.place(who.grip, who.gunValues));
+                dev.halo3mc.client.render3d.Halo3MeshRenderer.renderPosed(who.gun, poseStack, collector, lit(), who.thing.place(who.grip, who.gunValues));
             }
             FxModels.end();
         }

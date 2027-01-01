@@ -392,16 +392,6 @@ final class Builder extends Chapter {
 
     // ------------------------------------------------------------------ the tour
 
-    private HaloMobEntity corner(Vec3 at) {
-        HaloMobEntity c = person("corner", "monitor", "", Script.name("corner"), () -> at);
-        if (c != null) {
-            c.removeFreeWill();
-            c.setPermanentlyInvulnerable(true);
-            c.setNoGravity(true);
-        }
-        return c;
-    }
-
     /** He floats some steps ahead of whoever is highest, and waits where there is something to see. */
     private void tour() {
         goal("Follow Humble Corner up the tower");
@@ -446,21 +436,6 @@ final class Builder extends Chapter {
                 count("stop", stop + 1);
             }
         }
-    }
-
-    /** Lets him float over there, looking at whoever is with him. */
-    private void glides(HaloMobEntity c, Vec3 to) {
-        Vec3 way = to.subtract(c.position());
-        double far = way.length(), step = Math.min(far, far > 24.0 ? far : 0.16 + far * 0.03);
-        double bob = Math.sin(level.getGameTime() * 0.08) * 0.008;
-        Vec3 next = far < 0.05 ? c.position() : c.position().add(way.scale(step / far));
-        ServerPlayer with = near(c.position(), 40.0);
-        float yaw = far > 3.0 ? yaw(c.position(), to) : with == null ? c.getYRot() : yaw(c.position(), with.position());
-        float turned = net.minecraft.util.Mth.approachDegrees(c.getYRot(), yaw, 9.0f);
-        c.snapTo(next.x, next.y + bob, next.z, turned, 0.0f);
-        c.setYHeadRot(turned);
-        c.setYBodyRot(turned);
-        c.setDeltaMovement(Vec3.ZERO);
     }
 
     /** Smoke in the valley, and he tells what he should not have told. @return false when all of it is over */

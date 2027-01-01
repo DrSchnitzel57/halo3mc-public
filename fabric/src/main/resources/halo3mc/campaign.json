@@ -122,6 +122,18 @@
       "trigger": "nether"
     },
     {
+      "id": "outbreak",
+      "act": 3,
+      "title": "Outbreak",
+      "objective": "Hold the village gate until everybody is out",
+      "cutscene": "nether_raid_enter",
+      "scene": "nether_index_grab",
+      "landmark": "village_gate",
+      "distance": 0,
+      "bearing": 0,
+      "trigger": "landmark"
+    },
+    {
       "id": "citadel_two_scarabs",
       "act": 4,
       "title": "Two Scarabs!",
@@ -143,6 +155,30 @@
       "landmark": "control_room",
       "distance": 680,
       "bearing": 20,
+      "trigger": "landmark"
+    },
+    {
+      "id": "way_out",
+      "act": 4,
+      "title": "The Way Out",
+      "objective": "Drive",
+      "cutscene": "control_room_end",
+      "scene": "postgame_flood",
+      "landmark": "way_out",
+      "distance": 0,
+      "bearing": 0,
+      "trigger": "landmark"
+    },
+    {
+      "id": "homecoming",
+      "act": 4,
+      "title": "Unfinished Ring",
+      "objective": "Go home",
+      "cutscene": "control_room_end",
+      "scene": "postgame_flood",
+      "landmark": "home",
+      "distance": 0,
+      "bearing": 0,
       "trigger": "landmark"
     },
     {

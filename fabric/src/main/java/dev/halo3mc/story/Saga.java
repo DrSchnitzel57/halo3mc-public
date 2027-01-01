@@ -60,6 +60,13 @@ public final class Saga extends SavedData {
                 TOLD.remove(now.getUUID());
             }
         });
+        net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.ALLOW_DEATH.register((who, source, amount) -> {
+            if (!who.entityTags().contains(Chapter.LASTS)) {
+                return true;
+            }
+            who.setHealth(1.0f);
+            return false;
+        });
         ServerEntityEvents.ENTITY_LOAD.register((e, level) -> {
             if (e.entityTags().stream().anyMatch(t -> t.startsWith(Chapter.NAMED)) && (now == null ? !named(level.getServer(), e) : now.stray(e))) {
                 e.discard(); // somebody else is him by now
@@ -97,7 +104,7 @@ public final class Saga extends SavedData {
         }
     }
 
-    private CompoundTag own(String id) {
+    CompoundTag own(String id) {
         if (!all.contains(id)) {
             all.put(id, new CompoundTag());
         }
@@ -111,6 +118,15 @@ public final class Saga extends SavedData {
             case Foothold.ID -> Foothold.can() ? new Foothold(level, saga, saga.own(step)) : null;
             case Builder.ID -> Builder.can() ? new Builder(level, saga, saga.own(step)) : null;
             case Broken.ID -> Broken.can() ? new Broken(level, saga, saga.own(step)) : null;
+            case Below.ID -> Below.can() ? new Below(level, saga, saga.own(step)) : null;
+            case Under.ID -> Under.can(level) ? new Under(level.getServer().getLevel(net.minecraft.world.level.Level.NETHER), saga, saga.own(step)) : null;
+            case Outbreak.ID -> Outbreak.can() ? new Outbreak(level, saga, saga.own(step)) : null;
+            case Road.ID -> Road.can(level.getServer()) ? new Road(level, saga, saga.own(step)) : null;
+            case Core.ID -> Road.can(level.getServer()) ? Core.of(level, saga, saga.own(step)) : null;
+            case Flight.ID -> Flight.can(level) ? new Flight(level, saga, saga.own(step)) : null;
+            case Home.ID -> new Home(level, saga, saga.own(step));
+            case Draft.ID -> Draft.of(level, saga, saga.own(step));
+            case Workshop.ID -> Workshop.can() ? new Workshop(level, saga, saga.own(step)) : null;
             case Yard.ID -> Yard.can() ? new Yard(level, saga, saga.own(step)) : null;
             case Gate.ID -> Gate.can() ? new Gate(level, saga, saga.own(step)) : null;
             default -> null;
@@ -135,14 +151,51 @@ public final class Saga extends SavedData {
         return now != null;
     }
 
+    /** Whether they have walked off from a mission that is under way, and for how long nobody has been near it. */
+    private static boolean left;
+    private static int off;
+
+    /** It keeps, and is there when they come back. */
+    private static void walks(MinecraftServer server, List<ServerPlayer> awake, Vec3 about) {
+        if (now.step() == 0 || about == null || awake.isEmpty()) {
+            off = 0;
+            return;
+        }
+        double near = awake.getFirst().position().subtract(about).horizontalDistance();
+        if (!left && near > 420.0 && ++off > 20 * 25) {
+            left = true;
+            off = 0;
+            Story.of(server).some(awake.getFirst(), "m_leave", Story.Rank.FIRST, 20 * 60 * 10);
+        } else if (near < 180.0) {
+            off = 0;
+            if (left) {
+                left = false;
+                Story.of(server).some(awake.getFirst(), "m_back", Story.Rank.FIRST, 20 * 60 * 10);
+            }
+        }
+    }
+
     private static void tick(MinecraftServer server) {
+        if (Campaign.active(server) && noted(server, "ended")) {
+            try {
+                After.tick(server.overworld(), of(server), server.getPlayerList().getPlayers().stream().filter(p -> p.isAlive() && !p.isSpectator() && !Cutscene.watching(p)).toList());
+            } catch (RuntimeException e) {
+                if (server.getTickCount() - stumbled > 1200) {
+                    dev.halo3mc.Halo3Mod.LOGGER.error("What comes after it all stumbled", e);
+                    stumbled = server.getTickCount();
+                }
+            }
+        }
         if (!tells(server)) {
             return;
         }
-        List<ServerPlayer> awake = new ArrayList<>();
-        for (ServerPlayer p : server.overworld().players()) {
+        List<ServerPlayer> awake = new ArrayList<>(), others = new ArrayList<>();
+        for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+            if (p.level().dimension() == net.minecraft.world.level.Level.NETHER) {
+                notes(server, "nether");
+            }
             if (p.isAlive() && !p.isSpectator() && p.connection.hasClientLoaded() && !Cutscene.watching(p)) {
-                awake.add(p);
+                (p.level() == now.level ? awake : others).add(p);
             }
         }
         Vec3 about = now.wakes();
@@ -151,6 +204,8 @@ public final class Saga extends SavedData {
         }
         boolean on = true;
         try {
+            walks(server, awake, about);
+            now.elsewhere(others);
             on = now.tick(awake);
         } catch (RuntimeException e) {
             // Whatever goes wrong in a story, the world it happens in is his.
@@ -168,9 +223,9 @@ public final class Saga extends SavedData {
     }
 
     /** Where somebody who has died near what the story is about wakes up again, or null. */
-    static BlockPos wakes(ServerPlayer p, Vec3 died) {
-        Vec3 at = now == null ? null : now.wakes();
-        return at == null || at.subtract(died).horizontalDistance() > 260.0 ? null : BlockPos.containing(at);
+    static BlockPos wakes(ServerPlayer p, Vec3 died, ServerLevel in) {
+        Vec3 at = now == null || now.level != in ? null : now.wakes();
+        return at == null || at.subtract(died).horizontalDistance() > now.reach() ? null : BlockPos.containing(at);
     }
 
     /** What everybody has been shown last. */

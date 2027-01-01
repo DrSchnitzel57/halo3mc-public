@@ -36,7 +36,8 @@ BORROWED = {"base": "020la_secret_base", "shadow": "050lb_shadow_of_intent", "fo
             "citadel": "100la_citadel_arrival", "captive": "100lc_miranda", "truth": "100ld_confront_truth", "johnson": "120lb_johnson", "core": "120lc_activation",
             "escape": "130la_escape", "earth": "130lb_earth"}
 #: Who and what ours have in them that none of :data:`FILMS` has: path, kind, variant.
-ALSO: tuple[tuple[str, str, str], ...] = (("objects/characters/marine/marine_female/marine_female", "biped", ""),)
+ALSO: tuple[tuple[str, str, str], ...] = (("objects/characters/marine/marine_female/marine_female", "biped", ""),
+                                          ("objects/cinematics/forerunner/index_holo_human/index_holo_human", "scenery", ""))
 #: Our own scenes as the mod has them: whatever graph somebody in them moves by is taken along. More of them, for trying out, in ``HALO3MC_MOVES``.
 OURS = Path(__file__).parents[2] / "fabric" / "src" / "main" / "resources" / "halo3mc" / "films"
 MOVES: tuple[str, ...] = tuple(sorted({g for f in OURS.glob("*.json") for g in re.findall(r'"graph": ?"([^"]*/cinematics/[^"]+)"', f.read_text(encoding="utf-8"))}

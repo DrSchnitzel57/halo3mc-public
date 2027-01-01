@@ -985,7 +985,8 @@ public final class Brain {
     }
 
     private boolean useGear(ServerLevel level) {
-        if (gear.isEmpty() || target == null || !mind.can("equipment")) {
+        // Whoever the story is about does not fill the whole fight with white light.
+        if (gear.isEmpty() || target == null || !mind.can("equipment") || gear.equals("flare") && mob.entityTags().contains("halo3mc.lasts")) {
             return false;
         }
         for (Minds.Equipment e : mind.equipment) {

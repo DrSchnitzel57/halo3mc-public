@@ -127,6 +127,11 @@ public final class Cutscene {
         });
     }
 
+    /** Whether anybody at all watches one. */
+    static boolean any() {
+        return !WATCHING.isEmpty();
+    }
+
     public static boolean watching(ServerPlayer player) {
         return WATCHING.containsKey(player.getUUID());
     }

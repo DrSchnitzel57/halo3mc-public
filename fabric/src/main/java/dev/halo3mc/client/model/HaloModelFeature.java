@@ -375,7 +375,7 @@ public final class HaloModelFeature implements FeatureRenderer<HaloModelFeature.
     private void record(Submit s, int palette) {
         scene = room(scene, RECORD_TEXELS * 16);
         float[] paint = s.look().paint;
-        scene.putFloat(palette).putFloat(s.inputs().mood != null ? -1.0f : s.blockLight()).putFloat(s.skyLight()).putFloat(s.fade());
+        scene.putFloat(palette).putFloat(s.inputs().mood != null && s.skyLight() > 0.0f ? -1.0f : s.blockLight()).putFloat(s.skyLight()).putFloat(s.fade());
         scene.putFloat(paint[0]).putFloat(paint[1]).putFloat(paint[2]).putFloat(0.0f);
         scene.putFloat(paint[3]).putFloat(paint[4]).putFloat(paint[5]).putFloat(0.0f);
         scene.putFloat(paint[6]).putFloat(paint[7]).putFloat(paint[8]).putFloat(s.look().stripes);

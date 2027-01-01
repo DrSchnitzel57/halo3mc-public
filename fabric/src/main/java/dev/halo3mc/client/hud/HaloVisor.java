@@ -318,6 +318,7 @@ public final class HaloVisor {
                 case "begin" -> "to call them in now";
                 case "core" -> "to pull it out";
                 case "free" -> "to let them out";
+                case "index" -> "to take the Index";
                 default -> "to search it";
             };
         }

@@ -26,6 +26,11 @@ import net.minecraft.world.phys.Vec3;
 abstract class Chapter {
     /** What everybody wears whom the story knows by name. */
     static final String NAMED = "halo3mc.saga.";
+    /** Whoever has this is beaten and not killed: the story still needs him. */
+    static final String LASTS = "halo3mc.lasts";
+    /** Those who look like nobody else. */
+    static final java.util.Map<String, String> FACES = java.util.Map.of("adeyemi", "film:objects/characters/marine/marine_female/marine_female@fem1",
+            "vance", "film:objects/characters/marine/marine_female/marine_female@fem3");
     private static final String NOBODY = new UUID(0L, 0L).toString();
     private static final int SECOND = 20;
 
@@ -59,6 +64,11 @@ abstract class Chapter {
     /** Where whoever dies wakes up, if that is nearer than his bed and his base; or null. */
     Vec3 wakes() {
         return null;
+    }
+
+    /** How far from there somebody can have died to wake up there again. */
+    double reach() {
+        return 260.0;
     }
 
     /** Somebody puts a hand on something that belongs to it. */
@@ -220,6 +230,18 @@ abstract class Chapter {
             Saga.aim(p, goal);
         }
         return on;
+    }
+
+    /** Those who are in another world than it is about, before anything else. */
+    void elsewhere(List<ServerPlayer> others) {
+    }
+
+    /** Shows one of those the way. */
+    static void guides(ServerPlayer p, String goal, Vec3 at, String word) {
+        Saga.aim(p, goal);
+        if (at != null) {
+            Marks.show(p, Marks.Mark.at("campaign", at, Marks.Icon.GEM, Marks.Tone.STORY, word));
+        }
     }
 
     /** What is to be done now. */
@@ -522,6 +544,9 @@ abstract class Chapter {
         HaloMobEntity there = person(who);
         int missed = there != null ? 0 : kept.getIntOr("lost_" + who, 0) + 1;
         kept.putInt("lost_" + who, missed);
+        if (there != null && FACES.containsKey(who) && !there.guise().equals(FACES.get(who))) {
+            there.guise(FACES.get(who));
+        }
         if (there != null || missed < (kept.contains("is_" + who) ? 3 * SECOND : 1) || missed % 10 != 1) {
             return there;
         }
@@ -531,6 +556,9 @@ abstract class Chapter {
             return null;
         }
         gone(who);
+        if (FACES.containsKey(who)) {
+            m.guise(FACES.get(who));
+        }
         m.wield(gun);
         m.setCustomName(Component.literal(name));
         m.setCustomNameVisible(false);
@@ -540,6 +568,32 @@ abstract class Chapter {
         kept.putInt("lost_" + who, 0);
         saga.setDirty();
         return m;
+    }
+
+    /** Humble Corner, who floats and cannot be hurt. */
+    HaloMobEntity corner(Vec3 at) {
+        HaloMobEntity c = person("corner", "monitor", "", Script.name("corner"), () -> at);
+        if (c != null) {
+            c.removeFreeWill();
+            c.setPermanentlyInvulnerable(true);
+            c.setNoGravity(true);
+        }
+        return c;
+    }
+
+    /** Lets him float over there, looking at whoever is with him. */
+    void glides(HaloMobEntity c, Vec3 to) {
+        Vec3 way = to.subtract(c.position());
+        double far = way.length(), step = Math.min(far, far > 24.0 ? far : 0.16 + far * 0.03);
+        double bob = Math.sin(level.getGameTime() * 0.08) * 0.008;
+        Vec3 next = far < 0.05 ? c.position() : c.position().add(way.scale(step / far));
+        ServerPlayer with = near(c.position(), 40.0);
+        float yaw = far > 3.0 ? yaw(c.position(), to) : with == null ? c.getYRot() : yaw(c.position(), with.position());
+        float turned = net.minecraft.util.Mth.approachDegrees(c.getYRot(), yaw, 9.0f);
+        c.snapTo(next.x, next.y + bob, next.z, turned, 0.0f);
+        c.setYHeadRot(turned);
+        c.setYBodyRot(turned);
+        c.setDeltaMovement(Vec3.ZERO);
     }
 
     /** Somebody with that name is not anywhere any more, wherever another mission has left him. */

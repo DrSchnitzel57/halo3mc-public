@@ -5,8 +5,6 @@ import net.minecraft.world.phys.Vec3;
 
 /** Commander Adeyemi at the base, where a mission begins: one goes and talks to her. */
 final class Commander {
-    private static final String FACE = "film:objects/characters/marine/marine_female/marine_female@fem1";
-
     private Commander() {
     }
 
@@ -23,8 +21,7 @@ final class Commander {
             return of.ground(base.x + 3.0, base.z + 3.0);
         });
         if (her != null) {
-            if (!her.guise().equals(FACE)) {
-                her.guise(FACE);
+            if (!her.holdsPost()) {
                 her.hold(her.position());
             }
             her.setPermanentlyInvulnerable(true);

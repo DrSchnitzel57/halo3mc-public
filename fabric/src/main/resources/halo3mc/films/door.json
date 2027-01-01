@@ -1,0 +1,1383 @@
+{
+ "room": "",
+ "scenes": [
+  {
+   "talk": "m06_door",
+   "cast": {
+    "chief": {
+     "id": "masterchief",
+     "graph": "objects/characters/masterchief/masterchief",
+     "holds": "assault_rifle"
+    },
+    "corner": {
+     "id": "monitor",
+     "graph": "objects/characters/monitor/monitor"
+    }
+   },
+   "shots": [
+    {
+     "cut": 3.8,
+     "fades": [
+      [
+       0,
+       1,
+       0
+      ],
+      [
+       0.1,
+       0,
+       1.0
+      ]
+     ],
+     "eye": {
+      "keys": [
+       [
+        0,
+        [
+         3.4,
+         1.0,
+         9.8
+        ],
+        [
+         0,
+         4.0,
+         -11
+        ],
+        50
+       ],
+       [
+        4.4,
+        [
+         2.6,
+         1.1,
+         7.4
+        ],
+        [
+         0,
+         4.4,
+         -11
+        ],
+        50
+       ]
+      ],
+      "hand": 0.1,
+      "on": "chief"
+     },
+     "do": {
+      "chief": {
+       "motion": "combat:rifle:walk_front",
+       "from": 0,
+       "rate": 1,
+       "loop": true,
+       "at": [
+        0.9,
+        0,
+        5.2
+       ],
+       "turn": [
+        0,
+        0,
+        0
+       ],
+       "drift": [
+        0,
+        0,
+        -1.5
+       ]
+      },
+      "corner": {
+       "motion": "ui:idle:var2",
+       "from": 0,
+       "rate": 1.0,
+       "loop": true,
+       "at": [
+        -1.0,
+        1.6,
+        -1.5
+       ],
+       "turn": [
+        0,
+        0,
+        0
+       ],
+       "drift": [
+        -0.07,
+        0,
+        -0.35
+       ]
+      }
+     }
+    },
+    {
+     "lines": [
+      1
+     ],
+     "wait": 0.3,
+     "rest": 0.5,
+     "eye": {
+      "keys": [
+       [
+        0,
+        [
+         -1.0,
+         1.9,
+         -3.4
+        ],
+        [
+         0.9,
+         1.93,
+         -0.6
+        ],
+        34
+       ],
+       [
+        5,
+        [
+         -0.9,
+         1.9,
+         -3.3
+        ],
+        [
+         0.9,
+         1.94,
+         -0.6
+        ],
+        32
+       ]
+      ],
+      "hand": 0.1,
+      "on": "chief"
+     },
+     "do": {
+      "chief": {
+       "motion": "070la01_cin_chief_6",
+       "from": 0,
+       "rate": 1,
+       "at": [
+        0.929,
+        -2.018,
+        -49.018
+       ],
+       "turn": [
+        113.65,
+        0,
+        0
+       ],
+       "graph": "objects/characters/masterchief/cinematics/letterboxes/070lc_waypoint_reveal/070lc_waypoint_reveal"
+      },
+      "corner": {
+       "motion": "ui:idle:var2",
+       "from": 20,
+       "rate": 1.0,
+       "loop": true,
+       "at": [
+        -1.3,
+        1.6,
+        -3.0
+       ],
+       "turn": [
+        222.5,
+        0,
+        0
+       ]
+      }
+     }
+    },
+    {
+     "lines": [
+      2
+     ],
+     "wait": 0.3,
+     "rest": 0.4,
+     "eye": {
+      "keys": [
+       [
+        0,
+        [
+         0.3,
+         1.95,
+         -1.2
+        ],
+        [
+         -1.3,
+         2.05,
+         -3.0
+        ],
+        32
+       ],
+       [
+        6,
+        [
+         0.2,
+         1.95,
+         -1.3
+        ],
+        [
+         -1.3,
+         2.05,
+         -3.0
+        ],
+        30
+       ]
+      ],
+      "hand": 0.1,
+      "on": "chief"
+     },
+     "do": {
+      "chief": {
+       "motion": "070la01_cin_chief_6",
+       "from": 40,
+       "rate": 1,
+       "at": [
+        -22.362,
+        -2.018,
+        -43.064
+       ],
+       "turn": [
+        142.4,
+        0,
+        0
+       ],
+       "graph": "objects/characters/masterchief/cinematics/letterboxes/070lc_waypoint_reveal/070lc_waypoint_reveal"
+      },
+      "corner": {
+       "motion": "ui:idle:var2",
+       "from": 40,
+       "rate": 1.0,
+       "loop": true,
+       "at": [
+        -1.3,
+        1.6,
+        -3.0
+       ],
+       "turn": [
+        222.5,
+        0,
+        0
+       ]
+      }
+     }
+    },
+    {
+     "lines": [
+      3
+     ],
+     "wait": 0.25,
+     "rest": 0.3,
+     "eye": {
+      "keys": [
+       [
+        0,
+        [
+         -0.6,
+         1.9,
+         -2.3
+        ],
+        [
+         0.9,
+         1.93,
+         -0.6
+        ],
+        30
+       ],
+       [
+        3,
+        [
+         -0.55,
+         1.9,
+         -2.2
+        ],
+        [
+         0.9,
+         1.94,
+         -0.6
+        ],
+        29
+       ]
+      ],
+      "hand": 0.1,
+      "on": "chief"
+     },
+     "do": {
+      "chief": {
+       "motion": "070la01_cin_chief_6",
+       "from": 70,
+       "rate": 1,
+       "at": [
+        -23.758,
+        -2.018,
+        -42.269
+       ],
+       "turn": [
+        144.3,
+        0,
+        0
+       ],
+       "graph": "objects/characters/masterchief/cinematics/letterboxes/070lc_waypoint_reveal/070lc_waypoint_reveal"
+      },
+      "corner": {
+       "motion": "ui:idle:var2",
+       "from": 50,
+       "rate": 1.0,
+       "loop": true,
+       "at": [
+        -1.3,
+        1.6,
+        -3.0
+       ],
+       "turn": [
+        222.5,
+        0,
+        0
+       ]
+      }
+     }
+    },
+    {
+     "lines": [
+      4
+     ],
+     "wait": 0.5,
+     "rest": 1.4,
+     "eye": {
+      "keys": [
+       [
+        0,
+        [
+         2.2,
+         1.2,
+         2.4
+        ],
+        [
+         -0.3,
+         3.6,
+         -11
+        ],
+        46
+       ],
+       [
+        6,
+        [
+         1.6,
+         1.3,
+         1.0
+        ],
+        [
+         -0.2,
+         4.4,
+         -11
+        ],
+        44
+       ]
+      ],
+      "hand": 0.1,
+      "on": "chief"
+     },
+     "do": {
+      "chief": {
+       "motion": "070la01_cin_chief_6",
+       "from": 90,
+       "rate": 1,
+       "at": [
+        9.337,
+        -2.018,
+        -48.278
+       ],
+       "turn": [
+        103.65,
+        0,
+        0
+       ],
+       "graph": "objects/characters/masterchief/cinematics/letterboxes/070lc_waypoint_reveal/070lc_waypoint_reveal"
+      },
+      "corner": {
+       "motion": "ui:idle:var2",
+       "from": 70,
+       "rate": 1.0,
+       "loop": true,
+       "at": [
+        -1.3,
+        1.7,
+        -4.2
+       ],
+       "turn": [
+        0,
+        0,
+        0
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "talk": "m06_below",
+   "cast": {
+    "chief": {
+     "id": "masterchief",
+     "graph": "objects/characters/masterchief/masterchief",
+     "holds": "assault_rifle"
+    },
+    "corner": {
+     "id": "monitor",
+     "graph": "objects/characters/monitor/monitor"
+    }
+   },
+   "shots": [
+    {
+     "lines": [
+      1
+     ],
+     "wait": 0.3,
+     "rest": 0.4,
+     "eye": {
+      "keys": [
+       [
+        0,
+        [
+         -0.3,
+         1.95,
+         -2.5
+        ],
+        [
+         0.9,
+         1.94,
+         -0.6
+        ],
+        30
+       ],
+       [
+        5,
+        [
+         -0.25,
+         1.95,
+         -2.4
+        ],
+        [
+         0.9,
+         1.95,
+         -0.6
+        ],
+        28
+       ]
+      ],
+      "hand": 0.1,
+      "on": "chief"
+     },
+     "do": {
+      "chief": {
+       "motion": "070la01_cin_chief_6",
+       "from": 10,
+       "rate": 1,
+       "at": [
+        -25.09,
+        -2.018,
+        -41.451
+       ],
+       "turn": [
+        146.15,
+        0,
+        0
+       ],
+       "graph": "objects/characters/masterchief/cinematics/letterboxes/070lc_waypoint_reveal/070lc_waypoint_reveal"
+      },
+      "corner": {
+       "motion": "ui:idle:var2",
+       "from": 10,
+       "rate": 1.0,
+       "loop": true,
+       "at": [
+        -1.3,
+        1.6,
+        -3.0
+       ],
+       "turn": [
+        222.5,
+        0,
+        0
+       ]
+      }
+     }
+    },
+    {
+     "lines": [
+      2
+     ],
+     "wait": 0.45,
+     "rest": 0.9,
+     "eye": {
+      "keys": [
+       [
+        0,
+        [
+         0.4,
+         1.9,
+         -1.5
+        ],
+        [
+         -1.3,
+         2.05,
+         -3.0
+        ],
+        32
+       ],
+       [
+        6,
+        [
+         0.3,
+         1.9,
+         -1.6
+        ],
+        [
+         -1.3,
+         2.05,
+         -3.0
+        ],
+        30
+       ]
+      ],
+      "hand": 0.1,
+      "on": "chief"
+     },
+     "do": {
+      "chief": {
+       "motion": "070la01_cin_chief_6",
+       "from": 40,
+       "rate": 1,
+       "at": [
+        -22.362,
+        -2.018,
+        -43.064
+       ],
+       "turn": [
+        142.4,
+        0,
+        0
+       ],
+       "graph": "objects/characters/masterchief/cinematics/letterboxes/070lc_waypoint_reveal/070lc_waypoint_reveal"
+      },
+      "corner": {
+       "motion": "ui:idle:var2",
+       "from": 40,
+       "rate": 1.0,
+       "loop": true,
+       "at": [
+        -1.3,
+        1.6,
+        -3.0
+       ],
+       "turn": [
+        230,
+        0,
+        0
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "talk": "m06_samples",
+   "cast": {
+    "chief": {
+     "id": "masterchief",
+     "graph": "objects/characters/masterchief/masterchief",
+     "holds": "assault_rifle"
+    },
+    "corner": {
+     "id": "monitor",
+     "graph": "objects/characters/monitor/monitor"
+    }
+   },
+   "shots": [
+    {
+     "cut": 2.0,
+     "shake": [
+      [
+       0.3,
+       0.8,
+       0.1
+      ],
+      [
+       1.1,
+       0.25,
+       0.7
+      ]
+     ],
+     "eye": {
+      "keys": [
+       [
+        0,
+        [
+         3.8,
+         1.3,
+         5.0
+        ],
+        [
+         0,
+         3.8,
+         -9
+        ],
+        52
+       ],
+       [
+        3,
+        [
+         3.7,
+         1.3,
+         4.9
+        ],
+        [
+         0,
+         3.8,
+         -9
+        ],
+        52
+       ]
+      ],
+      "hand": 0.1,
+      "on": "chief"
+     },
+     "do": {
+      "chief": {
+       "motion": "070la01_cin_chief_6",
+       "from": 20,
+       "rate": 1,
+       "at": [
+        9.337,
+        -2.018,
+        -48.278
+       ],
+       "turn": [
+        103.65,
+        0,
+        0
+       ],
+       "graph": "objects/characters/masterchief/cinematics/letterboxes/070lc_waypoint_reveal/070lc_waypoint_reveal"
+      },
+      "corner": {
+       "motion": "ui:idle:var2",
+       "from": 20,
+       "rate": 1.0,
+       "loop": true,
+       "at": [
+        -1.3,
+        1.6,
+        -3.0
+       ],
+       "turn": [
+        0,
+        0,
+        0
+       ]
+      }
+     }
+    },
+    {
+     "lines": [
+      1
+     ],
+     "wait": 0.2,
+     "rest": 0.4,
+     "eye": {
+      "keys": [
+       [
+        0,
+        [
+         -0.6,
+         1.9,
+         -2.2
+        ],
+        [
+         0.9,
+         1.94,
+         -0.6
+        ],
+        32
+       ],
+       [
+        3,
+        [
+         -0.5,
+         1.9,
+         -2.1
+        ],
+        [
+         0.9,
+         1.95,
+         -0.6
+        ],
+        30
+       ]
+      ],
+      "hand": 0.3,
+      "on": "chief"
+     },
+     "do": {
+      "chief": {
+       "motion": "070la01_cin_chief_6",
+       "from": 30,
+       "rate": 1,
+       "at": [
+        -23.886,
+        -2.018,
+        -42.193
+       ],
+       "turn": [
+        144.48,
+        0,
+        0
+       ],
+       "graph": "objects/characters/masterchief/cinematics/letterboxes/070lc_waypoint_reveal/070lc_waypoint_reveal"
+      },
+      "corner": {
+       "motion": "ui:idle:var2",
+       "from": 30,
+       "rate": 1.0,
+       "loop": true,
+       "at": [
+        -1.3,
+        1.6,
+        -3.0
+       ],
+       "turn": [
+        222.5,
+        0,
+        0
+       ]
+      }
+     }
+    },
+    {
+     "lines": [
+      2
+     ],
+     "wait": 0.4,
+     "rest": 0.4,
+     "eye": {
+      "keys": [
+       [
+        0,
+        [
+         0.5,
+         1.9,
+         -1.4
+        ],
+        [
+         -1.3,
+         2.0,
+         -3.0
+        ],
+        34
+       ],
+       [
+        16,
+        [
+         0.0,
+         1.85,
+         -1.9
+        ],
+        [
+         -1.3,
+         1.75,
+         -3.0
+        ],
+        28
+       ]
+      ],
+      "hand": 0.2,
+      "on": "chief"
+     },
+     "do": {
+      "chief": {
+       "motion": "070la01_cin_chief_6",
+       "from": 50,
+       "rate": 1,
+       "at": [
+        -22.29,
+        -2.018,
+        -43.104
+       ],
+       "turn": [
+        142.3,
+        0,
+        0
+       ],
+       "graph": "objects/characters/masterchief/cinematics/letterboxes/070lc_waypoint_reveal/070lc_waypoint_reveal"
+      },
+      "corner": {
+       "motion": "ui:idle:var2",
+       "from": 50,
+       "rate": 1.0,
+       "loop": true,
+       "at": [
+        -1.3,
+        1.6,
+        -3.0
+       ],
+       "turn": [
+        222.5,
+        0,
+        0
+       ],
+       "drift": [
+        0,
+        -0.02,
+        0
+       ]
+      }
+     }
+    },
+    {
+     "lines": [
+      3
+     ],
+     "wait": 0.25,
+     "rest": 0.4,
+     "eye": {
+      "keys": [
+       [
+        0,
+        [
+         -0.6,
+         1.9,
+         -2.2
+        ],
+        [
+         0.9,
+         1.94,
+         -0.6
+        ],
+        30
+       ],
+       [
+        2,
+        [
+         -0.55,
+         1.9,
+         -2.1
+        ],
+        [
+         0.9,
+         1.95,
+         -0.6
+        ],
+        29
+       ]
+      ],
+      "hand": 0.1,
+      "on": "chief"
+     },
+     "do": {
+      "chief": {
+       "motion": "070la01_cin_chief_6",
+       "from": 60,
+       "rate": 1,
+       "at": [
+        -22.351,
+        -2.018,
+        -43.07
+       ],
+       "turn": [
+        142.39,
+        0,
+        0
+       ],
+       "graph": "objects/characters/masterchief/cinematics/letterboxes/070lc_waypoint_reveal/070lc_waypoint_reveal"
+      },
+      "corner": {
+       "motion": "ui:idle:var2",
+       "from": 60,
+       "rate": 1.0,
+       "loop": true,
+       "at": [
+        -1.3,
+        1.6,
+        -3.0
+       ],
+       "turn": [
+        222.5,
+        0,
+        0
+       ]
+      }
+     }
+    },
+    {
+     "lines": [
+      4
+     ],
+     "wait": 0.7,
+     "rest": 0.7,
+     "eye": {
+      "keys": [
+       [
+        0,
+        [
+         0.0,
+         1.85,
+         -1.9
+        ],
+        [
+         0.9,
+         1.97,
+         -0.6
+        ],
+        26
+       ],
+       [
+        3,
+        [
+         0.05,
+         1.85,
+         -1.8
+        ],
+        [
+         0.9,
+         1.97,
+         -0.6
+        ],
+        25
+       ]
+      ],
+      "hand": 0.1,
+      "on": "chief"
+     },
+     "do": {
+      "chief": {
+       "motion": "070la01_cin_chief_6",
+       "from": 80,
+       "rate": 1,
+       "at": [
+        -25.03,
+        -2.018,
+        -41.49
+       ],
+       "turn": [
+        146.07,
+        0,
+        0
+       ],
+       "graph": "objects/characters/masterchief/cinematics/letterboxes/070lc_waypoint_reveal/070lc_waypoint_reveal"
+      },
+      "corner": {
+       "motion": "ui:idle:var2",
+       "from": 70,
+       "rate": 1.0,
+       "loop": true,
+       "at": [
+        -1.3,
+        1.6,
+        -3.0
+       ],
+       "turn": [
+        222.5,
+        0,
+        0
+       ]
+      }
+     }
+    },
+    {
+     "lines": [
+      5
+     ],
+     "wait": 0.4,
+     "rest": 0.7,
+     "eye": {
+      "keys": [
+       [
+        0,
+        [
+         0.3,
+         1.85,
+         -1.7
+        ],
+        [
+         -1.3,
+         1.85,
+         -3.0
+        ],
+        30
+       ],
+       [
+        2,
+        [
+         0.3,
+         1.85,
+         -1.7
+        ],
+        [
+         -1.3,
+         1.85,
+         -3.0
+        ],
+        30
+       ]
+      ],
+      "hand": 0.1,
+      "on": "chief"
+     },
+     "do": {
+      "chief": {
+       "motion": "070la01_cin_chief_6",
+       "from": 90,
+       "rate": 1,
+       "at": [
+        -25.09,
+        -2.018,
+        -41.451
+       ],
+       "turn": [
+        146.15,
+        0,
+        0
+       ],
+       "graph": "objects/characters/masterchief/cinematics/letterboxes/070lc_waypoint_reveal/070lc_waypoint_reveal"
+      },
+      "corner": {
+       "motion": "ui:idle:var2",
+       "from": 80,
+       "rate": 1.0,
+       "loop": true,
+       "at": [
+        -1.3,
+        1.45,
+        -3.0
+       ],
+       "turn": [
+        222.5,
+        0,
+        0
+       ]
+      }
+     }
+    },
+    {
+     "lines": [
+      6
+     ],
+     "wait": 0.3,
+     "rest": 0.5,
+     "eye": {
+      "keys": [
+       [
+        0,
+        [
+         -0.3,
+         1.9,
+         -2.4
+        ],
+        [
+         0.9,
+         1.94,
+         -0.6
+        ],
+        30
+       ],
+       [
+        3,
+        [
+         -0.25,
+         1.9,
+         -2.3
+        ],
+        [
+         0.9,
+         1.95,
+         -0.6
+        ],
+        29
+       ]
+      ],
+      "hand": 0.1,
+      "on": "chief"
+     },
+     "do": {
+      "chief": {
+       "motion": "070la01_cin_chief_6",
+       "from": 100,
+       "rate": 1,
+       "at": [
+        -25.09,
+        -2.018,
+        -41.451
+       ],
+       "turn": [
+        146.15,
+        0,
+        0
+       ],
+       "graph": "objects/characters/masterchief/cinematics/letterboxes/070lc_waypoint_reveal/070lc_waypoint_reveal"
+      },
+      "corner": {
+       "motion": "ui:idle:var2",
+       "from": 90,
+       "rate": 1.0,
+       "loop": true,
+       "at": [
+        -1.3,
+        1.45,
+        -3.0
+       ],
+       "turn": [
+        222.5,
+        0,
+        0
+       ]
+      }
+     }
+    },
+    {
+     "lines": [
+      7
+     ],
+     "wait": 0.5,
+     "rest": 0.9,
+     "eye": {
+      "keys": [
+       [
+        0,
+        [
+         0.3,
+         1.85,
+         -1.7
+        ],
+        [
+         -1.3,
+         1.8,
+         -3.0
+        ],
+        30
+       ],
+       [
+        2,
+        [
+         0.3,
+         1.85,
+         -1.7
+        ],
+        [
+         -1.3,
+         1.8,
+         -3.0
+        ],
+        30
+       ]
+      ],
+      "hand": 0.1,
+      "on": "chief"
+     },
+     "do": {
+      "chief": {
+       "motion": "070la01_cin_chief_6",
+       "from": 110,
+       "rate": 1,
+       "at": [
+        -25.09,
+        -2.018,
+        -41.451
+       ],
+       "turn": [
+        146.15,
+        0,
+        0
+       ],
+       "graph": "objects/characters/masterchief/cinematics/letterboxes/070lc_waypoint_reveal/070lc_waypoint_reveal"
+      },
+      "corner": {
+       "motion": "ui:idle:var2",
+       "from": 5,
+       "rate": 1.0,
+       "loop": true,
+       "at": [
+        -1.3,
+        1.4,
+        -3.0
+       ],
+       "turn": [
+        222.5,
+        0,
+        0
+       ]
+      }
+     }
+    },
+    {
+     "lines": [
+      8
+     ],
+     "wait": 0.6,
+     "rest": 0.4,
+     "shake": [
+      [
+       0.2,
+       0.6,
+       0.1
+      ],
+      [
+       1.4,
+       0.15,
+       0.9
+      ]
+     ],
+     "eye": {
+      "keys": [
+       [
+        0,
+        [
+         4.4,
+         1.0,
+         2.0
+        ],
+        [
+         -0.4,
+         3.0,
+         -9
+        ],
+        54
+       ],
+       [
+        6,
+        [
+         4.0,
+         1.0,
+         1.0
+        ],
+        [
+         -0.4,
+         3.2,
+         -9
+        ],
+        54
+       ]
+      ],
+      "hand": 0.35,
+      "on": "chief"
+     },
+     "do": {
+      "chief": {
+       "motion": "070la01_cin_chief_6",
+       "from": 10,
+       "rate": 1,
+       "at": [
+        9.337,
+        -2.018,
+        -48.278
+       ],
+       "turn": [
+        103.65,
+        0,
+        0
+       ],
+       "graph": "objects/characters/masterchief/cinematics/letterboxes/070lc_waypoint_reveal/070lc_waypoint_reveal"
+      },
+      "corner": {
+       "motion": "ui:idle:var2",
+       "from": 20,
+       "rate": 1.0,
+       "loop": true,
+       "at": [
+        -1.3,
+        1.5,
+        -4.4
+       ],
+       "turn": [
+        0,
+        0,
+        0
+       ]
+      }
+     }
+    },
+    {
+     "lines": [
+      9
+     ],
+     "wait": 0.9,
+     "rest": 1.8,
+     "fades": [
+      [
+       4.6,
+       1,
+       1.0
+      ]
+     ],
+     "eye": {
+      "keys": [
+       [
+        0,
+        [
+         0.35,
+         1.8,
+         -1.6
+        ],
+        [
+         -1.3,
+         1.8,
+         -3.0
+        ],
+        30
+       ],
+       [
+        6,
+        [
+         0.25,
+         1.8,
+         -1.8
+        ],
+        [
+         -1.2,
+         1.8,
+         -2.8
+        ],
+        27
+       ]
+      ],
+      "hand": 0.1,
+      "on": "chief"
+     },
+     "do": {
+      "chief": {
+       "motion": "070la01_cin_chief_6",
+       "from": 30,
+       "rate": 1,
+       "at": [
+        -23.886,
+        -2.018,
+        -42.193
+       ],
+       "turn": [
+        144.48,
+        0,
+        0
+       ],
+       "graph": "objects/characters/masterchief/cinematics/letterboxes/070lc_waypoint_reveal/070lc_waypoint_reveal"
+      },
+      "corner": {
+       "motion": "ui:idle:var2",
+       "from": 40,
+       "rate": 1.0,
+       "loop": true,
+       "at": [
+        -1.3,
+        1.4,
+        -3.0
+       ],
+       "turn": [
+        222.5,
+        0,
+        0
+       ],
+       "drift": [
+        0.05,
+        0,
+        0.1
+       ]
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

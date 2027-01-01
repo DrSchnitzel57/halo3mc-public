@@ -145,10 +145,18 @@ public final class Speech {
                     break;
                 }
             }
+            if (mob.guise().contains("marine_female")) {
+                voice = "fem_marine" + (1 + Math.floorMod(id.getLeastSignificantBits(), 3L));
+            }
             JsonObject own = Minds.get().voices.has(voice) ? Minds.get().voices.getAsJsonObject(voice) : new JsonObject();
             own.entrySet().forEach(e -> lines.put(e.getKey(), e.getValue().getAsString()));
         }
         return lines;
+    }
+
+    /** Somebody has another face now, and the voice that goes with it. */
+    public void anew() {
+        lines = null;
     }
 
     /** Halo's three letters for his voice, or "". */

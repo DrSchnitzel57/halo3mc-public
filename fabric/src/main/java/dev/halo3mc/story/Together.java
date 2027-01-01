@@ -30,7 +30,7 @@ final class Together {
     private static final int SAFE = 100, GIVES_UP = 20 * 60;
     private static final Map<UUID, Integer> COMING = new HashMap<>();
     /** Where those who have just come back to life wake up. */
-    private static final Map<UUID, BlockPos> WAKING = new HashMap<>();
+    private static final Map<UUID, GlobalPos> WAKING = new HashMap<>();
 
     private Together() {
     }
@@ -46,12 +46,13 @@ final class Together {
             if (!alive && Inside.again(old, now)) {
                 return;
             }
-            BlockPos story = alive || old.level() != server.overworld() ? null : Saga.wakes(now, old.position());
+            BlockPos story = alive ? null : Saga.wakes(now, old.position(), (ServerLevel) old.level());
             Site base = alive || story != null ? null : base(now);
             if (base != null || story != null) {
-                BlockPos at = floor(server.overworld(), story != null ? story : base.middle, now);
+                ServerLevel where = story != null ? (ServerLevel) old.level() : server.overworld();
+                BlockPos at = floor(where, story != null ? story : base.middle, now);
                 if (at != null) {
-                    WAKING.put(now.getUUID(), at); // his connection still belongs to the dead one
+                    WAKING.put(now.getUUID(), GlobalPos.of(where.dimension(), at)); // his connection still belongs to the dead one
                     return;
                 }
             }
@@ -68,7 +69,7 @@ final class Together {
             WAKING.forEach((id, at) -> {
                 ServerPlayer p = server.getPlayerList().getPlayer(id);
                 if (p != null && p.isAlive()) {
-                    p.teleportTo(server.overworld(), at.getX() + 0.5, at.getY(), at.getZ() + 0.5, Set.of(), p.getYRot(), 0.0f, true);
+                    p.teleportTo(server.getLevel(at.dimension()), at.pos().getX() + 0.5, at.pos().getY(), at.pos().getZ() + 0.5, Set.of(), p.getYRot(), 0.0f, true);
                     p.resetFallDistance();
                 }
             });

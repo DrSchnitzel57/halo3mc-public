@@ -1,0 +1,591 @@
+{
+ "room": "",
+ "scenes": [
+  {
+   "talk": "m07_always",
+   "cast": {
+    "chief": {
+     "id": "masterchief",
+     "graph": "objects/characters/masterchief/masterchief"
+    },
+    "index": {
+     "id": "film:objects/cinematics/forerunner/index_holo_human/index_holo_human"
+    },
+    "gorvane": {
+     "id": "brute_chieftain",
+     "graph": "objects/characters/brute/brute",
+     "holds": "gravity_hammer"
+    },
+    "arbiter": {
+     "id": "arbiter",
+     "graph": "objects/characters/elite/elite",
+     "floats": true
+    },
+    "arb2": {
+     "id": "arbiter",
+     "graph": "objects/characters/elite/elite"
+    }
+   },
+   "shots": [
+    {
+     "cut": 1.3,
+     "shake": [
+      [
+       0.55,
+       1.0,
+       0.03
+      ],
+      [
+       1.2,
+       0.2,
+       0.6
+      ]
+     ],
+     "fades": [
+      [
+       0,
+       1,
+       0
+      ],
+      [
+       0.02,
+       0,
+       0.25
+      ]
+     ],
+     "eye": {
+      "keys": [
+       [
+        0,
+        [
+         -1.9,
+         0.8,
+         2.0
+        ],
+        [
+         1.2,
+         2.0,
+         -2.6
+        ],
+        64
+       ],
+       [
+        1.6,
+        [
+         -2.0,
+         0.8,
+         2.2
+        ],
+        [
+         1.2,
+         1.7,
+         -2.4
+        ],
+        64
+       ]
+      ],
+      "hand": 0.1,
+      "on": "chief"
+     },
+     "do": {
+      "chief": null,
+      "index": null,
+      "gorvane": {
+       "motion": "combat:hammer:melee:var1",
+       "from": 6,
+       "rate": 1.0,
+       "at": [
+        1.2,
+        0,
+        -2.6
+       ],
+       "turn": [
+        150,
+        0,
+        0
+       ]
+      },
+      "arbiter": null,
+      "arb2": null
+     }
+    },
+    {
+     "cut": 1.4,
+     "eye": {
+      "keys": [
+       [
+        0,
+        [
+         1.2,
+         0.35,
+         1.9
+        ],
+        [
+         -1.0,
+         0.15,
+         1.0
+        ],
+        44
+       ],
+       [
+        1.5,
+        [
+         1.4,
+         0.35,
+         1.2
+        ],
+        [
+         1.2,
+         0.15,
+         -0.8
+        ],
+        44
+       ]
+      ],
+      "hand": 0.1,
+      "on": "chief"
+     },
+     "do": {
+      "chief": null,
+      "index": {
+       "at": [
+        -1.2,
+        0.14,
+        1.2
+       ],
+       "turn": [
+        40,
+        0,
+        0
+       ],
+       "drift": [
+        1.9,
+        0,
+        -1.5
+       ]
+      },
+      "gorvane": null,
+      "arbiter": null,
+      "arb2": null
+     }
+    },
+    {
+     "cut": 2.8,
+     "eye": {
+      "keys": [
+       [
+        0,
+        [
+         -7.6,
+         1.2,
+         4.6
+        ],
+        [
+         -3.2,
+         0.5,
+         1.9
+        ],
+        50
+       ],
+       [
+        3.4,
+        [
+         -7.2,
+         1.3,
+         4.4
+        ],
+        [
+         -3.2,
+         0.55,
+         1.9
+        ],
+        48
+       ]
+      ],
+      "hand": 0.1,
+      "on": "chief"
+     },
+     "do": {
+      "chief": {
+       "motion": "crouch:rifle:idle",
+       "from": 0,
+       "rate": 0.8,
+       "loop": true,
+       "at": [
+        -2.7,
+        0,
+        2.0
+       ],
+       "turn": [
+        90,
+        0,
+        0
+       ]
+      },
+      "index": {
+       "at": [
+        1.6,
+        0.14,
+        -1.1
+       ],
+       "turn": [
+        80,
+        0,
+        0
+       ]
+      },
+      "gorvane": null,
+      "arbiter": {
+       "motion": "combat:sword:idle",
+       "from": 0,
+       "rate": 0.8,
+       "loop": true,
+       "at": [
+        -3.95,
+        -1.75,
+        2.0
+       ],
+       "turn": [
+        270,
+        0,
+        0
+       ]
+      },
+      "arb2": null
+     }
+    },
+    {
+     "lines": [
+      1
+     ],
+     "wait": 1.3,
+     "rest": 1.4,
+     "eye": {
+      "keys": [
+       [
+        0,
+        [
+         0.5,
+         1.5,
+         -1.0
+        ],
+        [
+         2.95,
+         2.42,
+         -3.1
+        ],
+        42
+       ],
+       [
+        5,
+        [
+         0.65,
+         1.55,
+         -1.15
+        ],
+        [
+         2.95,
+         2.5,
+         -3.1
+        ],
+        38
+       ]
+      ],
+      "hand": 0.1,
+      "on": "chief"
+     },
+     "do": {
+      "chief": null,
+      "index": {
+       "at": [
+        2.55,
+        1.62,
+        -2.55
+       ],
+       "turn": [
+        30,
+        0,
+        0
+       ]
+      },
+      "gorvane": {
+       "motion": "100lc03_cin_chieftan_4",
+       "from": 0,
+       "rate": 1,
+       "at": [
+        -12.904,
+        0.212,
+        7.603
+       ],
+       "turn": [
+        5.48,
+        0,
+        0
+       ],
+       "graph": "objects/characters/brute/cinematics/letterboxes/100lc_miranda/100lc_miranda"
+      },
+      "arbiter": null,
+      "arb2": null
+     }
+    },
+    {
+     "cut": 3.2,
+     "eye": {
+      "keys": [
+       [
+        0,
+        [
+         -5.6,
+         2.6,
+         7.2
+        ],
+        [
+         -0.2,
+         0.9,
+         -5
+        ],
+        50
+       ],
+       [
+        4,
+        [
+         -5.5,
+         2.6,
+         7.0
+        ],
+        [
+         -0.2,
+         1.0,
+         -6
+        ],
+        48
+       ]
+      ],
+      "hand": 0.1,
+      "on": "chief"
+     },
+     "do": {
+      "chief": {
+       "motion": "crouch:rifle:idle",
+       "from": 20,
+       "rate": 0.8,
+       "loop": true,
+       "at": [
+        -2.7,
+        0,
+        2.0
+       ],
+       "turn": [
+        90,
+        0,
+        0
+       ]
+      },
+      "index": null,
+      "gorvane": {
+       "motion": "combat:hammer:walk_front",
+       "from": 0,
+       "rate": 1.0,
+       "loop": true,
+       "at": [
+        2.4,
+        0,
+        -5.2
+       ],
+       "turn": [
+        10,
+        0,
+        0
+       ],
+       "drift": [
+        -0.278,
+        0,
+        -1.576
+       ]
+      },
+      "arbiter": {
+       "motion": "combat:sword:idle",
+       "from": 20,
+       "rate": 0.8,
+       "loop": true,
+       "at": [
+        -3.95,
+        -1.75,
+        2.0
+       ],
+       "turn": [
+        270,
+        0,
+        0
+       ]
+      },
+      "arb2": null
+     }
+    },
+    {
+     "lines": [
+      2
+     ],
+     "wait": 0.5,
+     "rest": 0.6,
+     "eye": {
+      "keys": [
+       [
+        0,
+        [
+         -0.8,
+         2.05,
+         1.5
+        ],
+        [
+         -2.4,
+         2.2,
+         2.9
+        ],
+        34
+       ],
+       [
+        3,
+        [
+         -0.85,
+         2.05,
+         1.55
+        ],
+        [
+         -2.4,
+         2.22,
+         2.9
+        ],
+        32
+       ]
+      ],
+      "hand": 0.1,
+      "on": "chief"
+     },
+     "do": {
+      "chief": {
+       "motion": "070la01_cin_chief_6",
+       "from": 40,
+       "rate": 1,
+       "at": [
+        -32.027,
+        -2.018,
+        38.582
+       ],
+       "turn": [
+        254.6,
+        0,
+        0
+       ],
+       "graph": "objects/characters/masterchief/cinematics/letterboxes/070lc_waypoint_reveal/070lc_waypoint_reveal"
+      },
+      "index": null,
+      "gorvane": null,
+      "arbiter": null,
+      "arb2": {
+       "motion": "130lb03_cin_arbiter1_4",
+       "from": 30,
+       "rate": 1,
+       "at": [
+        -0.952,
+        0.741,
+        -5.28
+       ],
+       "turn": [
+        168.32,
+        0,
+        0
+       ],
+       "graph": "objects/characters/dervish/cinematics/letterboxes/130lb_earth/130lb_earth"
+      }
+     }
+    },
+    {
+     "lines": [
+      3
+     ],
+     "wait": 0.5,
+     "rest": 1.0,
+     "fades": [
+      [
+       1.6,
+       1,
+       0.5
+      ]
+     ],
+     "eye": {
+      "keys": [
+       [
+        0,
+        [
+         -2.6,
+         1.95,
+         3.4
+        ],
+        [
+         -1.5,
+         1.93,
+         1.0
+        ],
+        30
+       ],
+       [
+        3,
+        [
+         -2.6,
+         1.95,
+         3.3
+        ],
+        [
+         -1.5,
+         1.94,
+         1.0
+        ],
+        28
+       ]
+      ],
+      "hand": 0.1,
+      "on": "chief"
+     },
+     "do": {
+      "chief": {
+       "motion": "070la01_cin_chief_6",
+       "from": 70,
+       "rate": 1,
+       "at": [
+        -30.763,
+        -2.018,
+        39.575
+       ],
+       "turn": [
+        256.5,
+        0,
+        0
+       ],
+       "graph": "objects/characters/masterchief/cinematics/letterboxes/070lc_waypoint_reveal/070lc_waypoint_reveal"
+      },
+      "index": null,
+      "gorvane": null,
+      "arbiter": null,
+      "arb2": {
+       "motion": "130lb03_cin_arbiter1_4",
+       "from": 60,
+       "rate": 1,
+       "at": [
+        -0.469,
+        0.741,
+        -5.177
+       ],
+       "turn": [
+        164.89,
+        0,
+        0
+       ],
+       "graph": "objects/characters/dervish/cinematics/letterboxes/130lb_earth/130lb_earth"
+      }
+     }
+    }
+   ]
+  }
+ ]
+}
