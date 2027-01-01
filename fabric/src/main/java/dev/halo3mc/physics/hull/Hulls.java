@@ -218,8 +218,13 @@ public final class Hulls implements AutoCloseable {
         ride.mover.resize(entity.getBbWidth(), entity.getBbHeight());
 
         double x = entity.getX(), y = entity.getY(), z = entity.getZ();
-        boolean touched = ride.mover.move(x, y, z, clipped.x, clipped.y, clipped.z,
-                entity.onGround(), Math.min(entity.maxUpStep(), entity instanceof Player ? FEET : 9.0f), out);
+        float step = Math.min(entity.maxUpStep(), entity instanceof Player ? FEET : 9.0f);
+        boolean touched = ride.mover.move(x, y, z, clipped.x, clipped.y, clipped.z, entity.onGround(), step, out);
+        if (touched && wanted.y <= 0.0 && clipped.y > out[1] + 1.0e-3 && clipped.y > 0.05) {
+            // Up on a block, but Halo's ceiling is too low for that: then he does not go up at all, instead of hanging between the two.
+            clipped = Entity.collideBoundingBox(entity, wanted, box, level, List.of());
+            touched = ride.mover.move(x, y, z, clipped.x, clipped.y, clipped.z, entity.onGround(), step, out);
+        }
         Vec3 got = clipped;
         if (touched) {
             got = new Vec3(out[0], out[1], out[2]);

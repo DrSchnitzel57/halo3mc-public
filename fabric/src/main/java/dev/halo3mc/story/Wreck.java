@@ -86,6 +86,8 @@ public final class Wreck extends SavedData {
                 Wreck wreck = of(server);
                 if (wreck.at != null && !wreck.at.there) {
                     work = new Work(server.overworld(), wreck, null);
+                } else if (wreck.at != null) {
+                    wreck.stays(server.overworld());
                 }
             }
             if (work != null && work.goesOn()) {
@@ -93,6 +95,20 @@ public final class Wreck extends SavedData {
             }
         });
         ServerLifecycleEvents.SERVER_STOPPED.register(s -> work = null);
+    }
+
+    /** Whoever does away with everything around him ({@code /kill @e}) does not mean the ship. */
+    private void stays(ServerLevel level) {
+        BlockPos sill = BlockPos.containing(at.x, at.y, at.z);
+        if (level.isPositionEntityTicking(sill) && level.getEntitiesOfClass(HaloProp.class, new net.minecraft.world.phys.AABB(sill).inflate(3.0), p -> p.what().equals(SHIP)).isEmpty()) {
+            launch(level);
+        }
+    }
+
+    /** Puts the ship there. */
+    private void launch(ServerLevel level) {
+        Vector3f off = turn(at.yaw).transform(SILL.toVector3f()).negate();
+        HaloProp.set(level, SHIP, new Vec3(at.x, at.y, at.z), turn(at.yaw), -1, new Vec3(off.x, off.y, off.z));
     }
 
     public static Wreck of(MinecraftServer server) {
@@ -364,8 +380,7 @@ public final class Wreck extends SavedData {
             }
             BlockPos sill = BlockPos.containing(at.x, at.y, at.z);
             level.getChunkAt(sill);
-            Vector3f off = turn(at.yaw).transform(SILL.toVector3f()).negate();
-            HaloProp.set(level, SHIP, new Vec3(at.x, at.y, at.z), turn(at.yaw), -1, new Vec3(off.x, off.y, off.z));
+            wreck.launch(level);
         }
 
         private void change(LevelChunk chunk) {

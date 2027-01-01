@@ -24,6 +24,9 @@ public final class Arrival {
     /** Quiet ticks before it comes, and how long it waits for a place to land at most. */
     private static final int QUIET = 400, PATIENCE = 1200;
 
+    /** How far off the ship's own way it comes, in degrees. */
+    private static final float ROUND = 62.0f;
+
     private enum Stage { QUIET, COMES, LOOKS, FIGHT, AFTER }
 
     private static Arrival on;
@@ -167,8 +170,8 @@ public final class Arrival {
         int hard = level.getDifficulty().getId();
         String[] troops = hard >= 3 ? new String[] {"brute", "brute", "grunt", "grunt", "grunt", "grunt", "grunt", "grunt"}
                 : hard == 2 ? new String[] {"brute", "grunt", "grunt", "grunt", "grunt", "grunt"} : new String[] {"brute", "grunt", "grunt", "grunt", "grunt"};
-        // It comes over the ship from behind.
-        ship = Dropships.send(level, "phantom", Team.COVENANT, zone, wreck.yaw(), Dropships.Load.of("", false, troops), 60, mob -> {
+        // It comes round the ship from behind, not through it.
+        ship = Dropships.send(level, "phantom", Team.COVENANT, zone, wreck.yaw() + ROUND, Dropships.Load.of("", false, troops), 60, mob -> {
             foes.add(mob.getUUID());
             many++;
             mob.brain().busy(true);
