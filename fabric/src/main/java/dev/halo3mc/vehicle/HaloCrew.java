@@ -214,13 +214,14 @@ public final class HaloCrew {
         HaloVehicleSeats.Seat[] seats = HaloVehicleSeats.seats(id);
         for (int i = 0; seats != null && i < seats.length; i++) {
             HaloVehicleSeats.Door door = HaloVehicleSeats.door(id, i);
-            if (at(i) != null || (mob ? !fits(who, i) : door.aiOnly()) || door.needsDriver() && at(0) == null) {
+            if (at(i) != null && !yields(who, at(i)) || (mob ? !fits(who, i) : door.aiOnly()) || door.needsDriver() && at(0) == null) {
                 continue;
             }
             double far = far(from, seats[i], door);
             if (far > door.radius() + ARM) {
                 continue;
             }
+            far += at(i) != null ? 1.2 : 0.0; // an empty one is as good, if it is not much farther
             // Those who play a match think of the wheel first.
             boolean plays = who instanceof dev.halo3mc.match.Rival;
             far -= mob && (plays ? i == 0 : i > 0 && seats[i].turret()) ? 100.0 : 0.0;
@@ -360,7 +361,29 @@ public final class HaloCrew {
     /** He gets in at the nearest door, or grabs hold of it. */
     public boolean climb(LivingEntity who) {
         Offer o = offer(who);
+        if (o != null && !o.grab() && at(o.seat()) != null) {
+            move(at(o.seat()), o.seat());
+        }
         return o != null && take(who, o.seat(), o.grab() ? Act.GRAB : Act.ENTER);
+    }
+
+    /** Whether one of Halo's people gets up for a player of his own side who wants to sit there. */
+    private boolean yields(Entity who, Entity sits) {
+        Rider r = of(sits);
+        return who instanceof Player && sits instanceof dev.halo3mc.entity.HaloMobEntity mob && r != null && r.act == Act.SIT && !mob.hostileToPlayer();
+    }
+
+    /** He moves over to another seat, or gets out when there is none. */
+    private void move(Entity who, int from) {
+        HaloVehicleSeats.Seat[] seats = HaloVehicleSeats.seats(machine.vehicleId());
+        int to = -1;
+        for (int i = 1; seats != null && i < seats.length && to < 0; i++) {
+            to = i != from && at(i) == null && fits(who, i) ? i : -1;
+        }
+        who.stopRiding();
+        if (to >= 0) {
+            take(who, to, Act.SIT);
+        }
     }
 
     /** Puts somebody at a place. */

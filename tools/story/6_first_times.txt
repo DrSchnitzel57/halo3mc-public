@@ -329,3 +329,7 @@ cortana | light | - | One down. She's already marked the next, you know.
 
 ## base_hint [always]: A little later, at that base
 cortana | brisk | - | Stay close to that beacon, and it's yours. Beds, ammunition, a place to come back to. They'll try to take it back, too.
+
+## bunks [always]: He stands before the bunks of a base for the first time
+cortana | content | - | Bunks. Real ones. If you ever want to sleep through the dark, this is the place. I'll keep watch.
+chief | dry | - | You always do.

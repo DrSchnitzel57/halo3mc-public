@@ -257,7 +257,36 @@ public final class HaloInputHandler {
         } else if (dev.halo3mc.client.match.MatchClient.view() != null
                 && (!dev.halo3mc.client.match.MatchClient.survivalInventory() || dev.halo3mc.client.hud.HudMatch.offers(mc.player))) {
             dev.halo3mc.client.match.MatchClient.ask("swap");
-        } else if (mc.gameMode.isServerControlledInventory()) {
+        } else if (trading == null && dev.halo3mc.client.match.MatchClient.view() == null && dev.halo3mc.combat.Trade.near(mc.player) != null) {
+            trading = dev.halo3mc.combat.Trade.near(mc.player);
+            pressed = 0;
+        } else {
+            bag(mc);
+        }
+    }
+
+    /** Whose gun he wants while he holds the key down, and for how many ticks he has; let go at once it opens his bag. */
+    private static dev.halo3mc.entity.HaloMobEntity trading;
+    private static int pressed;
+
+    /** Once a tick. */
+    static void trade(Minecraft mc) {
+        if (trading == null) {
+            return;
+        }
+        if (mc.player == null || mc.gui.screen() != null) {
+            trading = null;
+        } else if (!mc.options.keyInventory.isDown()) {
+            trading = null;
+            bag(mc);
+        } else if (++pressed >= 7) {
+            send(new HaloNetworking.VehicleActionPayload("trade", trading.getId()));
+            trading = null;
+        }
+    }
+
+    private static void bag(Minecraft mc) {
+        if (mc.gameMode.isServerControlledInventory()) {
             mc.player.sendOpenInventory();
         } else {
             mc.getTutorial().onOpenInventory();

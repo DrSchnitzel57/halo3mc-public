@@ -47,7 +47,7 @@ public final class Bases {
     /** What stands in every base, and what it is for. */
     private static final String[][] KIT = {{MILITARY + "hu_mil_radio_big/hu_mil_radio_big", "radio"}, {MILITARY + "h_ammo_crate_lg/h_ammo_crate_lg", "ammo"},
             {MILITARY + "crate_h_gun_rack_2/crate_h_gun_rack_2", "guns"}, {MILITARY + "generator_light/generator_flood", ""},
-            {MILITARY + "antennae_mast/antennae_mast", ""}};
+            {MILITARY + "antennae_mast/antennae_mast", ""}, {"objects/gear/human/residential/bunkbed/bunkbed", "rest"}};
     private static final int MOST = 6;
     /** Ticks between two times somebody helps himself to ammunition, and to a gun. */
     private static final int AMMO = 20 * 20, GUN = 20 * 60;
@@ -114,7 +114,7 @@ public final class Bases {
             if (there.stream().anyMatch(p -> p.what().equals("map:" + thing[0]))) {
                 continue;
             }
-            Vec3 at = room(level, s, 3.5, 8.0, 1.1);
+            Vec3 at = room(level, s, 3.5, 8.0, thing[1].equals("rest") ? 1.6 : 1.1);
             if (at != null) {
                 Vec3 in = s.at().subtract(at);
                 HaloProp prop = HaloProp.set(level, "map:" + thing[0], at, new Quaternionf().rotationY((float) Math.atan2(-in.x, -in.z)), -1);
@@ -208,6 +208,9 @@ public final class Bases {
         }
         double far = all.stream().mapToDouble(p -> s.far(p.position())).min().orElse(1.0e9);
         s.near = far < 90.0 ? s.near + 1 : 0;
+        if (far < 20.0) {
+            Rest.seen(level, all);
+        }
         int want = 3 + s.level * 2;
         if (--s.relief <= 0 && s.friends.size() <= want / 2 && far < 130.0 && s.assault == null) {
             s.relief = 2 * 5;
@@ -325,6 +328,7 @@ public final class Bases {
                 supply(p);
                 FrontierNet.happens(p, "ammo", null);
             }
+            case "rest" -> Rest.lie(p, prop);
             case "guns", "radio" -> {
                 Site s = here(p);
                 if (s != null) {

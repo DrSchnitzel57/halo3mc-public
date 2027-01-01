@@ -56,6 +56,15 @@ abstract class Chapter {
         return null;
     }
 
+    /** Somebody puts a hand on something that belongs to it. */
+    void uses(ServerPlayer p, dev.halo3mc.arena.HaloProp what) {
+    }
+
+    /** Whether there is a fight on, which nobody sleeps through. */
+    boolean fights() {
+        return false;
+    }
+
     /** The world is closed, or it is over. */
     void ends() {
     }

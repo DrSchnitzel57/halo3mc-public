@@ -305,6 +305,11 @@ public class HaloVehicleEntity extends Entity implements HullCarrier, Bodies.Fra
                     his.crew.leave(player);
                 }
             }
+            case "trade" -> {
+                if (player.level().getEntity(payload.entityId()) instanceof HaloMobEntity with) {
+                    dev.halo3mc.combat.Trade.trade(player, with);
+                }
+            }
             case "horn", "hush" -> {
                 if (his != null && Machines.hasHorn(his.vehicleId)) {
                     his.entityData.set(DATA_HORN, payload.action().equals("horn"));

@@ -315,6 +315,12 @@ final class Foothold extends Chapter {
         return boss;
     }
 
+    @Override
+    boolean fights() {
+        return step() == WAVES;
+    }
+
+    @Override
     void uses(ServerPlayer p, HaloProp what) {
         if (step() == BEACON && what.use().equals("beacon")) {
             what.use("");

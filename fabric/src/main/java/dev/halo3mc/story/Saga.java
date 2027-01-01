@@ -153,9 +153,15 @@ public final class Saga extends SavedData {
 
     /** Somebody has put his hand on something that belongs to the story. */
     public static void uses(ServerPlayer p, dev.halo3mc.arena.HaloProp what) {
-        if (now instanceof Foothold f) {
-            f.uses(p, what);
+        if (now != null) {
+            now.uses(p, what);
         }
+    }
+
+    /** Whether the story has a fight on near somebody. */
+    public static boolean fights(ServerPlayer p) {
+        Vec3 at = now == null || !now.fights() ? null : now.wakes();
+        return at != null && at.subtract(p.position()).horizontalDistance() < 260.0;
     }
 
     /** What is to be done, for whoever asks. */

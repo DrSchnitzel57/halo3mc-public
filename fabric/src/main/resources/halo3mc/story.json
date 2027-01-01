@@ -4054,6 +4054,18 @@
     }
    ]
   ],
+  "bunks": [
+   [
+    {
+     "who": "cortana",
+     "says": "Bunks. Real ones. If you ever want to sleep through the dark, this is the place. I'll keep watch."
+    },
+    {
+     "who": "chief",
+     "says": "You always do."
+    }
+   ]
+  ],
   "see_base": [
    [
     {

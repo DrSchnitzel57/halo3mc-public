@@ -73,6 +73,9 @@ public final class SitePiece extends StructurePiece {
     @Override
     public void postProcess(WorldGenLevel level, StructureManager structures, ChunkGenerator generator, RandomSource random, BoundingBox inside, ChunkPos chunk,
                             BlockPos start) {
+        if (kind == Kind.NEST) {
+            return; // the Flood settles there when it is its time: Nests.settle
+        }
         int seed = middle.getX() * 31 + middle.getZ() * 17;
         BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
         for (int x = Math.max(inside.minX(), boundingBox.minX()); x <= Math.min(inside.maxX(), boundingBox.maxX()); x++) {
@@ -87,10 +90,6 @@ public final class SitePiece extends StructurePiece {
                     continue;
                 }
                 at.set(x, y, z);
-                if (kind == Kind.NEST) {
-                    Nests.ground(level, middle, x, y, z);
-                    continue;
-                }
                 BlockState floor = level.getBlockState(at);
                 float hole = kind == Kind.DROP ? 0.0f : 0.42f - far + (wild - 0.5f) * 0.35f;
                 if (kind.fell() && hole > 0.0f && level.getBlockState(at.below()).is(BlockTags.SUBSTRATE_OVERWORLD)) {

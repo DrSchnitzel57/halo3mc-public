@@ -313,6 +313,7 @@ public final class HaloVisor {
                 case "ammo" -> "to resupply";
                 case "guns" -> "to take a weapon";
                 case "radio" -> "to use the radio";
+                case "rest" -> "to rest until morning";
                 case "beacon" -> "to switch off the beacon";
                 case "begin" -> "to call them in now";
                 default -> "to search it";
@@ -322,6 +323,10 @@ public final class HaloVisor {
             return file.words.getOrDefault(pull.device().says(), "");
         }
         HaloVehicleEntity near = player.isPassenger() ? null : HaloInputHandler.nearestVehicle(mc);
+        dev.halo3mc.entity.HaloMobEntity friend = near != null || dev.halo3mc.client.match.MatchClient.view() != null ? null : dev.halo3mc.combat.Trade.near(player);
+        if (friend != null) {
+            return file.says(friend.weaponPath(), "swap");
+        }
         if (near == null || Machines.isHelm(near.vehicleId())) {
             return screens(player, near);
         }

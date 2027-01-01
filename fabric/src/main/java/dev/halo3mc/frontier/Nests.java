@@ -32,56 +32,112 @@ public final class Nests {
 
     // ------------------------------------------------------------------ the ground
 
-    /** How high the flesh lies at a corner of blocks. @param far from the middle, 1 where the place ends */
-    private static float high(int seed, int x, int z, BlockPos middle) {
-        float far = (float) Math.hypot(x - middle.getX(), z - middle.getZ()) / SitePiece.HALF;
+    /** How high the flesh lies over the evened ground at a corner of blocks. @param far from the middle, 1 where the place ends */
+    private static float high(int seed, int x, int z, float far, float rim) {
         // Its rim runs out into the ground.
-        float rim = Math.clamp((rim(seed, x, z) - far) * 7.0f, 0.0f, 1.0f);
-        float bumps = SitePiece.noise(seed + 3, x / 4.2f, z / 4.2f), small = SitePiece.noise(seed + 11, x / 2.1f, z / 2.1f);
-        return rim * (Math.max(0.0f, 1.0f - far * far * 9.0f) * 2.4f + Math.max(0.0f, bumps - 0.52f) * 5.5f * Math.max(0.0f, 0.95f - far) + (small - 0.35f) * 0.6f);
+        float deep = Math.clamp((rim - far) * 3.0f, 0.0f, 1.0f);
+        deep = deep * deep * (3.0f - 2.0f * deep);
+        float round = Math.clamp(1.0f - far * 1.5f, 0.0f, 1.0f), bumps = SitePiece.noise(seed + 3, x / 5.5f, z / 5.5f), small = SitePiece.noise(seed + 11, x / 2.6f, z / 2.6f);
+        return deep * (round * round * (3.0f - 2.0f * round) * 4.6f + Math.max(0.0f, bumps - 0.5f) * 7.0f * Math.max(0.0f, 1.0f - far) + 0.35f + small * 0.45f);
     }
 
     /** How far out it has grown in this direction. */
     private static float rim(int seed, float x, float z) {
-        return 0.62f + SitePiece.noise(seed + 29, x / 3.4f, z / 3.4f) * 0.42f;
+        return 0.60f + SitePiece.noise(seed + 29, x / 4.6f, z / 4.6f) * 0.44f;
     }
 
-    /** Lays the flesh over one column of the ground. @param y how high the ground is there */
-    static void ground(LevelAccessor level, BlockPos middle, int x, int y, int z) {
+    /** It has settled there: lays it over the ground, whose steps it evens out, and puts up what grows from it. */
+    static void settle(ServerLevel level, BlockPos middle) {
+        ground(level, middle);
+        var random = level.getRandom();
+        double first = random.nextDouble() * Math.PI * 2.0;
+        for (int i = 0; i < 9; i++) {
+            // In its ships they hang from above; here they reach up.
+            boolean large = i < 3;
+            double a = first + i * 2.4, far = large ? 3.5 + i * 2.2 : 5.0 + random.nextDouble() * 9.0;
+            double x = middle.getX() + 0.5 + Math.cos(a) * far, z = middle.getZ() + 0.5 + Math.sin(a) * far;
+            HaloProp p = HaloProp.set(level, "map:objects/levels/solo/060_floodship/flood_danglers/" + (large ? "large_dangler/large_dangler" : i < 6 ? "medium_dangler/medium_dangler" : "small_dangler/small_dangler"),
+                    new net.minecraft.world.phys.Vec3(x, Pitch.ground(level, x, z) - 0.6, z), new org.joml.Quaternionf().rotationY((float) (random.nextDouble() * Math.PI * 2.0))
+                            .rotateX((float) Math.PI + (random.nextFloat() - 0.5f) * 0.5f).rotateZ((random.nextFloat() - 0.5f) * 0.5f), -1);
+            if (p != null) {
+                p.addTag(GROWS);
+            }
+        }
+    }
+
+    private static final String GROWS = "halo3mc_nest_grows";
+
+    static void ground(ServerLevel level, BlockPos middle) {
         if (flesh == null) {
             flesh = HaloBlock.ALL.stream().filter(b -> b.name.equals("flood_flesh")).findFirst().orElseThrow();
             growth = HaloBlock.ALL.stream().filter(b -> b.name.equals("flood_growth")).findFirst().orElseThrow();
         }
-        int seed = middle.getX() * 31 + middle.getZ() * 17;
-        float far = (float) Math.hypot(x + 0.5 - middle.getX(), z + 0.5 - middle.getZ()) / SitePiece.HALF;
-        if (far > rim(seed, x + 0.5f, z + 0.5f)) {
-            return;
-        }
-        // A whole star of growth lies on five by five blocks.
-        boolean old = SitePiece.noise(seed + 41, Math.floorDiv(x, STAR) * 7.3f, Math.floorDiv(z, STAR) * 7.3f) > 0.66f;
-        BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos(x, y, z);
-        level.setBlock(at, (old ? growth : flesh).with(Form.FULL), Block.UPDATE_CLIENTS);
-        float[] corners = {high(seed, x, z, middle), high(seed, x + 1, z, middle), high(seed, x, z + 1, middle), high(seed, x + 1, z + 1, middle)};
-        for (int up = 0; up < 5; up++) {
-            int[] deep = new int[4];
-            int all = 0;
-            for (int i = 0; i < 4; i++) {
-                deep[i] = Math.clamp(Math.round((corners[i] - up) * 4.0f), 0, 4);
-                all += deep[i];
+        int seed = middle.getX() * 31 + middle.getZ() * 17, half = SitePiece.HALF, more = 4, wide = half * 2 + 1 + more * 2;
+        BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
+        int[] top = new int[wide * wide];
+        float[] even = new float[wide * wide];
+        for (int i = 0; i < top.length; i++) {
+            int x = middle.getX() - half - more + i % wide, z = middle.getZ() - half - more + i / wide;
+            int y = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, x, z) - 1;
+            while (y > level.getMinY() && (SitePiece.grown(level.getBlockState(at.set(x, y, z))) || level.getBlockState(at).getBlock() == flesh || level.getBlockState(at).getBlock() == growth)) {
+                y--;
             }
-            if (all < 2 || !level.getBlockState(at.set(x, y + 1 + up, z)).canBeReplaced()) {
-                return;
-            }
-            level.setBlock(at, (old ? growth : flesh).with(Form.lean(0, deep[0], deep[1], deep[2], deep[3])), Block.UPDATE_CLIENTS);
+            top[i] = y;
+            even[i] = y + 1;
         }
-    }
-
-    /** The same for all of one that somebody has put up. */
-    static void ground(ServerLevel level, BlockPos middle) {
-        for (int x = -SitePiece.HALF; x <= SitePiece.HALF; x++) {
-            for (int z = -SitePiece.HALF; z <= SitePiece.HALF; z++) {
-                int px = middle.getX() + x, pz = middle.getZ() + z;
-                ground(level, middle, px, (int) Math.round(Pitch.ground(level, px + 0.5, pz + 0.5)) - 1, pz);
+        for (int pass = 0; pass < 5; pass++) {
+            float[] next = even.clone();
+            for (int z = 1; z < wide - 1; z++) {
+                for (int x = 1; x < wide - 1; x++) {
+                    float sum = 0.0f;
+                    for (int k = 0; k < 9; k++) {
+                        sum += even[(z + k / 3 - 1) * wide + x + k % 3 - 1];
+                    }
+                    next[z * wide + x] = sum / 9.0f;
+                }
+            }
+            even = next;
+        }
+        for (int z = more; z < wide - more; z++) {
+            for (int x = more; x < wide - more; x++) {
+                int px = middle.getX() - half - more + x, pz = middle.getZ() - half - more + z, y = top[z * wide + x];
+                float far = (float) Math.hypot(x - half - more, z - half - more) / half, rim = rim(seed, px + 0.5f, pz + 0.5f);
+                // Beyond the rim it only creeps, in veins.
+                if (far > rim && (far > rim + 0.22f || SitePiece.noise(seed + 53, px / 1.9f, pz / 1.9f) < 0.62f) || !level.getBlockState(at.set(px, y, pz)).getFluidState().isEmpty()) {
+                    continue;
+                }
+                // What grew there is gone.
+                for (int up = y + 1; up < y + 24 && far < rim; up++) {
+                    if (!level.getBlockState(at.setY(up)).isAir() && SitePiece.grown(level.getBlockState(at))) {
+                        level.setBlock(at, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+                    }
+                }
+                // A whole star of growth lies on five by five blocks.
+                boolean old = SitePiece.noise(seed + 41, Math.floorDiv(px, STAR) * 7.3f, Math.floorDiv(pz, STAR) * 7.3f) > 0.66f;
+                HaloBlock of = old ? growth : flesh;
+                level.setBlock(at.setY(y), of.with(Form.FULL), Block.UPDATE_CLIENTS);
+                if (far > rim) {
+                    continue;
+                }
+                float[] corners = new float[4];
+                for (int i = 0; i < 4; i++) {
+                    int cx = x + (i & 1), cz = z + (i >> 1);
+                    float ground = (even[cz * wide + cx] + even[cz * wide + cx - 1] + even[(cz - 1) * wide + cx] + even[(cz - 1) * wide + cx - 1]) * 0.25f;
+                    float away = (float) Math.hypot(cx - 0.5 - half - more, cz - 0.5 - half - more) / half;
+                    corners[i] = ground + high(seed, px + (i & 1), pz + (i >> 1), away, rim(seed, px + (i & 1), pz + (i >> 1))) - (y + 1);
+                }
+                for (int up = 0; up < 9; up++) {
+                    int[] deep = new int[4];
+                    int all = 0;
+                    for (int i = 0; i < 4; i++) {
+                        deep[i] = Math.clamp(Math.round((corners[i] - up) * 4.0f), 0, 4);
+                        all += deep[i];
+                    }
+                    if (all < 2 || !level.getBlockState(at.set(px, y + 1 + up, pz)).canBeReplaced()) {
+                        break;
+                    }
+                    level.setBlock(at, of.with(all == 16 ? Form.FULL : Form.lean(0, deep[0], deep[1], deep[2], deep[3])), Block.UPDATE_CLIENTS);
+                }
             }
         }
     }

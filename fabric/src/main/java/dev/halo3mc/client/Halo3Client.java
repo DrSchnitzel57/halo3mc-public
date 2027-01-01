@@ -259,6 +259,7 @@ public final class Halo3Client implements ClientModInitializer {
             // MinecraftGunplayMixin only takes a vanilla action bound to the same key on a tick
             // where Halo will really act (see HaloInputHandler.drainReplacedVanillaKeys).
             HaloInputHandler.hang(client);
+            HaloInputHandler.trade(client);
             while (RELOAD_KEY.consumeClick()) {
                 if (!HaloInputHandler.pilotingScarab(client) && client.player != null && client.gui.screen() == null && client.player.getMainHandItem().getItem() instanceof dev.halo3mc.arena.HaloBlockItem) {
                     ClientPlayNetworking.send(new dev.halo3mc.arena.ShapeMessage(client.player.isShiftKeyDown()));

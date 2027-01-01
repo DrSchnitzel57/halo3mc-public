@@ -322,9 +322,6 @@ public final class Frontier extends SavedData {
         if (s.holder == null) {
             s.holder = kind.first;
         }
-        if (kind == Kind.NEST) {
-            Nests.ground(level, middle);
-        }
         return s;
     }
 
@@ -575,7 +572,9 @@ public final class Frontier extends SavedData {
             SitePiece ground = new SitePiece(s.kind, s.camp, s.turn, s.middle);
             ground.postProcess(level, null, null, level.getRandom(), ground.getBoundingBox(), null, null);
         }
-        if (s.grown || s.tells()) {
+        if (s.kind == Kind.NEST) {
+            Nests.settle(level, s.middle);
+        } else if (s.grown || s.tells()) {
             Pitch.tidy(level, s.middle);
         }
         Nests.dress(Pitch.props(level, camp, s.at(), s.turn));

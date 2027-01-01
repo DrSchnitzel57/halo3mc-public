@@ -117,6 +117,9 @@ public final class FrontierClient {
             default -> {
                 HudWords.news(switch (n.what()) {
                     case "ammo_wait", "gun_wait" -> "Give them a moment to restock.";
+                    case "rest_day" -> "You can rest when it gets dark.";
+                    case "rest_foes" -> "Not while there are enemies around.";
+                    case "rest_others" -> "Waiting for the others to lie down.";
                     case "called" -> "Pelican inbound.";
                     case "call_nowhere" -> "You have to be at a base for that.";
                     case "call_orders" -> "No orders left for that. More come every day.";
