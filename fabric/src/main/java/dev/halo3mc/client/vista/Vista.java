@@ -128,7 +128,7 @@ public final class Vista {
 
     /** Whether there can be any: another mod that draws far land, or a shader pack with an air of its own, goes before it. */
     private static boolean wanted(Minecraft mc) {
-        return mc.level != null && mc.player != null && Looks.horizon() && mc.level.dimension() == Level.OVERWORLD && !Compat.distantHorizonsLoaded()
+        return mc.level != null && mc.player != null && Looks.horizon() && HaloSky.over(mc.level) && HaloSky.there() && mc.level.dimension() == Level.OVERWORLD && !Compat.distantHorizonsLoaded()
                 && !Compat.irisShaderPackActive() && Arenas.mapOf(mc.level) == null && ClientPlayNetworking.canSend(Vistas.Ask.TYPE);
     }
 

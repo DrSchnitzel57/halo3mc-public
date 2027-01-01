@@ -124,7 +124,12 @@ public final class ScarabWalk {
         if (lacks > 2.0) {
             forward *= (float) Math.clamp(1.0 - (lacks - 2.0) / 6.0, 0.0, 1.0);
         }
-        speed += Math.clamp(forward - speed, -step, step);
+        // Downhill it goes no faster than it can set itself down: it would walk on over the valley.
+        double over = y - stature - Math.max(under(0.0), under(requested * 14.0) + 3.0);
+        if (over > 1.5) {
+            forward *= (float) Math.clamp(1.0 - (over - 1.5) / 5.0, 0.0, 1.0);
+        }
+        speed += Math.clamp(forward - speed, over > 1.5 ? -step * 5.0f : -step, step);
         spin += Math.clamp(right - spin, -step * 1.5f, step * 1.5f);
         if (halted) {
             speed *= 0.86f;
@@ -237,8 +242,8 @@ public final class ScarabWalk {
         }
         double goal = sum / ScarabRig.LEGS + stature;
         double clear = Math.max(clearance(), above(direction == 0.0 ? Math.signum(speed) : direction));
-        double fast = clear > y + 0.5 ? 2.0 : 1.0;
         goal = Math.max(goal, clear);
+        double fast = clear > y + 0.5 ? 2.0 : goal < y - 1.0 ? 2.2 : 1.0;
         // No higher than the lowest of its feet still reaches the ground.
         for (int i = 0; i < ScarabRig.LEGS; i++) {
             goal = up[i] ? goal : Math.min(goal, Math.max(clear, foot[i * 3 + 1] + REACH_DOWN));
@@ -261,6 +266,20 @@ public final class ScarabWalk {
             }
         }
         return top == Double.NEGATIVE_INFINITY ? y - 100.0 : top - BELLY;
+    }
+
+    /** How high the ground is where its feet belong, if it stood so many blocks further on. */
+    private double under(double on) {
+        double sum = 0.0;
+        int known = 0;
+        for (int i = 0; i < ScarabRig.LEGS; i++) {
+            double h = ground.at(x + ahead(rig.rest[i].x, rig.rest[i].z - (float) on, yaw, true), z + ahead(rig.rest[i].x, rig.rest[i].z - (float) on, yaw, false));
+            if (!Double.isNaN(h)) {
+                sum += h;
+                known++;
+            }
+        }
+        return known == 0 ? y : sum / known;
     }
 
     /** What lies higher than that over where it is now it does not even try. */

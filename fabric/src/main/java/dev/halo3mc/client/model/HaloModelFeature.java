@@ -139,6 +139,8 @@ public final class HaloModelFeature implements FeatureRenderer<HaloModelFeature.
     }
 
     private static final Map<RenderPipeline, RenderPipeline> PROBED = new java.util.IdentityHashMap<>();
+    /** The same for an ordinary world, where {@link dev.halo3mc.client.sky.Round} says what shines in what. */
+    private static final Map<RenderPipeline, RenderPipeline> ROUND = new java.util.IdentityHashMap<>();
     private static RenderPipeline solid;
     private static RenderPipeline clear;
     private static RenderPipeline premultiplied;
@@ -233,8 +235,7 @@ public final class HaloModelFeature implements FeatureRenderer<HaloModelFeature.
         return layout.build();
     }
 
-    private static RenderPipeline pipeline(RenderPipeline.Snippet shared, String name, BlendFunction blend,
-                                           DepthStencilState depth) {
+    private static RenderPipeline.Builder own(RenderPipeline.Snippet shared, String name, BlendFunction blend, DepthStencilState depth) {
         RenderPipeline.Builder builder = RenderPipeline.builder(shared)
                 .withLocation(Identifier.fromNamespaceAndPath(Halo3Mod.MOD_ID, "pipeline/" + name));
         if (blend != null) {
@@ -243,7 +244,15 @@ public final class HaloModelFeature implements FeatureRenderer<HaloModelFeature.
         if (depth != null) {
             builder.withDepthStencilState(depth);
         }
+        return builder;
+    }
+
+    private static RenderPipeline pipeline(RenderPipeline.Snippet shared, String name, BlendFunction blend,
+                                           DepthStencilState depth) {
+        RenderPipeline.Builder builder = own(shared, name, blend, depth);
         RenderPipeline plain = dev.halo3mc.client.GpuPass.build(builder);
+        ROUND.put(plain, dev.halo3mc.client.GpuPass.build(own(shared, name + "_round", blend, depth).withShaderDefine("HALO_ROUND")
+                .withBindGroupLayout(BindGroupLayout.builder().withUniform("Round", UniformType.COMBINED_IMAGE_SAMPLER).build())));
         PROBED.put(plain, dev.halo3mc.client.GpuPass.build(builder.withLocation(Identifier.fromNamespaceAndPath(Halo3Mod.MOD_ID, "pipeline/" + name + "_probed"))
                 .withShaderDefine("HALO_PROBE").withShaderDefine("HALO_OWN")
                 .withBindGroupLayout(MapMirrors.layout(BindGroupLayout.builder().withUniform("HaloMap", UniformType.UNIFORM_BUFFER)).build())));
@@ -580,8 +589,12 @@ public final class HaloModelFeature implements FeatureRenderer<HaloModelFeature.
             if (d.pipeline() != pipeline) {
                 pipeline = d.pipeline();
                 GpuBufferSlice map = seenFrom == null ? light.map() : around;
-                GpuPass.use(pass, map == null ? pipeline : PROBED.get(pipeline));
+                boolean round = map == null && dev.halo3mc.client.sky.Round.ready();
+                GpuPass.use(pass, map != null ? PROBED.get(pipeline) : round ? ROUND.get(pipeline) : pipeline);
                 RenderSystem.bindDefaultUniforms(pass);
+                if (round) {
+                    dev.halo3mc.client.sky.Round.bind(pass);
+                }
                 if (through != null) {
                     pass.setUniform("Projection", through);
                 }

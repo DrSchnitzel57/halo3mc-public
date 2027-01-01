@@ -35,6 +35,9 @@ uniform sampler2D Bank;
 uniform sampler2D Stars;
 uniform sampler2D Nebula;
 uniform sampler2D Planet;
+#ifdef HALO_ROUND
+uniform sampler2D Around; // the land on all sides: once round, and from straight down to sixty degrees up
+#endif
 
 const float PI = 3.14159265;
 
@@ -441,7 +444,23 @@ vec4 blocks(vec3 way, float fine) {
 #endif
 
 void main() {
+#ifdef HALO_ROUND
+    // All ways on one square, up in its middle and down in its corners; beyond the rim it goes on where the fold leads.
+    vec2 at = vWay.xy * 1.0625;
+    if (abs(at.x) > 1.0) {
+        at = vec2(sign(at.x) * 2.0 - at.x, -at.y);
+    }
+    if (abs(at.y) > 1.0) {
+        at = vec2(-at.x, sign(at.y) * 2.0 - at.y);
+    }
+    vec3 way = vec3(at.x, 1.0 - abs(at.x) - abs(at.y), at.y);
+    if (way.y < 0.0) {
+        way.xz = (1.0 - abs(way.zx)) * vec2(way.x >= 0.0 ? 1.0 : -1.0, way.z >= 0.0 ? 1.0 : -1.0);
+    }
+    way = normalize(way);
+#else
     vec3 way = normalize(vWay);
+#endif
 #ifdef HALO_SPACE
     vec3 dx = dFdx(way), dy = dFdy(way);
     float fine = max(length(dx), length(dy));
@@ -515,8 +534,16 @@ void main() {
     vec3 shown = pow(1.0 - exp(-colour * Eye.w), vec3(1.0 / 2.2));
     // Down to where the land ends it is what the land fades into.
     shown = mix(shown, Haze.rgb, 1.0 - smoothstep(-0.004, Haze.w, over.y));
+#ifdef HALO_ROUND
+    float high = asin(clamp(way.y, -1.0, 1.0));
+    vec4 land = texture(Around, vec2(atan(way.x, way.z) / (2.0 * PI) + 0.5, (high + PI * 0.5) / (PI * 0.5 + PI / 3.0)));
+    // Far water and far land, where nothing near is in the way.
+    shown = mix(shown, shown * vec3(0.55, 0.62, 0.66), smoothstep(0.0, -0.25, way.y));
+    fragColor = vec4(mix(shown, land.rgb / max(land.a, 0.01), land.a * step(high, PI / 3.0)), 1.0);
+#else
     float grain = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) - 0.5;
     fragColor = vec4(shown + grain / 255.0, 1.0);
+#endif
 #endif
 #endif
 }

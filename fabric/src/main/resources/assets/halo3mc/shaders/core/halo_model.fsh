@@ -103,8 +103,29 @@ vec3 surroundings(vec3 n) {
     return up >= 0.0 ? mix(HorizonColour.rgb, SkyColour.rgb, up) : mix(HorizonColour.rgb, GroundColour.rgb, -up);
 }
 
+#ifdef HALO_ROUND
+uniform sampler2D Round; // Round.java
+
+// Where a way is on that picture.
+vec2 folded(vec3 r) {
+    r /= abs(r.x) + abs(r.y) + abs(r.z);
+    vec2 at = r.y >= 0.0 ? r.xz : (1.0 - abs(r.zx)) * vec2(r.x >= 0.0 ? 1.0 : -1.0, r.z >= 0.0 ? 1.0 : -1.0);
+    return at / 1.0625 * 0.5 + 0.5;
+}
+#endif
+
 // What a mirror pointing along r shows; rougher surfaces see it more blurred.
 vec3 mirrored(vec3 r, float rough) {
+#ifdef HALO_ROUND
+    if (LampCount.z == 1) {
+        float even = clamp(rough * 1.6, 0.0, 1.0);
+        vec3 around = pow(textureLod(Round, folded(r), even * 5.0).rgb, vec3(2.2));
+        // As bright as the hour is for the eye: what matters is how it compares with the rest of what is around.
+        vec3 all = pow(textureLod(Round, vec2(0.5), 5.0).rgb, vec3(2.2)) + pow(textureLod(Round, vec2(0.02), 5.0).rgb, vec3(2.2));
+        float mean = max(dot(all, vec3(0.2126, 0.7152, 0.0722)) * 0.5, 0.004);
+        return around / mean * 0.62 + SunColour.rgb * SunDirection.w * pow(max(dot(r, SunDirection.xyz), 0.0), mix(220.0, 6.0, even)) * mix(2.4, 0.25, even);
+    }
+#endif
     float soft = mix(0.06, 1.0, clamp(rough, 0.0, 1.0));
     float edge = clamp(r.y / soft * 0.5 + 0.5, 0.0, 1.0);
     edge = edge * edge * (3.0 - 2.0 * edge);

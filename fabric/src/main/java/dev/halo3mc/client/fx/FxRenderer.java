@@ -83,6 +83,8 @@ public final class FxRenderer {
     private static RenderPipeline thinOver;
     private static RenderPipeline cast;
     static RenderPipeline dayMask, day;
+    /** Makes a picture half as wide. */
+    public static RenderPipeline half;
     private static RenderPipeline bend;
 
     /** A solid particle's shapes on the graphics card. */
@@ -180,6 +182,7 @@ public final class FxRenderer {
         day = over("day", BindGroupLayout.builder().withUniform("HaloFrame", UniformType.UNIFORM_BUFFER).withUniform("HaloDay", UniformType.UNIFORM_BUFFER)
                 .withUniform("Picture", UniformType.COMBINED_IMAGE_SAMPLER).withUniform("SceneDepth", UniformType.COMBINED_IMAGE_SAMPLER)
                 .withUniform("Mask", UniformType.COMBINED_IMAGE_SAMPLER).build());
+        half = screen(BindGroupLayout.builder().withUniform("Picture", UniformType.COMBINED_IMAGE_SAMPLER).build(), "half", "halo_half", Optional.empty());
         bend = screen(BindGroupLayout.builder().withUniform("Picture", UniformType.COMBINED_IMAGE_SAMPLER)
                 .withUniform("Bends", UniformType.COMBINED_IMAGE_SAMPLER).build(), "bend", "halo_bend", Optional.empty());
         FxPicture.register();

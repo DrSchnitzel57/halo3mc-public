@@ -149,6 +149,9 @@ public final class Vistas {
             try {
                 made = make(level, ask);
             } catch (RuntimeException e) {
+                if (!server.isRunning()) {
+                    return;
+                }
                 Halo3Mod.LOGGER.warn("Could not look at the land far off: {}", e.toString());
             }
             Plot done = made;
@@ -176,7 +179,9 @@ public final class Vistas {
         byte[] kinds = new byte[highs.length];
         Int2IntOpenHashMap numbers = new Int2IntOpenHashMap();
         IntArrayList biomes = new IntArrayList();
+        boolean busy = Runtime.getRuntime().availableProcessors() <= 4;
         for (int j = 0, i = 0; j < POINTS; j++) {
+            long from = System.nanoTime();
             for (int k = 0; k < POINTS; k++, i++) {
                 int x = x0 + k * step, z = z0 + j * step;
                 int high = generator.getFirstFreeHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG, level, random);
@@ -191,6 +196,13 @@ public final class Vistas {
                 }
                 highs[i] = (short) high;
                 kinds[i] = (byte) number;
+            }
+            if (Thread.interrupted()) {
+                throw new IllegalStateException("the world is closing");
+            }
+            if (busy) {
+                // There are few cores, and the game needs them more.
+                java.util.concurrent.locks.LockSupport.parkNanos((System.nanoTime() - from) * 2);
             }
         }
         return new Plot(ask.sort, ask.x, ask.z, highs, kinds, biomes.toIntArray(), sea);

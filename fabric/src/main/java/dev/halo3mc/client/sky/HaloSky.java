@@ -64,6 +64,7 @@ public final class HaloSky {
     private static RenderPipeline pipelineColorOnly;
     private static RenderPipeline pipelineRingOverlay;
     private static RenderPipeline pipelineSpace;
+    private static RenderPipeline pipelineRound;
     private static GpuBuffer box;
     private static GpuTexture airTexture;
     private static GpuTextureView airView;
@@ -109,6 +110,18 @@ public final class HaloSky {
                 .withColorTargetState(new ColorTargetState(Optional.empty(), ColorTargetState.WRITE_COLOR))
                 .withDepthStencilState(Optional.empty())
                 .withCull(false));
+        pipelineRound = dev.halo3mc.client.GpuPass.build(RenderPipeline.builder()
+                .withLocation(Identifier.fromNamespaceAndPath(Halo3Mod.MOD_ID, "pipeline/halo_sky_round"))
+                .withVertexShader(shader).withFragmentShader(shader)
+                .withShaderDefine("HALO_ROUND")
+                .withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
+                .withBindGroupLayout(BindGroupLayouts.PROJECTION)
+                .withBindGroupLayout(layout.build())
+                .withBindGroupLayout(BindGroupLayout.builder().withUniform("Around", UniformType.COMBINED_IMAGE_SAMPLER).build())
+                .withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
+                .withColorTargetState(new ColorTargetState(Optional.empty(), ColorTargetState.WRITE_COLOR))
+                .withDepthStencilState(Optional.empty())
+                .withCull(false));
         pipelineSpace = dev.halo3mc.client.GpuPass.build(RenderPipeline.builder()
                 .withLocation(Identifier.fromNamespaceAndPath(Halo3Mod.MOD_ID, "pipeline/halo_space"))
                 .withVertexShader(shader).withFragmentShader(shader)
@@ -145,6 +158,11 @@ public final class HaloSky {
     /** From an amount of light to what a screen shows. */
     static float shown(float light) {
         return (float) Math.pow(1.0 - Math.exp(-Math.max(light, 0.0f)), 1.0 / 2.2);
+    }
+
+    /** Whether its pictures have come. */
+    public static boolean there() {
+        return shown != null;
     }
 
     /** Whether this level has a sky of Halo's over it. */
@@ -436,6 +454,7 @@ public final class HaloSky {
             return false;
         }
         dev.halo3mc.client.vista.Vista.paint();
+        Round.paint(RenderSystem.getDevice().createCommandEncoder());
         return true;
     }
 
@@ -543,7 +562,20 @@ public final class HaloSky {
         }
     }
 
+    /** All of it at once, with the land on all sides in front, for {@link Round}. */
+    static void around(RenderPass pass, GpuTextureView land) {
+        dress(pass, pipelineRound);
+        pass.setUniform("Around", land, HaloTextures.sampler(false, true));
+        pass.draw(3, 1, 0, 0);
+    }
+
     private static void drawWith(RenderPass pass, RenderPipeline active) {
+        dress(pass, active);
+        pass.setVertexBuffer(0, box().slice());
+        pass.draw(36, 1, 0, 0);
+    }
+
+    private static void dress(RenderPass pass, RenderPipeline active) {
         GpuPass.use(pass, active);
         RenderSystem.bindDefaultUniforms(pass);
         pass.setUniform("DynamicTransforms", transforms);
@@ -553,7 +585,5 @@ public final class HaloSky {
             boolean clampY = PICTURES[i].equals("bank") || PICTURES[i].equals("giant");
             pass.setUniform(SAMPLERS[i], shown[i].view(0), HaloTextures.sampler(PICTURES[i].equals("giant"), clampY));
         }
-        pass.setVertexBuffer(0, box().slice());
-        pass.draw(36, 1, 0, 0);
     }
 }

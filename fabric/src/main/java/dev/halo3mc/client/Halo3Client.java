@@ -244,6 +244,10 @@ public final class Halo3Client implements ClientModInitializer {
         ClientTickEvents.START_CLIENT_TICK.register(client -> FrameLog.watch("hands", Hands.INSTANCE::tick));
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             dev.halo3mc.client.vista.Vista.tick(client);
+            dev.halo3mc.client.sky.Round.tick(client);
+            if (client.level == null) {
+                dev.halo3mc.client.sky.HaloSky.uploaded(); // there when the first world is
+            }
             FrameLog.watch("visor", HaloVisor::tick);
             FrameLog.watch("steps", HaloSteps::tick);
             if (client.player != null && client.player.tickCount % 10 == 0) {

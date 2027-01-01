@@ -229,16 +229,20 @@ public final class HaloLook {
         return new HaloLook(model, null, "", model.firstPieces(), 0.5f);
     }
 
-    public void prepare() {
+    /** Sends for its pictures. @return whether all of them are there, or will never be */
+    public boolean prepare() {
+        boolean all = true;
         for (int mesh : meshes) {
             for (HaloModel.Part part : model.meshes[mesh].parts()) {
                 for (HaloMaterial.Slot slot : model.materials[part.material()].slots) {
                     if (slot != null) {
-                        HaloTextures.get(slot);
+                        HaloTextures.Entry e = HaloTextures.get(slot);
+                        all &= e.ready() || e.failed;
                     }
                 }
             }
         }
+        return all;
     }
 
     /** Whether a marker belongs to something this look shows. */

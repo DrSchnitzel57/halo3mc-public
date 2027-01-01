@@ -46,6 +46,8 @@ public final class HaloFPRenderer {
         final Matrix4f[] gunBones;
         final HaloInputs values = new HaloInputs();
         boolean pair;
+        /** Until when it waits for its pictures; 0 once it is up. */
+        double waits;
 
         Held(String key, HaloMotions graph, Halo3Mesh arms, Halo3Mesh gun) {
             this.key = key;
@@ -119,6 +121,14 @@ public final class HaloFPRenderer {
         if (!shown.pair) {
             second = null;
         }
+        if (shown == held && held.waits > 0.0) {
+            // Arms of plain grey are no arms: they come up when they have their colours, which takes a moment the first time.
+            if (now < held.waits && !(held.arms.look().prepare() & held.gun.look().prepare())) {
+                return true;
+            }
+            held.waits = 0.0;
+            held.hands.act("ready", 0.0f, 0.0f);
+        }
         if (shown == held) {
             String rest = Hands.INSTANCE.right.rest();
             shown.hands.rest = shown.hands.knows(rest) ? rest : "idle";
@@ -178,7 +188,7 @@ public final class HaloFPRenderer {
             lowering = old;
             lowerUntil = now + 0.14;
         }
-        held.hands.act("ready", 0.0f, 0.0f);
+        held.waits = now + 2.0;
     }
 
     /** Starts something the hands do; false when these have no such motion. */
@@ -363,6 +373,10 @@ public final class HaloFPRenderer {
     /** Fetches the models of everything in reach of the number keys, so switching never shows a half-loaded gun. */
     public static void fetch(LocalPlayer player) {
         boolean elite = HaloSpartanMode.isElite(player);
+        Halo3Mesh arms = Halo3Models.firstPersonArms();
+        if (arms != null) {
+            arms.look().prepare(); // before he has anything in them
+        }
         for (int slot = 0; slot < 9; slot++) {
             fetch(player.getInventory().getItem(slot), elite);
         }

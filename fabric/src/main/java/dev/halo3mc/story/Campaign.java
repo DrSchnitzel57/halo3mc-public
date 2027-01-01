@@ -397,10 +397,26 @@ public final class Campaign extends SavedData {
         }
     }
 
+    /** Where each of them is to go next. */
+    private static final java.util.Map<java.util.UUID, Marks.Mark> AIMS = new java.util.HashMap<>();
+
+    private static void aim(ServerPlayer player, Marks.Mark mark) {
+        AIMS.put(player.getUUID(), mark);
+        Marks.show(player, mark);
+    }
+
     private static void tick(MinecraftServer server) {
         if (server.getTickCount() % 20 != 0) {
+            // A mark is only there for as long as it is shown.
+            for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+                Marks.Mark aim = AIMS.get(player.getUUID());
+                if (aim != null) {
+                    Marks.show(player, aim);
+                }
+            }
             return;
         }
+        AIMS.clear();
         if (!active(server)) {
             return;
         }
@@ -451,7 +467,7 @@ public final class Campaign extends SavedData {
                     } else if (player.level().dimension() == Level.OVERWORLD) {
                         Vec3 mark = campaign.landmarkPos(overworld, milestones().stream()
                                 .filter(m -> m.id().equals("vault_breach")).findFirst().orElse(next));
-                        Marks.show(player, Marks.Mark.at("campaign", mark, Marks.Icon.GEM, Marks.Tone.STORY, "ENTER NETHER: " + next.title()));
+                        aim(player, Marks.Mark.at("campaign", mark, Marks.Icon.GEM, Marks.Tone.STORY, "ENTER NETHER: " + next.title()));
                     }
                 }
                 case "end" -> {
@@ -459,7 +475,7 @@ public final class Campaign extends SavedData {
                         campaign.trigger(player, next);
                     } else if (player.level().dimension() == Level.OVERWORLD) {
                         Vec3 mark = campaign.landmarkPos(overworld, next);
-                        Marks.show(player, Marks.Mark.at("campaign", mark, Marks.Icon.GEM, Marks.Tone.STORY, next.title()));
+                        aim(player, Marks.Mark.at("campaign", mark, Marks.Icon.GEM, Marks.Tone.STORY, next.title()));
                         // Arriving at the Overworld Slipspace Gate landmark builds Humble Corner's pre-lit End Gate live.
                         if (player.position().distanceToSqr(mark) < 28.0 * 28.0 && Story.isChief(player)) {
                             campaign.trigger(player, next);
@@ -469,7 +485,7 @@ public final class Campaign extends SavedData {
                 default -> {
                     if (player.level().dimension() == Level.OVERWORLD) {
                         Vec3 mark = campaign.landmarkPos(overworld, next);
-                        Marks.show(player, Marks.Mark.at("campaign", mark, Marks.Icon.GEM, Marks.Tone.STORY, next.title()));
+                        aim(player, Marks.Mark.at("campaign", mark, Marks.Icon.GEM, Marks.Tone.STORY, next.title()));
                         if (player.position().distanceToSqr(mark) < 28.0 * 28.0 && Story.isChief(player)) {
                             campaign.trigger(player, next);
                         }

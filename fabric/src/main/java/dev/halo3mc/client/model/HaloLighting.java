@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.util.Mth;
 import net.minecraft.world.attribute.EnvironmentAttributeProbe;
 import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.phys.Vec3;
@@ -83,14 +84,17 @@ public final class HaloLighting {
 
         Vector3f skyTint = tint(sky, 0.55f);
         Vector3f hazeTint = tint(haze, 0.35f);
-        vector(out, sun.x, sun.y, sun.z, strength);
+        // Where Halo's sun shines on the land, it shines as hard on what stands there: see halo_day.fsh.
+        float hard = night || !dev.halo3mc.client.fx.Daylight.shines() ? 0.0f
+                : Math.max(0.0f, dev.halo3mc.client.fx.Daylight.force(level, mc.getDeltaTracker().getGameTimeDeltaPartialTick(false)));
+        vector(out, sun.x, sun.y, sun.z, strength + (1.0f - strength) * hard);
         if (night) {
             vector(out, 0.62f, 0.72f, 0.95f, hue.x);
         } else {
-            vector(out, 0.92f, 0.86f - 0.22f * low, 0.76f - 0.42f * low, hue.x);
+            vector(out, Mth.lerp(hard, 0.92f, 1.62f + 0.55f * low), Mth.lerp(hard, 0.86f - 0.22f * low, 1.34f - 0.10f * low), Mth.lerp(hard, 0.76f - 0.42f * low, 0.95f - 0.42f * low), hue.x);
         }
         // The baked self-shadowing takes about a third off, so the open sky is a little over Minecraft's.
-        float fill = night ? 0.78f : 0.66f + 0.20f * low;
+        float fill = (night ? 0.78f : 0.66f + 0.20f * low) * (1.0f - 0.22f * hard);
         vector(out, skyTint.x * fill, skyTint.y * fill, skyTint.z * fill, hue.y);
         vector(out, hazeTint.x * fill * 0.94f, hazeTint.y * fill * 0.94f, hazeTint.z * fill * 0.94f, hue.z);
         vector(out, 0.36f, 0.335f, 0.29f, 0.0f);
@@ -103,7 +107,7 @@ public final class HaloLighting {
         Vec3 eye = camera.position();
         List<FxLights.Light> lit = lamps(eye);
         int count = lit.size();
-        out.putInt(count).putInt(1).putInt(0).putInt(0);
+        out.putInt(count).putInt(1).putInt(dev.halo3mc.client.sky.Round.ready() ? 1 : 0).putInt(0);
         for (int part = 0; part < 3; part++) {
             for (int i = 0; i < LAMPS; i++) {
                 FxLights.Light l = i < count ? lit.get(i) : null;

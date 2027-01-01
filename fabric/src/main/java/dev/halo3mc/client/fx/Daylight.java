@@ -56,7 +56,7 @@ public final class Daylight {
     }
 
     /** Whether he is where there is a day at all, and wants it to be Halo's. A shader pack brings a sun of its own. */
-    static boolean shines() {
+    public static boolean shines() {
         Minecraft mc = Minecraft.getInstance();
         return mc.level != null && Looks.daylight() && !dev.halo3mc.client.Compat.irisShaderPackActive() && mc.level.dimension() == Level.OVERWORLD && Arenas.mapOf(mc.level) == null
                 && (mc.player == null || !mc.player.isEyeInFluid(net.minecraft.tags.FluidTags.WATER));
