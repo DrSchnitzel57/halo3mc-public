@@ -182,7 +182,7 @@ final class Draft extends Chapter {
         for (Mob m : level.getEntitiesOfClass(Mob.class, AABB.ofSize(by, 8.0, 8.0, 8.0), e -> e.entityTags().contains("halo3mc.old" + at))) {
             if (m instanceof Enderman e) {
                 e.setCarriedBlock(null); // and it stays here
-                level.playSound(null, e.blockPosition(), net.minecraft.sounds.SoundEvents.STONE_PLACE, net.minecraft.sounds.SoundSource.BLOCKS, 1.0f, 0.7f);
+                level.playSound(null, e.blockPosition(), Blocks.STONE.defaultBlockState().getSoundType().getPlaceSound(), net.minecraft.sounds.SoundSource.BLOCKS, 1.0f, 0.7f);
             }
         }
         count("old", at + 1);

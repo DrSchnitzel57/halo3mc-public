@@ -370,7 +370,7 @@ final class Outbreak extends Chapter {
         }
         // He walks it to the cave as well as he can, until nobody sees it any more.
         float off = net.minecraft.util.Mth.wrapDegrees(yaw(s.position(), cave) - s.getYRot());
-        s.lead(0.8f, net.minecraft.util.Mth.clamp(off / 40.0f, -0.6f, 0.6f));
+        s.lead(0.8f, Math.clamp(off / 40.0f, -0.6f, 0.6f));
         if (s.position().subtract(cave).horizontalDistance() < 40.0 || near(s.position(), 190.0) == null || step() > HOLD) {
             s.discard();
         }
