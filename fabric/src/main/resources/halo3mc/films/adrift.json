@@ -13,6 +13,13 @@
       },
       "shots": [
         {
+          "seconds": 5.2,
+          "title": "SEVEN MONTHS LATER",
+          "fades": [[0, 1, 0]],
+          "eye": {"film": "epilogue/1/1", "from": 20, "rate": 0},
+          "do": {"ship": null}
+        },
+        {
           "wait": 4.0,
           "lines": [1],
           "rest": 1.2,

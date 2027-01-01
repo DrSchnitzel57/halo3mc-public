@@ -31,6 +31,7 @@ couch.Seats.ALL
 couch.Seats.SEATS
 film.Cut.MADE
 film.Reel.READ
+film.Title.CANVAS
 fx.FxBeam.COLOUR
 fx.FxBeam.IN
 fx.FxBeam.V

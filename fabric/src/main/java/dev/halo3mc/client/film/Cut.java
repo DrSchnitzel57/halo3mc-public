@@ -31,7 +31,8 @@ import org.joml.Vector3f;
  *     "do": {name: what he does, or null for not there}, "light": as in Halo's, "values": {"name.function": [[seconds, value, over]]},
  *     "sounds": [[seconds, path, or "-" and the path to end it]], "fades": [[seconds, 1 for black, over]], "shake": [[seconds, how hard, over]],
  *     "space": {"sun": [towards it], "through": [the way through the ring], "ring": [[seconds, [where its middle is from us, in its own blocks]]],
- *       "radius", "half": its width, "turned", "turns": a second, "open": the eye, "alone": without the rooms}}]}]}
+ *       "radius", "half": its width, "turned", "turns": a second, "open": the eye, "alone": without the rooms},
+ *     "title": words in the middle of a black picture}]}]}
  * </pre>
  *
  * What somebody does is {@code {"motion", "from", "rate", "at", "turn", "drift", "pull", "after", "spin"}}: a motion from a picture on, or only a place,
@@ -183,7 +184,7 @@ final class Cut {
         List<Reel.Light> light = Reel.lights(x, l -> who(actors, l.get("on").getAsString()));
         Reel.Eye eye = eye(x.getAsJsonObject("eye"));
         return new Reel.Shot(long_, x.has("shake") ? shaken(eye, x.getAsJsonArray("shake")) : eye, List.copyOf(plays), light, List.copyOf(lines), List.copyOf(sounds), List.of(),
-                List.copyOf(values), List.copyOf(fades), x.has("space") ? space(x.getAsJsonObject("space")) : null);
+                List.copyOf(values), List.copyOf(fades), x.has("space") ? space(x.getAsJsonObject("space")) : null, x.has("title") ? Reel.text(x, "title") : "");
     }
 
     private static Reel.Out space(JsonObject o) {

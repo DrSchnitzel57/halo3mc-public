@@ -107,12 +107,13 @@ final class Tune implements AudioStream {
     }
 
     static short sample(float x) {
-        // Loud enough to clip bends instead.
-        if (x > 0.8f || x < -0.8f) {
-            float past = Math.abs(x) - 0.8f;
-            x = Math.copySign(0.8f + 0.2f * past / (past + 0.2f), x);
-        }
-        return (short) Math.round(x * 32767.0f);
+        return (short) Math.round(bent(x) * 32767.0f);
+    }
+
+    /** What is loud enough to clip bends instead. */
+    static float bent(float x) {
+        float past = Math.abs(x) - 0.8f;
+        return past <= 0.0f ? x : Math.copySign(0.8f + 0.2f * past / (past + 0.2f), x);
     }
 
     @Override

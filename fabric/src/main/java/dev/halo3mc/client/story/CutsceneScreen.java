@@ -304,7 +304,7 @@ public final class CutsceneScreen extends Screen implements LiveCamera {
         } else if (!padNow) {
             padHolding = false;
         }
-        if (minecraft == null || minecraft.level == null || minecraft.player == null || !minecraft.player.isAlive()) {
+        if (minecraft == null || minecraft.level == null || minecraft.player == null || !minecraft.player.isAlive() || film == null && !def.film().isEmpty()) {
             onClose();
             return;
         }
@@ -348,6 +348,7 @@ public final class CutsceneScreen extends Screen implements LiveCamera {
     public void removed() {
         if (film != null && film == dev.halo3mc.client.film.Film.now()) {
             dev.halo3mc.client.film.Film.stop();
+            FallView.blacken(60);
         }
         if (!gone) {
             gone = true;
@@ -372,7 +373,13 @@ public final class CutsceneScreen extends Screen implements LiveCamera {
 
         // Clean black fade at very opening and closing moments.
         if (film != null) {
-            gui.fill(0, 0, width, height, Math.round((begun() ? film.black() : 1.0f) * 255.0f) << 24);
+            dev.halo3mc.client.film.Title words = begun() ? film.title() : null;
+            if (words == null || !dev.halo3mc.client.film.Title.drawn()) {
+                gui.fill(0, 0, width, height, Math.round((begun() ? film.black() : 1.0f) * 255.0f) << 24);
+            }
+            if (words != null && !dev.halo3mc.client.film.Title.drawn() && words.seen() > 0.02f) {
+                gui.centeredText(font, words.words(), width / 2, height / 2 - 4, Math.round(words.seen() * 255.0f) << 24 | 0xF2F7FC);
+            }
         } else if (time < def.fadeIn() * 0.45) {
             int alpha = (int) (255 * (1.0 - time / Math.max(0.05, def.fadeIn() * 0.45)));
             gui.fill(0, 0, width, height, (Math.clamp(alpha, 0, 255) << 24));

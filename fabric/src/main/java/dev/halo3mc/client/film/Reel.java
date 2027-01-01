@@ -6,6 +6,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import dev.halo3mc.Halo3Mod;
 import dev.halo3mc.HaloFiles;
+import dev.halo3mc.story.Script;
 import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
@@ -100,7 +101,7 @@ public final class Reel {
 
     /** @param out open space instead of the map's sky; null for that */
     public record Shot(int frames, Eye eye, List<Play> plays, List<Light> light, List<Cue> lines, List<Cue> sounds, List<Effect> effects, List<Value> values, List<Fade> fades,
-            Out out) {
+            Out out, String title) {
     }
 
     public record Scene(String name, Vec3 at, Quaternionf turn, List<Actor> actors, List<Shot> shots) {
@@ -170,7 +171,7 @@ public final class Reel {
         }
         int frames = x.get("frames").getAsInt(), first = x.get("first").getAsInt();
         return new Shot(frames, (frame, at, turn) -> eye(eye, first, frames, frame, at, turn), List.copyOf(plays), light, cues(x, "lines"), cues(x, "sounds"),
-                List.copyOf(effects), List.copyOf(values), List.copyOf(fades), null);
+                List.copyOf(effects), List.copyOf(values), List.copyOf(fades), null, "");
     }
 
     /** @param who which of the actors one is for */
@@ -211,7 +212,11 @@ public final class Reel {
     private static List<Cue> cues(JsonObject o, String name) {
         List<Cue> out = new ArrayList<>();
         if (o.has(name)) {
-            o.getAsJsonArray(name).forEach(e -> out.add(new Cue(e.getAsJsonArray().get(0).getAsInt(), e.getAsJsonArray().get(1).getAsString(), "")));
+            for (JsonElement e : o.getAsJsonArray(name)) {
+                JsonArray cue = e.getAsJsonArray();
+                String who = cue.size() > 3 ? cue.get(2).getAsString() : "";
+                out.add(new Cue(cue.get(0).getAsInt(), cue.get(1).getAsString(), cue.size() > 3 ? (who.isEmpty() ? "" : Script.name(who) + ": ") + cue.get(3).getAsString() : ""));
+            }
         }
         return List.copyOf(out);
     }

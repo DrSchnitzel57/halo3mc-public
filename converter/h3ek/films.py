@@ -4,7 +4,7 @@
 
     {"room": the map it plays in, "scenes": [{"name", "at": [x, y, z], "turn": [x, y, z, w],
       "actors": [{"name", "id", "graph", "motion", "shots": bits}],
-      "shots": [{"frames", "first": number of its first picture, "light": [...], "lines": [[frame, sound]], "sounds": [[frame, sound]],
+      "shots": [{"frames", "first": number of its first picture, "light": [...], "lines": [[frame, sound, who, his words]], "sounds": [[frame, sound]],
                  "effects": [{"at": frame, "effect", "on": actor, "marker"}], "values": [{"on", "name", "keys": [[frame, value, over]]}],
                  "fades": [[frame, black or not, over]]}]}]}
 
@@ -22,11 +22,14 @@ from typing import Any
 
 import numpy as np
 
-from converter.h3ek import files, levels, space
+from converter.h3ek import files, levels, matches, space
 from converter.h3ek.tagfile import TagFile
 
 #: Name -> Halo's cinematic, and the room of ``maps.ROOMS`` it plays in.
 FILMS = {"epilogue": ("cinematics/ubercam_exports/130lc_epilogue/130lc_epilogue", "dawn")}
+#: Where what is said in them is written down, and who speaks, by the last letters of a line's name.
+WORDS = {"epilogue": "130_epilogue"}
+SPEAKERS = {"cor": "cortana", "mas": "chief"}
 KINDS = {"bipd": "biped", "weap": "weapon", "scen": "scenery", "bloc": "crate", "mach": "device_machine", "vehi": "vehicle", "eqip": "equipment"}
 #: Pictures a second, and how much wider than high Halo's are.
 RATE, WIDE = 30, 16 / 9
@@ -106,11 +109,18 @@ def _fades(shot) -> list[list[float]]:
     return out
 
 
+def _says(written: dict[str, str], path: str) -> list[str]:
+    """Who says a line, and what, as Halo's own subtitles have it."""
+    line = path.rsplit("/", 1)[-1]
+    return [SPEAKERS.get(line.rsplit("_", 1)[-1], ""), re.sub(r"(\|n|\s)+", " ", written[line]).strip()] if line in written else []
+
+
 def export(kit, out: Path, name: str, shift) -> None:
     """Writes one. ``shift`` is how far the room was moved from where Halo has it."""
     path, room = FILMS[name]
     level = _root(kit, f"{path}.cinematic")["scenario and zone set"]["scenario"].path
     flags = {f["name"]: f for f in _root(kit, f"{level}.scenario")["cutscene flags"]}
+    written = matches.words(kit, f"cinematics/subtitles/{WORDS[name]}")
     eye, scenes = [], []
     for scene in _scenes(kit, name):
         flag = flags[scene["anchor"]]
@@ -124,7 +134,7 @@ def export(kit, out: Path, name: str, shift) -> None:
                 high = 2 * math.atan(math.tan(math.radians(p["horizontal field of view"]) / 2) / WIDE)
                 eye.append([*space.points(p["camera position"])[0], *_look(p["camera forward"], p["camera up"]), high])
             row["light"] = [_light(kit, l) for l in shot["lighting"] if l["lighting"]]
-            row["lines"] = [[d["frame"], d["dialogue"].path] for d in shot["dialogue"] if d["dialogue"]]
+            row["lines"] = [[d["frame"], d["dialogue"].path, *_says(written, d["dialogue"].path)] for d in shot["dialogue"] if d["dialogue"]]
             row["sounds"] = [[m["frame"], m["music/foley"].path] for m in shot["music"] if m["music/foley"]]
             row["effects"] = [{"at": e["frame"], "effect": e["effect"].path, "on": e["marker parent"], "marker": e["marker name"]} for e in shot["effects"] if e["effect"]]
             row["values"] = [{"on": v["object"], "name": v["function name"], "keys": [[k["frame"], round(k["value"], 4), round(k["interpolation time"] * RATE)] for k in v["keyframes"]]}

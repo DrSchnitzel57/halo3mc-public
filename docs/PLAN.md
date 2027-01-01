@@ -10,7 +10,7 @@ Work goes in the order below. Nothing is done until it has been watched or playe
 | Topic | Decision |
 |---|---|
 | Order | Fix broken things first, then the opening, then the rest of the campaign |
-| Opening | Starts right after Halo 3's ending. Watch, then walk through the falling ship, then the impact |
+| Opening | Halo 3's own ending first, then "Seven months later" and our story. Each film can be skipped for itself. Watch, then walk through the falling ship, then the impact |
 | The wreck | The real rear half of the *Dawn*, full size, with a crash scar. A starting point to explore and loot, not a home base |
 | Cutscenes | Fewer and much better. Reuse Halo's own animation and cameras where they fit, with an engine that can do anything else too |
 | Seeds | Everything has to work on any newly generated world |

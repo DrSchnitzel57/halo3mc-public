@@ -314,6 +314,16 @@ public final class Film {
         return now;
     }
 
+    /** The words there are instead of a picture, or null. */
+    public Title title() {
+        if (!ready || shot < 0 || scene().shots().get(shot).title().isEmpty()) {
+            return null;
+        }
+        Reel.Shot now = scene().shots().get(shot);
+        double since = within / Reel.RATE, left = now.frames() / (double) Reel.RATE - since;
+        return new Title(now.title(), (float) Math.clamp(Math.min((since - 0.7) / 0.9, (left - 0.5) / 0.8), 0.0, 1.0));
+    }
+
     /** How black the picture is, 0 to 1. */
     public float black() {
         if (!ready) {

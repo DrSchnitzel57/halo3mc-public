@@ -18,3 +18,9 @@ def test_the_camera_looks_ahead_and_stands_upright(ahead, up):
 
 def test_fades_are_read_out_of_the_scripts():
     assert films.FADE.findall("(fade_out 0 0 0 156)\r\n(fade_in 0 0 0 0)") == [("out", "156"), ("in", "0")]
+
+
+def test_lines_come_with_their_words():
+    written = {"130lc_110_mas": "Two |nwords"}
+    assert films._says(written, "sound/dialog/130_epilogue/letterbox/130lc_110_mas") == ["chief", "Two words"]
+    assert films._says(written, "sound/dialog/130_epilogue/letterbox/130lc_999_mas") == []

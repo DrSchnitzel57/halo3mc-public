@@ -96,6 +96,7 @@ public abstract class GameRendererFxMixin {
         FrameLog.begin(FrameLog.Part.HUD);
         Maps.seen(Minecraft.getInstance().gameRenderer.mainRenderTarget());
         HaloVisor.draw();
+        dev.halo3mc.client.film.Title.paint(Minecraft.getInstance().gameRenderer.mainRenderTarget());
         dev.halo3mc.client.match.LobbyScreen.paint(Minecraft.getInstance().gameRenderer.mainRenderTarget());
         dev.halo3mc.client.menu.ListScreen.paint(Minecraft.getInstance().gameRenderer.mainRenderTarget());
         FrameLog.end(FrameLog.Part.HUD);

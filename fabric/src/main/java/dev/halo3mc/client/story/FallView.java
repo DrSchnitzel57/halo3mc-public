@@ -119,6 +119,9 @@ public final class FallView {
         }
         boolean first = told == null;
         boolean lies = m.stage() == Stage.WRECK.ordinal();
+        if (first && !lies) {
+            blink = 0;
+        }
         if (first) {
             black = 1.0f;
         }
@@ -171,6 +174,13 @@ public final class FallView {
         bodies.clear();
         done.clear();
         white = 0.0f;
+    }
+
+    /** He sees nothing for a moment: after a film he is taken somewhere else, or sees the next. */
+    static void blacken(int moment) {
+        blink = Math.max(blink, moment);
+        blinked = ticks;
+        black = 1.0f;
     }
 
     /** Whether he sees nothing just now because he goes from one place to another. */

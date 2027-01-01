@@ -385,7 +385,8 @@ public class HaloProp extends Entity implements Bodies.Framed, HullCarrier {
 
     @Override
     public void tick() {
-        super.tick();
+        // Not what Minecraft does for everything that lives: it would look for water in every block of a whole ship, twenty times a second.
+        firstTick = false;
         if (what().isEmpty()) {
             return;
         }

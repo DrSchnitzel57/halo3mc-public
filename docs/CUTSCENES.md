@@ -18,6 +18,11 @@ it: actors are drawn in the world without being entities, each in light of his o
 end of Halo 3 in the rooms it plays in, the map `dawn`.
 
 - `python -m converter.h3ek.library --kit <kit> --out <library> --films` adds them to files that are there already. It takes a minute.
+- The Editing Kit has the music and the noises, but no voices: those are in the game. With `--voices <english.fsb>` they come along. Without it `films/voices.json`
+  keeps what is missing, and `python -m installer.voices <mods folder>` puts it into the jar on a computer that has the Master Chief Collection. `tools/dev.ps1 install`
+  does that by itself.
+- Music and noises of the scenes come from four or six sides. The bank writes four down as one channel with a note of its own (`sounds.Bank`); `client/sound/Noise` adds front and back together.
+- What is said is written below the picture, in the words of Halo's own subtitles.
 - The rig's step `reel <name> <scene> <seconds>` stands still at a moment. A strip of such pictures is how a scene is looked at in full.
 - An actor's motion in a shot is called `<motion>_<shot>`, and has him where he belongs. Lights go by the camera, or by the marker they hang on.
 - The rooms were never lit; only lamps that move about shine in them. `Level.unlit` gives all of it the same glimmer.
@@ -30,12 +35,14 @@ plays the opening of the story.
 
 - A scene names its `talk` in the script. A shot lists which `lines` are said in it and is as long as they need; nothing is stretched.
 - A camera is one of Halo's (`"film": "epilogue/2/1"`, from a picture on, at a rate) or our own `keys`.
+- A shot with a `title` is a black picture with those words in the middle, in Halo's letters.
 - Start the game with `-Dhalo3mc.films=<folder>` and a scene is read from there anew whenever it begins. Only the JSON has to change then.
 - The models and sounds come with `--films`, listed in `films/objects.json` next to the big `objects.json`.
 
 ## The run through the falling ship
 
-`/halo3 campaign crash` plays the opening: the film `adrift`, then the run. `/halo3 campaign crash run` is only the run.
+`/halo3 campaign crash` plays the opening: the end of Halo 3, seven months later the film `adrift`, then the run. Each film can be skipped for itself. The end of
+Halo 3 is left out when the files have no voices for it. `/halo3 campaign crash run` is only the run.
 
 - `story/Fall` has the stages (`WAY`, `LOCKER`, `RUN`, `TUBE`, `DARK`), who is in it and when somebody is lost. `client/story/FallView` has everything one sees, hears and
   feels: the lengths that break away, lamps, fires, the leaning deck, the tubes and the land outside (`HaloSky.Space`). Nothing begins until everybody's files are in.
@@ -45,7 +52,7 @@ plays the opening of the story.
 
 ## The wreck
 
-A new campaign begins with all of it (`story/Opening`): the film, the run, and then one wakes in the wreck. Without the film files it begins as it did before.
+A new campaign begins with all of it (`story/Opening`): the two films, the run, and then one wakes in the wreck. Without the film files it begins as it did before.
 
 - `story/Wreck` looks for dry and fairly flat land, asking the world's generator before anything is there, and changes it a few milliseconds a tick while the film plays: the
   trench, the earth the ship pushed up, no trees under it. The ship is one `HaloProp` whose hull `wreck.py` cuts out of Bungie's whole frigate, with one deck left open. Kept with

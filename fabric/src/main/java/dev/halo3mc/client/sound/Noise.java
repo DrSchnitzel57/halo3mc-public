@@ -56,7 +56,21 @@ final class Noise {
     private final List<Group> groups = new ArrayList<>();
     private Take last;
 
-    private Noise(String path, byte[] file, Map<String, Kind> kinds) throws IOException {
+    /**
+     * What is heard from four sides. Files made before January 2027 say it was one channel, for the bank hides the four in a note of its own; what
+     * is in them is right.
+     */
+    private static final java.util.Set<String> FOUR = four();
+
+    private static java.util.Set<String> four() {
+        try (java.io.InputStream in = Noise.class.getResourceAsStream("/halo3mc/quad.txt")) {
+            return java.util.Set.copyOf(new String(in.readAllBytes(), StandardCharsets.UTF_8).lines().toList());
+        } catch (IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
+    }
+
+    Noise(String path, byte[] file, Map<String, Kind> kinds) throws IOException {
         this.path = path;
         this.file = file;
         ByteBuffer in = ByteBuffer.wrap(file).order(ByteOrder.LITTLE_ENDIAN);
@@ -76,12 +90,13 @@ final class Noise {
         scaleGain = pair(o, "scale_gain");
         scalePitch = pair(o, "scale_pitch");
         scaleSkip = pair(o, "scale_skip");
+        boolean four = FOUR.contains(path.substring(path.indexOf(':') + 1).replace(' ', '_').replace('&', '_'));
         for (JsonElement e : o.getAsJsonArray("groups")) {
             JsonObject g = e.getAsJsonObject();
             List<Take> takes = new ArrayList<>();
             for (JsonElement s : g.getAsJsonArray("sounds")) {
                 JsonObject t = s.getAsJsonObject();
-                takes.add(new Take(t.get("at").getAsInt(), (int) number(t, "size"), (int) number(t, "samples"), (int) number(t, "ch"),
+                takes.add(new Take(t.get("at").getAsInt(), (int) number(t, "size"), (int) number(t, "samples"), four ? 4 : (int) number(t, "ch"),
                         (int) number(t, "rate"), number(t, "gain"), number(t, "skip")));
             }
             groups.add(new Group((int) number(g, "pitch"), (int) pair(g, "bend")[0], (int) pair(g, "bend")[1], takes));
@@ -224,7 +239,7 @@ final class Noise {
 
     // ------------------------------------------------------------------ decoding
 
-    private static final ThreadLocal<Info[]> SETUPS = ThreadLocal.withInitial(() -> new Info[3]);
+    private static final ThreadLocal<Info[]> SETUPS = ThreadLocal.withInitial(() -> new Info[7]);
 
     private static Packet packet(byte[] data, int at, int size, boolean first) {
         Packet p = new Packet();
@@ -240,7 +255,8 @@ final class Noise {
         if (known != null) {
             return known;
         }
-        byte[] codes = HaloFiles.read("sounds/setup" + channels + ".bin");
+        // More than two are packed like one, each for itself.
+        byte[] codes = HaloFiles.read("sounds/setup" + (channels > 2 ? 1 : channels) + ".bin");
         if (codes == null) {
             throw new IOException("no set-up for " + channels + " channels");
         }
@@ -273,7 +289,7 @@ final class Noise {
         private int at;
         private final int end;
         private int done;
-        /** What {@link #next} found, a row a channel; the same rows each time, for there is no end to these. */
+        /** What {@link #next} found, a row a channel and never more than left and right; the same rows each time, for there is no end to these. */
         final float[][] out;
 
         Flow(Take t) throws IOException {
@@ -284,7 +300,7 @@ final class Noise {
             index = new int[channels];
             at = start + t.at;
             end = at + t.size;
-            out = new float[channels][1024];
+            out = new float[Math.min(channels, 2)][1024];
         }
 
         /** Puts the next few samples into {@link #out}. @return how many, 0 after the last */
@@ -293,9 +309,20 @@ final class Noise {
                 int count = state.synthesis_pcmout(ready, index);
                 if (count > 0) {
                     int take = Math.min(count, samples - done);
-                    for (int c = 0; c < channels; c++) {
+                    for (int c = 0; c < out.length; c++) {
                         out[c] = out[c].length < take ? new float[take] : out[c];
-                        System.arraycopy(ready[0][c], index[c], out[c], 0, take);
+                        int from = c == 1 && channels == 6 ? 2 : c;
+                        System.arraycopy(ready[0][from], index[from], out[c], 0, take);
+                    }
+                    if (channels == 4) {
+                        add(ready[0][2], index[2], out[0], take);
+                        add(ready[0][3], index[3], out[1], take);
+                    } else if (channels == 6) {
+                        // Left, middle, right, and the two behind; the last is only for a speaker under the floor.
+                        for (int c = 0; c < 2; c++) {
+                            add(ready[0][1], index[1], out[c], take);
+                            add(ready[0][3 + c], index[3 + c], out[c], take);
+                        }
                     }
                     done += take;
                     state.synthesis_read(count);
@@ -315,16 +342,30 @@ final class Noise {
         }
     }
 
-    /** One take as samples, a row a channel. */
+    private static void add(float[] from, int at, float[] to, int count) {
+        for (int i = 0; i < count; i++) {
+            to[i] += from[at + i] * 0.707f;
+        }
+    }
+
+    /** One take as samples, a row a channel; left and right of one that is all around. */
     float[][] samples(Take t) throws IOException {
         Flow flow = new Flow(t);
-        float[][] out = new float[t.channels][t.samples];
+        float[][] out = new float[flow.out.length][t.samples];
         int done = 0;
         for (int n = flow.next(); n > 0; n = flow.next()) {
-            for (int c = 0; c < t.channels; c++) {
+            for (int c = 0; c < out.length; c++) {
                 System.arraycopy(flow.out[c], 0, out[c], done, n);
             }
             done += n;
+        }
+        if (t.channels > 2) {
+            // Front and back together can be too loud for two loudspeakers.
+            for (float[] one : out) {
+                for (int i = 0; i < one.length; i++) {
+                    one[i] = Tune.bent(one[i]);
+                }
+            }
         }
         if (path.startsWith(Noises.RADIO)) {
             for (float[] one : out) {

@@ -1,5 +1,6 @@
 package dev.halo3mc.story;
 
+import dev.halo3mc.Halo3Mod;
 import dev.halo3mc.HaloFiles;
 import dev.halo3mc.arena.Arenas;
 import dev.halo3mc.net.Hello;
@@ -13,7 +14,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.storage.LevelData;
 
-/** How the campaign begins: one sees how the ship is found, runs through it while it falls, and wakes in what is left. Meanwhile the land gets ready. */
+/** How the campaign begins: one sees how Halo 3 ended and, seven months later, how the ship is found, runs through it while it falls, and wakes in what is left. Meanwhile the land gets ready. */
 public final class Opening {
     private Opening() {
     }
@@ -58,13 +59,32 @@ public final class Opening {
             Inside.wakes(party, out);
             return true;
         }
-        Cutscene.play(lead, "adrift", lead.position(), lead.getYRot(), -1, () -> {
+        Runnable ours = () -> Cutscene.play(lead, "adrift", lead.position(), lead.getYRot(), -1, () -> {
             List<ServerPlayer> there = party.stream().filter(p -> !p.hasDisconnected() && Fall.MAP.equals(Arenas.mapOf(p.level()))).toList();
             if (!Fall.begin(there, () -> Inside.wakes(there, out))) {
                 Inside.wakes(there, out);
             }
         });
+        // Each can be skipped for itself.
+        if (told()) {
+            Cutscene.play(lead, "halo_epilogue", lead.position(), lead.getYRot(), -1, ours);
+        } else {
+            ours.run();
+        }
         return true;
+    }
+
+    /** Whether Halo 3's own ending can come first; without its voices nobody would know what it is about. */
+    private static boolean told() {
+        try {
+            if (HaloFiles.read("sounds/sound/dialog/130_epilogue/letterbox/130lc_010_cor.hks") != null) {
+                return true;
+            }
+        } catch (IOException e) {
+            // As good as not there.
+        }
+        Halo3Mod.LOGGER.info("The ending of Halo 3 is left out: the film files have no voices. See docs/CUTSCENES.md");
+        return false;
     }
 
     /** From now on the world begins at the wreck. */

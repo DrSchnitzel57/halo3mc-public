@@ -25,9 +25,11 @@ from converter.h3ek.archive import H3EKArchive
 from converter.h3ek.tagfile import Struct, TagFile
 
 BANK, NAMES = "fmod/pc/sfx.fsb", "fmod/pc/sfx.fsb.info"
+#: What the cutscenes would say if the game had been there, for ``installer/voices.py``: tags by their path.
+UNSAID = "films/voices.json"
 _RATES = {8: 44100, 9: 48000}
 _CHANNELS = (1, 2, 6, 8)
-_VORBIS, _SETUP_CHUNK, _NAME_BYTES = 15, 11, 280
+_VORBIS, _SETUP_CHUNK, _LAYERS_CHUNK, _NAME_BYTES = 15, 11, 14, 280
 #: Everything here comes along, whether or not something asks for it.
 FOLDERS = ("weapons", "characters", "materials", "vehicles", "game_sfx", "visual_fx", "device_machines", "objects")
 
@@ -119,22 +121,25 @@ class Bank:
         for _ in range(count):
             word, = struct.unpack_from("<Q", table, at)
             at += 8
-            more, checksum = word & 1, 0
+            more, checksum, layers = word & 1, 0, 1
             while more:
                 chunk, = struct.unpack_from("<I", table, at)
                 at += 4
                 size = chunk >> 1 & 0xFFFFFF
                 if chunk >> 25 == _SETUP_CHUNK:
                     checksum, = struct.unpack_from("<I", table, at)
+                elif chunk >> 25 == _LAYERS_CHUNK:
+                    layers, = struct.unpack_from("<I", table, at)
                 at += size
                 more = chunk & 1
-            raw.append(((word >> 7 & 0x7FFFFFF) * 32, word >> 34, _CHANNELS[word >> 5 & 3], _RATES.get(word >> 1 & 15, 0), checksum))
+            raw.append(((word >> 7 & 0x7FFFFFF) * 32, word >> 34, _CHANNELS[word >> 5 & 3] * layers, _RATES.get(word >> 1 & 15, 0), checksum))
         known = {c: zlib.crc32(s) for c, s in SETUPS.items()}
+        known[4] = known[6] = known[1]  # from all around: every channel for itself, like a single one
         text = names.read_bytes()
         self.pieces: dict[str, Piece] = {}
         for i, (offset, samples, channels, rate, checksum) in enumerate(raw):
             if known.get(channels) != checksum or not rate:
-                continue  # surround beds of cutscenes
+                continue
             end = raw[i + 1][0] if i + 1 < count else data
             name = text[i * _NAME_BYTES + 24:(i + 1) * _NAME_BYTES].split(b"\0")[0].decode("ascii", "replace")
             key = name.replace("\\", "/").removeprefix("data/").rsplit(".", 1)[0].lower()
@@ -305,6 +310,7 @@ class Sounds:
                  step=lambda what, done, whole: None) -> None:
         self.kit, self.out, self.force, self.voices, self.sfx, self.step = kit, out, force, voices, sfx, step
         self.problems: list[str] = []
+        self.unsaid: list[str] = []
         self.wanted: set[str] = set()
         self.loops: set[str] = set()
         for name in kit.entries:
@@ -320,14 +326,24 @@ class Sounds:
 
     def speech(self, paths: set[str]) -> None:
         """What people say. The kit has no voices; the game itself does, in ``halo3/fmod/pc/english.fsb``."""
+        folder = self.out / "sounds"
         if self.voices is None or not self.voices.exists():
             self.problems.append("no voices: --voices has to point at the game's own english.fsb")
+            self.unsaid = [p for p in sorted(paths) if f"tags/{p}.sound" in self.kit.entries and not (folder / f"{kept(p)}.hks").exists()]
             return
-        folder = self.out / "sounds"
         todo = [p for p in sorted(paths) if f"tags/{p}.sound" in self.kit.entries and (self.force or not (folder / f"{kept(p)}.hks").exists())]
         if not todo:
             return
         self._convert(todo, Bank(self.voices, self.voices.with_name(self.voices.name + ".info")))
+
+    def leave(self) -> None:
+        """Writes down what could not be said, so that it can be made up for where the game is."""
+        target = self.out / UNSAID
+        if self.unsaid:
+            there = self.kit.extract([f"tags/{p}.sound" for p in self.unsaid])
+            files.put(target, json.dumps({p: base64.b64encode(there[f"tags/{p}.sound"].read_bytes()).decode() for p in self.unsaid}))
+        else:
+            target.unlink(missing_ok=True)
 
     def _convert(self, todo: list[str], bank: Bank) -> None:
         there = self.kit.extract([f"tags/{p}.sound" for p in todo])

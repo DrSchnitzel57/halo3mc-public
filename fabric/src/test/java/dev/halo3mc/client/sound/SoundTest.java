@@ -54,6 +54,22 @@ class SoundTest {
         assertTrue(Score.names().containsAll(List.of("auto", "off", "fight", "big")));
     }
 
+    private static Noise noise(String path, int channels) throws Exception {
+        byte[] head = ("{\"groups\":[{\"sounds\":[{\"at\":0,\"size\":0,\"samples\":480,\"ch\":" + channels + ",\"rate\":48000}]}]}").getBytes(StandardCharsets.UTF_8);
+        return new Noise(path, ByteBuffer.allocate(8 + head.length).order(java.nio.ByteOrder.LITTLE_ENDIAN).putInt(0x31534B48).putInt(head.length).put(head).array(), java.util.Map.of());
+    }
+
+    @Test
+    void whatComesFromFourSidesIsKnownEvenInOldFiles() throws Exception {
+        String music = "sound/cinematics/130_epilogue/130lc/130lc_music_1_231";
+        assertEquals(4, noise(music, 1).takes().getFirst().channels());
+        assertEquals(4, noise("halo3mc:" + music, 4).takes().getFirst().channels());
+        assertEquals(1, noise("sound/weapons/magnum/fire", 1).takes().getFirst().channels());
+        List<String> names = new String(SoundTest.class.getResourceAsStream("/halo3mc/quad.txt").readAllBytes(), StandardCharsets.UTF_8).lines().toList();
+        assertEquals(names.stream().sorted().distinct().toList(), names);
+        assertTrue(names.stream().allMatch(n -> n.matches("sound/[a-z0-9_./-]+")));
+    }
+
     @Test
     void aTuneBendsWhereItWouldClip() {
         assertEquals(0, Tune.sample(0.0f));

@@ -561,6 +561,7 @@ class Library:
             noise.want(kind, path)
         noise.speech({path for _, path in heard if path.startswith("sound/dialog/")})
         noise.write()
+        noise.leave()
         self.problems += played.problems + noise.problems
         files.put(self.out / "films" / "objects.json", json.dumps(more, separators=(",", ":")))
         return True

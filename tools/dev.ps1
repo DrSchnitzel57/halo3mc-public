@@ -267,6 +267,17 @@ function Invoke-Install {
         }
     }
     Write-Output ("Installed: {0} ({1} MB, {2} entries) -> {3}" -f $jarInfo.Name, $jarInfo.SizeMB, $jarInfo.Entries, $modsDir)
+    Push-Location $RepoRoot
+    try {
+        # Film files made without the game get its voices here; without them only the ending of Halo 3 is left out.
+        & (Get-PythonExe) -m installer.voices $modsDir | Out-Host
+    }
+    catch {
+        Write-Warning "The cutscenes did not get their voices: $_"
+    }
+    finally {
+        Pop-Location
+    }
 }
 
 # Installs, then packs the instance into one zip that Prism Launcher on another computer of the same owner takes in with
