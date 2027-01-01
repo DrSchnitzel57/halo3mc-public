@@ -26,10 +26,12 @@ import org.joml.Vector3f;
  * <pre>
  * {"room": map, "scenes": [{"at": "film/scene" or [x, y, z], "talk": scene of the script,
  *   "cast": {name: {"id": of objects.json, "graph": his motions, "do": what he does when a shot says nothing of him}},
- *   "shots": [{"seconds": at least, "lines": [numbers in the talk], "wait": before the first of them, "rest": after the last,
+ *   "shots": [{"seconds": at least, "cut": exactly, and whoever talks goes on over the next one, "lines": [numbers in the talk], "wait": before the first of them, "rest": after the last,
  *     "eye": {"film": "film/scene/shot", "from": picture, "rate"} or {"keys": [[seconds, [at], [looks at], degrees wide, roll]], "hand": how unsteady},
  *     "do": {name: what he does, or null for not there}, "light": as in Halo's, "values": {"name.function": [[seconds, value, over]]},
- *     "sounds": [[seconds, path]], "fades": [[seconds, 1 for black, over]]}]}]}
+ *     "sounds": [[seconds, path, or "-" and the path to end it]], "fades": [[seconds, 1 for black, over]], "shake": [[seconds, how hard, over]],
+ *     "space": {"sun": [towards it], "through": [the way through the ring], "ring": [[seconds, [where its middle is from us, in its own blocks]]],
+ *       "radius", "half": its width, "turned", "turns": a second, "open": the eye, "alone": without the rooms}}]}]}
  * </pre>
  *
  * What somebody does is {@code {"motion", "from", "rate", "at", "turn", "drift", "pull", "after", "spin"}}: a motion from a picture on, or only a place,
@@ -144,7 +146,7 @@ final class Cut {
             }
             now += number(x, "rest", 0.4f) - BREATH;
         }
-        int long_ = frames(Math.max(now, number(x, "seconds", 0.0f)));
+        int long_ = x.has("cut") ? frames(number(x, "cut", 0.0f)) : frames(Math.max(now, number(x, "seconds", 0.0f)));
         List<Reel.Play> plays = new ArrayList<>();
         JsonObject now_ = x.has("do") ? x.getAsJsonObject("do") : new JsonObject();
         for (int i = 0; i < actors.size(); i++) {
@@ -179,8 +181,28 @@ final class Cut {
             }
         }
         List<Reel.Light> light = Reel.lights(x, l -> who(actors, l.get("on").getAsString()));
-        return new Reel.Shot(long_, eye(x.getAsJsonObject("eye")), List.copyOf(plays), light, List.copyOf(lines), List.copyOf(sounds), List.of(),
-                List.copyOf(values), List.copyOf(fades));
+        Reel.Eye eye = eye(x.getAsJsonObject("eye"));
+        return new Reel.Shot(long_, x.has("shake") ? shaken(eye, x.getAsJsonArray("shake")) : eye, List.copyOf(plays), light, List.copyOf(lines), List.copyOf(sounds), List.of(),
+                List.copyOf(values), List.copyOf(fades), x.has("space") ? space(x.getAsJsonObject("space")) : null);
+    }
+
+    private static Reel.Out space(JsonObject o) {
+        List<Key> keys = new ArrayList<>();
+        for (JsonElement e : o.getAsJsonArray("ring")) {
+            float[] at = Reel.numbers(e.getAsJsonArray().get(1).getAsJsonArray());
+            keys.add(new Key(e.getAsJsonArray().get(0).getAsFloat(), new Vector3f(at[0], at[1], at[2]), new Vector3f(), 0.0f, 0.0f));
+        }
+        Vector3f sun = three(o, "sun"), through = three(o, "through");
+        float radius = number(o, "radius", 128.0f), half = number(o, "half", 6.0f), turned = number(o, "turned", 0.0f), turns = number(o, "turns", 0.0f);
+        float open = number(o, "open", 1.0f);
+        boolean alone = o.has("alone") && o.get("alone").getAsBoolean();
+        return frame -> {
+            float t = (float) (frame / Reel.RATE);
+            int i = between(keys, t);
+            Vector3f at = curve(keys.get(Math.max(i - 1, 0)), keys.get(i), keys.get(Math.min(i + 1, keys.size() - 1)), keys.get(Math.min(i + 2, keys.size() - 1)),
+                    part(keys, i, t), Key::from, new Vector3f());
+            return new dev.halo3mc.client.sky.HaloSky.Space(new Vector3f(sun), at, new Vector3f(through), radius, half, turned + turns * t, open, alone);
+        };
     }
 
     private static Reel.Play play(int who, JsonObject cast, JsonObject does) {
@@ -229,12 +251,9 @@ final class Cut {
         float hand = number(o, "hand", 0.0f);
         return (frame, at, turn) -> {
             float t = (float) (frame / Reel.RATE);
-            int i = 0;
-            while (i < keys.size() - 2 && t >= keys.get(i + 1).at()) {
-                i++;
-            }
+            int i = between(keys, t);
             Key b = keys.get(i), c = keys.get(Math.min(i + 1, keys.size() - 1)), a = keys.get(Math.max(i - 1, 0)), d = keys.get(Math.min(i + 2, keys.size() - 1));
-            float u = c.at() <= b.at() ? 0.0f : Math.clamp((t - b.at()) / (c.at() - b.at()), 0.0f, 1.0f);
+            float u = part(keys, i, t);
             curve(a, b, c, d, u, Key::from, at);
             Vector3f to = curve(a, b, c, d, u, Key::to, new Vector3f());
             if (hand > 0.0f) {
@@ -245,6 +264,34 @@ final class Cut {
             turn.rotateZ((float) Math.toRadians(b.roll() + (c.roll() - b.roll()) * u + hand * 12.0f * sway(t, 0.23f, 1.0f)));
             double across = Math.toRadians(b.wide() + (c.wide() - b.wide()) * u);
             return (float) (2.0 * Math.atan(Math.tan(across / 2.0) * 9.0 / 16.0));
+        };
+    }
+
+    /** @return the last key that has been passed, never the very last one unless it is the only one */
+    private static int between(List<Key> keys, float t) {
+        int i = 0;
+        while (i < keys.size() - 2 && t >= keys.get(i + 1).at()) {
+            i++;
+        }
+        return i;
+    }
+
+    private static float part(List<Key> keys, int i, float t) {
+        float from = keys.get(i).at(), to = keys.get(Math.min(i + 1, keys.size() - 1)).at();
+        return to <= from ? 0.0f : Math.clamp((t - from) / (to - from), 0.0f, 1.0f);
+    }
+
+    /** The same camera on a ship that shakes. @param how hard, as a value's keys in seconds; 1 is a blow that nobody stays on his feet in */
+    private static Reel.Eye shaken(Reel.Eye still, JsonArray how) {
+        List<float[]> keys = new ArrayList<>();
+        how.forEach(k -> keys.add(Reel.numbers(k.getAsJsonArray())));
+        Reel.Value hard = new Reel.Value(0, "", keys.toArray(float[][]::new));
+        return (frame, at, turn) -> {
+            float wide = still.at(frame, at, turn), t = (float) (frame / Reel.RATE), much = hard.at(t);
+            at.add(much * 0.05f * sway(t, 2.3f, 1.0f), much * 0.07f * sway(t, 2.9f, 3.0f), much * 0.05f * sway(t, 2.5f, 5.0f));
+            float one = (float) Math.toRadians(1.6f * much);
+            turn.rotateXYZ(one * sway(t, 2.1f, 0.3f), one * sway(t, 1.9f, 2.2f), one * 1.4f * sway(t, 1.3f, 4.1f));
+            return wide;
         };
     }
 

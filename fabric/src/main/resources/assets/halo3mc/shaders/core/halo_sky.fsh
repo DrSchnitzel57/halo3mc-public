@@ -256,8 +256,214 @@ vec3 clouds(vec3 way, float towards, vec3 behind, vec3 overhead, vec3 horizon) {
     return colour;
 }
 
+#ifdef HALO_SPACE
+// ---------------------------------------------------------------------------------------------- the ring from outside
+
+// Here RingUp is where its middle is from us and how far its outside is from that, in its own blocks; RingAlong the way through it and how far it has
+// turned; Overhead a way from its middle outwards and half its width. It is made of blocks, and close up so is the land on it.
+
+const float THICK = 3.0, RIM = 2.0, FINE = 8.0;
+
+float hash(vec3 p) {
+    p = fract(p * vec3(0.1031, 0.1030, 0.0973));
+    p += dot(p, p.yxz + 33.33);
+    return fract((p.x + p.y) * p.z);
+}
+
+float lumps(vec3 p) {
+    vec3 i = floor(p), f = fract(p);
+    f = f * f * (3.0 - 2.0 * f);
+    return mix(mix(mix(hash(i), hash(i + vec3(1, 0, 0)), f.x), mix(hash(i + vec3(0, 1, 0)), hash(i + vec3(1, 1, 0)), f.x), f.y),
+            mix(mix(hash(i + vec3(0, 0, 1)), hash(i + vec3(1, 0, 1)), f.x), mix(hash(i + vec3(0, 1, 1)), hash(i + vec3(1, 1, 1)), f.x), f.y), f.z);
+}
+
+float heaps(vec3 p) {
+    return lumps(p) * 0.50 + lumps(p * 2.03 + 7.1) * 0.25 + lumps(p * 4.11 + 3.7) * 0.14 + lumps(p * 8.3 + 1.9) * 0.08 + lumps(p * 16.7) * 0.05;
+}
+
+/** Goes from block to block until it meets one of the ring's. @return how far that is, or below 0 */
+float strike(vec3 o, vec3 d, out vec3 side) {
+    float R = RingUp.w, W = Overhead.w;
+    d += vec3(equal(d, vec3(0.0))) * 1e-6;
+    side = vec3(0.0, 0.0, -sign(d.z));
+    float t0 = (-W - o.z) / d.z, t1 = (W - o.z) / d.z;
+    float t = max(min(t0, t1), 0.0), end = max(t0, t1);
+    float a = dot(d.xy, d.xy), b = dot(o.xy, d.xy), c = dot(o.xy, o.xy);
+    float outer = b * b - a * (c - R * R);
+    if (outer <= 0.0) {
+        return -1.0;
+    }
+    outer = sqrt(outer);
+    bool round_ = (-b - outer) / a > t;
+    t = max(t, (-b - outer) / a);
+    end = min(end, (-b + outer) / a);
+    float in_ = R - THICK - RIM - 1.0;
+    float hole = b * b - a * (c - in_ * in_);
+    float from = 1e9, to = 1e9;
+    if (hole > 0.0) {
+        from = (-b - sqrt(hole)) / a;
+        to = (-b + sqrt(hole)) / a;
+    }
+    if (t > from && t < to) {
+        t = to;
+        round_ = true;
+    }
+    if (t >= end) {
+        return -1.0;
+    }
+    vec2 on = sign(d.xy);
+    vec2 cell = floor(o.xy + d.xy * (t + 1e-4));
+    vec2 next = (cell + max(on, 0.0) - o.xy) / d.xy;
+    vec2 each = abs(1.0 / d.xy);
+    if (round_) {
+        vec2 p = o.xy + d.xy * t;
+        side = abs(p.x) > abs(p.y) ? vec3(-on.x, 0.0, 0.0) : vec3(0.0, -on.y, 0.0);
+    }
+    for (int i = 0; i < 220; i++) {
+        float r = length(cell + 0.5);
+        float leaves = min(min(next.x, next.y), end);
+        if (r < R && r >= R - THICK) {
+            return t;
+        }
+        if (r < R - THICK && r >= R - THICK - RIM) {
+            // The wall along either edge.
+            if (abs(o.z + d.z * t) >= W - 1.0) {
+                return t;
+            }
+            float wall = (sign(d.z) * (W - 1.0) - o.z) / d.z;
+            if (wall > t && wall < leaves) {
+                side = vec3(0.0, 0.0, -sign(d.z));
+                return wall;
+            }
+        }
+        if (next.x < next.y) {
+            t = next.x;
+            next.x += each.x;
+            cell.x += on.x;
+            side = vec3(-on.x, 0.0, 0.0);
+        } else {
+            t = next.y;
+            next.y += each.y;
+            cell.y += on.y;
+            side = vec3(0.0, -on.y, 0.0);
+        }
+        if (t > from && t < to) {
+            t = to;
+            cell = floor(o.xy + d.xy * (t + 1e-4));
+            next = (cell + max(on, 0.0) - o.xy) / d.xy;
+        }
+        if (t >= end) {
+            return -1.0;
+        }
+    }
+    return -1.0;
+}
+
+vec3 within(vec3 v) {
+    vec3 x = Overhead.xyz;
+    return vec3(dot(v, x), dot(v, cross(RingAlong.xyz, x)), dot(v, RingAlong.xyz));
+}
+
+/** What one sees of it in one direction; nothing at all where the last number is 0. @param fine how wide a pixel is, as an angle */
+vec4 blocks(vec3 way, float fine) {
+    vec3 o = within(-RingUp.xyz), d = within(way), sun = within(Sun.xyz), side;
+    float t = strike(o, d, side);
+    if (t < 0.0) {
+        return vec4(0.0);
+    }
+    float R = RingUp.w, W = Overhead.w;
+    vec3 p = o + d * t;
+    float far = t * fine;
+    vec3 in_ = vec3(-normalize(p.xy), 0.0);
+    // The ring turns, and what is on it goes along. The blocks themselves stay where a picture can hold them.
+    float turn = RingAlong.w;
+    vec3 at = vec3(mat2(cos(turn), -sin(turn), sin(turn), cos(turn)) * p.xy, p.z) - side * 0.01;
+    vec3 small = (floor(at * FINE) + 0.5) / FINE;
+    float grain = (hash(floor(at * FINE)) - 0.5) * clamp(1.4 - far * FINE, 0.0, 1.0);
+    bool inside = dot(side, in_) > 0.2 && abs(p.z) < W - 1.0;
+    vec3 colour, glow = vec3(0.0);
+    vec3 normal;
+    float shine = 0.0;
+    if (inside) {
+        normal = normalize(mix(side, in_, 0.72));
+        float high = heaps(small * 0.085 + 11.0);
+        float wet = lumps(small * 0.05 + 40.0) * 0.7 + lumps(small * 0.21 + 3.0) * 0.3;
+        float sea = 0.475;
+        if (high < sea) {
+            colour = mix(vec3(0.004, 0.022, 0.075), vec3(0.02, 0.17, 0.22), smoothstep(sea - 0.07, sea, high));
+            shine = 1.0;
+        } else if (high < sea + 0.012) {
+            colour = vec3(0.52, 0.45, 0.28);
+        } else {
+            vec3 green = mix(vec3(0.20, 0.25, 0.07), vec3(0.035, 0.11, 0.022), smoothstep(0.35, 0.62, wet));
+            green = mix(vec3(0.42, 0.32, 0.17), green, smoothstep(0.26, 0.36, wet));
+            colour = mix(green, vec3(0.20, 0.19, 0.18), smoothstep(0.585, 0.60, high));
+            colour = mix(colour, vec3(0.80, 0.84, 0.90), step(0.645, high));
+        }
+        colour *= 1.0 + grain * 0.5;
+        vec3 flock = (floor(at * FINE * 0.5) + 0.5) / FINE * 2.0;
+        float cloud = heaps(flock * vec3(0.16, 0.16, 0.22) + vec3(Weather.w * 0.004, 0.0, 70.0));
+        float lid = smoothstep(0.585, 0.63, cloud);
+        colour = mix(colour, vec3(0.86), lid * 0.93);
+        shine *= 1.0 - lid;
+        // What its builders left burning.
+        float lamps = step(0.988, hash(floor(at * FINE) + 9.0)) * step(0.56, lumps(small * 0.4 + 90.0)) * step(sea, high) * (1.0 - lid);
+        glow = mix(vec3(1.0, 0.62, 0.25), vec3(0.3, 0.8, 1.0), step(0.5, hash(floor(at * 2.0)))) * lamps * 0.5;
+    } else {
+        normal = abs(side.z) > 0.5 ? side : normalize(mix(side, dot(side, in_) > 0.0 ? in_ : -in_, 0.45));
+        vec2 on = abs(side.z) > 0.5 ? at.xy : vec2(abs(side.x) > 0.5 ? at.y : at.x, at.z);
+        float plate = hash(vec3(floor(on / 3.0), 5.0)), panel = hash(vec3(floor(on * 2.0), 8.0));
+        vec2 rest = abs(fract(on) - 0.5), rest2 = abs(fract(on * 2.0) - 0.5);
+        float seams = max(smoothstep(0.44, 0.49, max(rest.x, rest.y)), 0.5 * smoothstep(0.42, 0.48, max(rest2.x, rest2.y))) * clamp(1.2 - far * 4.0, 0.0, 1.0);
+        colour = vec3(0.17, 0.185, 0.21) * (0.55 + 0.55 * plate + 0.35 * panel) * (1.0 - 0.7 * seams) * (1.0 + grain * 0.25);
+        float lamps = step(0.965, panel) * step(max(rest2.x, rest2.y), 0.16) + step(0.93, plate) * step(abs(fract(on.x * 2.0) - 0.5), 0.08) * 0.6;
+        glow = vec3(0.16, 0.62, 1.0) * lamps * 0.9;
+        shine = 0.10;
+    }
+    // Its own other side stands in the light.
+    float lit = max(dot(normal, sun), 0.0);
+    vec2 s2 = sun.xy;
+    float out_ = -dot(p.xy, s2);
+    if (out_ > 0.0 && dot(side, in_) > -0.5) {
+        float z = p.z + sun.z * 2.0 * out_ / max(dot(s2, s2), 1e-4);
+        lit *= smoothstep(W - 0.6, W + 0.6, abs(z));
+    }
+    vec3 warm = mix(vec3(1.0, 0.62, 0.38), vec3(1.0, 0.97, 0.92), smoothstep(0.0, 0.3, lit));
+    vec3 light_ = warm * lit * 2.6 + vec3(0.010, 0.014, 0.024);
+    vec3 seen = colour * light_ + glow * (1.0 - smoothstep(0.02, 0.25, lit));
+    seen += warm * shine * pow(max(dot(reflect(d, normal), sun), 0.0), 40.0) * lit * 2.0;
+    if (inside) {
+        // The air it holds, thickest where one looks along it.
+        float along = 1.0 - abs(dot(d, in_));
+        seen += vec3(0.16, 0.40, 0.95) * (0.05 + 0.55 * along * along * along) * smoothstep(0.0, 0.3, lit);
+    }
+    return vec4(seen, 1.0);
+}
+#endif
+
 void main() {
     vec3 way = normalize(vWay);
+#ifdef HALO_SPACE
+    vec3 dx = dFdx(way), dy = dFdy(way);
+    float fine = max(length(dx), length(dy));
+    vec4 ring_ = (blocks(normalize(way + dx * 0.125 + dy * 0.375), fine) + blocks(normalize(way - dx * 0.375 + dy * 0.125), fine)
+            + blocks(normalize(way - dx * 0.125 - dy * 0.375), fine) + blocks(normalize(way + dx * 0.375 - dy * 0.125), fine)) * 0.25;
+    vec3 side;
+    float hidden = strike(within(-RingUp.xyz), within(Sun.xyz), side) < 0.0 ? 1.0 : 0.0;
+    float off = acos(clamp(dot(way, Sun.xyz), -1.0, 1.0));
+    vec3 glare = vec3(1.0, 0.96, 0.90) * (1.0 - smoothstep(0.0100, 0.0125, off)) * 80.0 * (1.0 - ring_.a);
+    glare += vec3(1.0, 0.90, 0.78) * (0.9 * exp(-off * 42.0) + 0.16 * exp(-off * 9.0) + 0.025 * exp(-off * 2.2)) * hidden * Sun.w;
+    // It lies over whatever sky there is: the ring hides it, the glare only adds to it.
+    vec3 alone = pow(1.0 - exp(-glare * Eye.w), vec3(1.0 / 2.2));
+    vec3 both = pow(1.0 - exp(-(ring_.rgb / max(ring_.a, 1e-4) + glare) * Eye.w), vec3(1.0 / 2.2));
+    vec3 shown = both * ring_.a + alone * (1.0 - ring_.a);
+    float cover = ring_.a + (1.0 - ring_.a) * max(alone.r, max(alone.g, alone.b));
+    if (cover < 0.002) {
+        discard;
+    }
+    float grain = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) - 0.5;
+    fragColor = vec4(shown / cover + grain / 255.0, cover);
+#else
     vec3 over = lifted(way);
 #ifdef HALO_RING_OVERLAY
     vec4 planet = giant(way);
@@ -312,5 +518,6 @@ void main() {
     shown = mix(shown, Haze.rgb, 1.0 - smoothstep(-0.004, Haze.w, over.y));
     float grain = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) - 0.5;
     fragColor = vec4(shown + grain / 255.0, 1.0);
+#endif
 #endif
 }

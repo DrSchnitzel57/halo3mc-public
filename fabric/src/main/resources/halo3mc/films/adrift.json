@@ -300,6 +300,332 @@
           "values": {"stand.cortana_stand": [[0, 1, 0]], "cortana.glow_on": [[0, 1, 0]], "cortana.glow_scale": [[0, 0.34, 0]]}
         }
       ]
+    },
+    {
+      "at": "epilogue/0",
+      "talk": "m01_ring",
+      "cast": {
+        "chief": {
+          "id": "film:objects/characters/masterchief/masterchief",
+          "graph": "objects/characters/masterchief/cinematics/letterboxes/130lc_epilogue/130lc_epilogue"
+        },
+        "rifle": {
+          "id": "film:objects/weapons/rifle/assault_rifle/assault_rifle",
+          "graph": "objects/weapons/rifle/assault_rifle/cinematics/letterboxes/130lc_epilogue/130lc_epilogue"
+        },
+        "ship": {
+          "id": "film:objects/cinematics/human/frigate/frigate_destroyed_back/frigate_destroyed_back",
+          "graph": "objects/cinematics/human/frigate/frigate_destroyed_back/cinematics/130lc_epilogue/130lc_epilogue"
+        },
+        "frigate": {
+          "id": "film:objects/cinematics/human/frigate/frigate_destroyed_back/frigate_destroyed_back",
+          "graph": "objects/cinematics/human/frigate/frigate_destroyed_back/cinematics/130lc_epilogue/130lc_epilogue"
+        },
+        "glow": {
+          "id": "film:objects/cinematics/cinematic_fx_anchor/cinematic_fx_anchor",
+          "graph": "objects/cinematics/cinematic_fx_anchor/cinematics/130lc_epilogue/130lc_epilogue"
+        },
+        "blue": {
+          "id": "film:objects/cinematics/cinematic_fx_anchor/cinematic_fx_anchor",
+          "graph": "objects/cinematics/cinematic_fx_anchor/cinematics/130lc_epilogue/130lc_epilogue"
+        },
+        "high_a": {
+          "id": "film:objects/cinematics/human/frigate/frigate_debris/high_res/high_debris_a/high_debris_a",
+          "graph": "objects/cinematics/human/frigate/frigate_debris/high_res/high_debris_a/cinematics/130lc_epilogue/130lc_epilogue"
+        },
+        "high_b": {
+          "id": "film:objects/cinematics/human/frigate/frigate_debris/high_res/high_debris_b/high_debris_b",
+          "graph": "objects/cinematics/human/frigate/frigate_debris/high_res/high_debris_b/cinematics/130lc_epilogue/130lc_epilogue"
+        },
+        "low_a": {
+          "id": "film:objects/cinematics/human/frigate/frigate_debris/low_res/low_debris_a/low_debris_a",
+          "graph": "objects/cinematics/human/frigate/frigate_debris/low_res/low_debris_a/cinematics/130lc_epilogue/130lc_epilogue"
+        },
+        "low_b": {
+          "id": "film:objects/cinematics/human/frigate/frigate_debris/low_res/low_debris_b/low_debris_b",
+          "graph": "objects/cinematics/human/frigate/frigate_debris/low_res/low_debris_b/cinematics/130lc_epilogue/130lc_epilogue"
+        },
+        "low_c": {
+          "id": "film:objects/cinematics/human/frigate/frigate_debris/low_res/low_debris_c/low_debris_c",
+          "graph": "objects/cinematics/human/frigate/frigate_debris/low_res/low_debris_c/cinematics/130lc_epilogue/130lc_epilogue"
+        },
+        "low_d": {
+          "id": "film:objects/cinematics/human/frigate/frigate_debris/low_res/low_debris_d/low_debris_d",
+          "graph": "objects/cinematics/human/frigate/frigate_debris/low_res/low_debris_d/cinematics/130lc_epilogue/130lc_epilogue"
+        },
+        "low_e": {
+          "id": "film:objects/cinematics/human/frigate/frigate_debris/low_res/low_debris_e/low_debris_e",
+          "graph": "objects/cinematics/human/frigate/frigate_debris/low_res/low_debris_e/cinematics/130lc_epilogue/130lc_epilogue"
+        },
+        "low_f": {
+          "id": "film:objects/cinematics/human/frigate/frigate_debris/low_res/low_debris_f/low_debris_f",
+          "graph": "objects/cinematics/human/frigate/frigate_debris/low_res/low_debris_f/cinematics/130lc_epilogue/130lc_epilogue"
+        },
+        "low_g": {
+          "id": "film:objects/cinematics/human/frigate/frigate_debris/low_res/low_debris_g/low_debris_g",
+          "graph": "objects/cinematics/human/frigate/frigate_debris/low_res/low_debris_g/cinematics/130lc_epilogue/130lc_epilogue"
+        },
+        "low_h": {
+          "id": "film:objects/cinematics/human/frigate/frigate_debris/low_res/low_debris_h/low_debris_h",
+          "graph": "objects/cinematics/human/frigate/frigate_debris/low_res/low_debris_h/cinematics/130lc_epilogue/130lc_epilogue"
+        }
+      },
+      "shots": [
+        {
+          "seconds": 7.5,
+          "wait": 4.6,
+          "lines": [1],
+          "rest": 1.4,
+          "fades": [[0, 1, 0], [0.2, 0, 1.6]],
+          "sounds": [[0.0, "sound/music/misc/oaph/track1/in"], [0.5, "sound/levels/070_waste/sound_scenery/crashed_ship/details/creaks"]],
+          "eye": {"film": "epilogue/0/1", "from": 560, "rate": 0.8},
+          "do": {
+            "chief": {"motion": "130lc01_cin_chief_2", "from": 560, "rate": 0.8},
+            "rifle": {"motion": "130lc01_cin_assaultrifle_2", "from": 560, "rate": 0.8},
+            "ship": {"motion": "frigate_130lc01_2", "from": 560, "rate": 0.8},
+            "frigate": {"motion": "frigate_130lc01__2", "from": 560, "rate": 0.8},
+            "glow": {"motion": "130lc01_bounce_2", "from": 560, "rate": 0.8},
+            "blue": {"motion": "130lc01_blue_bounce_2", "from": 560, "rate": 0.8},
+            "high_a": {"motion": "130lc01_high_debris_a_2", "from": 560, "rate": 0.8},
+            "high_b": {"motion": "130lc01_high_debris_b_2", "from": 560, "rate": 0.8},
+            "low_a": {"motion": "130lc01_low_debris_a_2", "from": 560, "rate": 0.8},
+            "low_b": {"motion": "130lc01_low_debris_b_2", "from": 560, "rate": 0.8},
+            "low_c": {"motion": "130lc01_low_debris_c_2", "from": 560, "rate": 0.8},
+            "low_d": {"motion": "130lc01_low_debris_d_2", "from": 560, "rate": 0.8},
+            "low_e": {"motion": "130lc01_low_debris_e_2", "from": 560, "rate": 0.8},
+            "low_f": {"motion": "130lc01_low_debris_f_2", "from": 560, "rate": 0.8},
+            "low_g": {"motion": "130lc01_low_debris_g_2", "from": 560, "rate": 0.8},
+            "low_h": {"motion": "130lc01_low_debris_h_2", "from": 560, "rate": 0.8}
+          },
+          "light": [
+            {"on": "frigate", "marker": "", "room": 0, "around": [{"way": [133.9, 174.4], "colour": [0.72, 0.912, 1.2], "soft": 0.12}]},
+            {"on": "chief", "marker": "", "room": 0, "around": [{"way": [133.9, 174.4], "colour": [0.72, 0.912, 1.2], "soft": 0.12}]},
+            {"on": "rifle", "marker": "", "room": 0, "around": [{"way": [133.9, 174.4], "colour": [0.72, 0.912, 1.2], "soft": 0.12}]},
+            {"on": "high_a", "marker": "", "room": 0, "around": [{"way": [133.9, 174.4], "colour": [0.72, 0.912, 1.2], "soft": 0.12}]},
+            {"on": "high_b", "marker": "", "room": 0, "around": [{"way": [133.9, 174.4], "colour": [0.72, 0.912, 1.2], "soft": 0.12}]},
+            {"on": "low_a", "marker": "", "room": 0, "around": [{"way": [133.9, 174.4], "colour": [0.72, 0.912, 1.2], "soft": 0.12}]},
+            {"on": "low_b", "marker": "", "room": 0, "around": [{"way": [133.9, 174.4], "colour": [0.72, 0.912, 1.2], "soft": 0.12}]},
+            {"on": "low_c", "marker": "", "room": 0, "around": [{"way": [133.9, 174.4], "colour": [0.72, 0.912, 1.2], "soft": 0.12}]},
+            {"on": "low_d", "marker": "", "room": 0, "around": [{"way": [133.9, 174.4], "colour": [0.72, 0.912, 1.2], "soft": 0.12}]},
+            {"on": "low_e", "marker": "", "room": 0, "around": [{"way": [133.9, 174.4], "colour": [0.72, 0.912, 1.2], "soft": 0.12}]},
+            {"on": "low_f", "marker": "", "room": 0, "around": [{"way": [133.9, 174.4], "colour": [0.72, 0.912, 1.2], "soft": 0.12}]},
+            {"on": "low_g", "marker": "", "room": 0, "around": [{"way": [133.9, 174.4], "colour": [0.72, 0.912, 1.2], "soft": 0.12}]},
+            {"on": "low_h", "marker": "", "room": 0, "around": [{"way": [133.9, 174.4], "colour": [0.72, 0.912, 1.2], "soft": 0.12}]},
+            {
+              "on": "blue",
+              "marker": "marker",
+              "room": 0,
+              "lamps": [{"way": [0, 0], "far": 0, "flags": 6, "light": "cinematics/ubercam_exports/130lc_epilogue/lights/space_bounce"}]
+            },
+            {
+              "on": "chief",
+              "marker": "visor_reflection",
+              "room": 0,
+              "lamps": [{"way": [0, 0], "far": 0.6096, "flags": 6, "light": "cinematics/ubercam_exports/130lc_epilogue/lights/headlamp"}]
+            }
+          ],
+          "values": {"chief.flashlight": [[0, 1, 0]], "frigate.cold": [[0, 1, 0]], "ship.cold": [[0, 1, 0]]},
+          "space": {
+            "sun": [0.25, 0.55, -0.75],
+            "through": [0.8, 0.4, -0.3],
+            "radius": 56,
+            "half": 4,
+            "turns": 0.004,
+            "ring": [[0, [-879.36, -5.64, 33.02]], [7.5, [-839.39, -5.38, 31.52]]],
+            "open": 1.0
+          }
+        },
+        {
+          "cut": 6.4,
+          "wait": 2.2,
+          "lines": [2],
+          "eye": {"keys": [[0, [235, 70, -150], [-120, 0, 70], 56], [6.4, [205, 60, -130], [-130, 2, 72], 53]], "hand": 0.0},
+          "do": {"ship": {"motion": "frigate_130lc01_2"}},
+          "light": [
+            {
+              "on": "ship",
+              "marker": "",
+              "room": 0,
+              "around": [{"way": [25.7, 78.4], "colour": [1.1, 1.045, 0.963], "soft": 0.0}, {"way": [31.8, 157.5], "colour": [0.05, 0.07, 0.1], "soft": 0.5}]
+            }
+          ],
+          "values": {"ship.cold": [[0, 1, 0]]},
+          "space": {
+            "sun": [-0.35, 0.45, -0.82],
+            "through": [0.86, 0.42, 0.16],
+            "radius": 128,
+            "half": 7,
+            "turns": 0.004,
+            "ring": [[0, [-630.63, -82.75, 240.54]], [6.4, [-593.53, -77.88, 226.39]]],
+            "open": 1.0,
+            "alone": true
+          }
+        },
+        {
+          "cut": 5.0,
+          "eye": {
+            "keys": [
+              [0, [0, 300, 0], [-362.2647735491343, 298.81056591066766, 170.7000366299925], 7],
+              [5.0, [0, 300, 0], [-356.9152459369096, 286.53851825288154, 171.234763834735], 5.5]
+            ],
+            "hand": 0.0
+          },
+          "do": {},
+          "space": {
+            "sun": [-0.35, 0.45, -0.82],
+            "through": [0.72, 0.34, 0.6],
+            "radius": 128,
+            "half": 7,
+            "turns": 0.004,
+            "ring": [[0, [-291.0, 18.0, 66.0]], [5, [-287.12, 17.76, 65.12]]],
+            "open": 1.0
+          }
+        },
+        {
+          "wait": 0.5,
+          "lines": [3, 4],
+          "rest": 1.5,
+          "eye": {"film": "epilogue/0/2", "from": 150, "rate": 0.7},
+          "do": {
+            "chief": {"motion": "130lc01_cin_chief_3", "from": 150, "rate": 0.7},
+            "rifle": {"motion": "130lc01_cin_assaultrifle_3", "from": 150, "rate": 0.7},
+            "ship": {"motion": "frigate_130lc01_3", "from": 150, "rate": 0.7},
+            "frigate": {"motion": "frigate_130lc01__3", "from": 150, "rate": 0.7},
+            "glow": {"motion": "130lc01_bounce_3", "from": 150, "rate": 0.7},
+            "blue": {"motion": "130lc01_blue_bounce_3", "from": 150, "rate": 0.7},
+            "low_a": {"motion": "130lc01_low_debris_a_3", "from": 150, "rate": 0.7},
+            "low_f": {"motion": "130lc01_low_debris_f_3", "from": 150, "rate": 0.7}
+          },
+          "light": [
+            {"on": "frigate", "marker": "", "room": 0, "around": [{"way": [0.2, 145.8], "colour": [0.6, 0.76, 1.0], "soft": 0.12}]},
+            {"on": "chief", "marker": "", "room": 0, "around": [{"way": [0.2, 145.8], "colour": [0.6, 0.76, 1.0], "soft": 0.12}]},
+            {"on": "rifle", "marker": "", "room": 0, "around": [{"way": [0.2, 145.8], "colour": [0.6, 0.76, 1.0], "soft": 0.12}]},
+            {"on": "high_a", "marker": "", "room": 0, "around": [{"way": [0.2, 145.8], "colour": [0.6, 0.76, 1.0], "soft": 0.12}]},
+            {"on": "high_b", "marker": "", "room": 0, "around": [{"way": [0.2, 145.8], "colour": [0.6, 0.76, 1.0], "soft": 0.12}]},
+            {"on": "low_a", "marker": "", "room": 0, "around": [{"way": [0.2, 145.8], "colour": [0.6, 0.76, 1.0], "soft": 0.12}]},
+            {"on": "low_b", "marker": "", "room": 0, "around": [{"way": [0.2, 145.8], "colour": [0.6, 0.76, 1.0], "soft": 0.12}]},
+            {"on": "low_c", "marker": "", "room": 0, "around": [{"way": [0.2, 145.8], "colour": [0.6, 0.76, 1.0], "soft": 0.12}]},
+            {"on": "low_d", "marker": "", "room": 0, "around": [{"way": [0.2, 145.8], "colour": [0.6, 0.76, 1.0], "soft": 0.12}]},
+            {"on": "low_e", "marker": "", "room": 0, "around": [{"way": [0.2, 145.8], "colour": [0.6, 0.76, 1.0], "soft": 0.12}]},
+            {"on": "low_f", "marker": "", "room": 0, "around": [{"way": [0.2, 145.8], "colour": [0.6, 0.76, 1.0], "soft": 0.12}]},
+            {"on": "low_g", "marker": "", "room": 0, "around": [{"way": [0.2, 145.8], "colour": [0.6, 0.76, 1.0], "soft": 0.12}]},
+            {"on": "low_h", "marker": "", "room": 0, "around": [{"way": [0.2, 145.8], "colour": [0.6, 0.76, 1.0], "soft": 0.12}]},
+            {
+              "on": "chief",
+              "marker": "visor_reflection",
+              "room": 0,
+              "lamps": [{"way": [0, 0], "far": 0.6096, "flags": 6, "light": "cinematics/ubercam_exports/130lc_epilogue/lights/headlamp"}]
+            }
+          ],
+          "values": {"chief.flashlight": [[0, 1, 0]], "frigate.cold": [[0, 1, 0]], "ship.cold": [[0, 1, 0]]},
+          "space": {
+            "sun": [-0.35, 0.45, -0.82],
+            "through": [0.72, 0.34, 0.6],
+            "radius": 128,
+            "half": 7,
+            "turns": 0.004,
+            "ring": [[0, [-574.65, 154.83, 368.51]], [6, [-558.23, 150.41, 357.98]]],
+            "open": 1.0
+          }
+        },
+        {
+          "wait": 0.6,
+          "lines": [5],
+          "rest": 1.2,
+          "eye": {"keys": [[0, [210, -40, -120], [-100, 20, 40], 50], [6, [188, -30, -108], [-108, 26, 44], 46]], "hand": 0.0},
+          "do": {"ship": {"motion": "frigate_130lc01_2"}},
+          "light": [
+            {
+              "on": "ship",
+              "marker": "",
+              "room": 0,
+              "around": [{"way": [58.0, 51.8], "colour": [1.1, 1.045, 0.963], "soft": 0.0}, {"way": [-22.7, 164.3], "colour": [0.05, 0.07, 0.1], "soft": 0.5}]
+            }
+          ],
+          "values": {"ship.cold": [[0, 1, 0]]},
+          "space": {
+            "sun": [0.45, 0.55, -0.7],
+            "through": [-0.43584176853701573, -0.37969250958749695, -0.8247881855129079],
+            "radius": 128,
+            "half": 7,
+            "turns": 0.004,
+            "ring": [[0, [62.41, -11.81, -17.94]], [6, [79.43, -15.04, -22.83]]],
+            "open": 1.0,
+            "alone": true
+          }
+        },
+        {
+          "wait": 1.6,
+          "lines": [6, 7],
+          "rest": 0.3,
+          "eye": {"film": "epilogue/0/1", "from": 745, "rate": 0},
+          "do": {
+            "chief": {"motion": "130lc01_cin_chief_2", "from": 735, "rate": -1.1},
+            "rifle": {"motion": "130lc01_cin_assaultrifle_2", "from": 735, "rate": -1.1},
+            "ship": {"motion": "frigate_130lc01_2", "from": 735, "rate": -1.1},
+            "frigate": {"motion": "frigate_130lc01__2", "from": 735, "rate": -1.1},
+            "glow": {"motion": "130lc01_bounce_2", "from": 735, "rate": -1.1},
+            "blue": {"motion": "130lc01_blue_bounce_2", "from": 735, "rate": -1.1},
+            "high_a": {"motion": "130lc01_high_debris_a_2", "from": 735, "rate": -1.1},
+            "high_b": {"motion": "130lc01_high_debris_b_2", "from": 735, "rate": -1.1},
+            "low_a": {"motion": "130lc01_low_debris_a_2", "from": 735, "rate": -1.1},
+            "low_b": {"motion": "130lc01_low_debris_b_2", "from": 735, "rate": -1.1},
+            "low_c": {"motion": "130lc01_low_debris_c_2", "from": 735, "rate": -1.1},
+            "low_d": {"motion": "130lc01_low_debris_d_2", "from": 735, "rate": -1.1},
+            "low_e": {"motion": "130lc01_low_debris_e_2", "from": 735, "rate": -1.1},
+            "low_f": {"motion": "130lc01_low_debris_f_2", "from": 735, "rate": -1.1},
+            "low_g": {"motion": "130lc01_low_debris_g_2", "from": 735, "rate": -1.1},
+            "low_h": {"motion": "130lc01_low_debris_h_2", "from": 735, "rate": -1.1}
+          },
+          "light": [
+            {"on": "frigate", "marker": "", "room": 0, "around": [{"way": [133.9, 174.4], "colour": [0.9, 1.14, 1.5], "soft": 0.12}]},
+            {"on": "chief", "marker": "", "room": 0, "around": [{"way": [133.9, 174.4], "colour": [0.9, 1.14, 1.5], "soft": 0.12}]},
+            {"on": "rifle", "marker": "", "room": 0, "around": [{"way": [133.9, 174.4], "colour": [0.9, 1.14, 1.5], "soft": 0.12}]},
+            {"on": "high_a", "marker": "", "room": 0, "around": [{"way": [133.9, 174.4], "colour": [0.9, 1.14, 1.5], "soft": 0.12}]},
+            {"on": "high_b", "marker": "", "room": 0, "around": [{"way": [133.9, 174.4], "colour": [0.9, 1.14, 1.5], "soft": 0.12}]},
+            {"on": "low_a", "marker": "", "room": 0, "around": [{"way": [133.9, 174.4], "colour": [0.9, 1.14, 1.5], "soft": 0.12}]},
+            {"on": "low_b", "marker": "", "room": 0, "around": [{"way": [133.9, 174.4], "colour": [0.9, 1.14, 1.5], "soft": 0.12}]},
+            {"on": "low_c", "marker": "", "room": 0, "around": [{"way": [133.9, 174.4], "colour": [0.9, 1.14, 1.5], "soft": 0.12}]},
+            {"on": "low_d", "marker": "", "room": 0, "around": [{"way": [133.9, 174.4], "colour": [0.9, 1.14, 1.5], "soft": 0.12}]},
+            {"on": "low_e", "marker": "", "room": 0, "around": [{"way": [133.9, 174.4], "colour": [0.9, 1.14, 1.5], "soft": 0.12}]},
+            {"on": "low_f", "marker": "", "room": 0, "around": [{"way": [133.9, 174.4], "colour": [0.9, 1.14, 1.5], "soft": 0.12}]},
+            {"on": "low_g", "marker": "", "room": 0, "around": [{"way": [133.9, 174.4], "colour": [0.9, 1.14, 1.5], "soft": 0.12}]},
+            {"on": "low_h", "marker": "", "room": 0, "around": [{"way": [133.9, 174.4], "colour": [0.9, 1.14, 1.5], "soft": 0.12}]},
+            {
+              "on": "blue",
+              "marker": "marker",
+              "room": 0,
+              "lamps": [{"way": [0, 0], "far": 0, "flags": 6, "light": "cinematics/ubercam_exports/130lc_epilogue/lights/space_bounce"}]
+            },
+            {
+              "on": "chief",
+              "marker": "visor_reflection",
+              "room": 0,
+              "lamps": [{"way": [0, 0], "far": 0.6096, "flags": 6, "light": "cinematics/ubercam_exports/130lc_epilogue/lights/headlamp"}]
+            }
+          ],
+          "values": {"chief.flashlight": [[0, 1, 0]], "frigate.cold": [[0, 1, 0]], "ship.cold": [[0, 1, 0]]},
+          "shake": [[0, 0.1, 0], [0.9, 1.6, 0.05], [1.1, 0.5, 0.8], [4.0, 1.1, 1.5]],
+          "sounds": [
+            [0.0, "-sound/music/misc/oaph/track1/in"],
+            [0.0, "-sound/music/misc/oaph/track1/loop"],
+            [0.9, "sound/materials/havok/big_metal_crashes"],
+            [1.0, "sound/levels/110_hc/hc_escape_rumble/hc_escape_rumble/loop"],
+            [2.0, "sound/levels/110_hc/hc_escape_rumble/details/crunchy_creaks"],
+            [3.5, "sound/device_machines/hc_reactor_pylons/hc_alarm"]
+          ],
+          "fades": [[-0.12, 1, 0.05]],
+          "space": {
+            "sun": [0.55, 0.55, -0.6],
+            "through": [0.03352569605752708, 0.4792199488411389, -0.8770543132192867],
+            "radius": 128,
+            "half": 7,
+            "turns": 0.004,
+            "ring": [[0, [67.87, 1.99, 3.68]], [6, [89.83, 2.64, 4.87]]],
+            "open": 1.0
+          }
+        }
+      ]
     }
   ]
 }

@@ -557,6 +557,9 @@ public final class HaloMaterial {
         if (hologram) {
             scratch[CHANNEL_A + 3] = 1.5f * net.minecraft.client.Minecraft.getInstance().getWindow().getHeight() / 720.0f;
         }
+        if (!inputs.isEmpty()) {
+            scratch[ILLUM_COLOUR + 3] *= 1.0f - inputs.value("cold");
+        }
         int start = out.position();
         for (float v : scratch) {
             out.putFloat(v);

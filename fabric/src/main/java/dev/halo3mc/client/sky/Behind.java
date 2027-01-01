@@ -26,6 +26,10 @@ public final class Behind {
         FrameLog.begin(FrameLog.Part.SKY);
         if (Maps.entering()) {
             sky = Maps.sky() ? Maps::sky : null;
+            HaloSky.Space space = dev.halo3mc.client.film.Film.space();
+            if (space != null && HaloSky.ready(space)) {
+                sky = sky == null ? HaloSky::space : sky.andThen(HaloSky::space);
+            }
             inSkyPass = false;
         } else if (open && HaloSky.ready()) {
             sky = HaloSky::draw;

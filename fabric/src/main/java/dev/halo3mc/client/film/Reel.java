@@ -92,7 +92,15 @@ public final class Reel {
     public record Fade(int at, boolean out, int over) {
     }
 
-    public record Shot(int frames, Eye eye, List<Play> plays, List<Light> light, List<Cue> lines, List<Cue> sounds, List<Effect> effects, List<Value> values, List<Fade> fades) {
+    /** What is out there at a picture of the shot, all ways counted from the scene's own axes. */
+    @FunctionalInterface
+    public interface Out {
+        dev.halo3mc.client.sky.HaloSky.Space at(double frame);
+    }
+
+    /** @param out open space instead of the map's sky; null for that */
+    public record Shot(int frames, Eye eye, List<Play> plays, List<Light> light, List<Cue> lines, List<Cue> sounds, List<Effect> effects, List<Value> values, List<Fade> fades,
+            Out out) {
     }
 
     public record Scene(String name, Vec3 at, Quaternionf turn, List<Actor> actors, List<Shot> shots) {
@@ -162,7 +170,7 @@ public final class Reel {
         }
         int frames = x.get("frames").getAsInt(), first = x.get("first").getAsInt();
         return new Shot(frames, (frame, at, turn) -> eye(eye, first, frames, frame, at, turn), List.copyOf(plays), light, cues(x, "lines"), cues(x, "sounds"),
-                List.copyOf(effects), List.copyOf(values), List.copyOf(fades));
+                List.copyOf(effects), List.copyOf(values), List.copyOf(fades), null);
     }
 
     /** @param who which of the actors one is for */

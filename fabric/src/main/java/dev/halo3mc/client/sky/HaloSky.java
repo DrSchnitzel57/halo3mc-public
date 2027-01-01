@@ -61,6 +61,7 @@ public final class HaloSky {
     private static RenderPipeline pipeline;
     private static RenderPipeline pipelineColorOnly;
     private static RenderPipeline pipelineRingOverlay;
+    private static RenderPipeline pipelineSpace;
     private static GpuBuffer box;
     private static GpuTexture airTexture;
     private static GpuTextureView airView;
@@ -105,6 +106,18 @@ public final class HaloSky {
                 .withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
                 .withColorTargetState(new ColorTargetState(Optional.empty(), ColorTargetState.WRITE_COLOR))
                 .withDepthStencilState(Optional.empty())
+                .withCull(false));
+        pipelineSpace = dev.halo3mc.client.GpuPass.build(RenderPipeline.builder()
+                .withLocation(Identifier.fromNamespaceAndPath(Halo3Mod.MOD_ID, "pipeline/halo_space"))
+                .withVertexShader(shader).withFragmentShader(shader)
+                .withShaderDefine("HALO_SPACE")
+                .withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
+                .withBindGroupLayout(BindGroupLayouts.PROJECTION)
+                .withBindGroupLayout(layout.build())
+                .withVertexBinding(0, VertexFormat.builder(0).addAttribute("Position", GpuFormat.RGB32_FLOAT).build())
+                .withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
+                .withColorTargetState(new ColorTargetState(com.mojang.renderpearl.api.pipeline.BlendFunction.TRANSLUCENT))
+                .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false))
                 .withCull(false));
         pipelineRingOverlay = dev.halo3mc.client.GpuPass.build(RenderPipeline.builder()
                 .withLocation(Identifier.fromNamespaceAndPath(Halo3Mod.MOD_ID, "pipeline/halo_sky_ring"))
@@ -414,6 +427,23 @@ public final class HaloSky {
         if (!over(level) || pipeline == null) {
             return false;
         }
+        if (!uploaded()) {
+            return false;
+        }
+        work(level);
+        lower(level);
+        CommandEncoder encoder = RenderSystem.getDevice().createCommandEncoder();
+        colours(encoder);
+        uniforms = encoder.transientMemory().uploadGpu(block(level), 256, GpuBuffer.USAGE_UNIFORM);
+        transforms = RenderSystem.getDynamicUniforms().writeTransform(RenderSystem.getModelViewMatrixCopy(), new Vector4f(1.0f));
+        return true;
+    }
+
+    /** Whether all its pictures are there. */
+    public static boolean uploaded() {
+        if (pictures() == null) {
+            return false;
+        }
         HaloTextures.upload();
         HaloTextures.Entry[] all = new HaloTextures.Entry[PICTURES.length];
         for (int i = 0; i < all.length; i++) {
@@ -422,14 +452,56 @@ public final class HaloSky {
                 return false;
             }
         }
-        work(level);
-        lower(level);
-        CommandEncoder encoder = RenderSystem.getDevice().createCommandEncoder();
-        colours(encoder);
-        uniforms = encoder.transientMemory().uploadGpu(block(level), 256, GpuBuffer.USAGE_UNIFORM);
-        transforms = RenderSystem.getDynamicUniforms().writeTransform(RenderSystem.getModelViewMatrixCopy(), new Vector4f(1.0f));
         shown = all;
         return true;
+    }
+
+    /**
+     * The ring from outside and the sun, in front of whatever sky there is, for a scene that plays out there. All ways are the world's.
+     *
+     * @param sun towards it
+     * @param middle from the camera to the middle of the ring, in the ring's own blocks
+     * @param through the way through the ring
+     * @param radius of its outside, in its own blocks; @param half its width, halved
+     * @param turned how far it has turned
+     * @param open how far the eye is open
+     * @param alone whether the rooms of the map are not to be seen, for a camera far outside of them
+     */
+    public record Space(Vector3f sun, Vector3f middle, Vector3f through, float radius, float half, float turned, float open, boolean alone) {
+    }
+
+    /** Has everything ready for {@link #space}. @return false when it could not */
+    public static boolean ready(Space space) {
+        if (pipelineSpace == null || !uploaded()) {
+            return false;
+        }
+        CommandEncoder encoder = RenderSystem.getDevice().createCommandEncoder();
+        colours(encoder);
+        ByteBuffer out = BLOCK_STAGING.clear();
+        Vector3f sun = new Vector3f(space.sun).normalize(), through = new Vector3f(space.through).normalize();
+        Vector3f across = new Vector3f(0.0f, 1.0f, 0.0f).sub(new Vector3f(through).mul(through.y));
+        across = across.lengthSquared() < 1.0e-3f ? new Vector3f(1.0f, 0.0f, 0.0f) : across.normalize();
+        vector(out, sun.x, sun.y, sun.z, 1.0f);
+        vector(out, 0.0f, 1.0f, 0.0f, -100.0f);
+        vector(out, space.middle.x, space.middle.y, space.middle.z, space.radius);
+        vector(out, through.x, through.y, through.z, space.turned);
+        vector(out, 0.0f, 0.0f, 0.0f, (float) (System.nanoTime() / 1_000_000L % 1_000_000L) / 1000.0f);
+        vector(out, 0.0f, 0.0f, 0.0f, space.open);
+        vector(out, 0.0f, 0.0f, 0.0f, 1.0f);
+        vector(out, 0.0f, 0.0f, 0.0f, 0.045f);
+        vector(out, 0.0f, 0.0f, 0.0f, 0.0f);
+        vector(out, 1.0f, 0.0f, 0.0f, 0.0f);
+        vector(out, 0.0f, 1.0f, 0.0f, 0.0f);
+        vector(out, 0.0f, 0.0f, 1.0f, 0.0f);
+        vector(out, across.x, across.y, across.z, space.half);
+        uniforms = encoder.transientMemory().uploadGpu(out.flip(), 256, GpuBuffer.USAGE_UNIFORM);
+        transforms = RenderSystem.getDynamicUniforms().writeTransform(RenderSystem.getModelViewMatrixCopy(), new Vector4f(1.0f));
+        return true;
+    }
+
+    /** Draws it wherever nothing stands before it. */
+    public static void space(RenderPass pass) {
+        drawWith(pass, pipelineSpace);
     }
 
     /** Draws it wherever nothing stands before it (or into Minecraft 26.4's color-only sky target for improved fog). */

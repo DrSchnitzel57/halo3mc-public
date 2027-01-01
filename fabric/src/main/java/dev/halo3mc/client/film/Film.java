@@ -207,6 +207,9 @@ public final class Film {
     /** Reads what a scene needs, somebody new in every picture. */
     private boolean there(Reel.Scene s) {
         boolean all = true;
+        if (s.shots().stream().anyMatch(x -> x.out() != null)) {
+            all = dev.halo3mc.client.sky.HaloSky.uploaded();
+        }
         s.shots().forEach(x -> x.plays().forEach(p -> HaloMotions.get(p.graph())));
         for (Reel.Actor a : s.actors()) {
             boolean known = !asked.add(s.name() + "/" + a.name());
@@ -276,7 +279,9 @@ public final class Film {
             if (!held && to >= 0.0 && from < s.frames()) {
                 for (List<Reel.Cue> cues : List.of(s.lines(), s.sounds())) {
                     for (Reel.Cue c : cues) {
-                        if (c.at() > from && c.at() <= to) {
+                        if (c.at() > from && c.at() <= to && c.sound().startsWith("-")) {
+                            HaloSound.end(c.sound().substring(1));
+                        } else if (c.at() > from && c.at() <= to) {
                             HaloSound.play(c.sound(), HaloSound.at(0.0, 0.0, 0.0), 1.0f, true, FxModels.FILM);
                             heard.add(c.sound());
                         }
@@ -398,6 +403,22 @@ public final class Film {
                 h.stops = FxWorld.INSTANCE.keep(h.what, h);
             }
         }
+    }
+
+    /** What is out there just now, or null for whatever sky the map has. */
+    public static dev.halo3mc.client.sky.HaloSky.Space space() {
+        if (on == null || on.shot < 0 || !on.ready) {
+            return null;
+        }
+        Reel.Out out = on.scene().shots().get(on.shot).out();
+        if (out == null) {
+            return null;
+        }
+        var space = out.at(on.within);
+        on.turned.transform(space.sun());
+        on.turned.transform(space.middle());
+        on.turned.transform(space.through());
+        return space;
     }
 
     /** Towards a light that Bungie placed by the camera: degrees round its axis, and from in front of what it looks at. */

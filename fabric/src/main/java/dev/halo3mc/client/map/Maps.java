@@ -369,6 +369,10 @@ public final class Maps {
     }
 
     public static void draw(RenderPass pass, boolean clear) {
+        var space = dev.halo3mc.client.film.Film.space();
+        if (space != null && space.alone()) {
+            return;
+        }
         if (!clear) {
             DRAWER.draw(pass, Minecraft.getInstance().gameRenderer.levelLightmap());
         }
