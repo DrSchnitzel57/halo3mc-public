@@ -34,9 +34,9 @@ public final class Round {
     private static final int ROUND = 64, HIGH = 32, A_TICK = 4;
     private static final double LOWEST = -Math.PI / 2.0, HIGHEST = Math.PI / 3.0;
 
-    private static GpuTexture picture, land;
+    private static GpuTexture picture, scratch, land;
     private static GpuTextureView whole, landView;
-    private static GpuTextureView[] steps;
+    private static GpuTextureView[] steps, scratches;
     private static byte[] seen = new byte[ROUND * HIGH * 4];
     private static boolean fresh = true;
     private static int turn;
