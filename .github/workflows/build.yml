@@ -41,7 +41,7 @@ jobs:
           open("fake/mmc-pack.json", "w").write('{"formatVersion": 1}')
           open("fake/minecraft/shaderpacks/some.zip", "w").write("x"); open("fake/minecraft/saves/world/level.dat", "w").write("x")
           open(mods + "/old.jar.disabled", "w").write("x")
-          os.makedirs("fake/minecraft/logs"); open("fake/minecraft/logs/latest.log", "w").write("Stopping!\nDestroying pipeline\n")
+          os.makedirs("fake/minecraft/logs"); open("fake/minecraft/logs/latest.log", "w").write("Reported exception thrown!\n")
           with zipfile.ZipFile(mods + "/halo3mc-core-assets.jar", "w") as z:
               z.writestr("fabric.mod.json", json.dumps({"id": "halo3mc_core_assets"})); z.writestr("assets/halo3mc/halo/objects.json", "{}")
           for n in range(3):

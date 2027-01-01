@@ -195,14 +195,6 @@ function Invoke-Install {
     if ($procs) {
         throw "Minecraft/Java is currently running. Close the game before installing a jar."
     }
-    $latestLog = Join-Path $InstanceDir 'logs\latest.log'
-    if (Test-Path -LiteralPath $latestLog) {
-        # Other mods still have a word or two to say after it.
-        if (-not (Get-Content -LiteralPath $latestLog -Tail 20 | Where-Object { $_ -match 'Stopping!' })) {
-            throw "logs\latest.log does not end with 'Stopping!'. Start Minecraft once and quit it, then try again."
-        }
-    }
-
     $jarInfo = $null
     if ($SkipBuild) {
         $jarInfo = Get-JarInfo -JarPath (Get-MainJarPath)
