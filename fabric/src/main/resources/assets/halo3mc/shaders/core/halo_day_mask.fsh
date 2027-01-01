@@ -6,6 +6,7 @@
 
 #include <minecraft:projection.glsl>
 #include <halo3mc:halo_frame.glsl>
+#include <halo3mc:halo_place.glsl>
 
 layout(std140) uniform HaloDay {
     vec4 Eye;       // the camera in the field of columns, y as it is in the world; w: how wide the field is
@@ -19,11 +20,10 @@ layout(location = 0) out vec4 fragColor;
 
 ivec2 last;
 
+mat4 back;
+
 vec3 place(ivec2 at) {
-    float depth = texelFetch(SceneDepth, clamp(at, ivec2(0), last), 0).r;
-    float ahead = min(ProjMat[3][2] / max(depth + ProjMat[2][2], 1e-6), 1e4);
-    vec2 flat_ = (vec2(at) + 0.5) / vec2(last + 1) * 2.0 - 1.0;
-    return vec3((flat_.x + ProjMat[2][0]) / ProjMat[0][0] * ahead, (flat_.y + ProjMat[2][1]) / ProjMat[1][1] * ahead, -ahead);
+    return placed(back, at, last, texelFetch(SceneDepth, clamp(at, ivec2(0), last), 0).r);
 }
 
 vec4 column(ivec2 at) {
@@ -72,6 +72,7 @@ float grain(vec2 at) {
 void main() {
     ivec2 at = ivec2(gl_FragCoord.xy) * 2;
     last = textureSize(SceneDepth, 0) - 1;
+    back = inverse(ProjMat);
     if (texelFetch(SceneDepth, min(at, last), 0).r <= 0.0) {
         fragColor = vec4(1.0, 0.0, 0.0, 1.0);
         return;

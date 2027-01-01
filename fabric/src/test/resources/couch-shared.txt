@@ -28,6 +28,7 @@ Stalls.looks
 Stalls.seen
 couch.Seats.ALL
 couch.Seats.SEATS
+film.Cut.MADE
 film.Reel.READ
 fx.FxBeam.COLOUR
 fx.FxBeam.IN

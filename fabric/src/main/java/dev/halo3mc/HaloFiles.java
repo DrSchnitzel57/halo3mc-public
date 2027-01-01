@@ -46,6 +46,26 @@ public final class HaloFiles {
         }
     }
 
+    /** Every object the game can show; those that only Halo's cutscenes need may lie in a file of their own, which came later. Null without any files. */
+    public static com.google.gson.JsonObject objects() throws IOException {
+        byte[] file = read("objects.json"), more = read("films/objects.json");
+        if (file == null) {
+            return null;
+        }
+        com.google.gson.JsonObject all = json(file);
+        if (more != null) {
+            for (String part : new String[] {"objects", "ids"}) {
+                json(more).getAsJsonObject(part).entrySet().stream().filter(e -> !all.getAsJsonObject(part).has(e.getKey()))
+                        .forEach(e -> all.getAsJsonObject(part).add(e.getKey(), e.getValue()));
+            }
+        }
+        return all;
+    }
+
+    private static com.google.gson.JsonObject json(byte[] file) {
+        return com.google.gson.JsonParser.parseString(new String(file, java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject();
+    }
+
     /** The same for what is too large to be held twice; null when there is no such file. */
     public static InputStream open(String path) throws IOException {
         path = path.replace(' ', '_').replace('&', '_'); // the converter does the same: the game takes no such names

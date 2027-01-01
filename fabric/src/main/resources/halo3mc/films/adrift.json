@@ -1,0 +1,305 @@
+{
+  "room": "dawn",
+  "scenes": [
+    {
+      "at": "epilogue/1",
+      "talk": "m01_adrift",
+      "cast": {
+        "ship": {
+          "id": "film:objects/cinematics/human/frigate/frigate_destroyed_back/frigate_destroyed_back",
+          "graph": "objects/cinematics/human/frigate/frigate_destroyed_back/cinematics/130lc_epilogue/130lc_epilogue",
+          "do": {"motion": "frigate_130lc02__2"}
+        }
+      },
+      "shots": [
+        {
+          "wait": 4.0,
+          "lines": [1],
+          "rest": 1.2,
+          "fades": [[0, 1, 0], [0.2, 0, 3.5]],
+          "eye": {"film": "epilogue/1/1", "from": 20, "rate": 0.3},
+          "light": [{"on": "ship", "marker": "", "room": 0, "around": [{"way": [0, 0], "colour": [0.0565, 0.0808, 0.0871], "soft": 0.5}]}]
+        }
+      ]
+    },
+    {
+      "at": "epilogue/3",
+      "talk": "m01_adrift",
+      "cast": {
+        "chief": {
+          "id": "film:objects/characters/masterchief/masterchief",
+          "graph": "objects/characters/masterchief/cinematics/letterboxes/130lc_epilogue/130lc_epilogue"
+        },
+        "cortana": {"id": "film:objects/characters/cortana/cortana", "graph": "objects/characters/cortana/cinematics/letterboxes/130lc_epilogue/130lc_epilogue"},
+        "stand": {
+          "id": "film:objects/cinematics/human/cortana_stand/cortana_stand",
+          "graph": "objects/cinematics/human/cortana_stand/cinematics/130lc_epilogue/130lc_epilogue",
+          "do": {"motion": "130lc04_stand_4"}
+        },
+        "tube": {
+          "id": "film:objects/cinematics/cryotube/cryotube",
+          "graph": "objects/cinematics/cryotube/cinematics/letterboxes/130lc_epilogue/130lc_epilogue",
+          "do": {"motion": "130lc04_cin_cryo_tube_4", "rate": 0}
+        },
+        "tube1": {
+          "id": "film:objects/cinematics/cryotube/cryotube",
+          "graph": "objects/cinematics/cryotube/cinematics/letterboxes/130lc_epilogue/130lc_epilogue",
+          "do": {"motion": "130lc04_cin_cryo_tube1_4", "rate": 0}
+        },
+        "tube2": {
+          "id": "film:objects/cinematics/cryotube/cryotube",
+          "graph": "objects/cinematics/cryotube/cinematics/letterboxes/130lc_epilogue/130lc_epilogue",
+          "do": {"motion": "130lc04_cin_cryo_tube2_4", "rate": 0}
+        },
+        "tube3": {
+          "id": "film:objects/cinematics/cryotube/cryotube",
+          "graph": "objects/cinematics/cryotube/cinematics/letterboxes/130lc_epilogue/130lc_epilogue",
+          "do": {"motion": "130lc04_cin_cryo_tube3_4", "rate": 0}
+        },
+        "rack": {
+          "id": "film:objects/cinematics/human/gun_rack/gun_rack",
+          "graph": "objects/cinematics/human/gun_rack/cinematics/130lc_epilogue/130lc_epilogue",
+          "do": {"motion": "130lc04_cin_gun_rack_4"}
+        },
+        "glow": {
+          "id": "film:objects/cinematics/cinematic_fx_anchor/cinematic_fx_anchor",
+          "graph": "objects/cinematics/cinematic_fx_anchor/cinematics/130lc_epilogue/130lc_epilogue"
+        },
+        "lamp": {"id": "film:objects/cinematics/cinematic_fx_anchor/cinematic_fx_anchor"},
+        "box": {"id": "film:objects/cinematics/human/frigate/frigate_debris/high_res/high_debris_a/high_debris_a"},
+        "box1": {"id": "film:objects/cinematics/human/frigate/frigate_debris/high_res/high_debris_b/high_debris_b"},
+        "gun": {"id": "film:objects/weapons/rifle/assault_rifle/assault_rifle"},
+        "bit": {"id": "film:objects/cinematics/human/frigate/frigate_debris/low_res/low_debris_b/low_debris_b"},
+        "bit1": {"id": "film:objects/cinematics/human/frigate/frigate_debris/low_res/low_debris_f/low_debris_f"},
+        "bit2": {"id": "film:objects/cinematics/human/frigate/frigate_debris/low_res/low_debris_h/low_debris_h"},
+        "lamp1": {"id": "film:objects/cinematics/cinematic_fx_anchor/cinematic_fx_anchor"},
+        "lamp2": {"id": "film:objects/cinematics/cinematic_fx_anchor/cinematic_fx_anchor"}
+      },
+      "shots": [
+        {
+          "seconds": 9.0,
+          "wait": 5.4,
+          "lines": [2],
+          "rest": 1.6,
+          "eye": {"keys": [[0, [0.5, 1.5, 36.0], [-0.1, 1.9, 14.0], 60, 5], [9, [0.3, 1.6, 33.5], [0.0, 1.9, 12.0], 56, 2]], "hand": 0.03},
+          "do": {
+            "lamp": {"at": [0.0, 3.2, 12.0]},
+            "lamp1": {"at": [-1.2, 3.2, 20.0]},
+            "lamp2": {"at": [1.2, 3.2, 27.0]},
+            "box": {"at": [-0.9, 1.9, 29.0], "turn": [40, 20, 10], "drift": [0.02, 0.01, 0.0], "spin": [5, 3, 2], "pull": [0, 0.02, -0.9], "after": 4.2},
+            "box1": {"at": [1.0, 2.5, 25.0], "turn": [120, 50, 30], "drift": [-0.02, 0.0, 0.01], "spin": [-4, 2, 3], "pull": [0, 0.02, -1.1], "after": 4.2},
+            "gun": {"at": [0.25, 1.5, 31.5], "turn": [70, 15, 40], "drift": [0.0, 0.01, 0.0], "spin": [6, 2, 4], "pull": [0, 0.02, -0.8], "after": 4.2},
+            "bit": {"at": [-0.3, 2.9, 23.0], "turn": [10, 80, 0], "spin": [7, 3, 0], "pull": [0, 0.02, -1.2], "after": 4.2},
+            "bit1": {"at": [0.7, 1.1, 21.0], "turn": [200, 10, 60], "spin": [-5, 4, 2], "pull": [0, 0.02, -1.0], "after": 4.2},
+            "bit2": {"at": [-1.3, 1.0, 24.5], "turn": [80, 40, 10], "spin": [3, -4, 3], "pull": [0, 0.02, -1.1], "after": 4.2}
+          },
+          "light": [
+            {
+              "on": "lamp",
+              "marker": "marker",
+              "room": 1,
+              "lamps": [{"way": [0, 0], "far": 0, "flags": 6, "light": "cinematics/ubercam_exports/130lc_epilogue/lights/space_bounce"}]
+            },
+            {
+              "on": "lamp1",
+              "marker": "marker",
+              "room": 1,
+              "lamps": [{"way": [0, 0], "far": 0, "flags": 6, "light": "cinematics/ubercam_exports/130lc_epilogue/lights/space_bounce"}]
+            },
+            {
+              "on": "lamp2",
+              "marker": "marker",
+              "room": 1,
+              "lamps": [{"way": [0, 0], "far": 0, "flags": 6, "light": "cinematics/ubercam_exports/130lc_epilogue/lights/space_bounce"}]
+            }
+          ]
+        },
+        {
+          "seconds": 7.5,
+          "eye": {"film": "epilogue/3/3", "from": 420, "rate": -1.4},
+          "do": {
+            "chief": {"motion": "130lc04_cin_chief_4", "from": 700, "rate": 0},
+            "cortana": {"motion": "130lc04_cin_cortana_4", "from": 120},
+            "glow": {"motion": "130lc04_bounce_4"}
+          },
+          "light": [
+            {"on": "cortana", "marker": "", "room": 1, "around": [{"way": [0, 0], "colour": [0.81177, 0.85882, 1.0], "soft": 1}]},
+            {
+              "on": "glow",
+              "marker": "marker",
+              "room": 1,
+              "lamps": [{"way": [0, 0], "far": 0, "flags": 6, "light": "cinematics/ubercam_exports/130lc_epilogue/lights/cortana_sphere"}]
+            }
+          ],
+          "values": {"stand.cortana_stand": [[0, 1, 0]], "cortana.glow_on": [[0, 1, 0]], "cortana.glow_scale": [[0, 0.34, 0]]}
+        },
+        {
+          "seconds": 3.6,
+          "eye": {"film": "epilogue/3/1", "from": 150, "rate": -0.9},
+          "do": {"chief": {"motion": "130lc04_cin_chief_2", "from": 158, "rate": -1.0}, "glow": {"motion": "130lc04_bounce_2"}},
+          "light": [
+            {
+              "on": "glow",
+              "marker": "marker",
+              "room": 1,
+              "lamps": [{"way": [0, 0], "far": 0, "flags": 6, "light": "cinematics/ubercam_exports/130lc_epilogue/lights/cortana_sphere"}]
+            }
+          ]
+        },
+        {
+          "seconds": 3.4,
+          "eye": {"film": "epilogue/2/6", "from": 69, "rate": -0.65},
+          "do": {"chief": {"motion": "130lc03_cin_chief_7", "from": 70, "rate": -0.65}, "cortana": {"motion": "130lc03_cin_cortana_7"}},
+          "light": [
+            {"on": "cortana", "marker": "", "room": 1, "around": [{"way": [0, 0], "colour": [0.81177, 0.85882, 1.0], "soft": 1}]},
+            {
+              "on": "cortana",
+              "marker": "head",
+              "room": 1,
+              "lamps": [{"way": [0, 0], "far": 0, "flags": 6, "light": "cinematics/ubercam_exports/130lc_epilogue/lights/cortana_sphere"}]
+            }
+          ],
+          "values": {"stand.cortana_stand": [[0, 1, 0]], "cortana.glow_on": [[0, 1, 0]], "cortana.glow_scale": [[0, 0.34, 0]]}
+        },
+        {
+          "seconds": 4.6,
+          "eye": {"film": "epilogue/2/5", "from": 114, "rate": -0.8},
+          "do": {
+            "cortana": {"motion": "130lc03_cin_cortana_6", "from": 114, "rate": -0.8},
+            "chief": {"motion": "130lc03_cin_chief_6", "from": 115, "rate": -0.8}
+          },
+          "light": [
+            {"on": "cortana", "marker": "", "room": 1, "around": [{"way": [0, 0], "colour": [0.81177, 0.85882, 1.0], "soft": 1}]},
+            {
+              "on": "cortana",
+              "marker": "head",
+              "room": 1,
+              "lamps": [{"way": [0, 0], "far": 0, "flags": 6, "light": "cinematics/ubercam_exports/130lc_epilogue/lights/cortana_sphere"}]
+            }
+          ],
+          "values": {"stand.cortana_stand": [[0, 1, 0]], "cortana.glow_on": [[0, 1, 0]], "cortana.glow_scale": [[0, 0.34, 0]]}
+        },
+        {
+          "wait": 1.0,
+          "lines": [3],
+          "rest": 0.5,
+          "eye": {"film": "epilogue/2/1", "from": 232, "rate": 0.4},
+          "do": {
+            "chief": {"motion": "130lc03_cin_chief_2", "from": 232, "rate": 0.4},
+            "cortana": {"motion": "130lc03_cin_cortana_2", "from": 232, "rate": 0.4},
+            "glow": {"motion": "130lc03_bounce_2", "from": 232}
+          },
+          "light": [
+            {"on": "cortana", "marker": "", "room": 1, "around": [{"way": [0, 0], "colour": [0.81177, 0.85882, 1.0], "soft": 1}]},
+            {
+              "on": "glow",
+              "marker": "marker",
+              "room": 1,
+              "lamps": [{"way": [0, 0], "far": 0, "flags": 6, "light": "cinematics/ubercam_exports/130lc_epilogue/lights/cortana_sphere"}]
+            },
+            {"on": "chief", "marker": "", "room": 1, "around": [{"way": [160, 50], "colour": [0.05, 0.09, 0.17], "soft": 0.15}]}
+          ],
+          "values": {"stand.cortana_stand": [[0, 1, 0]], "cortana.glow_on": [[0, 1, 0]], "cortana.glow_scale": [[0, 0.34, 0]]}
+        },
+        {
+          "wait": 0.3,
+          "lines": [4],
+          "rest": 0.5,
+          "eye": {"film": "epilogue/2/2", "from": 0, "rate": 0.45},
+          "do": {"cortana": {"motion": "130lc03_cin_cortana_3", "rate": 0.45}, "glow": {"motion": "130lc03_bounce_3"}},
+          "light": [
+            {"on": "cortana", "marker": "", "room": 1, "around": [{"way": [0, 0], "colour": [0.81177, 0.85882, 1.0], "soft": 1}]},
+            {
+              "on": "glow",
+              "marker": "marker",
+              "room": 1,
+              "lamps": [{"way": [0, 0], "far": 0, "flags": 6, "light": "cinematics/ubercam_exports/130lc_epilogue/lights/cortana_sphere"}]
+            }
+          ],
+          "values": {"stand.cortana_stand": [[0, 1, 0]], "cortana.glow_on": [[0, 1, 0]], "cortana.glow_scale": [[0, 0.34, 0]]}
+        },
+        {
+          "wait": 0.3,
+          "lines": [5],
+          "rest": 0.4,
+          "eye": {"film": "epilogue/2/1", "from": 264, "rate": 0.4},
+          "do": {
+            "chief": {"motion": "130lc03_cin_chief_2", "from": 264, "rate": 0.4},
+            "cortana": {"motion": "130lc03_cin_cortana_2", "from": 264, "rate": 0.4},
+            "glow": {"motion": "130lc03_bounce_2", "from": 264}
+          },
+          "light": [
+            {"on": "cortana", "marker": "", "room": 1, "around": [{"way": [0, 0], "colour": [0.81177, 0.85882, 1.0], "soft": 1}]},
+            {
+              "on": "glow",
+              "marker": "marker",
+              "room": 1,
+              "lamps": [{"way": [0, 0], "far": 0, "flags": 6, "light": "cinematics/ubercam_exports/130lc_epilogue/lights/cortana_sphere"}]
+            },
+            {"on": "chief", "marker": "", "room": 1, "around": [{"way": [160, 50], "colour": [0.05, 0.09, 0.17], "soft": 0.15}]}
+          ],
+          "values": {"stand.cortana_stand": [[0, 1, 0]], "cortana.glow_on": [[0, 1, 0]], "cortana.glow_scale": [[0, 0.34, 0]]}
+        },
+        {
+          "wait": 0.3,
+          "lines": [6],
+          "rest": 0.5,
+          "eye": {"film": "epilogue/3/2", "from": 0, "rate": 0.6},
+          "do": {"cortana": {"motion": "130lc04_cin_cortana_3", "rate": 0.6}, "glow": {"motion": "130lc04_bounce_3"}},
+          "light": [
+            {"on": "cortana", "marker": "", "room": 1, "around": [{"way": [0, 0], "colour": [0.81177, 0.85882, 1.0], "soft": 1}]},
+            {
+              "on": "glow",
+              "marker": "marker",
+              "room": 1,
+              "lamps": [{"way": [0, 0], "far": 0, "flags": 6, "light": "cinematics/ubercam_exports/130lc_epilogue/lights/cortana_sphere"}]
+            }
+          ],
+          "values": {"stand.cortana_stand": [[0, 1, 0]], "cortana.glow_on": [[0, 1, 0]], "cortana.glow_scale": [[0, 0.34, 0]]}
+        },
+        {
+          "wait": 0.5,
+          "lines": [7],
+          "rest": 0.7,
+          "eye": {"film": "epilogue/2/3", "from": 10, "rate": 0.5},
+          "do": {"chief": {"motion": "130lc03_cin_chief_4", "from": 10, "rate": 0.5}, "cortana": {"motion": "130lc03_cin_cortana_4", "rate": 0.5}},
+          "light": [
+            {
+              "on": "chief",
+              "marker": "",
+              "room": 1,
+              "around": [{"way": [180, 30], "colour": [0.03, 0.06, 0.12], "soft": 0}, {"way": [270, 100], "colour": [0.05, 0.1, 0.2], "soft": 0}],
+              "lamps": [{"way": [315, 140], "far": 3.048, "flags": 0, "light": "cinematics/ubercam_exports/130lc_epilogue/lights/cortana_falloff2"}]
+            },
+            {"on": "cortana", "marker": "", "room": 1, "around": [{"way": [0, 0], "colour": [0.81177, 0.85882, 1.0], "soft": 1}]},
+            {
+              "on": "cortana",
+              "marker": "head",
+              "room": 1,
+              "lamps": [{"way": [0, 0], "far": 0, "flags": 6, "light": "cinematics/ubercam_exports/130lc_epilogue/lights/cortana_sphere"}]
+            }
+          ],
+          "values": {"stand.cortana_stand": [[0, 1, 0]], "cortana.glow_on": [[0, 1, 0]], "cortana.glow_scale": [[0, 0.34, 0]]}
+        },
+        {
+          "wait": 0.2,
+          "lines": [8],
+          "rest": 1.4,
+          "fades": [[-0.8, 1, 0.8]],
+          "eye": {"film": "epilogue/2/4", "from": 0, "rate": 0.5},
+          "do": {"cortana": {"motion": "130lc03_cin_cortana_5", "rate": 0.5}, "glow": {"motion": "130lc03_bounce_5"}},
+          "light": [
+            {"on": "cortana", "marker": "", "room": 1, "around": [{"way": [0, 0], "colour": [0.81177, 0.85882, 1.0], "soft": 1}]},
+            {
+              "on": "glow",
+              "marker": "marker",
+              "room": 1,
+              "lamps": [{"way": [0, 0], "far": 0, "flags": 6, "light": "cinematics/ubercam_exports/130lc_epilogue/lights/cortana_sphere"}]
+            }
+          ],
+          "values": {"stand.cortana_stand": [[0, 1, 0]], "cortana.glow_on": [[0, 1, 0]], "cortana.glow_scale": [[0, 0.34, 0]]}
+        }
+      ]
+    }
+  ]
+}

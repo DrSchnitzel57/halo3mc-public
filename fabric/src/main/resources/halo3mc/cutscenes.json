@@ -196,6 +196,12 @@
       ]
     },
     {
+      "id": "adrift",
+      "film": "adrift",
+      "room": "dawn",
+      "duration": 75.0
+    },
+    {
       "id": "halo_epilogue",
       "film": "epilogue",
       "room": "dawn",

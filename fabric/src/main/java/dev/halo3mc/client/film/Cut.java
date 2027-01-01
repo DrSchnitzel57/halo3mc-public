@@ -32,8 +32,8 @@ import org.joml.Vector3f;
  *     "sounds": [[seconds, path]], "fades": [[seconds, 1 for black, over]]}]}]}
  * </pre>
  *
- * What somebody does is {@code {"motion", "from", "rate", "at", "turn", "drift", "pull", "spin"}}: a motion from a picture on, or only a place,
- * with the way it drifts in a second, how that grows, and how it turns. Places are blocks from the scene's own; turns are degrees. A shot is as long
+ * What somebody does is {@code {"motion", "from", "rate", "at", "turn", "drift", "pull", "after", "spin"}}: a motion from a picture on, or only a place,
+ * with the way it drifts in a second, how that grows from a second on, and how it turns. Places are blocks from the scene's own; turns are degrees. A shot is as long
  * as its lines need. Time is never stretched.
  */
 final class Cut {
@@ -187,9 +187,10 @@ final class Cut {
         Reel.Place place = null;
         if (does.has("at")) {
             Vector3f at = three(does, "at"), turn = three(does, "turn"), drift = three(does, "drift"), pull = three(does, "pull"), spin = three(does, "spin");
+            float after = number(does, "after", 0.0f);
             place = frame -> {
-                float t = (float) (frame / Reel.RATE);
-                return new Matrix4f().translation(at.x + drift.x * t + pull.x * t * t / 2, at.y + drift.y * t + pull.y * t * t / 2, at.z + drift.z * t + pull.z * t * t / 2)
+                float t = (float) (frame / Reel.RATE), u = Math.max(t - after, 0.0f);
+                return new Matrix4f().translation(at.x + drift.x * t + pull.x * u * u / 2, at.y + drift.y * t + pull.y * u * u / 2, at.z + drift.z * t + pull.z * u * u / 2)
                         .rotateYXZ((float) Math.toRadians(turn.x + spin.x * t), (float) Math.toRadians(turn.y + spin.y * t), (float) Math.toRadians(turn.z + spin.z * t));
             };
         }
@@ -239,8 +240,8 @@ final class Cut {
             if (hand > 0.0f) {
                 to.add(hand * sway(t, 0.31f, 0.0f), hand * sway(t, 0.37f, 2.0f), hand * sway(t, 0.29f, 4.0f));
             }
-            Vector3f ahead = new Vector3f(to).sub(at).normalize();
-            turn.identity().lookAlong(ahead, new Vector3f(0.0f, 1.0f, 0.0f)).conjugate();
+            Vector3f behind = new Vector3f(at).sub(to).normalize();
+            turn.identity().lookAlong(behind, new Vector3f(0.0f, 1.0f, 0.0f)).conjugate();
             turn.rotateZ((float) Math.toRadians(b.roll() + (c.roll() - b.roll()) * u + hand * 12.0f * sway(t, 0.23f, 1.0f)));
             double across = Math.toRadians(b.wide() + (c.wide() - b.wide()) * u);
             return (float) (2.0 * Math.atan(Math.tan(across / 2.0) * 9.0 / 16.0));

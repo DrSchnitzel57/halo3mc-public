@@ -6,6 +6,7 @@
 #include <minecraft:projection.glsl>
 #include <minecraft:fog.glsl>
 #include <halo3mc:halo_frame.glsl>
+#include <halo3mc:halo_place.glsl>
 
 layout(std140) uniform HaloDay {
     vec4 Eye;
@@ -20,19 +21,16 @@ layout(location = 0) out vec4 fragColor;
 
 ivec2 last;
 
-float ahead(ivec2 at) {
-    return min(ProjMat[3][2] / max(texelFetch(SceneDepth, clamp(at, ivec2(0), last), 0).r + ProjMat[2][2], 1e-6), 1e4);
-}
+mat4 back;
 
 vec3 place(ivec2 at) {
-    float far = ahead(at);
-    vec2 flat_ = (vec2(at) + 0.5) / vec2(last + 1) * 2.0 - 1.0;
-    return vec3((flat_.x + ProjMat[2][0]) / ProjMat[0][0] * far, (flat_.y + ProjMat[2][1]) / ProjMat[1][1] * far, -far);
+    return placed(back, at, last, texelFetch(SceneDepth, clamp(at, ivec2(0), last), 0).r);
 }
 
 void main() {
     ivec2 at = ivec2(gl_FragCoord.xy);
     last = textureSize(SceneDepth, 0) - 1;
+    back = inverse(ProjMat);
     vec4 seen = texelFetch(Picture, at, 0);
     // The sky is as it is, and Halo's own things have had their light already.
     if (texelFetch(SceneDepth, at, 0).r <= 0.0 || seen.a > 0.2 && seen.a < 0.3 || seen.a > 0.45 && seen.a < 0.55) {
@@ -46,7 +44,7 @@ void main() {
     for (int y = -1; y <= 1; y++) {
         for (int x = -1; x <= 1; x++) {
             ivec2 m = clamp(base + ivec2(x, y), ivec2(0), edge);
-            float same = exp(-abs(ahead(m * 2) + here.z) * 6.0 / (0.3 - here.z * 0.05)) + 1e-4;
+            float same = exp(-abs(place(m * 2).z - here.z) * 6.0 / (0.3 - here.z * 0.05)) + 1e-4;
             float w = same * (x == 0 && y == 0 ? 1.0 : x == 0 || y == 0 ? 0.8 : 0.6);
             sum += texelFetch(Mask, m, 0).rg * w;
             all += w;

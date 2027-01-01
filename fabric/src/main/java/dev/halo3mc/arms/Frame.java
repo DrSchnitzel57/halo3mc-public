@@ -3,7 +3,6 @@ package dev.halo3mc.arms;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
 import dev.halo3mc.Halo3Mod;
 import dev.halo3mc.HaloFiles;
 import dev.halo3mc.arms.Arms.Body;
@@ -14,7 +13,6 @@ import dev.halo3mc.motion.HaloMotions.Motion;
 import dev.halo3mc.motion.HaloPose;
 import dev.halo3mc.motion.HaloSkeleton;
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -350,11 +348,10 @@ public final class Frame {
     private static Plans read() {
         Plans out = new Plans(new HashMap<>(), new HashMap<>());
         try {
-            byte[] file = HaloFiles.read("objects.json");
-            if (file == null) {
+            JsonObject all = HaloFiles.objects();
+            if (all == null) {
                 return out;
             }
-            JsonObject all = JsonParser.parseString(new String(file, StandardCharsets.UTF_8)).getAsJsonObject();
             for (var e : all.getAsJsonObject("ids").entrySet()) {
                 JsonObject o = e.getValue().getAsJsonObject();
                 out.ids.put(e.getKey(), new String[] {text(o, "object"), text(o, "variant")});

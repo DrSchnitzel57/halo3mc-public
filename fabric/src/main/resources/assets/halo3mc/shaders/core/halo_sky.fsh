@@ -17,7 +17,7 @@ layout(std140) uniform HaloSky {
     vec4 Sunlight;   // the sun's light down here; how dark it is, 0 to 1
     vec4 Haze;       // what the land fades into, as shown; how high it reaches
     vec4 Dark;       // the sky without a sun; how bright the stars are
-    vec4 StarsX;
+    vec4 StarsX;     // in the last places: how far below level the land ends, ahead along the ring and behind
     vec4 StarsY;
     vec4 StarsZ;
     vec4 Overhead;   // the light of the open sky; brightness of the ring
@@ -44,6 +44,19 @@ vec3 light(vec3 stored) {
 
 float grey(vec3 c) {
     return dot(c, vec3(0.2126, 0.7152, 0.0722));
+}
+
+/**
+ * Where the sky of that direction would be if the land ended level with us. From high up it ends lower, and the
+ * horizon, its haze and the foot of the ring go down with it; overhead all stays where it is.
+ */
+vec3 lifted(vec3 way) {
+    const float TOP = 1.15;
+    float dip = mix(StarsY.w, StarsX.w, smoothstep(-0.35, 0.35, dot(way, RingAlong.xyz)));
+    float high = asin(clamp(way.y, -1.0, 1.0));
+    float part = clamp((TOP - high) / (TOP + dip), 0.0, 1.0);
+    float now = high >= -dip ? high + dip * pow(part, 1.3) : high + dip;
+    return vec3(way.xz * (cos(now) / max(length(way.xz), 1e-4)), sin(now)).xzy;
 }
 
 /** The air in a direction. */
@@ -134,7 +147,7 @@ vec4 ring(vec3 way) {
     float soft = fwidth(s);
     float round_ = 2.0 * atan(u, abs(f)) * (f < 0.0 ? -1.0 : 1.0);
     // What is close by is the land we stand on, not something in the sky.
-    float cover = u <= 0.0 ? 0.0 : (1.0 - smoothstep(1.0 - soft, 1.0 + soft, abs(s))) * smoothstep(0.09, 0.30, t);
+    float cover = u <= 0.0 ? 0.0 : (1.0 - smoothstep(1.0 - soft, 1.0 + soft, abs(s))) * smoothstep(0.03, 0.20, t);
     const float TILES = 22.0;
     vec2 at = vec2(round_ / (2.0 * PI) * TILES, s * 0.5 + 0.5);
     // Derivatives without the seam overhead, where one end meets the other.
@@ -196,12 +209,11 @@ float thick(vec2 at, float cover) {
 }
 
 /** Lays the clouds over a colour. */
-vec3 clouds(vec3 way, vec3 behind, vec3 overhead, vec3 horizon) {
+vec3 clouds(vec3 way, float towards, vec3 behind, vec3 overhead, vec3 horizon) {
     float up = way.y;
     if (up <= 0.004) {
         return behind;
     }
-    float towards = max(dot(way, Sun.xyz), 0.0);
     float silver = 0.35 * pow(towards, 6.0) + 1.3 * pow(towards, 90.0);
     float rain = Weather.y;
     vec3 colour = behind;
@@ -246,30 +258,33 @@ vec3 clouds(vec3 way, vec3 behind, vec3 overhead, vec3 horizon) {
 
 void main() {
     vec3 way = normalize(vWay);
+    vec3 over = lifted(way);
 #ifdef HALO_RING_OVERLAY
     vec4 planet = giant(way);
-    vec4 band = ring(way);
+    vec4 band = ring(over);
     float cover = 1.0 - band.a * planet.a;
     // Fade gently into Complementary's horizon haze and overcast rain; daytime sky scatters in front of the ring.
-    float vis = smoothstep(0.04, 0.26, way.y) * (1.0 - Weather.y * 0.92);
+    float vis = smoothstep(0.0, 0.20, over.y) * (1.0 - Weather.y * 0.92);
     float alpha = clamp(cover * vis * mix(0.62, 0.96, Sunlight.w), 0.0, 1.0);
     if (alpha < 0.002) {
         discard;
     }
-    vec3 out_ = (planet.rgb * 0.55 * band.a + band.rgb) * clear(way.y);
+    vec3 out_ = (planet.rgb * 0.55 * band.a + band.rgb) * clear(over.y);
     // Subtle daytime atmospheric veil keeps the sunlit ring feeling far behind the clouds rather than pasted on top.
-    vec3 veil = air(way) * 0.55 * (1.0 - Sunlight.w);
+    vec3 veil = air(over) * 0.55 * (1.0 - Sunlight.w);
+    // At night the dark side of it is no darker than the air before it.
+    veil += Dark.rgb * (0.6 + 0.9 * exp(-max(over.y, 0.0) * 5.0));
     vec3 shown = pow(1.0 - exp(-(out_ + veil) * Eye.w * 1.15), vec3(1.0 / 2.2));
     fragColor = vec4(shown, alpha);
 #else
-    vec3 up = air(way);
+    vec3 up = air(over);
     vec3 overhead = air(vec3(0.0, 1.0, 0.0)) + Dark.rgb * 1.4;
     vec3 flatWay = normalize(vec3(way.x, 0.035, way.z));
     vec3 horizon = air(flatWay) + Dark.rgb * 2.2;
-    vec3 left = clear(way.y);
+    vec3 left = clear(over.y);
 
     vec4 planet = giant(way);
-    vec4 band = ring(way);
+    vec4 band = ring(over);
     vec3 out_ = stars(way) * Dark.w * planet.a;
     out_ += planet.rgb * 0.55;
     // The sun: a small fierce disc and the glare around it.
@@ -281,20 +296,20 @@ void main() {
     out_ = out_ * band.a + band.rgb;
 
     // By day it stands out against the blue rather than drowning in it.
-    float stands = (1.0 - band.a) * smoothstep(0.02, 0.22, way.y) * (1.0 - Sunlight.w);
+    float stands = (1.0 - band.a) * smoothstep(0.02, 0.22, over.y) * (1.0 - Sunlight.w);
     up *= 1.0 - 0.46 * stands;
-    vec3 colour = out_ * left + up + Dark.rgb * (1.0 + 1.2 * exp(-max(way.y, 0.0) * 5.0));
+    vec3 colour = out_ * left + up + Dark.rgb * (1.0 + 1.2 * exp(-max(over.y, 0.0) * 5.0));
     // Rain hangs a grey lid over it all.
     vec3 lid = vec3(grey(overhead + horizon) * 0.36) * vec3(0.92, 0.98, 1.06);
     colour = mix(colour, lid, Weather.y * 0.92);
     overhead = mix(overhead, lid, Weather.y * 0.92);
     horizon = mix(horizon, lid, Weather.y * 0.92);
-    colour = clouds(way, colour, overhead, horizon);
+    colour = clouds(over, max(towards, 0.0), colour, overhead, horizon);
     colour += vec3(0.5, 0.6, 0.8) * Weather.z * 0.25;
 
     vec3 shown = pow(1.0 - exp(-colour * Eye.w), vec3(1.0 / 2.2));
     // Down to where the land ends it is what the land fades into.
-    shown = mix(shown, Haze.rgb, 1.0 - smoothstep(-0.004, Haze.w, way.y));
+    shown = mix(shown, Haze.rgb, 1.0 - smoothstep(-0.004, Haze.w, over.y));
     float grain = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) - 0.5;
     fragColor = vec4(shown + grain / 255.0, 1.0);
 #endif

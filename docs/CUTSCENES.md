@@ -22,6 +22,17 @@ end of Halo 3 in the rooms it plays in, the map `dawn`.
 - An actor's motion in a shot is called `<motion>_<shot>`, and has him where he belongs. Lights go by the camera, or by the marker they hang on.
 - The rooms were never lit; only lamps that move about shine in them. `Level.unlit` gives all of it the same glimmer.
 
+## Our own scenes
+
+A `film` that is not one of Bungie's is one of ours: `fabric/src/main/resources/halo3mc/films/<name>.json`, put together by `client/film/Cut` from
+what Halo's scenes hold: their actors, motions, rooms and cameras. The comment at the top of `Cut` explains every field. `/halo3 campaign cutscene adrift`
+plays the opening of the story.
+
+- A scene names its `talk` in the script. A shot lists which `lines` are said in it and is as long as they need; nothing is stretched.
+- A camera is one of Halo's (`"film": "epilogue/2/1"`, from a picture on, at a rate) or our own `keys`.
+- Start the game with `-Dhalo3mc.films=<folder>` and a scene is read from there anew whenever it begins. Only the JSON has to change then.
+- The models and sounds come with `--films`, listed in `films/objects.json` next to the big `objects.json`.
+
 ## Verify
 
 Close Minecraft first. From `fabric` with the project JDK, run these individually.

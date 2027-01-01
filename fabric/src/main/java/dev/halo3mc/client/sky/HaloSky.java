@@ -207,6 +207,45 @@ public final class HaloSky {
         return x * x * (3.0f - 2.0f * x);
     }
 
+    /** How far below level the land ends, along the ring and the other way, as angles; and when they were last worked out. */
+    private static float lowerAhead, lowerBehind;
+    private static long lowered = Long.MIN_VALUE;
+
+    /**
+     * Looks how far down the edge of the land is from up here, for the foot of the ring to stand on it.
+     * Only the land either foot comes down to counts, and it moves there slowly: chunks come and go.
+     */
+    private static void lower(ClientLevel level) {
+        long now = System.nanoTime();
+        float step = lowered == Long.MIN_VALUE || now < lowered ? 1.0f : 1.0f - (float) Math.exp((lowered - now) * 1.0e-9);
+        lowered = now;
+        var eye = Minecraft.getInstance().gameRenderer.mainCamera().position();
+        int far = Minecraft.getInstance().options.getEffectiveRenderDistance() * 16;
+        for (int end = 0; end < 2; end++) {
+            float sum = 0.0f;
+            for (int i = -2; i <= 2; i++) {
+                double turn = RUNS + Math.PI * end + i * 0.16;
+                double land = level.getLevelData().getHorizonHeight(level);
+                // The outermost chunks may not be there yet: then it is the next one in that counts.
+                for (double at = far; at >= far * 0.6; at -= 16.0) {
+                    int x = (int) Math.floor(eye.x + Math.sin(turn) * at);
+                    int z = (int) Math.floor(eye.z + Math.cos(turn) * at);
+                    if (level.hasChunk(x >> 4, z >> 4)) {
+                        land = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, x, z);
+                        break;
+                    }
+                }
+                sum += (float) Math.atan2(eye.y - land, far);
+            }
+            float want = Math.clamp(sum / 5.0f, 0.0f, 0.75f);
+            if (end == 0) {
+                lowerAhead += (want - lowerAhead) * step;
+            } else {
+                lowerBehind += (want - lowerBehind) * step;
+            }
+        }
+    }
+
     /** Turns the rain and thunder of the hour into grey. */
     private static float rain(ClientLevel level) {
         return Math.clamp(level.getRainLevel(partial()) * (0.86f + 0.14f * level.getThunderLevel(partial())), 0.0f, 1.0f);
@@ -308,8 +347,8 @@ public final class HaloSky {
         vector(out, haze.x, haze.y, haze.z, 0.045f);
         vector(out, DARK[0], DARK[1], DARK[2], night * (1.0f - rain));
         Matrix3f stars = new Matrix3f().rotateZ(-star).rotateX(-0.36f);
-        vector(out, stars.m00, stars.m10, stars.m20, 0.0f);
-        vector(out, stars.m01, stars.m11, stars.m21, 0.0f);
+        vector(out, stars.m00, stars.m10, stars.m20, lowerAhead);
+        vector(out, stars.m01, stars.m11, stars.m21, lowerBehind);
         vector(out, stars.m02, stars.m12, stars.m22, 0.0f);
         // By day the eye is closed to it; it still has to be seen.
         vector(out, 0.0f, 0.0f, 0.0f, 0.95f + (0.10f - 0.95f) * night);
@@ -384,6 +423,7 @@ public final class HaloSky {
             }
         }
         work(level);
+        lower(level);
         CommandEncoder encoder = RenderSystem.getDevice().createCommandEncoder();
         colours(encoder);
         uniforms = encoder.transientMemory().uploadGpu(block(level), 256, GpuBuffer.USAGE_UNIFORM);

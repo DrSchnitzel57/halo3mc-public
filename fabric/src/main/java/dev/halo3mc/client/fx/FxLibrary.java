@@ -99,7 +99,7 @@ final class FxLibrary {
         warmed = true;
         READER.execute(() -> {
             Deque<String> queue = new ArrayDeque<>();
-            for (String file : new String[] {"arms.json", "objects.json"}) {
+            for (String file : new String[] {"arms.json", "objects.json", "films/objects.json"}) {
                 try {
                     byte[] data = HaloFiles.read(file);
                     if (data != null) {

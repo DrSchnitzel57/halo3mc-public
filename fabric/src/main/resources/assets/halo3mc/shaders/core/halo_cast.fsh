@@ -7,6 +7,7 @@
 #include <minecraft:projection.glsl>
 #include <halo3mc:halo_frame.glsl>
 #include <halo3mc:halo_shadow.glsl>
+#include <halo3mc:halo_place.glsl>
 
 uniform sampler2D Picture;
 uniform sampler2D SceneDepth;
@@ -19,11 +20,10 @@ layout(location = 0) out vec4 fragColor;
 
 ivec2 last;
 
+mat4 back;
+
 vec3 place(ivec2 at) {
-    float depth = texelFetch(SceneDepth, clamp(at, ivec2(0), last), 0).r;
-    float ahead = min(ProjMat[3][2] / max(depth + ProjMat[2][2], 1e-6), 1e4);
-    vec2 flat_ = (vec2(at) + 0.5) / vec2(last + 1) * 2.0 - 1.0;
-    return vec3((flat_.x + ProjMat[2][0]) / ProjMat[0][0] * ahead, (flat_.y + ProjMat[2][1]) / ProjMat[1][1] * ahead, -ahead);
+    return placed(back, at, last, texelFetch(SceneDepth, clamp(at, ivec2(0), last), 0).r);
 }
 
 vec3 light(ivec2 at) {
@@ -90,6 +90,7 @@ float reached(int lamp, vec3 to, float far) {
 void main() {
     ivec2 at = ivec2(gl_FragCoord.xy);
     last = textureSize(SceneDepth, 0) - 1;
+    back = inverse(ProjMat);
     vec4 seen = texelFetch(Picture, at, 0);
     if (texelFetch(SceneDepth, at, 0).r <= 0.0) {
         discard;

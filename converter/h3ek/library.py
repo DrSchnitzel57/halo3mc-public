@@ -522,9 +522,8 @@ class Library:
             films.export(self.kit, self.out, name, json.loads((self.out / "maps" / f"{room}.json").read_text())["shift"])
 
     def only_films(self) -> bool:
-        """Adds Halo's cutscenes to files that are there already, which takes minutes and not an hour."""
+        """Writes what Halo's cutscenes need on top of files that were made before there were any: a small pack of its own, or beside those."""
         played, (filmed, heard) = effects.Effects(self.kit, self.shaders), films.played(self.kit)
-        table = json.loads((self.out / "objects.json").read_text())
         rooms = {room for _, room in films.FILMS.values()}
         more = self.describe(films.entries(self.kit) | maps.entries(self.kit, rooms))
         for kind, path in {*filmed, *((a[0], a[1]) for o in more["objects"].values() for a in o.get("attachments", ()) if a[0] in effects.WRITTEN)}:
@@ -544,14 +543,13 @@ class Library:
             self.step("Pictures", n, len(textures))
             self.texture(path)
         noise = sounds.Sounds(self.kit, self.out, self.force, self.voices, self.sfx, self.step)
+        noise.wanted, noise.loops = set(), set()  # everything else has been made
         for kind, path in (*played.sounds, *(h for h in heard if not h[1].startswith("sound/dialog/"))):
             noise.want(kind, path)
         noise.speech({path for _, path in heard if path.startswith("sound/dialog/")})
         noise.write()
         self.problems += played.problems + noise.problems
-        for key in ("ids", "objects"):
-            table[key] |= more[key]
-        files.put(self.out / "objects.json", json.dumps(table, separators=(",", ":")))
+        files.put(self.out / "films" / "objects.json", json.dumps(more, separators=(",", ":")))
         return True
 
 
@@ -700,7 +698,7 @@ def main(argv: list[str] | None = None, say=print, step=lambda what, done, whole
     parser.add_argument("--levels", help="which of the campaign's levels, with commas, such as the_covenant,halo; or none; all by default")
     parser.add_argument("--workers", type=int, default=min(8, os.cpu_count() or 1), help="parallel worker count (default up to 8)")
     parser.add_argument("--force", action="store_true")
-    parser.add_argument("--films", action="store_true", help="only add Halo's cutscenes to files that are there already")
+    parser.add_argument("--films", action="store_true", help="only what Halo's cutscenes need, for files that were made without them")
     parser.add_argument("--seconds", type=float, default=1e9, help="stop after this long; run again to continue")
     options = parser.parse_args(argv)
     keep_maps = _chosen(options.maps, maps.MAPS, {"core": set(HOME) & set(maps.MAPS)})

@@ -110,7 +110,9 @@ public final class HaloCommands {
                                     String id = StringArgument.getString(ctx, "id");
                                     if (dev.halo3mc.story.Cutscene.watching(p)) return 0;
                                     if (dev.halo3mc.story.CutsceneSpec.get(id) != null && !dev.halo3mc.story.CutsceneSpec.get(id).film().isEmpty()) {
-                                        return dev.halo3mc.story.Cutscene.film(p, id) ? 1 : 0;
+                                        if (dev.halo3mc.story.Cutscene.film(p, id)) return 1;
+                                        ctx.getSource().sendFailure(Component.literal("[halo3mc] The files of Halo's films are not here yet."));
+                                        return 0;
                                     }
                                     var staged = dev.halo3mc.story.CutsceneStage.stage(p.level(), p, id, p.position(), p.getYRot());
                                     boolean ok = dev.halo3mc.story.Cutscene.play(p, id, p.position(), staged.yaw(), staged.focusEntityId(), staged::cleanup);

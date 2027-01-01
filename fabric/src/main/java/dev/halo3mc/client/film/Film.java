@@ -190,7 +190,7 @@ public final class Film {
 
     /** @return whether the last scene is over */
     public boolean over() {
-        return scene == reel.scenes.size() - 1 && frame >= scene().frames();
+        return !held && scene == reel.scenes.size() - 1 && frame >= scene().frames();
     }
 
     /** Reads what this scene needs. @return whether it can be shown; nobody waits for ever */

@@ -1,12 +1,10 @@
 package dev.halo3mc.client.model;
 
 import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
 import dev.halo3mc.HaloFiles;
 import dev.halo3mc.Halo3Mod;
 import java.io.IOException;
 import java.io.InputStream;
-import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -54,12 +52,12 @@ public final class HaloModels {
         }
         loaded = true;
         try {
-            byte[] text = HaloFiles.read("objects.json");
-            if (text == null) {
+            JsonObject all = HaloFiles.objects();
+            if (all == null) {
                 Halo3Mod.LOGGER.info("Halo 3: no converted model library found");
                 return;
             }
-            index(JsonParser.parseString(new String(text, StandardCharsets.UTF_8)).getAsJsonObject());
+            index(all);
         } catch (IOException | RuntimeException e) {
             Halo3Mod.LOGGER.warn("Halo 3: the model library cannot be read", e);
         }
