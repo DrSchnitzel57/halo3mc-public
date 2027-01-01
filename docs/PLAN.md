@@ -145,6 +145,10 @@ The scar is made only in a new world, before the player sees it. A campaign swit
 - *A `.cinematic_scene` holds everything*: for every shot the camera of each frame at 30 a second (place, way, up, field of view, depth of field), objects with their animation graphs
   (an animation is called identifier, underscore, number of the shot), lines and music by frame, effects by marker, lights by subject, and scripts. Places count from the scene's flag.
 
+**Built on January 1**, as a first version: the film up to the ring, the run through the falling ship, the wreck with its trench on any land, waking in it, the way out
+through the dirt, and the Phantom with the first fight. A new campaign begins with it. Still to come: waking up seen from outside, things to find in the wreck, the reactor
+and the antenna, smoke and fire looked at closely, and music after the crash.
+
 **Done when** the owner has played it on five seeds and calls it good. It is the bar for everything after it.
 
 ## Phase 4: The story
