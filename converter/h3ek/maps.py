@@ -77,6 +77,8 @@ LEVELS = {
 #: reach each way, and the flags one comes in by.
 ROOMS = {"control_room": ("Control Room", "levels/solo/120_halo/120_halo", 5, (-118.6, -450.0, 8.0), (40.0, 44.0, 34.0), "control_room_player"),
          "dawn": ("Forward Unto Dawn", "levels/solo/130_epilogue/130_epilogue", 1, (-24.6, 118.7, 1.2), (16.5, 8.0, 4.0), "cin_flag_corridor")}
+#: Those of them that stay as Bungie made them, to the last curve: none of it becomes blocks.
+WHOLE = {"dawn"}
 #: What the pictures of waves are called when they are all on one.
 SHEET = "_sheet"
 #: What is drawn together is no bigger than this many blocks.
@@ -315,7 +317,7 @@ class Level:
             build.skin(flat, pages)
         fixtures = []
         for piece in pieces:
-            stays = piece.instance >= 0 and not build.built[piece.instance + 1]
+            stays = not build.built[piece.instance + 1]
             made = np.zeros(len(piece.vertices), VERTEX)
             for f in ("position", "uv", "normal", "tangent"):
                 made[f] = piece.vertices[f]
@@ -501,7 +503,7 @@ class Level:
             tri, material, flag = solid.triangles(build.shift)
             material = np.where((material < 0) | (material >= len(worn)), len(worn), material)
             keep = ((tri.max(1) > build.low) & (tri.min(1) < build.high)).all(1) if len(tri) else np.zeros(0, bool)
-            if i == 0 or build.built[i]:
+            if build.built[i]:
                 keep &= glass[material]
             corners.append(tri[keep])
             kinds += [number(int(m)) for m in material[keep]]
@@ -728,7 +730,7 @@ def export(kit: H3EKArchive, out: Path, name: str, materials, say=lambda *_: Non
     names = [m["render method"] for m in root_materials(level)]
     looks = [materials(n.group, n.path) if n else None for n in names]
     build = masonry.Masonry(pieces, solids, [(n.group, n.path) if n else None for n in names], [_opaque(n, l) for n, l in zip(names, looks)],
-                            spots, shift, low, high, say)
+                            spots, shift, low, high, say, [False] * len(solids) if name in WHOLE else None)
     folder = out / "maps"
     folder.mkdir(parents=True, exist_ok=True)
     signs = marks.Marks(kit, shaders, root, build.shift) if shaders is not None else None

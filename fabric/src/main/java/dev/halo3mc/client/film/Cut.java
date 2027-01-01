@@ -1,0 +1,266 @@
+package dev.halo3mc.client.film;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import dev.halo3mc.Halo3Mod;
+import dev.halo3mc.story.Script;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import net.minecraft.world.phys.Vec3;
+import org.joml.Matrix4f;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
+
+/**
+ * Our own scenes, {@code halo3mc/films/<name>.json}, put together from whatever Halo's have: actors, motions, places and cameras.
+ *
+ * <pre>
+ * {"room": map, "scenes": [{"at": "film/scene" or [x, y, z], "talk": scene of the script,
+ *   "cast": {name: {"id": of objects.json, "graph": his motions, "do": what he does when a shot says nothing of him}},
+ *   "shots": [{"seconds": at least, "lines": [numbers in the talk], "wait": before the first of them, "rest": after the last,
+ *     "eye": {"film": "film/scene/shot", "from": picture, "rate"} or {"keys": [[seconds, [at], [looks at], degrees wide, roll]], "hand": how unsteady},
+ *     "do": {name: what he does, or null for not there}, "light": as in Halo's, "values": {"name.function": [[seconds, value, over]]},
+ *     "sounds": [[seconds, path]], "fades": [[seconds, 1 for black, over]]}]}]}
+ * </pre>
+ *
+ * What somebody does is {@code {"motion", "from", "rate", "at", "turn", "drift", "pull", "spin"}}: a motion from a picture on, or only a place,
+ * with the way it drifts in a second, how that grows, and how it turns. Places are blocks from the scene's own; turns are degrees. A shot is as long
+ * as its lines need. Time is never stretched.
+ */
+final class Cut {
+    private static final Map<String, Reel> MADE = new java.util.HashMap<>();
+    /** Seconds between two lines. */
+    private static final float BREATH = 0.45f;
+
+    private Cut() {
+    }
+
+    /** Where they are read anew whenever one begins, while somebody works on them. */
+    private static final String BENCH = System.getProperty("halo3mc.films", "");
+
+    private static InputStream open(String name) throws IOException {
+        Path own = Path.of(BENCH, name + ".json");
+        return !BENCH.isEmpty() && Files.isRegularFile(own) ? Files.newInputStream(own) : Cut.class.getResourceAsStream("/halo3mc/films/" + name + ".json");
+    }
+
+    static boolean known(String name) {
+        try (InputStream in = open(name)) {
+            return in != null;
+        } catch (IOException e) {
+            return false;
+        }
+    }
+
+    static Reel get(String name) {
+        if (!BENCH.isEmpty()) {
+            MADE.clear();
+        }
+        return MADE.computeIfAbsent(name, n -> {
+            try (InputStream in = open(n)) {
+                return read(n, JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject());
+            } catch (IOException | RuntimeException e) {
+                Halo3Mod.LOGGER.error("Could not put {} together", n, e);
+                return null;
+            }
+        });
+    }
+
+    static void forget() {
+        MADE.clear();
+    }
+
+    private static Reel.Scene scene(String path) {
+        String[] way = path.split("/");
+        Reel film = Reel.get(way[0]);
+        if (film == null) {
+            throw new IllegalStateException("Halo's files lack " + way[0]);
+        }
+        return film.scenes.get(Integer.parseInt(way[1]));
+    }
+
+    private static Reel read(String name, JsonObject o) {
+        List<Reel.Scene> scenes = new ArrayList<>();
+        for (JsonObject s : Reel.all(o, "scenes")) {
+            Vec3 at;
+            Quaternionf turn = new Quaternionf();
+            if (s.get("at").isJsonArray()) {
+                float[] p = Reel.numbers(s.getAsJsonArray("at"));
+                at = new Vec3(p[0], p[1], p[2]);
+            } else {
+                Reel.Scene like = scene(s.get("at").getAsString());
+                at = like.at();
+                turn.set(like.turn());
+            }
+            List<Reel.Actor> actors = new ArrayList<>();
+            List<JsonObject> cast = new ArrayList<>();
+            for (Map.Entry<String, JsonElement> e : s.getAsJsonObject("cast").entrySet()) {
+                cast.add(e.getValue().getAsJsonObject());
+                actors.add(new Reel.Actor(e.getKey(), Reel.text(cast.getLast(), "id")));
+            }
+            List<List<Script.Line>> talks = s.has("talk") ? Script.scene(s.get("talk").getAsString()).talks() : List.of(List.of());
+            List<Reel.Shot> shots = new ArrayList<>();
+            for (JsonObject x : Reel.all(s, "shots")) {
+                shots.add(shot(x, actors, cast, talks.getFirst()));
+            }
+            scenes.add(new Reel.Scene(name + scenes.size(), at, turn, List.copyOf(actors), List.copyOf(shots)));
+        }
+        return new Reel(name, o.get("room").getAsString(), scenes);
+    }
+
+    private static int who(List<Reel.Actor> actors, String name) {
+        for (int i = 0; i < actors.size(); i++) {
+            if (actors.get(i).name().equals(name)) {
+                return i;
+            }
+        }
+        throw new IllegalArgumentException("nobody is called " + name);
+    }
+
+    private static float number(JsonObject o, String name, float or) {
+        return o.has(name) ? o.get(name).getAsFloat() : or;
+    }
+
+    private static int frames(double seconds) {
+        return (int) Math.round(seconds * Reel.RATE);
+    }
+
+    private static Reel.Shot shot(JsonObject x, List<Reel.Actor> actors, List<JsonObject> cast, List<Script.Line> talk) {
+        List<Reel.Cue> lines = new ArrayList<>();
+        double now = number(x, "wait", 0.0f);
+        if (x.has("lines")) {
+            for (JsonElement e : x.getAsJsonArray("lines")) {
+                Script.Line line = talk.get(e.getAsInt() - 1);
+                lines.add(new Reel.Cue(frames(now), "story/" + line.file(), Script.name(line.who()) + ": " + line.says()));
+                now += line.seconds() + BREATH;
+            }
+            now += number(x, "rest", 0.4f) - BREATH;
+        }
+        int long_ = frames(Math.max(now, number(x, "seconds", 0.0f)));
+        List<Reel.Play> plays = new ArrayList<>();
+        JsonObject now_ = x.has("do") ? x.getAsJsonObject("do") : new JsonObject();
+        for (int i = 0; i < actors.size(); i++) {
+            JsonElement does = now_.has(actors.get(i).name()) ? now_.get(actors.get(i).name()) : cast.get(i).get("do");
+            if (does != null && !does.isJsonNull()) {
+                plays.add(play(i, cast.get(i), does.getAsJsonObject()));
+            }
+        }
+        now_.keySet().forEach(n -> who(actors, n));
+        List<Reel.Value> values = new ArrayList<>();
+        if (x.has("values")) {
+            for (Map.Entry<String, JsonElement> e : x.getAsJsonObject("values").entrySet()) {
+                String[] of = e.getKey().split("\\.");
+                List<float[]> keys = new ArrayList<>();
+                for (JsonElement k : e.getValue().getAsJsonArray()) {
+                    float[] key = Reel.numbers(k.getAsJsonArray());
+                    keys.add(new float[] {key[0] * Reel.RATE, key[1], key[2] * Reel.RATE});
+                }
+                values.add(new Reel.Value(who(actors, of[0]), of[1], keys.toArray(float[][]::new)));
+            }
+        }
+        List<Reel.Cue> sounds = new ArrayList<>();
+        if (x.has("sounds")) {
+            x.getAsJsonArray("sounds").forEach(e -> sounds.add(new Reel.Cue(frames(e.getAsJsonArray().get(0).getAsDouble()), e.getAsJsonArray().get(1).getAsString(), "")));
+        }
+        List<Reel.Fade> fades = new ArrayList<>();
+        if (x.has("fades")) {
+            for (JsonElement e : x.getAsJsonArray("fades")) {
+                float[] f = Reel.numbers(e.getAsJsonArray());
+                // Below 0 it is counted from the end.
+                fades.add(new Reel.Fade(f[0] < 0.0f ? long_ + frames(f[0]) : frames(f[0]), f[1] > 0.0f, frames(f[2])));
+            }
+        }
+        List<Reel.Light> light = Reel.lights(x, l -> who(actors, l.get("on").getAsString()));
+        return new Reel.Shot(long_, eye(x.getAsJsonObject("eye")), List.copyOf(plays), light, List.copyOf(lines), List.copyOf(sounds), List.of(),
+                List.copyOf(values), List.copyOf(fades));
+    }
+
+    private static Reel.Play play(int who, JsonObject cast, JsonObject does) {
+        Reel.Place place = null;
+        if (does.has("at")) {
+            Vector3f at = three(does, "at"), turn = three(does, "turn"), drift = three(does, "drift"), pull = three(does, "pull"), spin = three(does, "spin");
+            place = frame -> {
+                float t = (float) (frame / Reel.RATE);
+                return new Matrix4f().translation(at.x + drift.x * t + pull.x * t * t / 2, at.y + drift.y * t + pull.y * t * t / 2, at.z + drift.z * t + pull.z * t * t / 2)
+                        .rotateYXZ((float) Math.toRadians(turn.x + spin.x * t), (float) Math.toRadians(turn.y + spin.y * t), (float) Math.toRadians(turn.z + spin.z * t));
+            };
+        }
+        boolean moves = does.has("motion");
+        return new Reel.Play(who, moves ? does.has("graph") ? Reel.text(does, "graph") : Reel.text(cast, "graph") : "", moves ? Reel.text(does, "motion") : "",
+                number(does, "from", 0.0f), number(does, "rate", 1.0f), place);
+    }
+
+    private static Vector3f three(JsonObject o, String name) {
+        if (!o.has(name)) {
+            return new Vector3f();
+        }
+        float[] v = Reel.numbers(o.getAsJsonArray(name));
+        return new Vector3f(v[0], v[1], v[2]);
+    }
+
+    // ------------------------------------------------------------------ the camera
+
+    private record Key(float at, Vector3f from, Vector3f to, float wide, float roll) {
+    }
+
+    private static Reel.Eye eye(JsonObject o) {
+        if (o.has("film")) {
+            String path = o.get("film").getAsString();
+            Reel.Shot like = scene(path).shots().get(Integer.parseInt(path.split("/")[2]));
+            float from = number(o, "from", 0.0f), rate = number(o, "rate", 1.0f);
+            return (frame, at, turn) -> like.eye().at(from + frame * rate, at, turn);
+        }
+        List<Key> keys = new ArrayList<>();
+        for (JsonElement e : o.getAsJsonArray("keys")) {
+            JsonArray k = e.getAsJsonArray();
+            float[] from = Reel.numbers(k.get(1).getAsJsonArray()), to = Reel.numbers(k.get(2).getAsJsonArray());
+            keys.add(new Key(k.get(0).getAsFloat(), new Vector3f(from[0], from[1], from[2]), new Vector3f(to[0], to[1], to[2]), k.get(3).getAsFloat(),
+                    k.size() > 4 ? k.get(4).getAsFloat() : 0.0f));
+        }
+        float hand = number(o, "hand", 0.0f);
+        return (frame, at, turn) -> {
+            float t = (float) (frame / Reel.RATE);
+            int i = 0;
+            while (i < keys.size() - 2 && t >= keys.get(i + 1).at()) {
+                i++;
+            }
+            Key b = keys.get(i), c = keys.get(Math.min(i + 1, keys.size() - 1)), a = keys.get(Math.max(i - 1, 0)), d = keys.get(Math.min(i + 2, keys.size() - 1));
+            float u = c.at() <= b.at() ? 0.0f : Math.clamp((t - b.at()) / (c.at() - b.at()), 0.0f, 1.0f);
+            curve(a, b, c, d, u, Key::from, at);
+            Vector3f to = curve(a, b, c, d, u, Key::to, new Vector3f());
+            if (hand > 0.0f) {
+                to.add(hand * sway(t, 0.31f, 0.0f), hand * sway(t, 0.37f, 2.0f), hand * sway(t, 0.29f, 4.0f));
+            }
+            Vector3f ahead = new Vector3f(to).sub(at).normalize();
+            turn.identity().lookAlong(ahead, new Vector3f(0.0f, 1.0f, 0.0f)).conjugate();
+            turn.rotateZ((float) Math.toRadians(b.roll() + (c.roll() - b.roll()) * u + hand * 12.0f * sway(t, 0.23f, 1.0f)));
+            double across = Math.toRadians(b.wide() + (c.wide() - b.wide()) * u);
+            return (float) (2.0 * Math.atan(Math.tan(across / 2.0) * 9.0 / 16.0));
+        };
+    }
+
+    /** Goes through all of its places without a corner, however far apart in time they are. */
+    private static Vector3f curve(Key a, Key b, Key c, Key d, float u, java.util.function.Function<Key, Vector3f> of, Vector3f out) {
+        float whole = c.at() - b.at();
+        Vector3f in = slope(a, b, c, of).mul(whole), on = slope(b, c, d, of).mul(whole);
+        float u2 = u * u, u3 = u2 * u;
+        return out.set(of.apply(b)).mul(2 * u3 - 3 * u2 + 1).add(in.mul(u3 - 2 * u2 + u)).add(new Vector3f(of.apply(c)).mul(-2 * u3 + 3 * u2)).add(on.mul(u3 - u2));
+    }
+
+    private static Vector3f slope(Key before, Key at, Key after, java.util.function.Function<Key, Vector3f> of) {
+        float whole = after.at() - before.at();
+        return whole <= 0.0f || before == at || after == at ? new Vector3f() : new Vector3f(of.apply(after)).sub(of.apply(before)).div(whole);
+    }
+
+    private static float sway(float t, float speed, float off) {
+        return (float) (Math.sin(t * speed * 6.28 + off) * 0.6 + Math.sin(t * speed * 14.1 + off * 1.7) * 0.3 + Math.sin(t * speed * 23.0 + off * 0.6) * 0.1);
+    }
+}

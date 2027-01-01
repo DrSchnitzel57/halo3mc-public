@@ -94,5 +94,8 @@ public final class FilmScreen extends Screen implements LiveCamera {
         if (black > 0) {
             gui.fill(0, 0, width, height, black << 24);
         }
+        if (!film.said().isEmpty()) {
+            gui.centeredText(font, Component.literal(film.said()), width / 2, height - bar / 2 - 4, 0xFFF2F7FC);
+        }
     }
 }

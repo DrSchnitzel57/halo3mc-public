@@ -207,10 +207,10 @@ public final class Film {
     /** Reads what a scene needs, somebody new in every picture. */
     private boolean there(Reel.Scene s) {
         boolean all = true;
+        s.shots().forEach(x -> x.plays().forEach(p -> HaloMotions.get(p.graph())));
         for (Reel.Actor a : s.actors()) {
             boolean known = !asked.add(s.name() + "/" + a.name());
             Player who = player(s, a);
-            HaloMotions.get(a.graph());
             if (!known) {
                 return false;
             }
@@ -294,6 +294,21 @@ public final class Film {
         told = frame;
     }
 
+    /** What is being said, or nothing. */
+    public String said() {
+        String now = "";
+        int before = 0;
+        for (Reel.Shot s : scene().shots()) {
+            for (Reel.Cue c : s.lines()) {
+                if (!c.says().isEmpty() && frame >= before + c.at() && frame < before + c.at() + (HaloSound.seconds(c.sound()) + 0.4) * Reel.RATE) {
+                    now = c.says();
+                }
+            }
+            before += s.frames();
+        }
+        return now;
+    }
+
     /** How black the picture is, 0 to 1. */
     public float black() {
         if (!ready) {
@@ -318,7 +333,7 @@ public final class Film {
 
     /** Where the camera is in the world. @return how wide it sees from top to bottom, in degrees */
     public float eye(Vector3f from, Quaternionf turn) {
-        float wide = reel.eye(scene().shots().get(Math.max(shot, 0)), within, from, turn);
+        float wide = scene().shots().get(Math.max(shot, 0)).eye().at(within, from, turn);
         from.rotate(turned);
         turn.premul(turned);
         return (float) Math.toDegrees(wide);
@@ -349,12 +364,12 @@ public final class Film {
         Matrix4f root = new Matrix4f().rotation(turned);
         poseStack.pushPose();
         poseStack.translate(origin.x - camera.position().x, origin.y - camera.position().y, origin.z - camera.position().z);
-        for (int i = 0; i < scene().actors().size(); i++) {
-            Reel.Actor a = scene().actors().get(i);
-            Player who = (a.shots() >> shot & 1) == 0 ? null : player(scene(), a);
-            HaloMotions graph = who == null ? null : HaloMotions.get(a.graph());
-            HaloMotions.Motion m = graph == null ? null : graph.named(a.motion() + "_" + (shot + 1));
-            if (m == null) {
+        for (Reel.Play p : now.plays()) {
+            int i = p.who();
+            Player who = player(scene(), scene().actors().get(i));
+            HaloMotions graph = who == null || p.graph().isEmpty() ? null : HaloMotions.get(p.graph());
+            HaloMotions.Motion m = graph == null ? null : graph.named(p.motion());
+            if (who == null || m == null && !p.graph().isEmpty()) {
                 continue;
             }
             HaloInputs values = who.body.hull.machine.values;
@@ -365,9 +380,14 @@ public final class Film {
             }
             light(now, i, who);
             who.body.update(held ? 0.0f : Pictures.seconds());
-            Matrix4f[] bones = HaloPose.matrices(who.pose.skeleton.size());
-            who.pose.rest().play(m, (float) Math.clamp(within, 0.0, m.frames - 1.0)).place(root, bones);
-            who.body.place(bones);
+            Matrix4f there = p.place() == null ? root : new Matrix4f(root).mul(p.place().at(within));
+            if (m == null) {
+                who.body.place(there);
+            } else {
+                Matrix4f[] bones = HaloPose.matrices(who.pose.skeleton.size());
+                who.pose.rest().play(m, (float) Math.clamp(p.from() + within * p.rate(), 0.0, m.frames - 1.0)).place(there, bones);
+                who.body.place(bones);
+            }
             FxModels.begin(FxModels.FILM - i);
             who.body.draw(poseStack, collector, 0x00F00000);
             FxModels.end();

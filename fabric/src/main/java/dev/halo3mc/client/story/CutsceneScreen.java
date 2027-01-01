@@ -407,7 +407,7 @@ public final class CutsceneScreen extends Screen implements LiveCamera {
         }
 
         // Word-wrapped multi-line subtitles cleanly centered in the bottom letterbox bar.
-        String rawSub = HudFrontier.activeSubtitle();
+        String rawSub = film != null ? film.said() : HudFrontier.activeSubtitle();
         if (rawSub != null && !rawSub.isEmpty() && botBar >= 22) {
             int maxWrap = Math.clamp(width - 36, 80, 560);
             List<FormattedCharSequence> lines = font.split(Component.literal(rawSub), maxWrap);

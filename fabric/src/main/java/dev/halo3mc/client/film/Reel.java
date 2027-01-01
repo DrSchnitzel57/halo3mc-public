@@ -25,8 +25,35 @@ public final class Reel {
     public static final float RATE = 30.0f;
     private static final int EYE = 8;
 
-    /** @param motion what his motions are called; the number of the shot comes behind it */
-    public record Actor(String name, String id, String graph, String motion, int shots) {
+    /** @param id what of {@code objects.json} he is */
+    public record Actor(String name, String id) {
+    }
+
+    /**
+     * What somebody does in a shot.
+     *
+     * @param from the picture of the motion he begins with, @param rate how fast it goes, below 0 for backwards; it stands still at either end
+     * @param place where the motion has its middle, from the scene's own; null for right there
+     */
+    public record Play(int who, String graph, String motion, float from, float rate, Place place) {
+    }
+
+    /** Where something is at a picture of the shot, from the scene's own place. */
+    @FunctionalInterface
+    public interface Place {
+        org.joml.Matrix4f at(double frame);
+    }
+
+    /** The camera of a shot. */
+    @FunctionalInterface
+    public interface Eye {
+        /**
+         * Where it is, counted from the scene's own place.
+         *
+         * @param frame within the shot
+         * @return how wide it sees from top to bottom, in radians
+         */
+        float at(double frame, Vector3f at, Quaternionf turn);
     }
 
     /** Light from all around or from one side. @param round degrees round the camera's axis, @param front and from in front of it */
@@ -41,7 +68,8 @@ public final class Reel {
     public record Light(int on, String marker, float room, List<Around> around, List<Lamp> lamps) {
     }
 
-    public record Cue(int at, String sound) {
+    /** @param says the words, for whoever reads them; empty for a noise */
+    public record Cue(int at, String sound, String says) {
     }
 
     public record Effect(int at, String effect, int on, String marker) {
@@ -64,7 +92,7 @@ public final class Reel {
     public record Fade(int at, boolean out, int over) {
     }
 
-    public record Shot(int frames, int first, List<Light> light, List<Cue> lines, List<Cue> sounds, List<Effect> effects, List<Value> values, List<Fade> fades) {
+    public record Shot(int frames, Eye eye, List<Play> plays, List<Light> light, List<Cue> lines, List<Cue> sounds, List<Effect> effects, List<Value> values, List<Fade> fades) {
     }
 
     public record Scene(String name, Vec3 at, Quaternionf turn, List<Actor> actors, List<Shot> shots) {
@@ -79,22 +107,36 @@ public final class Reel {
     /** The map it plays in. */
     public final String room;
     public final List<Scene> scenes = new ArrayList<>();
-    private final FloatBuffer eye;
+
+    /** One that is put together elsewhere. */
+    Reel(String name, String room, List<Scene> scenes) {
+        this.name = name;
+        this.room = room;
+        this.scenes.addAll(scenes);
+    }
 
     private Reel(String name, JsonObject o, byte[] eye) {
         this.name = name;
-        this.eye = ByteBuffer.wrap(eye).order(ByteOrder.LITTLE_ENDIAN).asFloatBuffer();
+        FloatBuffer pictures = ByteBuffer.wrap(eye).order(ByteOrder.LITTLE_ENDIAN).asFloatBuffer();
         room = o.get("room").getAsString();
         for (JsonElement e : o.getAsJsonArray("scenes")) {
             JsonObject s = e.getAsJsonObject();
             JsonArray at = s.getAsJsonArray("at"), turn = s.getAsJsonArray("turn");
             List<Actor> actors = new ArrayList<>();
             for (JsonObject a : all(s, "actors")) {
-                actors.add(new Actor(text(a, "name"), text(a, "id"), text(a, "graph"), text(a, "motion"), a.get("shots").getAsInt()));
+                actors.add(new Actor(text(a, "name"), text(a, "id")));
             }
             List<Shot> shots = new ArrayList<>();
             for (JsonObject x : all(s, "shots")) {
-                shots.add(shot(x));
+                List<Play> plays = new ArrayList<>();
+                int who = 0;
+                for (JsonObject a : all(s, "actors")) {
+                    if ((a.get("shots").getAsInt() >> shots.size() & 1) != 0) {
+                        plays.add(new Play(who, text(a, "graph"), text(a, "motion") + "_" + (shots.size() + 1), 0.0f, 1.0f, null));
+                    }
+                    who++;
+                }
+                shots.add(shot(x, pictures, plays));
             }
             scenes.add(new Scene(text(s, "name"), new Vec3(at.get(0).getAsDouble(), at.get(1).getAsDouble(), at.get(2).getAsDouble()),
                     new Quaternionf(turn.get(0).getAsFloat(), turn.get(1).getAsFloat(), turn.get(2).getAsFloat(), turn.get(3).getAsFloat()).normalize(),
@@ -102,21 +144,8 @@ public final class Reel {
         }
     }
 
-    private static Shot shot(JsonObject x) {
-        List<Light> light = new ArrayList<>();
-        for (JsonObject l : all(x, "light")) {
-            List<Around> around = new ArrayList<>();
-            for (JsonObject a : all(l, "around")) {
-                float[] way = numbers(a.getAsJsonArray("way")), c = numbers(a.getAsJsonArray("colour"));
-                around.add(new Around(way[0], way[1], new Vector3f(c[0], c[1], c[2]), a.get("soft").getAsFloat()));
-            }
-            List<Lamp> lamps = new ArrayList<>();
-            for (JsonObject a : all(l, "lamps")) {
-                float[] way = numbers(a.getAsJsonArray("way"));
-                lamps.add(new Lamp(way[0], way[1], a.get("far").getAsFloat(), a.get("flags").getAsInt() != 0, text(a, "light")));
-            }
-            light.add(new Light(l.get("on").getAsInt(), text(l, "marker"), l.get("room").getAsFloat(), List.copyOf(around), List.copyOf(lamps)));
-        }
+    private static Shot shot(JsonObject x, FloatBuffer eye, List<Play> plays) {
+        List<Light> light = lights(x, l -> l.get("on").getAsInt());
         List<Effect> effects = new ArrayList<>();
         for (JsonObject e : all(x, "effects")) {
             effects.add(new Effect(e.get("at").getAsInt(), text(e, "effect"), e.get("on").getAsInt(), text(e, "marker")));
@@ -131,11 +160,31 @@ public final class Reel {
         for (float[] f : rows(x, "fades")) {
             fades.add(new Fade((int) f[0], f[1] > 0.0f, (int) f[2]));
         }
-        return new Shot(x.get("frames").getAsInt(), x.get("first").getAsInt(), List.copyOf(light), cues(x, "lines"), cues(x, "sounds"),
+        int frames = x.get("frames").getAsInt(), first = x.get("first").getAsInt();
+        return new Shot(frames, (frame, at, turn) -> eye(eye, first, frames, frame, at, turn), List.copyOf(plays), light, cues(x, "lines"), cues(x, "sounds"),
                 List.copyOf(effects), List.copyOf(values), List.copyOf(fades));
     }
 
-    private static List<JsonObject> all(JsonObject o, String name) {
+    /** @param who which of the actors one is for */
+    static List<Light> lights(JsonObject x, java.util.function.ToIntFunction<JsonObject> who) {
+        List<Light> light = new ArrayList<>();
+        for (JsonObject l : all(x, "light")) {
+            List<Around> around = new ArrayList<>();
+            for (JsonObject a : all(l, "around")) {
+                float[] way = numbers(a.getAsJsonArray("way")), c = numbers(a.getAsJsonArray("colour"));
+                around.add(new Around(way[0], way[1], new Vector3f(c[0], c[1], c[2]), a.get("soft").getAsFloat()));
+            }
+            List<Lamp> lamps = new ArrayList<>();
+            for (JsonObject a : all(l, "lamps")) {
+                float[] way = numbers(a.getAsJsonArray("way"));
+                lamps.add(new Lamp(way[0], way[1], a.get("far").getAsFloat(), a.get("flags").getAsInt() != 0, text(a, "light")));
+            }
+            light.add(new Light(who.applyAsInt(l), text(l, "marker"), l.get("room").getAsFloat(), List.copyOf(around), List.copyOf(lamps)));
+        }
+        return List.copyOf(light);
+    }
+
+    static List<JsonObject> all(JsonObject o, String name) {
         List<JsonObject> out = new ArrayList<>();
         if (o.has(name)) {
             o.getAsJsonArray(name).forEach(e -> out.add(e.getAsJsonObject()));
@@ -154,12 +203,12 @@ public final class Reel {
     private static List<Cue> cues(JsonObject o, String name) {
         List<Cue> out = new ArrayList<>();
         if (o.has(name)) {
-            o.getAsJsonArray(name).forEach(e -> out.add(new Cue(e.getAsJsonArray().get(0).getAsInt(), e.getAsJsonArray().get(1).getAsString())));
+            o.getAsJsonArray(name).forEach(e -> out.add(new Cue(e.getAsJsonArray().get(0).getAsInt(), e.getAsJsonArray().get(1).getAsString(), "")));
         }
         return List.copyOf(out);
     }
 
-    private static float[] numbers(JsonArray a) {
+    static float[] numbers(JsonArray a) {
         float[] out = new float[a.size()];
         for (int i = 0; i < out.length; i++) {
             out[i] = a.get(i).getAsFloat();
@@ -167,12 +216,15 @@ public final class Reel {
         return out;
     }
 
-    private static String text(JsonObject o, String name) {
+    static String text(JsonObject o, String name) {
         return o.get(name).getAsString();
     }
 
     /** @return null when the files lack it */
     public static Reel get(String name) {
+        if (Cut.known(name)) {
+            return Cut.get(name);
+        }
         return READ.computeIfAbsent(name, n -> {
             try {
                 byte[] text = HaloFiles.read("films/" + n + ".json"), eye = HaloFiles.read("films/" + n + ".eye");
@@ -187,17 +239,13 @@ public final class Reel {
     /** The files changed. */
     public static void forget() {
         READ.clear();
+        Cut.forget();
     }
 
-    /**
-     * Where the camera is, counted from the scene's own place.
-     *
-     * @param frame within the shot; the pictures between two of Halo's lie between them
-     * @return how wide it sees from top to bottom, in radians
-     */
-    public float eye(Shot shot, double frame, Vector3f at, Quaternionf turn) {
-        double f = Math.clamp(frame, 0.0, shot.frames() - 1.0);
-        int a = (shot.first() + (int) f) * EYE, b = (shot.first() + Math.min((int) f + 1, shot.frames() - 1)) * EYE;
+    /** The pictures between two of Halo's lie between them. */
+    private static float eye(FloatBuffer eye, int first, int frames, double frame, Vector3f at, Quaternionf turn) {
+        double f = Math.clamp(frame, 0.0, frames - 1.0);
+        int a = (first + (int) f) * EYE, b = (first + Math.min((int) f + 1, frames - 1)) * EYE;
         float t = (float) (f - (int) f);
         at.set(eye.get(a), eye.get(a + 1), eye.get(a + 2)).lerp(new Vector3f(eye.get(b), eye.get(b + 1), eye.get(b + 2)), t);
         turn.set(eye.get(a + 3), eye.get(a + 4), eye.get(a + 5), eye.get(a + 6)).nlerp(new Quaternionf(eye.get(b + 3), eye.get(b + 4), eye.get(b + 5), eye.get(b + 6)), t);
