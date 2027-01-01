@@ -320,11 +320,11 @@ class Library:
             files.put(folder / f"{path}.json", json.dumps(shape, separators=(",", ":")))
 
     def wreck(self) -> None:
-        """What is solid of the ship the story begins in."""
+        """What is solid of the ship the story begins in. Its model has to be there."""
         known = objects.describe(self.kit.read, wreck.WHOLE_SHIP, "scenery")
         ship = hulls.HullReader(TagFile(self.kit.read(f"tags/{known['physics']}.physics_model")),
                                 TagFile(self.kit.read(f"tags/{known['model']}.render_model"))).export(f"map:{wreck.WHOLE_SHIP}", known["physics"])
-        files.put(self.out / "hulls" / f"{wreck.HULL}.json", json.dumps(wreck.body(ship), separators=(",", ":")))
+        files.put(self.out / "hulls" / f"{wreck.HULL}.json", json.dumps(wreck.body((self.out / "models" / f"{wreck.HULL}.hkm").read_bytes(), ship), separators=(",", ":")))
         for path in deck.STANDS.values():
             target, known = self.out / "hulls" / f"{path}.json", objects.describe(self.kit.read, path, "crate")
             if not target.exists() and "physics" in known:
@@ -345,7 +345,7 @@ class Library:
         self.step("Weapons, vehicles and everybody in them", 0, 0)
         played = effects.Effects(self.kit, self.shaders)
         filmed, heard = films.played(self.kit)
-        for kind, path in (*effects.everything(self.kit), *EXTRA_EFFECTS, *sorted(filmed)):
+        for kind, path in (*effects.everything(self.kit), *EXTRA_EFFECTS, *deck.PLAYED, *sorted(filmed)):
             played.add(kind, path)
         known = self.out / "camps.json"
         pitched = (json.loads(known.read_text()) if known.exists() and not self.force else camps.build(self.kit)) | camps.nests()
@@ -551,7 +551,7 @@ class Library:
         played, (filmed, heard) = effects.Effects(self.kit, self.shaders), films.played(self.kit)
         rooms = {room for _, room in films.FILMS.values()} | {deck.ROOM}
         more = self.describe(films.entries(self.kit) | maps.entries(self.kit, rooms) | deck.entries())
-        for kind, path in {*filmed, *((a[0], a[1]) for o in more["objects"].values() for a in o.get("attachments", ()) if a[0] in effects.WRITTEN)}:
+        for kind, path in {*filmed, *deck.PLAYED, *((a[0], a[1]) for o in more["objects"].values() for a in o.get("attachments", ()) if a[0] in effects.WRITTEN)}:
             played.add(kind, path)
         effects.write(played, self.out)
         for path in sorted(films.graphs(self.kit) | {o["animation"] for o in more["objects"].values() if "animation" in o}):

@@ -36,18 +36,35 @@ public final class Deck {
     public static final Vec3 DOWN = new Vec3(5.55, 67.26, -40.6), UP = new Vec3(8.875, 67.26, -9.47);
     /** Where one comes out at the top, and comes in from there. */
     private static final double TOP = 45.6;
-    private static final Vec3 BACK = new Vec3(43.2, 77.9, -9.47);
-    /** On the hull, counted as {@link Wreck#in} does: the antenna, the torn piece one comes out of, and where one stands then. */
-    private static final Vec3 MAST = new Vec3(14.5, 39.8, 10.0), HATCH = new Vec3(31.0, 41.8, 10.0), OUT = new Vec3(27.0, 40.05, 10.0);
+    private static final Vec3 BACK = new Vec3(42.6, 77.9, -9.47);
+    /** On the hull, counted as {@link Wreck#in} does: the antenna, the door in the wall behind it, and where one stands when one has come out of that. */
+    private static final Vec3 MAST = new Vec3(13.5, 34.72, 9.4), HATCH = new Vec3(20.75, 34.72, 8.7), OUT = new Vec3(18.0, 34.85, 8.9);
 
     private static final String HOME = "film:halo3mc/deck/", CELL = HOME + "cell", REACTOR = HOME + "reactor", HUMAN = "film:objects/gear/human/",
             KETTLE = HUMAN + "industrial/generator_heavy_kettle/generator_heavy_kettle", GRILL = HUMAN + "industrial/generator_heavy_grill/generator_heavy_grill",
             SERVER = HUMAN + "industrial/h_server/h_server", CASE = HUMAN + "military/case/case", TOOLS = HUMAN + "industrial/toolbox_large/toolbox_large",
             COIL = HUMAN + "military/fusion_coil/fusion_coil", RACK = HUMAN + "military/crate_h_gun_rack_1/crate_h_gun_rack_1",
-            CRATE = HUMAN + "military/crate_packing/crate_packing", ANTENNA = HUMAN + "military/antennae_mast/antennae_mast", LENGTH = "film:halo3mc/torn/torn_05";
+            CRATE = HUMAN + "military/crate_packing/crate_packing", ANTENNA = HUMAN + "military/antennae_mast/antennae_mast", DOOR = HOME + "door";
     /** Where the cell waits. */
     private static final Vec3 WAITS = hall(28.4, 3.4, 0.95);
     public static final String ITEM = "power_cell";
+
+    /** What keeps a way shut until the story needs it. @param foot where it stands; @param turn in degrees; @param from how far it has to have got */
+    private record Gate(Vec3 foot, double turn, int from) {
+        /** How near somebody comes before it opens, and how high it goes then. */
+        private static final double NEAR = 7.5, HIGH = 4.3;
+    }
+
+    private static final Gate LOW = new Gate(new Vec3(6.52, 65.36, -40.91), 45.0, WANTED), HIGH = new Gate(new Vec3(9.78, 65.30, -9.0), 0.0, TAKEN),
+            LAST = new Gate(new Vec3(TOP + 0.3, 77.85, -9.0), 0.0, TAKEN);
+    private static final String SLIDES = "sound/device_machines/doors_lifts/spacecamp_door_large/spacecamp_door_large";
+    /** What is heard and seen while the antenna gets its power: ticks since the cell is in. */
+    private static final String CLICKS = "sound/device_machines/terminals/activation", HUMS = "sound/device_machines/zanzibar_main_crane/main_crane_activate",
+            SPARKS = "levels/solo/010_jungle/fx/sparks/sparks_medium/sparks_medium";
+    private static final int STARTS = 130;
+    /** Ticks since somebody has put the cell in, or -1, and who that was. */
+    private static int starting = -1;
+    private static java.util.UUID starter;
 
     /** Ticks nobody has seen it, and nobody who dropped it takes it up again. */
     private static int lost, rests;
@@ -95,8 +112,11 @@ public final class Deck {
         if (wreck.furnished() || !there()) {
             return;
         }
-        for (double a : new double[] {8.5, 16.5, 24.0}) {
-            put(level, REACTOR, hall(a, 3.4, 0.0), a * 31.0);
+        AABB all = AABB.ofSize(hall(15.0, 3.4, 2.0), 48.0, 16.0, 48.0);
+        level.getEntitiesOfClass(HaloProp.class, all, p -> p.what().startsWith("film:")).forEach(HaloProp::discard); // from when it looked otherwise
+        for (double a : new double[] {7.0, 12.0, 17.0, 22.0}) {
+            put(level, REACTOR, hall(a, 0.2, 0.0), a * 31.0);
+            put(level, REACTOR, hall(a + 1.2, 6.6, 0.0), a * 47.0);
         }
         for (double a : new double[] {5.0, 11.5, 18.0, 24.5}) {
             put(level, KETTLE, hall(a, 12.2, 0.0), 90.0);
@@ -111,13 +131,15 @@ public final class Deck {
             put(level, COIL, hall(29.0, s, 0.0), s * 70.0);
         }
         put(level, CASE, hall(28.4, 3.4, 0.0), 0.0);
-        put(level, CELL, WAITS, 0.0);
+        if (wreck.step() < TAKEN) {
+            put(level, CELL, WAITS, 0.0);
+        }
         put(level, RACK, hall(3.6, 11.4, 0.0), 35.0);
         put(level, CRATE, hall(27.0, -5.2, 0.0), 12.0);
-        put(level, TOOLS, hall(12.6, 1.0, 0.0), 65.0);
+        put(level, TOOLS, hall(12.6, 2.4, 0.0), 65.0);
         loot(level, "shotgun", hall(4.2, 10.0, 0.6));
         loot(level, "battle_rifle", hall(26.0, -4.2, 0.4));
-        loot(level, "frag_grenade", hall(13.4, 1.4, 0.4));
+        loot(level, "frag_grenade", hall(13.4, 2.8, 0.4));
         loot(level, "magnum", Fall.RIFLE.add(-1.0, 0.5, 1.6));
         loot(level, "frag_grenade", Fall.RIFLE.add(0.4, 0.5, 2.2));
         wreck.furnished(true);
@@ -131,8 +153,28 @@ public final class Deck {
         if (!has(world, ANTENNA, wreck.in(MAST))) {
             HaloProp.set(world, ANTENNA, wreck.in(MAST).subtract(0.0, 0.9, 0.0), new Quaternionf().rotationY((float) Math.toRadians(-wreck.yaw())), -1);
         }
-        if (!has(world, LENGTH, wreck.in(HATCH))) {
-            HaloProp.set(world, LENGTH, wreck.in(HATCH), wreck.turn().rotateZ((float) Math.toRadians(-24.0)).rotateX(0.05f), -1);
+        if (!has(world, DOOR, wreck.in(HATCH))) {
+            HaloProp.set(world, DOOR, wreck.in(HATCH), wreck.turn(), -1);
+            // Worlds that had another way out of it, higher up.
+            world.getEntitiesOfClass(HaloProp.class, AABB.ofSize(wreck.in(new Vec3(31.0, 41.8, 10.0)), 4.0, 4.0, 4.0), p -> p.what().startsWith("film:halo3mc/torn/")).forEach(HaloProp::discard);
+            world.getEntitiesOfClass(HaloProp.class, AABB.ofSize(wreck.in(new Vec3(14.5, 39.8, 10.0)), 3.0, 3.0, 3.0), p -> p.what().equals(ANTENNA)).forEach(HaloProp::discard);
+        }
+    }
+
+    /** Whoever needs to go through one of the doors comes to it, and it opens. */
+    private static void gates(ServerLevel rooms, Wreck wreck) {
+        List<ServerPlayer> all = rooms.getPlayers(p -> p.isAlive() && !p.isSpectator());
+        for (Gate g : new Gate[] {LOW, HIGH, LAST}) {
+            List<HaloProp> there = rooms.getEntitiesOfClass(HaloProp.class, AABB.ofSize(g.foot, 3.0, 12.0, 3.0), p -> p.what().equals(DOOR));
+            if (there.isEmpty()) {
+                if (wreck.step() < g.from || g == LAST && all.stream().allMatch(p -> p.getY() < 70.0)) {
+                    rooms.getChunkAt(BlockPos.containing(g.foot));
+                    HaloProp.set(rooms, DOOR, g.foot, new Quaternionf().rotationY((float) Math.toRadians(g.turn)), -1);
+                }
+            } else if (wreck.step() >= g.from && !there.getFirst().hangs() && all.stream().anyMatch(p -> p.position().distanceToSqr(g.foot) < Gate.NEAR * Gate.NEAR)) {
+                there.getFirst().rise(g.foot.y + Gate.HIGH - there.getFirst().getY(), 34);
+                dev.halo3mc.arms.Shots.of(rooms).heard(SLIDES, g.foot.add(0.0, 2.0, 0.0));
+            }
         }
     }
 
@@ -248,6 +290,8 @@ public final class Deck {
     static void forget() {
         lying = null;
         lost = rests = 0;
+        starting = -1;
+        starter = null;
     }
 
     /** @param p somebody in the rooms @return whether he has just gone out at the top */
@@ -262,7 +306,7 @@ public final class Deck {
     /** Whether somebody on the hull goes in again. */
     static boolean enters(Wreck wreck, Vec3 at) {
         Vec3 in = wreck.from(at);
-        return there() && in.x > HATCH.x - 1.6 && in.x < HATCH.x + 2.0 && Math.abs(in.z - HATCH.z) < 3.8 && in.y > OUT.y - 1.5 && in.y < OUT.y + 3.5;
+        return there() && in.x > HATCH.x - 1.15 && in.x < HATCH.x + 1.0 && Math.abs(in.z - HATCH.z) < 3.8 && in.y > OUT.y - 1.5 && in.y < OUT.y + 3.5;
     }
 
     static Vec3 inside() {
@@ -273,6 +317,14 @@ public final class Deck {
         Wreck wreck = Wreck.of(server);
         rests = Math.max(0, rests - 1);
         if (!wreck.there() || !there()) {
+            return;
+        }
+        ServerLevel rooms = Arenas.level(server, MAP);
+        if (rooms != null && server.getTickCount() % 5 == 0 && !rooms.players().isEmpty()) {
+            gates(rooms, wreck);
+        }
+        if (starting >= 0) {
+            starts(server, wreck);
             return;
         }
         ServerPlayer carries = null;
@@ -286,12 +338,14 @@ public final class Deck {
                     } else {
                         drop(p, slot);
                     }
-                } else if (p.level() == server.overworld() && p.position().distanceToSqr(wreck.in(MAST)) < 7.0) {
+                } else if (p.level() == server.overworld() && p.position().distanceToSqr(wreck.in(MAST)) < 10.5) {
                     p.getInventory().setItem(slot, ItemStack.EMPTY);
-                    sends(server, wreck, p);
+                    HaloProp.set(server.overworld(), CELL, foot(wreck), wreck.turn(), -1);
+                    starting = 0;
+                    starter = p.getUUID();
                     return;
                 }
-            } else if (wreck.step() < TAKEN && MAP.equals(Arenas.mapOf(p.level())) && !p.isSpectator() && p.position().distanceToSqr(WAITS) < 3.2) {
+            } else if (wreck.step() == WANTED && MAP.equals(Arenas.mapOf(p.level())) && !p.isSpectator() && p.position().distanceToSqr(WAITS) < 3.2) {
                 List<HaloProp> waits = p.level().getEntitiesOfClass(HaloProp.class, AABB.ofSize(WAITS, 2.0, 2.0, 2.0), e -> e.what().equals(CELL));
                 if (!waits.isEmpty() && take(p)) {
                     waits.forEach(HaloProp::discard);
@@ -300,9 +354,11 @@ public final class Deck {
         }
         if (wreck.step() == NOTHING || wreck.step() == SENDS) {
             lying = null;
-            if (wreck.step() == NOTHING && Campaign.active(server)) {
+            if (wreck.step() == NOTHING) {
                 for (ServerPlayer p : server.getPlayerList().getPlayers()) {
-                    if (far(wreck, p, 120.0)) {
+                    if (MAP.equals(Arenas.mapOf(p.level())) && !p.isSpectator() && !Cutscene.watching(p) && !Fall.in(p)) {
+                        Marks.show(p, Marks.Mark.at("campaign", Inside.way(), Marks.Icon.PLACE, Marks.Tone.NEUTRAL, "Way out"));
+                    } else if (Campaign.active(server) && far(wreck, p, 120.0)) {
                         Marks.show(p, Marks.Mark.at("campaign", entrance(wreck), Marks.Icon.PLACE, Marks.Tone.NEUTRAL, "Forward Unto Dawn"));
                     }
                 }
@@ -311,11 +367,14 @@ public final class Deck {
         }
         if (server.getTickCount() % 20 == 0 || lying != null && lying.isRemoved()) {
             lying = carries != null ? null : lies(server, wreck);
+            if (carries == null && lying == null && wreck.step() == TAKEN && server.overworld().isPositionEntityTicking(BlockPos.containing(foot(wreck))) && has(server.overworld(), CELL, foot(wreck))) {
+                starting = 0; // the world was closed just then
+                return;
+            }
         }
         lost = carries != null || lying != null || wreck.step() == WANTED ? 0 : lost + 1;
         if (lost > 600) {
             // It is at the bottom of a lake, or went up in smoke. There is another one.
-            ServerLevel rooms = Arenas.level(server, MAP);
             if (rooms != null && !has(rooms, CELL, WAITS)) {
                 put(rooms, CELL, WAITS, 0.0);
             }
@@ -359,7 +418,7 @@ public final class Deck {
             }
             at = lies.level() == p.level() ? lies.position().add(0.0, 0.9, 0.0) : rooms ? UP : entrance(wreck);
         } else {
-            at = !rooms ? entrance(wreck) : p.getX() > 8.0 && p.getZ() < -40.0 ? WAITS.add(0.0, 0.8, 0.0) : DOWN;
+            at = !rooms ? entrance(wreck) : p.getX() > 6.0 && p.getZ() < -40.0 ? WAITS.add(0.0, 0.8, 0.0) : DOWN;
         }
         Marks.show(p, Marks.Mark.at("campaign", at, Marks.Icon.PLACE, Marks.Tone.NORMAL, word));
     }
@@ -372,12 +431,41 @@ public final class Deck {
         return wreck.from(p.position()).y > MAST.y - 6.0;
     }
 
-    /** The cell is in, and somebody answers. */
+    private static Vec3 foot(Wreck wreck) {
+        return wreck.in(MAST.add(1.7, 0.35, 0.0));
+    }
+
+    /** The cell is in. It takes a while until the old thing wakes, and one sees and hears it. */
+    private static void starts(MinecraftServer server, Wreck wreck) {
+        ServerLevel world = server.overworld();
+        var shots = dev.halo3mc.arms.Shots.of(world);
+        Vec3 foot = foot(wreck).add(0.0, 0.5, 0.0), up = new Vec3(0.0, 1.0, 0.0), mast = wreck.in(MAST);
+        switch (starting++) {
+            case 0 -> {
+                shots.heard(CLICKS, foot);
+                shots.show(SPARKS, null, foot, up, Vec3.ZERO);
+            }
+            case 22 -> shots.show(SPARKS, null, mast.add(0.0, 2.6, 0.0), up, Vec3.ZERO);
+            case 30 -> shots.heard(HUMS, foot);
+            case 52 -> shots.show(SPARKS, null, mast.add(0.0, 5.2, 0.0), up, Vec3.ZERO);
+            case 58 -> shots.heard(CLICKS, mast.add(0.0, 3.0, 0.0));
+            case 84 -> world.playSound(null, BlockPos.containing(mast), SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 2.0f, 1.3f);
+            case STARTS -> {
+                starting = -1;
+                ServerPlayer p = starter == null ? null : server.getPlayerList().getPlayer(starter);
+                sends(server, wreck, p != null ? p : world.getNearestPlayer(mast.x, mast.y, mast.z, 400.0, false) instanceof ServerPlayer n ? n : null);
+            }
+            default -> {
+            }
+        }
+    }
+
+    /** It works, and somebody answers. @param p who hears it, or nobody when he has left */
     private static void sends(MinecraftServer server, Wreck wreck, ServerPlayer p) {
+        if (p == null) {
+            return; // the cell is where it belongs, and it begins anew when somebody comes
+        }
         wreck.step(SENDS);
-        Vec3 foot = wreck.in(MAST.add(1.1, 0.4, 0.0));
-        HaloProp.set(server.overworld(), CELL, foot, wreck.turn(), -1);
-        server.overworld().playSound(null, BlockPos.containing(foot), SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 2.0f, 1.3f);
         if (!Story.show(p, "m01_radio", 0)) {
             dev.halo3mc.Halo3Mod.LOGGER.warn("Nobody answers");
         }

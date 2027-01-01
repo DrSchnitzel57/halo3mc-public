@@ -1,7 +1,7 @@
 = MISSION 1: WAKE ME. Act 1, campaign only.
 
 ## m01_adrift [campaign]: Cutscene. The back half of the Dawn drifts, frozen. All debris starts to slide one way. Cortana talks to herself, then Chief wakes
-cortana | tired | - | Day two hundred and six. Hull's cold. Reactor's cold. He's fine. He's fine.
+cortana | tired | - | Day two hundred and six. Hull's cold. Reactor's cold.
 cortana | curious | - | ...That's new.
 chief | groggy | low | How long?
 cortana | gentle | - | Seven months. I'd have let you sleep, but something is pulling on the ship.
@@ -88,12 +88,15 @@ cortana | brisk | - | Up. All the way up.
 adeyemi | urgent | - | Any station on this channel, this is Commander Adeyemi of the UNSC Level Best. If you can hear this, do not land. I repeat, do not land.
 cortana | dry | - | You're a little late, Commander.
 adeyemi | sharp | - | Who is this?
-chief | steady | - | Sierra one one seven.
-adeyemi | stunned | quiet | Say that again.
-chief | steady | - | Sierra one one seven.
-adeyemi | quiet | slow | Spartan, I was at your memorial.
+~ 1.2
+chief | steady | slow | Sierra one one seven.
+~ 4.5
+adeyemi | stunned | slow | Spartan, I was at your memorial.
+~ 2.2
 cortana | light | - | How was it?
+~ 1.0
 adeyemi | dry | - | Windy.
+~ 1.6
 chief | calm | - | What do you need, Commander?
 adeyemi | tired | - | I followed that signal, same as you. It pulled half my dropships out of the sky. I have Marines scattered over fifty kilometers and a map that looks like graph paper. There's one good place to land, and the Brutes are sitting on it.
 chief | firm | - | Mark it.

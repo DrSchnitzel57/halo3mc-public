@@ -104,6 +104,9 @@ public final class FallView {
     private static Set<Object> done = new HashSet<>();
     private static HaloSound.Going rumble;
     private static float white, black;
+    /** Whether what hides everything is the light out there. */
+    private static boolean bright;
+    private static final int DAYLIGHT = 0xE6EEF6;
     /** Ticks until he sees again after going from one place to another. */
     private static int blink, stuck, blinked = -1000;
     /** What he would fall through if it were not there yet, and where he stands meanwhile. */
@@ -120,6 +123,7 @@ public final class FallView {
             blink = m.ticks();
             blinked = ticks;
             waits = m.waits();
+            bright = m.bright();
             held = null;
         }));
         ClientTickEvents.END_CLIENT_TICK.register(FallView::tick);
@@ -196,6 +200,22 @@ public final class FallView {
         return (stage() == Stage.WRECK ? dev.halo3mc.story.Deck.MAP : Fall.MAP).equals(dev.halo3mc.arena.Arenas.mapOf(mc.level));
     }
 
+    /** How many chunks around him there have to be: when he comes out, as much of the land as one sees at once, if that does not take too long. */
+    private static int seen(Minecraft mc) {
+        return waits.isEmpty() || stuck > 80 ? 1 : Math.clamp(mc.options.getEffectiveRenderDistance() - 2, 1, 6);
+    }
+
+    /** How much further round everything out there is than in here, in radians. In here one goes out towards the west, and at the top towards the east. */
+    public static float round() {
+        boolean top = Minecraft.getInstance().gameRenderer.mainCamera().position().y > 74.0;
+        return buried() ? (float) Math.toRadians(told.since() - (top ? 270.0 : 90.0)) : 0.0f;
+    }
+
+    /** What he sees while he is blind. */
+    public static int blinding() {
+        return 0xFF000000 | (bright ? DAYLIGHT : 0);
+    }
+
     /** Whether what he is to stand on is there. */
     private static boolean stands(Minecraft mc) {
         if (waits.isEmpty()) {
@@ -214,6 +234,7 @@ public final class FallView {
         blink = Math.max(blink, moment);
         blinked = ticks;
         black = 1.0f;
+        bright = false;
     }
 
     /** Whether he sees nothing just now because he goes from one place to another. */
@@ -223,6 +244,11 @@ public final class FallView {
 
     public static boolean on() {
         return told != null;
+    }
+
+    /** Whether the ship still falls, or everything is black after it. */
+    public static boolean falls() {
+        return told != null && stage() != Stage.WRECK;
     }
 
     private static Stage stage() {
@@ -247,7 +273,7 @@ public final class FallView {
             mc.player.setDeltaMovement(Vec3.ZERO);
         }
         // Not before the land around him is there; but nobody waits for ever.
-        if (blink > 1 || blink == 1 && mc.player != null && dev.halo3mc.arena.Terrain.arrived(mc.level, mc.player.blockPosition()) && stands(mc)) {
+        if (blink > 1 || blink == 1 && mc.player != null && dev.halo3mc.arena.Terrain.arrived(mc.level, mc.player.blockPosition(), seen(mc)) && stands(mc) && (waits.isEmpty() || stuck > 120 || mc.levelRenderer.hasRenderedAllSections())) {
             blink = Math.max(0, blink - 1);
         } else if (blink == 1 && ++stuck > (waits.isEmpty() ? 200 : 900)) {
             blink = 0;
@@ -451,6 +477,18 @@ public final class FallView {
         return told != null && stage() == Stage.WRECK;
     }
 
+    /** Whether he looks out of it: along the corridor to where it ends in the daylight, or up there when the last door opens. */
+    public static boolean outlook() {
+        if (!buried()) {
+            return false;
+        }
+        var camera = Minecraft.getInstance().gameRenderer.mainCamera();
+        Vec3 eye = camera.position();
+        // Only where he looks that way: the walls have chinks that lead nowhere.
+        float look = new Vector3f(0.0f, 0.0f, -1.0f).rotate(camera.rotation()).x;
+        return eye.x < 9.0 && eye.z < -34.0 && look < -0.3f || eye.y > 74.0 && eye.x > 30.0 && look > 0.0f;
+    }
+
     /** The land comes up, out there. */
     public static HaloSky.Space space() {
         if (told == null || stage() == Stage.WRECK) {
@@ -586,8 +624,8 @@ public final class FallView {
             return;
         }
         if (told == null) {
-            black = blink > 0 ? 1.0f : Math.max(0.0f, black - Pictures.seconds() * 1.2f);
-            gui.fill(0, 0, gui.guiWidth(), gui.guiHeight(), Math.round(Math.min(black, 1.0f) * 255.0f) << 24);
+            black = blink > 0 ? 1.0f : Math.max(0.0f, black - Pictures.seconds() * (bright ? 0.7f : 1.2f));
+            gui.fill(0, 0, gui.guiWidth(), gui.guiHeight(), Math.round(Math.min(black, 1.0f) * 255.0f) << 24 | (bright ? DAYLIGHT : 0));
             return;
         }
         float dt = Pictures.seconds();

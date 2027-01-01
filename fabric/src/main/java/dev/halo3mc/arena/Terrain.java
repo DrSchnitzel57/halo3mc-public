@@ -71,9 +71,14 @@ public final class Terrain {
 
     /** Whether the blocks around a place have come; until then there is nothing to stand on. */
     public static boolean arrived(Level level, BlockPos pos) {
-        int x = pos.getX() >> 4, z = pos.getZ() >> 4;
-        for (int i = 0; i < 9; i++) {
-            if (!level.getChunkSource().hasChunk(x + i % 3 - 1, z + i / 3 - 1)) {
+        return arrived(level, pos, 1);
+    }
+
+    /** @param round how many chunks on each side */
+    public static boolean arrived(Level level, BlockPos pos, int round) {
+        int x = pos.getX() >> 4, z = pos.getZ() >> 4, wide = 2 * round + 1;
+        for (int i = 0; i < wide * wide; i++) {
+            if (!level.getChunkSource().hasChunk(x + i % wide - round, z + i / wide - round)) {
                 return false;
             }
         }

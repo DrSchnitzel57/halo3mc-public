@@ -51,6 +51,8 @@ public final class HaloSky {
     public static volatile boolean enabled = true;
 
     /** Which way the ring runs and how far it leans from straight overhead, so that the sun is not always behind it. */
+    /** How far round the whole sky is turned, for somebody who looks at it out of a level that lies another way. */
+    private static float round;
     private static final float RUNS = (float) Math.toRadians(62.0), LEANS = (float) Math.toRadians(15.0);
     /** Half its width against its radius, about twice what Halo's rings measure: Minecraft shows it on small screens. */
     private static final float HALF_WIDTH = 0.060f;
@@ -190,7 +192,7 @@ public final class HaloSky {
         }
         worked = key;
         float angle = (float) Math.toRadians(camera.attributeProbe().getValue(EnvironmentAttributes.SUN_ANGLE, partial));
-        SUN.set((float) -Math.sin(angle), (float) Math.cos(angle), 0.38f).normalize();
+        SUN.set((float) -Math.sin(angle), (float) Math.cos(angle), 0.38f).normalize().rotateY(round);
         if (AIR.follow(SUN.y, 12)) {
             fresh = true;
             float[] c = new float[3];
@@ -237,7 +239,7 @@ public final class HaloSky {
         for (int end = 0; end < 2; end++) {
             float sum = 0.0f;
             for (int i = -2; i <= 2; i++) {
-                double turn = RUNS + Math.PI * end + i * 0.16;
+                double turn = RUNS + round + Math.PI * end + i * 0.16;
                 double land = level.getSeaLevel();
                 // The outermost chunks may not be there yet: then it is the next one in that counts.
                 for (double at = far; at >= far * 0.6; at -= 16.0) {
@@ -273,6 +275,11 @@ public final class HaloSky {
         if (!over(level)) {
             return false;
         }
+        hazed(level, out);
+        return true;
+    }
+
+    private static void hazed(ClientLevel level, Vector3f out) {
         work(level);
         Vector3f look = new Vector3f(0.0f, 0.0f, -1.0f).rotate(Minecraft.getInstance().gameRenderer.mainCamera().rotation());
         double turn = Math.atan2(look.x, look.z) - Math.atan2(SUN.x, SUN.z);
@@ -293,7 +300,6 @@ public final class HaloSky {
             float light = sum[j] + DARK[j] * 2.2f;
             out.setComponent(j, shown((light + (lid[j] - light) * rain * 0.92f) * exposed));
         }
-        return true;
     }
 
     /** The colours of the sky overhead and over the land, as shown, for what stands under it; false when they are Minecraft's own. */
@@ -336,9 +342,9 @@ public final class HaloSky {
         ByteBuffer out = BLOCK_STAGING.clear();
         float rises = Math.clamp((SUN.y + 0.03f) / 0.05f, 0.0f, 1.0f);
         vector(out, SUN.x, SUN.y, SUN.z, rises);
-        Vector3f giant = new Vector3f((float) -Math.sin(moon), (float) Math.cos(moon), 0.38f).normalize();
+        Vector3f giant = new Vector3f((float) -Math.sin(moon), (float) Math.cos(moon), 0.38f).normalize().rotateY(round);
         vector(out, giant.x, giant.y, giant.z, probe.getValue(EnvironmentAttributes.MOON_PHASE, partial).index() * (float) Math.PI / 4.0f);
-        Vector3f along = new Vector3f((float) Math.sin(RUNS), 0.0f, (float) Math.cos(RUNS));
+        Vector3f along = new Vector3f((float) Math.sin(RUNS + round), 0.0f, (float) Math.cos(RUNS + round));
         Vector3f across = new Vector3f(along.z, 0.0f, -along.x);
         Vector3f up = new Vector3f(0.0f, (float) Math.cos(LEANS), 0.0f).add(across.mul((float) Math.sin(LEANS)));
         vector(out, up.x, up.y, up.z, HALF_WIDTH);
@@ -356,10 +362,10 @@ public final class HaloSky {
         float left = (1.0f - 0.85f * rain);
         vector(out, light[0] * left + 0.012f * night, light[1] * left + 0.019f * night, light[2] * left + 0.032f * night, night);
         Vector3f haze = new Vector3f();
-        haze(level, haze);
+        hazed(level, haze);
         vector(out, haze.x, haze.y, haze.z, 0.045f);
         vector(out, DARK[0], DARK[1], DARK[2], night * (1.0f - rain));
-        Matrix3f stars = new Matrix3f().rotateZ(-star).rotateX(-0.36f);
+        Matrix3f stars = new Matrix3f().rotateZ(-star).rotateX(-0.36f).rotateY(-round);
         vector(out, stars.m00, stars.m10, stars.m20, lowerAhead);
         vector(out, stars.m01, stars.m11, stars.m21, lowerBehind);
         vector(out, stars.m02, stars.m12, stars.m22, 0.0f);
@@ -424,10 +430,14 @@ public final class HaloSky {
      */
     public static boolean ready() {
         ClientLevel level = Minecraft.getInstance().level;
-        if (!over(level) || pipeline == null) {
-            return false;
-        }
-        if (!uploaded()) {
+        return over(level) && outside(0.0f);
+    }
+
+    /** The same for somebody who looks out of a level that has no such sky itself. */
+    public static boolean outside(float turned) {
+        round = turned;
+        ClientLevel level = Minecraft.getInstance().level;
+        if (!enabled || level == null || pictures() == null || pipeline == null || !uploaded()) {
             return false;
         }
         work(level);

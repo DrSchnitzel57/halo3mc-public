@@ -254,7 +254,8 @@ public final class HaloInputHandler {
         HaloVehicleEntity vehicle = nearestVehicle(mc);
         if (vehicle != null) {
             send(new HaloNetworking.VehicleActionPayload("mount", vehicle.getId()));
-        } else if (dev.halo3mc.client.match.MatchClient.view() != null) {
+        } else if (dev.halo3mc.client.match.MatchClient.view() != null
+                && (!dev.halo3mc.client.match.MatchClient.survivalInventory() || dev.halo3mc.client.hud.HudMatch.offers(mc.player))) {
             dev.halo3mc.client.match.MatchClient.ask("swap");
         } else if (mc.gameMode.isServerControlledInventory()) {
             mc.player.sendOpenInventory();

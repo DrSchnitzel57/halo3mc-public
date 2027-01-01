@@ -134,9 +134,19 @@ public final class Picker {
         return true;
     }
 
-    /** From which one on a list shows, when it has more than fit. */
-    private static int from(int chosen, int count, int fit) {
-        return count <= fit ? 0 : Math.clamp(chosen - fit / 2, 0, count - fit);
+    /** From which one on either list shows, when it has more than fit. It stays put while what is chosen can be seen, so that the mouse can follow. */
+    private int outerFrom, innerFrom;
+
+    private static int from(int before, int chosen, int count, int fit) {
+        return count <= fit ? 0 : Math.clamp(Math.clamp(before, chosen - fit + 1, chosen), 0, count - fit);
+    }
+
+    private int outerFrom(int fit) {
+        return outerFrom = from(outerFrom, first, all().size(), fit);
+    }
+
+    private int innerFrom(int fit) {
+        return innerFrom = from(second < 0 ? 0 : innerFrom, Math.max(0, second), outer().of.size(), fit);
     }
 
     /** Which of a list's rows a place is on, or -1. */
@@ -161,19 +171,18 @@ public final class Picker {
     private int outerUnder(float x, float y) {
         Board b = Board.of("select");
         int at = under(b, "category", all().size(), 262.0f, 26.0f, x, y);
-        return at < 0 ? -1 : at + from(first, all().size(), b.list("category").rows.length);
+        return at < 0 ? -1 : at + outerFrom(b.list("category").rows.length);
     }
 
     private int innerUnder(float x, float y) {
         Board b = Board.of("select");
         int count = outer().of.size(), at = under(b, "subitem", count, 238.0f, 26.0f, x, y);
-        return at < 0 ? -1 : at + from(Math.max(0, second), count, b.list("subitem").rows.length);
+        return at < 0 ? -1 : at + innerFrom(b.list("subitem").rows.length);
     }
 
     /** The mouse is somewhere else, in the board's own measure. */
     public void moved(float x, float y) {
-        boolean fits = all().size() <= Board.of("select").list("category").rows.length;
-        int one = fits ? outerUnder(x, y) : -1, two = innerUnder(x, y);
+        int one = outerUnder(x, y), two = innerUnder(x, y);
         if (one >= 0 && (one != first || second >= 0)) {
             if (one != first) {
                 sound("cursor sound up-down");
@@ -265,7 +274,7 @@ public final class Picker {
             List<Choice> all = all();
             boolean one = list.of.equals("category");
             List<Choice> of = one ? all : list.of.equals("subitem") ? outer().of : List.of();
-            int from = from(one ? first : Math.max(0, second), of.size(), list.rows.length);
+            int from = one ? outerFrom(list.rows.length) : innerFrom(list.rows.length);
             List<Board.Row> out = new ArrayList<>();
             for (int i = 0; from + i < of.size() && i < list.rows.length; i++) {
                 Choice c = of.get(from + i);

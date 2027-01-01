@@ -9,6 +9,7 @@ import dev.halo3mc.client.fx.FxPlace;
 import dev.halo3mc.client.fx.FxWorld;
 import dev.halo3mc.client.model.HaloInputs;
 import dev.halo3mc.client.sound.HaloSound;
+import dev.halo3mc.client.sound.Lips;
 import dev.halo3mc.motion.HaloMotions;
 import dev.halo3mc.motion.HaloPose;
 import java.util.ArrayList;
@@ -400,7 +401,9 @@ public final class Film {
                 who.body.place(there);
             } else {
                 Matrix4f[] bones = HaloPose.matrices(who.pose.skeleton.size());
-                who.pose.rest().play(m, (float) Math.clamp(p.from() + within * p.rate(), 0.0, m.frames - 1.0)).place(there, bones);
+                who.pose.rest().play(m, (float) Math.clamp(p.from() + within * p.rate(), 0.0, m.frames - 1.0));
+                speak(who);
+                who.pose.place(there, bones);
                 who.body.place(bones);
             }
             FxModels.begin(FxModels.FILM - i);
@@ -412,6 +415,25 @@ public final class Film {
             if (h.stops == null) {
                 h.stops = FxWorld.INSTANCE.keep(h.what, h);
             }
+        }
+    }
+
+    private final float[] mouth = new float[Lips.SHAPES];
+
+    /** Moves his lips, if it is he who says something just now. */
+    private void speak(Player who) {
+        int before = 0;
+        for (Reel.Shot s : scene().shots()) {
+            for (Reel.Cue c : s.lines()) {
+                double since = (frame - before - c.at()) / Reel.RATE;
+                if (c.mouth() != null && since > -0.3 && since < HaloSound.seconds(c.sound()) + 0.3 && who.as.name().replace("cin_", "").equals(c.who())) {
+                    c.mouth().at(since, mouth);
+                    String id = who.as.id();
+                    Lips.wear(who.pose, id.substring(id.indexOf(':') + 1, id.lastIndexOf('/')), mouth);
+                    return;
+                }
+            }
+            before += s.frames();
         }
     }
 

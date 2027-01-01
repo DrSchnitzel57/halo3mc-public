@@ -24,7 +24,7 @@ abstract class LevelLoadingScreenMixin extends net.minecraft.client.gui.screens.
     @Inject(method = "extractBackground", at = @At("HEAD"), cancellable = true)
     private void halo3mc$ring(GuiGraphicsExtractor gui, CallbackInfo ci) {
         if (dev.halo3mc.client.story.FallView.blind()) {
-            gui.fill(0, 0, width, height, 0xFF000000);
+            gui.fill(0, 0, width, height, dev.halo3mc.client.story.FallView.blinding());
             ci.cancel();
             return;
         }

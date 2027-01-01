@@ -328,7 +328,11 @@ public final class HullWorld implements AutoCloseable {
                     || !which.test(body)) continue;
             Vector3d from = body.pose.toLocal(new Vector3d(x, y, z));
             Vector3d along = body.pose.turn.transformInverse(new Vector3d(dx, dy, dz));
+            double x0 = Math.min(from.x, from.x + along.x), y0 = Math.min(from.y, from.y + along.y), z0 = Math.min(from.z, from.z + along.z);
+            double x1 = x0 + Math.abs(along.x), y1 = y0 + Math.abs(along.y), z1 = z0 + Math.abs(along.z);
             for (HullSpec.Part part : body.model.solid) {
+                ConvexVolume box = part.volume(); // a whole ship has thousands of them
+                if (box.minX > x1 || box.maxX < x0 || box.minY > y1 || box.maxY < y0 || box.minZ > z1 || box.maxZ < z0) continue;
                 double t = part.volume().clip(from.x, from.y, from.z, along.x, along.y, along.z, face);
                 if (t < 0 || best >= 0 && t >= best) continue;
                 best = t;

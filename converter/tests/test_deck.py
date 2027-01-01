@@ -42,6 +42,23 @@ def test_the_game_knows_where_they_are():
     assert float(re.search(r"TOP = ([\d.]+)", DECK.read_text(encoding="utf-8")).group(1)) < deck.UP.lengths()[1][0]
 
 
+@pytest.mark.parametrize("gate, way", [("LOW", deck.DOWN), ("HIGH", deck.UP)])
+def test_the_doors_stand_in_the_openings(gate, way):
+    x, y, z, turn = (float(v) for v in re.search(rf"\b{gate} = new Gate\(new Vec3\(([^)]*)\), ([\d.]+),", DECK.read_text(encoding="utf-8")).expand(r"\1,\2").split(","))
+    off = np.array([x, y, z]) - way.about
+    assert turn == way.off
+    assert way.wall < off @ way.ahead < way.wall + 1.5  # behind the wall of the corridor, in the first length of the way
+    assert abs(off @ np.array([way.ahead[2], 0, -way.ahead[0]])) < 0.6 and abs(off[1]) < 0.1
+
+
+def test_what_is_heard_there_is_what_the_game_asks_for():
+    java = DECK.read_text(encoding="utf-8")
+    for kind, path in deck.PLAYED:
+        assert path in java or kind == "sound", path
+    for path in re.findall(r'"((?:sound|levels)/[^"]+)"', java):
+        assert any(path == p for _, p in deck.PLAYED), path
+
+
 class _Row(dict):
     def __getitem__(self, name):
         return dict.__getitem__(self, name)

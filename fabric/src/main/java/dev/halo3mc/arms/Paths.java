@@ -158,7 +158,7 @@ public final class Paths implements Flight.Space {
 
     /** Whether nothing solid lies between two points. */
     public static boolean clear(Level level, Vec3 from, Vec3 to) {
-        return new Paths(level, null, e -> false).blocks(null, from, to) == null;
+        return new Paths(level, null, e -> false).blocks(null, from, to) == null && !dev.halo3mc.physics.hull.Hulls.between(level, from, to);
     }
 
     /** Line of sight for AI perception: thin foliage (up to two leaf blocks) does not completely blind guards. */
@@ -172,6 +172,6 @@ public final class Paths implements Flight.Space {
             return false;
         }
         Paths p = new Paths(level, null, e -> false);
-        return p.blocks(null, from, to, all, p.wet(from), 2) == null;
+        return p.blocks(null, from, to, all, p.wet(from), 2) == null && !dev.halo3mc.physics.hull.Hulls.between(level, from, to);
     }
 }

@@ -130,6 +130,14 @@ public final class GpuPass {
     static void prepare() {
         READY.clear();
         lately = null;
+        // Nobody begins without: a film of Halo's stood still for a quarter of a second at two of its cuts the first time he saw it.
+        try (var known = GpuPass.class.getResourceAsStream("/halo3mc/shaders.txt")) {
+            if (known != null) {
+                new String(known.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8).lines().filter(l -> l.indexOf('|') > 0).forEach(LINES::add);
+            }
+        } catch (IOException e) {
+            Halo3Mod.LOGGER.warn("Could not read the list of shaders: {}", e.toString());
+        }
         if (Files.isRegularFile(file())) {
             try {
                 LINES.addAll(Files.readAllLines(file()).stream().filter(l -> l.indexOf('|') > 0).toList());

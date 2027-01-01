@@ -64,11 +64,12 @@ public final class Wreck extends SavedData {
 
     private static final Codec<Wreck> CODEC = RecordCodecBuilder.create(i -> i.group(State.CODEC.optionalFieldOf("at").forGetter(w -> java.util.Optional.ofNullable(w.at)),
             Codec.LONG.listOf().optionalFieldOf("done", List.of()).forGetter(w -> List.copyOf(w.done)), Codec.INT.optionalFieldOf("step", 0).forGetter(w -> w.step),
-            Codec.BOOL.optionalFieldOf("furnished", false).forGetter(w -> w.furnished), Codec.STRING.listOf().optionalFieldOf("said", List.of()).forGetter(w -> List.copyOf(w.said)))
-            .apply(i, (at, done, step, furnished, said) -> {
+            Codec.BOOL.optionalFieldOf("furnished", false).forGetter(w -> w.furnished), Codec.INT.optionalFieldOf("shape", 0).forGetter(w -> w.shape), Codec.STRING.listOf().optionalFieldOf("said", List.of()).forGetter(w -> List.copyOf(w.said)))
+            .apply(i, (at, done, step, furnished, shape, said) -> {
                 Wreck w = new Wreck(at.orElse(null), done);
                 w.step = step;
                 w.furnished = furnished;
+                w.shape = shape;
                 w.said.addAll(said);
                 return w;
             }));
@@ -83,6 +84,8 @@ public final class Wreck extends SavedData {
     /** How far the search for the cell has got, and whether its rooms have been filled; {@link Deck} sees to both. */
     private int step;
     private boolean furnished;
+    /** Which shape of the rooms this world has; see {@link Inside#SHAPE}. */
+    private int shape;
     /** What has been said in the rooms, by scene; {@link Inside} sees to it. */
     private final java.util.Set<String> said = new java.util.TreeSet<>();
 
@@ -168,6 +171,15 @@ public final class Wreck extends SavedData {
 
     void furnished(boolean now) {
         furnished = now;
+        setDirty();
+    }
+
+    int shape() {
+        return shape;
+    }
+
+    void shape(int now) {
+        shape = now;
         setDirty();
     }
 

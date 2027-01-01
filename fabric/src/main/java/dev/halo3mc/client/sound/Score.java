@@ -255,6 +255,12 @@ public final class Score {
         if (mc.isPaused() || off) {
             return;
         }
+        if (dev.halo3mc.client.film.Film.now() != null || dev.halo3mc.client.story.FallView.falls()) {
+            // A film brings its own music, and what is heard in a falling ship is the ship.
+            end();
+            quiet = Math.max(quiet, 20 * 25);
+            return;
+        }
         if (told(mc)) {
             return;
         }
@@ -296,6 +302,7 @@ public final class Score {
     private static void inside(Minecraft mc) {
         restFor = Math.max(0, restFor - 1);
         Part want = called();
+        want = want == null && dev.halo3mc.client.story.FallView.buried() ? Part.DARK : want;
         hotFor = want != null && loud(want) ? hotFor + 1 : 0;
         cheered &= want == Part.WON;
         if (playing != null) {
@@ -323,7 +330,7 @@ public final class Score {
             start(want, pick(want));
             return;
         }
-        if (want == Part.WARY || want == Part.EERIE) {
+        if (want == Part.WARY || want == Part.EERIE || want == Part.DARK) {
             // What lies ahead may be heard a good deal sooner than the quiet would be over.
             quiet = Math.min(quiet, 20 * 25);
         }

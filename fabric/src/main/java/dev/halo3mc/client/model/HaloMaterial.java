@@ -354,7 +354,7 @@ public final class HaloMaterial {
         f |= switch (blend) {
             case ADD -> FLAG_ADDITIVE;
             case MULTIPLY -> FLAG_MULTIPLY;
-            case CLEAR -> FLAG_BLEND | (blending.equals("pre_multiplied_alpha") ? FLAG_PREMULTIPLIED : blending.equals("inv_alpha_blend") ? FLAG_INVERSE : 0);
+            case CLEAR -> FLAG_BLEND | (hologram || blending.equals("pre_multiplied_alpha") ? FLAG_PREMULTIPLIED : blending.equals("inv_alpha_blend") ? FLAG_INVERSE : 0);
             case OPAQUE -> 0;
         };
         flags = f;
@@ -546,6 +546,9 @@ public final class HaloMaterial {
         for (Motion m : motions) {
             double x = !m.input().isEmpty() ? inputs.get(m.input(), object, seconds)
                     : (seconds + inputs.phase) / (m.period() > 0.0f ? m.period() : 1.0f);
+            if (m.input().isEmpty() && !m.function().waves()) {
+                x -= Math.floor(x); // what goes by the clock begins anew when its time is over
+            }
             float range = m.range().isEmpty() ? 0.0f : inputs.get(m.range(), object, seconds);
             switch (m.kind()) {
                 case WRITE_COLOUR -> m.function().colour(x, range, scratch, m.at());

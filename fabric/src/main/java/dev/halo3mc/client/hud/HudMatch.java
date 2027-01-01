@@ -495,6 +495,10 @@ public final class HudMatch {
             boolean own = v.kind().equals("ctf") && v.mine() != null && near.paint() == v.mine().team();
             return own ? "" : file.says(path, "pickup");
         }
+        if (v.survival()) {
+            // With a whole bag he takes whatever he walks over. Only when that is full does he have to choose.
+            return full(player, near.getItem()) ? file.says(path, "swap") : "";
+        }
         ItemStack first = player.getInventory().getItem(0), second = player.getInventory().getItem(1);
         if (first.isEmpty() || second.isEmpty() || first.is(near.getItem().getItem()) || second.is(near.getItem().getItem())) {
             boolean pair = player.getOffhandItem().isEmpty() && HaloDual.isDualWieldable(near.getItem()) && HaloDual.isDualWieldable(player.getMainHandItem());
@@ -503,5 +507,22 @@ public final class HudMatch {
         String swap = file.says(path, "swap");
         return player.getOffhandItem().isEmpty() && HaloDual.isDualWieldable(near.getItem()) && HaloDual.isDualWieldable(player.getMainHandItem())
                 ? swap + "\n" + file.says(path, "pickup_dual") : swap;
+    }
+
+    /** Whether there is no room for a gun in his bag, nor one of its kind. */
+    public static boolean full(LocalPlayer player, ItemStack gun) {
+        for (int i = 0; i < 36; i++) {
+            ItemStack in = player.getInventory().getItem(i);
+            if (in.isEmpty() || in.is(gun.getItem())) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** Whether he stands at a gun that he could take in place of the one in his hands, in a match with a whole bag. */
+    public static boolean offers(LocalPlayer player) {
+        return player.level().getEntitiesOfClass(HaloGroundWeaponEntity.class, player.getBoundingBox().inflate(1.2, 0.8, 1.2),
+                e -> e.isAlive() && e.getItem().getItem() instanceof HaloWeaponItem).stream().anyMatch(e -> full(player, e.getItem()));
     }
 }

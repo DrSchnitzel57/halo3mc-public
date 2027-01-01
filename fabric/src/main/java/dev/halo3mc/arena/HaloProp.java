@@ -55,7 +55,7 @@ public class HaloProp extends Entity implements Bodies.Framed, HullCarrier {
     private static final EntityDataAccessor<Boolean> DEAD = SynchedEntityData.defineId(HaloProp.class, EntityDataSerializers.BOOLEAN);
     /** A value of its own that a script has set: its name, what it goes to and how many ticks that takes. */
     private static final EntityDataAccessor<String> VALUE = SynchedEntityData.defineId(HaloProp.class, EntityDataSerializers.STRING);
-    /** How it goes about: {@code hang <entity> <marker there> <marker here>}, {@code fall <from> <to> <tick>}, or empty for not at all. */
+    /** How it goes about: {@code hang <entity> <marker there> <marker here>}, {@code fall <from> <to> <tick>}, {@code rise <from> <to> <tick> <ticks>}, or empty for not at all. */
     private static final EntityDataAccessor<String> GOING = SynchedEntityData.defineId(HaloProp.class, EntityDataSerializers.STRING);
 
     private Wounds wounds;
@@ -448,8 +448,22 @@ public class HaloProp extends Entity implements Bodies.Framed, HullCarrier {
         entityData.set(GOING, "fall " + getY() + " " + to + " " + level().getGameTime());
     }
 
+    /** Goes up like a door that somebody has opened, and is gone when it is there. */
+    public void rise(double blocks, int ticks) {
+        entityData.set(GOING, "rise " + getY() + " " + (getY() + blocks) + " " + level().getGameTime() + " " + ticks);
+    }
+
     /** One tick of that. Both sides know the way. */
     private void go() {
+        if (going[0].equals("rise")) {
+            double from = Double.parseDouble(going[1]), to = Double.parseDouble(going[2]);
+            double done = Math.clamp((level().getGameTime() - Long.parseLong(going[3])) / Double.parseDouble(going[4]), 0.0, 1.0);
+            setPos(getX(), from + (to - from) * done * done * (3.0 - 2.0 * done), getZ());
+            if (done >= 1.0 && !level().isClientSide()) {
+                discard();
+            }
+            return;
+        }
         if (going[0].equals("fall")) {
             double from = Double.parseDouble(going[1]), to = Double.parseDouble(going[2]);
             double seconds = Math.max(0, level().getGameTime() - Long.parseLong(going[3])) / 20.0;

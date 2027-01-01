@@ -16,7 +16,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.TicketType;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -28,8 +30,11 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class Inside {
     /** Where the earth begins, along x, and how far the way through it goes. */
-    private static final int EARTH = -19, LONG = 9;
-    private static final double OUT = EARTH - LONG - 0.4;
+    private static final int EARTH = -19, LONG = 9, MIDDLE = (int) Math.floor(Fall.MIDDLE + 0.45);
+    /** He is out of it before he could see that the land there has sides. */
+    private static final double OUT = EARTH - LONG + 1.6;
+    /** Counts up with everything that is new about the rooms, so that worlds which have them already get it too. */
+    static final int SHAPE = 1;
     /** Beside the first tube. */
     private static final Vec3 WAKES = new Vec3(1.1, 64.8, Fall.TUBES[0]);
     private static final int QUIET = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
@@ -60,6 +65,8 @@ public final class Inside {
     }
 
     private static Sleep sleep;
+    /** The land he is about to step out into. */
+    private static final TicketType AHEAD = new TicketType(120L, TicketType.FLAG_LOADING);
     /** What is to happen when the first of them steps out. */
     private static Consumer<BlockPos> first;
     /** Ticks they wait for it at most. */
@@ -77,6 +84,7 @@ public final class Inside {
             STOOD.clear();
             DIED.clear();
             Deck.forget();
+            Outlook.forget();
             sleep = null;
             first = null;
         });
@@ -101,6 +109,9 @@ public final class Inside {
         if (Wreck.of(server).there() && sleep.ticks > 20) {
             Consumer<BlockPos> out = sleep.out;
             sleep = null;
+            if (!Wreck.of(server).hasSaid("m01_outside") && Wreck.of(server).step() == Deck.NOTHING) {
+                morning(server);
+            }
             Wreck.of(server).saysAgain();
             wake(all);
             first = out;
@@ -109,7 +120,7 @@ public final class Inside {
         }
         if (sleep.ticks++ % 20 == 0) {
             all.forEach(p -> {
-                ServerPlayNetworking.send(p, new Blink(45, ""));
+                ServerPlayNetworking.send(p, new Blink(45, "", false));
                 p.setNoGravity(true);
                 p.setDeltaMovement(Vec3.ZERO);
             });
@@ -124,6 +135,16 @@ public final class Inside {
         }
     }
 
+    /** Seven months later it is just after sunrise: nobody is to see this ring for the first time in the dark. */
+    private static void morning(MinecraftServer server) {
+        var clock = server.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.WORLD_CLOCK).getOrThrow(net.minecraft.world.clock.WorldClocks.OVERWORLD);
+        long now = server.clockManager().getInstance(clock).totalTicks(), since = Math.floorMod(now, 24000L);
+        if (since > 1500L) {
+            server.clockManager().setTotalTicks(clock, now - since + 24000L + 500L);
+        }
+        server.setWeatherParameters(24000, 0, false, false);
+    }
+
     /** Somebody wakes up in there. @return false when there is no wreck */
     public static boolean wake(List<ServerPlayer> party) {
         if (party.isEmpty() || !Wreck.of(party.getFirst().level().getServer()).there()) {
@@ -134,7 +155,7 @@ public final class Inside {
             if (!Deck.MAP.equals(Arenas.mapOf(p.level())) && !Arenas.visit(p, Deck.MAP)) {
                 return false;
             }
-            go(p, p.level(), WAKES.add(0.0, 0.0, Fall.TUBES[n++ % Fall.TUBES.length] - Fall.TUBES[0]), -90.0f, 50);
+            go(p, p.level(), WAKES.add(0.0, 0.0, Fall.TUBES[n++ % Fall.TUBES.length] - Fall.TUBES[0]), -90.0f, 50, false);
         }
         return true;
     }
@@ -146,11 +167,12 @@ public final class Inside {
 
     /** Back to where he stood, or beside the first tube. */
     private static void back(ServerPlayer p, ServerLevel rooms, int black) {
-        go(p, rooms, STOOD.getOrDefault(p.getUUID(), WAKES), p.getYRot(), black);
+        go(p, rooms, STOOD.getOrDefault(p.getUUID(), WAKES), p.getYRot(), black, false);
     }
 
-    private static void go(ServerPlayer p, ServerLevel to, Vec3 at, float yaw, int black) {
-        ServerPlayNetworking.send(p, new Blink(black, to == p.level().getServer().overworld() ? Wreck.SHIP : ""));
+    /** @param blind ticks he sees nothing; @param bright for all the light there is */
+    private static void go(ServerPlayer p, ServerLevel to, Vec3 at, float yaw, int blind, boolean bright) {
+        ServerPlayNetworking.send(p, new Blink(blind, to == p.level().getServer().overworld() ? Wreck.SHIP : "", bright));
         p.setNoGravity(false);
         p.teleportTo(to, at.x, at.y, at.z, Set.of(), yaw, 0.0f, true);
         p.setDeltaMovement(Vec3.ZERO);
@@ -159,6 +181,7 @@ public final class Inside {
     }
 
     private static void tick(MinecraftServer server) {
+        Outlook.tick();
         if (sleep != null) {
             dream(server);
         }
@@ -185,26 +208,28 @@ public final class Inside {
                     ServerLevel dawn = Arenas.level(server, Deck.MAP);
                     if (dawn != null) {
                         Arenas.forget(p);
-                        go(p, dawn, Deck.inside(), 90.0f, 12);
+                        go(p, dawn, Deck.inside(), 90.0f, 12, false);
                     }
                 } else if (p.level() == server.overworld() && !p.isSpectator() && !THROUGH.containsKey(p.getUUID()) && enters(wreck, p)) {
                     ServerLevel dawn = Arenas.level(server, Deck.MAP);
                     if (dawn != null) {
-                        earth(dawn);
+                        rooms(dawn, wreck);
                         Arenas.forget(p);
-                        go(p, dawn, new Vec3(OUT + 1.6, Fall.FLOOR + 0.05, Fall.MIDDLE + 0.45 + bend(EARTH - LONG)), -90.0f, 12);
+                        go(p, dawn, new Vec3(OUT + 1.2, 65.05, MIDDLE + 0.5), -90.0f, 12, false);
                     }
                 }
                 continue;
             }
             int since = IN.merge(p.getUUID(), 1, Integer::sum);
             if (since == 1) {
-                earth(p.level());
-                Deck.furnish(p.level(), wreck);
-                ServerPlayNetworking.send(p, new FallMessage(Fall.Stage.WRECK.ordinal(), 0, 100000, 100000, -1, false, false));
+                rooms(p.level(), wreck);
+                ServerPlayNetworking.send(p, new FallMessage(Fall.Stage.WRECK.ordinal(), Math.floorMod(Math.round(wreck.yaw()), 360), 100000, 100000, -1, false, false));
             }
             if (p.isSpectator()) {
                 continue;
+            }
+            if (server.getTickCount() % 40 == 0 && (p.getX() < 8.0 && p.getZ() < -34.0 || p.getY() > 70.0)) {
+                server.overworld().getChunkSource().addTicketWithRadius(AHEAD, ChunkPos.containing(BlockPos.containing(wreck.sill())), 8);
             }
             if (p.onGround() && p.getY() > BOTTOM) {
                 STOOD.put(p.getUUID(), p.position());
@@ -216,7 +241,7 @@ public final class Inside {
                 IN.remove(p.getUUID());
                 ServerPlayNetworking.send(p, new FallMessage(-1, 0, 0, -1, -1, false, false));
                 Arenas.forget(p);
-                go(p, server.overworld(), wreck.in(new Vec3(Wreck.DEEP - 1.6, 0.05, 0.0)), wreck.yaw(), 12);
+                go(p, server.overworld(), wreck.in(new Vec3(1.4, 0.05, 0.0)), wreck.yaw(), 12, server.overworld().isBrightOutside());
                 if (first != null) {
                     first.accept(BlockPos.containing(wreck.sill()));
                     first = null;
@@ -230,7 +255,7 @@ public final class Inside {
                 IN.remove(p.getUUID());
                 ServerPlayNetworking.send(p, new FallMessage(-1, 0, 0, -1, -1, false, false));
                 Arenas.forget(p);
-                go(p, server.overworld(), Deck.outside(wreck), wreck.yaw(), 12);
+                go(p, server.overworld(), Deck.outside(wreck), wreck.yaw(), 12, server.overworld().isBrightOutside());
                 continue;
             }
             talk(p, since);
@@ -243,7 +268,7 @@ public final class Inside {
         if (!Campaign.active(p.level().getServer()) && !Wreck.of(p.level().getServer()).hasSaid(TEST)) {
             return;
         }
-        if (since == 90) {
+        if (since == 90 && Wreck.of(p.level().getServer()).step() == Deck.NOTHING) {
             say(p, "m01_exit");
         }
         if (p.distanceToSqr(Fall.RIFLE) < 16.0) {
@@ -290,44 +315,54 @@ public final class Inside {
         return in.x > Wreck.DEEP - 0.7 && in.x < Wreck.DEEP + 2.0 && Math.abs(in.z) < 4.0 && in.y > -1.0 && in.y < 4.0;
     }
 
-    /** The earth that filled the open end, with a way through it. It is there as soon as somebody comes. */
-    private static void earth(ServerLevel level) {
-        BlockPos mark = new BlockPos(EARTH - 2, 70, Math.round((float) Fall.MIDDLE));
-        level.getChunkAt(mark);
-        if (!level.getBlockState(mark).isAir()) {
-            return;
+    /** Has everything in there as it is to be, with the land of this moment behind the way out. */
+    private static void rooms(ServerLevel level, Wreck wreck) {
+        if (wreck.shape() < SHAPE) {
+            earth(level);
+            wreck.furnished(false);
+            wreck.shape(SHAPE);
         }
-        int middle = (int) Math.floor(Fall.MIDDLE + 0.45);
+        Deck.furnish(level, wreck);
+        Outlook.look(level, wreck, new BlockPos(EARTH - LONG - 1, 64, MIDDLE));
+    }
+
+    /** Where the way out begins, for whoever looks for it. */
+    static Vec3 way() {
+        return new Vec3(EARTH - LONG + 2.0, 66.8, MIDDLE + 0.5);
+    }
+
+    /** The earth that filled the open end, with a way through it: as wide as he needs to see the daylight from afar. */
+    private static void earth(ServerLevel level) {
         BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
         for (int x = EARTH - LONG - 4; x <= EARTH + 6; x++) {
-            for (int z = middle - 7; z <= middle + 7; z++) {
+            for (int z = MIDDLE - 7; z <= MIDDLE + 7; z++) {
+                int side = Math.abs(z - MIDDLE);
                 for (int y = 64; y <= 70; y++) {
                     level.getChunkAt(at.set(x, y, z));
-                    int from = middle + bend(x);
-                    boolean way = z >= from - 1 && z <= from + 1 && x > OUT - 2.2;
                     BlockState put;
-                    if (x <= EARTH) {
-                        boolean corner = z != from && dice(x * 3, z) > 0.5;
-                        put = !way || y < 65 || y > 68 || corner && y == 68 ? soil(x, y, z) : y == 67 && z == from
-                                ? Blocks.LIGHT.defaultBlockState().setValue(net.minecraft.world.level.block.LightBlock.LEVEL, Math.clamp(3 + (EARTH - x), 3, 12)) : null;
+                    if (x < EARTH - LONG) {
+                        put = null;
+                    } else if (x <= EARTH) {
+                        // Nobody has dug it with a ruler.
+                        boolean crumbs = side == 2 && (y == 65 && dice(x * 3, z) > 0.55 || y == 68 && dice(x * 7, z) > 0.35);
+                        put = side > 2 || y < 65 || y > 68 || crumbs ? soil(x, y, z) : null;
                     } else {
                         // What of it came in.
-                        int reach = x - EARTH, side = Math.abs(z - middle);
-                        int high = side <= 1 ? 0 : Math.max(0, Math.min(3, side - 1) - reach / 2 + (dice(x, z) > 0.6 ? 1 : 0));
-                        put = y == 65 || y > 65 && y < 65 + high ? side <= 1 || high == 0 ? null : soil(x, y, z) : null;
+                        int reach = x - EARTH, high = side <= 2 ? 0 : Math.max(0, Math.min(3, side - 2) - reach / 2 + (dice(x, z) > 0.6 ? 1 : 0));
+                        put = y >= 65 && y < 65 + high ? soil(x, y, z) : null;
                     }
-                    if (put != null) {
-                        level.setBlock(at, put, QUIET);
+                    BlockState now = level.getBlockState(at);
+                    if (put != null || ours(now)) {
+                        level.setBlock(at, put == null ? Blocks.AIR.defaultBlockState() : put, QUIET);
                     }
                 }
             }
         }
     }
 
-    /** The way does not go straight: one sees no end. */
-    private static int bend(int x) {
-        int in = EARTH - x;
-        return in < 3 ? 0 : in < 6 ? 1 : 2;
+    /** Whether it is some of the earth, or a lamp, that stood there when the way was another. */
+    private static boolean ours(BlockState s) {
+        return s.is(Blocks.LIGHT) || s.is(Blocks.STONE) || s.is(Blocks.GRAVEL) || s.is(Blocks.COARSE_DIRT) || s.is(Blocks.ROOTED_DIRT) || s.is(Blocks.DIRT);
     }
 
     private static BlockState soil(int x, int y, int z) {

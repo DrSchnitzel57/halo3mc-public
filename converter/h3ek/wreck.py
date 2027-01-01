@@ -15,7 +15,7 @@ from typing import Any
 
 import numpy as np
 
-from converter.h3ek import files, models
+from converter.h3ek import files, models, skin
 
 HULL = "objects/cinematics/human/frigate/frigate_destroyed_back/frigate_destroyed_back"
 HOME = "halo3mc/torn"
@@ -211,52 +211,34 @@ def write(out: Path, objects: dict[str, Any]) -> None:
 #: Bungie gave only the whole frigate a body. From the torn half to that one: this much back.
 WHOLE_SHIP = "objects/cinematics/human/frigate/frigate/frigate"
 BACK = np.array([35.25, 89.5, 0.0])
-#: Where the torn half begins, in the whole ship.
-TORN = -30.0
 #: The deck one climbs out of, two over the corridor: open to where the ship is torn, twelve blocks deep. In the whole ship.
 FREE = np.array([[-60.0, 20.83, -14.3], [-9.9, 24.6, -7.0]])
 
 
-def _clipped(points: np.ndarray, axis: int, at: float, above: bool) -> np.ndarray | None:
-    """The corners of the part of something solid without hollows on one side of a plane; None when there is nothing to speak of."""
-    from scipy.spatial import ConvexHull, QhullError
-
-    far = (points[:, axis] - at) * (1 if above else -1)
-    if (far >= 0).all():
-        return points
-    if (far <= 0.05).all():
-        return None
-    kept, gone = points[far >= 0], points[far < 0]
-    a, b = far[far >= 0], far[far < 0]
-    share = (a[:, None] / (a[:, None] - b[None]))[..., None]
-    out = np.concatenate([kept, (kept[:, None] + (gone[None] - kept[:, None]) * share).reshape(-1, 3)])
-    try:
-        out = out[ConvexHull(out).vertices]
-    except QhullError:
-        return None
-    return out if np.ptp(out, axis=0).min() > 0.2 else None
+def _box(low, high) -> np.ndarray:
+    return np.array([(x, y, z) for x in (low[0], high[0]) for y in (low[1], high[1]) for z in (low[2], high[2])], float)
 
 
-def body(ship: dict[str, Any]) -> dict[str, Any]:
-    """What is solid of the torn half: Bungie's body of the whole ship, cut where it is torn, with one deck left open. :param ship: ``hulls.py`` of it"""
-    parts = []
-    for part in ship["parts"]:
-        whole = _clipped(np.array(part["points"], float).reshape(-1, 3), 0, TORN, True)
-        if whole is None:
-            continue
-        some = [whole]
-        low, high = whole.min(0), whole.max(0)
-        if (low < FREE[1]).all() and (high > FREE[0]).all():
-            some, rest = [], whole
-            # Whatever is behind it, over it, under it and to either side.
-            for axis, at, above in ((0, FREE[1][0], True), (1, FREE[1][1], True), (1, FREE[0][1], False), (2, FREE[1][2], True), (2, FREE[0][2], False)):
-                beside = _clipped(rest, axis, at, above)
-                if beside is not None:
-                    some.append(beside)
-                rest = _clipped(rest, axis, at, not above)
-                if rest is None:
-                    break
-        for points in some:
-            parts.append({**part, "points": np.round(points + BACK, 4).tolist()})
-    every = np.concatenate([np.array(p["points"]) for p in parts])
-    return {**ship, "id": f"film:{HULL}", "source": HULL, "bounds": [every.min(0).round(4).tolist(), every.max(0).round(4).tolist()], "parts": parts}
+def _mouth() -> list[np.ndarray]:
+    """The open deck as boxes: what one walks on, both walls, what is over it, and its far end."""
+    (x0, y0, z0), (x1, y1, z1) = FREE + BACK
+    x0, t = max(x0, 5.25), 0.6
+    return [_box((x0, y0 - t, z0 - 2), (x1 + t, y0, z1 + 2)), _box((x0, y1, z0 - 2), (x1 + t, y1 + t, z1 + 2)), _box((x0, y0, z0 - 2), (x1, y1, z0)),
+            _box((x0, y0, z1), (x1, y1, z1 + 2)), _box((x1, y0, z0), (x1 + t, y1, z1))]
+
+
+def body(hull: bytes, ship: dict[str, Any]) -> dict[str, Any]:
+    """What is solid of the torn half: what one sees of it, with one deck left open. :param hull: its model, :param ship: ``hulls.py`` of the whole ship, for what it is made of"""
+    head, v, index = models.read(hull)
+    low, high = FREE + BACK
+
+    def free(corners: np.ndarray) -> bool:
+        return bool((corners.max(0) > low + 0.05).all() and (corners.min(0) < high - 0.05).all())
+
+    triangles = np.concatenate([index[part["start"]:part["start"] + part["count"]].astype(int) + mesh["vertex"]
+                                for mesh in head["meshes"] for part in mesh["parts"] if not part.get("clear")]).reshape(-1, 3)
+    solid = [*_mouth(), *skin.body(v["position"].astype(float), triangles, free)]
+    like = {k: w for k, w in ship["parts"][0].items() if k != "points"}
+    every = np.concatenate(solid)
+    return {**ship, "id": f"film:{HULL}", "source": HULL, "bounds": [every.min(0).round(4).tolist(), every.max(0).round(4).tolist()],
+            "parts": [{**like, "points": np.round(c, 3).tolist()} for c in solid]}

@@ -1,4 +1,4 @@
 {
-  "type": "halo3mc:level",
+  "type": "halo3mc:wreck",
   "generator": { "type": "halo3mc:map", "map": "wreck", "biome": "minecraft:the_void" }
 }

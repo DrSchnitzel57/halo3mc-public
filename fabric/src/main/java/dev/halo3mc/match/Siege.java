@@ -145,7 +145,12 @@ final class Siege extends Mode {
                 if (m.getTarget() == null || hurry) {
                     LivingEntity near = nearest(m);
                     if (near != null) {
-                        m.brain().tell(near, near.position());
+                        // They come for him, but where he is they have to see for themselves, until the last of them are taking too long.
+                        if (hurry) {
+                            m.brain().tell(near, near.position());
+                        } else if (m.brain().heard() == null) {
+                            m.brain().hear(near.position());
+                        }
                         m.order(near.position());
                     }
                 }

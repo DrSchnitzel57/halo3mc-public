@@ -10,7 +10,7 @@ import net.minecraft.resources.Identifier;
  * How far the falling ship has come, for everybody in it.
  *
  * @param stage  which {@link Fall.Stage}, or -1 when it is over
- * @param since  ticks since that began
+ * @param since  ticks since that began; once it lies there, which way one comes out of it, in degrees
  * @param falling ticks since the first length of the corridor broke away; all of them count from there
  * @param floor  ticks since the floor went, or -1 while it is there
  * @param tube   which one he lies in, or -1

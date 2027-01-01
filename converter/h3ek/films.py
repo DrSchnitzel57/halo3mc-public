@@ -4,13 +4,13 @@
 
     {"room": the map it plays in, "scenes": [{"name", "at": [x, y, z], "turn": [x, y, z, w],
       "actors": [{"name", "id", "graph", "motion", "shots": bits}],
-      "shots": [{"frames", "first": number of its first picture, "light": [...], "lines": [[frame, sound, who, his words]], "sounds": [[frame, sound]],
+      "shots": [{"frames", "first": number of its first picture, "light": [...], "lines": [[frame, sound, who, his words, his mouth]], "sounds": [[frame, sound]],
                  "effects": [{"at": frame, "effect", "on": actor, "marker"}], "values": [{"on", "name", "keys": [[frame, value, over]]}],
                  "fades": [[frame, black or not, over]]}]}]}
 
 ``films/<name>.eye`` has 8 floats for every picture, 30 a second: where the camera is, its turn (it looks along -z) and how wide it sees from
 top to bottom, in radians. Places count from ``at`` and ``turn`` of the scene, which are in the room; all are in the game's axes and blocks.
-An actor's motion in a shot is called ``<motion>_<number of the shot>`` in his graph, and has him where he belongs without another place.
+His mouth is what ``lips.curves`` has. An actor's motion in a shot is called ``<motion>_<number of the shot>`` in his graph, and has him where he belongs without another place.
 """
 from __future__ import annotations
 
@@ -22,7 +22,7 @@ from typing import Any
 
 import numpy as np
 
-from converter.h3ek import files, levels, matches, space
+from converter.h3ek import files, levels, lips, matches, space
 from converter.h3ek.tagfile import TagFile
 
 #: Name -> Halo's cinematic, and the room of ``maps.ROOMS`` it plays in.
@@ -61,7 +61,8 @@ def entries(kit) -> dict[str, tuple[str, str, str]]:
 
 
 def graphs(kit) -> set[str]:
-    return {a["model animation graph"].path for a in _actors(kit) if a["model animation graph"]}
+    """All of their motions, and the shapes of every mouth there is."""
+    return {a["model animation graph"].path for a in _actors(kit) if a["model animation graph"]} | set(lips.FACES)
 
 
 def played(kit) -> tuple[set[tuple[str, str]], set[tuple[str, str]]]:
@@ -135,6 +136,9 @@ def export(kit, out: Path, name: str, shift) -> None:
                 eye.append([*space.points(p["camera position"])[0], *_look(p["camera forward"], p["camera up"]), high])
             row["light"] = [_light(kit, l) for l in shot["lighting"] if l["lighting"]]
             row["lines"] = [[d["frame"], d["dialogue"].path, *_says(written, d["dialogue"].path)] for d in shot["dialogue"] if d["dialogue"]]
+            for line in row["lines"]:
+                if len(line) == 4 and (mouth := lips.curves(kit, line[1])):
+                    line.append(mouth)
             row["sounds"] = [[m["frame"], m["music/foley"].path] for m in shot["music"] if m["music/foley"]]
             row["effects"] = [{"at": e["frame"], "effect": e["effect"].path, "on": e["marker parent"], "marker": e["marker name"]} for e in shot["effects"] if e["effect"]]
             row["values"] = [{"on": v["object"], "name": v["function name"], "keys": [[k["frame"], round(k["value"], 4), round(k["interpolation time"] * RATE)] for k in v["keyframes"]]}

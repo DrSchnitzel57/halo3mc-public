@@ -359,8 +359,9 @@ float strike(vec3 o, vec3 d, out vec3 side) {
     return -1.0;
 }
 
+/** In the ring's own axes, which turn with it: its blocks and the land on them are one thing. */
 vec3 within(vec3 v) {
-    vec3 x = Overhead.xyz;
+    vec3 x = Overhead.xyz * cos(RingAlong.w) + cross(RingAlong.xyz, Overhead.xyz) * sin(RingAlong.w);
     return vec3(dot(v, x), dot(v, cross(RingAlong.xyz, x)), dot(v, RingAlong.xyz));
 }
 
@@ -375,9 +376,7 @@ vec4 blocks(vec3 way, float fine) {
     vec3 p = o + d * t;
     float far = t * fine;
     vec3 in_ = vec3(-normalize(p.xy), 0.0);
-    // The ring turns, and what is on it goes along. The blocks themselves stay where a picture can hold them.
-    float turn = RingAlong.w;
-    vec3 at = vec3(mat2(cos(turn), -sin(turn), sin(turn), cos(turn)) * p.xy, p.z) - side * 0.01;
+    vec3 at = p - side * 0.01;
     vec3 small = (floor(at * FINE) + 0.5) / FINE;
     float grain = (hash(floor(at * FINE)) - 0.5) * clamp(1.4 - far * FINE, 0.0, 1.0);
     bool inside = dot(side, in_) > 0.2 && abs(p.z) < W - 1.0;

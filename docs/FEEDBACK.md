@@ -128,3 +128,10 @@ Everything reported after playtesting, in the owner's words where they matter. K
 | Dies or starts something new and lands in what he did before; "the whole mechanism should be changed" | Done in 21: `Lobby.home` ends whatever somebody is doing before anything new begins; the world for matches always opens in the lobby (`ArrivalMixin`); Start never joins a match he only left; nobody in a match dies Minecraft's way; "Resume solo game" never means the world for matches |
 | The one with the gravity hammer is invincible again and again | Done in 21: at crash sites everybody was kept unhurt while the player was more than 56 blocks away; now only until he has once been near or hits them |
 | Brute shields come back too fast | 25 s then 6 s is Halo's own. A bodyguard's regenerator filled them in under 2 s, under fire too: now 8 s, and only one regenerator at a place |
+| The black door "teleports you to the top of the ship"; the dirt tunnel was closed off | Done: a wide, straight tunnel with the real land at its end; doors stay shut until the story needs them |
+| Cores way too big; floats on top of the ship; the door up there is not attached to anything | Done: cores as tall as he is; the hull is solid where one sees it; the door and the antenna are on it |
+| Adeyemi answers the moment the cell is in; her surprise lasts ".1 seconds"; Chief says his number twice | Done: the antenna wakes first, there are silences in that talk, and one answer |
+| "He's fine, he's fine"; Cortana in Humble Corner's voice for a line | The first is cut; the second is a stopgap until he records it again |
+| Cortana's skin and everybody's mouths stand still in the films; they jolt at cuts | Done: her circuits flow, mouths move, and what a film draws is ready before it begins |
+| The ring's land turned faster than its blocks; a film had other Halo music under it; the tube's film ran backwards | Done |
+| Enemies see through walls; E both picks up and opens the bag; the mouse did not choose in long lists | Done: things set down block sight; E opens the bag and guns on the ground ask only when it is full; lists follow the mouse |

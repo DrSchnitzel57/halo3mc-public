@@ -251,6 +251,6 @@ public final class Talks {
         }
         // Who speaks, and what he says, can always be read: guns are loud.
         said = new Said(said.number + 1, Script.name(next.line.who()), next.line.says(), System.nanoTime() + (long) (seconds * 1.0e9f));
-        rest = seconds + BREATH;
+        rest = seconds + BREATH + next.line.rest();
     }
 }

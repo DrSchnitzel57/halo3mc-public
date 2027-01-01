@@ -77,11 +77,16 @@ STANDS = {n.rsplit("/", 1)[-1]: n for n in (
     "objects/gear/human/industrial/h_server/h_server", "objects/gear/human/military/case/case", "objects/gear/human/industrial/toolbox_large/toolbox_large",
     "objects/gear/human/military/crate_h_gun_rack_1/crate_h_gun_rack_1", "objects/gear/human/military/crate_packing/crate_packing",
     "objects/gear/human/military/antennae_mast/antennae_mast")}
+#: What shuts both ways until the story needs them, and how much smaller it is than where Halo has it: as high as the corridor.
+DOOR_OF, DOOR_SIZE = "objects/levels/dlc/spacecamp/spacecamp_door_large/spacecamp_door_large", 0.69
 #: Lamps of our own.
 LIGHTS = {"ember": {"reach": 12.0, "wide": 1.0, "high": 1.0, "fov": 60.0, "color": [1.0, 0.42, 0.13], "bright": 1.5, "soft": 0.5},
           "cell": {"reach": 5.0, "wide": 1.0, "high": 1.0, "fov": 60.0, "color": [0.35, 0.95, 0.75], "bright": 3.0, "soft": 0.4}}
+#: What is heard and seen of it all: the doors, and the antenna when it gets its power.
+PLAYED = (("sound", "sound/device_machines/doors_lifts/spacecamp_door_large/spacecamp_door_large"), ("sound", "sound/device_machines/terminals/activation"),
+          ("sound", "sound/device_machines/zanzibar_main_crane/main_crane_activate"), ("effect", "levels/solo/010_jungle/fx/sparks/sparks_medium/sparks_medium"))
 #: How much larger a reactor is than what blows up everywhere in Halo.
-TALL = 4.6
+TALL = 2.3
 
 
 def reaches(low: np.ndarray, high: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
@@ -230,11 +235,11 @@ def _solid_file(out: Path, path: str, node: str, points: np.ndarray) -> None:
 
 def entries() -> dict[str, tuple[str, str, str]]:
     """What stands there, for ``library.describe``."""
-    return {f"film:{path}": (path, "crate", "") for path in STANDS.values()}
+    return {f"film:{path}": (path, "crate", "") for path in STANDS.values()} | {f"film:{DOOR_OF}": (DOOR_OF, "device_machine", "")}
 
 
 def _resized(out: Path, path: str, coil: tuple, size: float, turn: np.ndarray, to: np.ndarray, like: dict[str, Any] | None = None) -> np.ndarray:
-    """Writes a fusion coil of another size. :param to: where its middle comes to be, if ``like`` is there: the model whose bones and markers it has"""
+    """Writes a fusion coil, or anything else, of another size. :param to: where its middle comes to be, if ``like`` is there: the model whose bones and markers it has"""
     head, v, index = coil
     v, p = v.copy(), v["position"].astype(float)
     middle = (p.min(0) + p.max(0)) / 2 if like else np.zeros(3)
@@ -272,9 +277,15 @@ def cell(out: Path, objects: dict[str, Any], bomb: dict[str, Any]) -> None:
 
 
 def write(out: Path, objects: dict[str, Any]) -> None:
-    """The reactor, which is a fusion coil as large as a house, and the lamps. :param objects: ``objects.json``, which learns what it is"""
+    """The reactor, which is a fusion coil taller than he is, the doors, and the lamps. :param objects: ``objects.json``, which learns what it is"""
     for name, light in LIGHTS.items():
         files.put(out / "effects" / "halo3mc" / "deck" / f"{name}.light.json", json.dumps(light, separators=(",", ":")))
+    door = models.read((out / "models" / f"{DOOR_OF}.hkm").read_bytes())
+    p = door[1]["position"].astype(float)
+    v = _resized(out, f"{HOME}/door", door, DOOR_SIZE, np.eye(3), -DOOR_SIZE * np.array([(p[:, 0].min() + p[:, 0].max()) / 2, p[:, 1].min(), (p[:, 2].min() + p[:, 2].max()) / 2]))
+    _solid_file(out, f"{HOME}/door", door[0]["nodes"][0]["name"], np.array([(x, y, z) for x in (v[:, 0].min(), v[:, 0].max()) for y in (v[:, 1].min(), v[:, 1].max()) for z in (v[:, 2].min(), v[:, 2].max())]))
+    objects["ids"][f"film:{HOME}/door"] = {"object": f"{HOME}/door.scenery", "variant": ""}
+    objects["objects"][f"{HOME}/door.scenery"] = {"object": f"{HOME}/door", "type": "scenery", "radius": 0.0, "model": f"{HOME}/door", "whole": {"default": "default"}, "variants": [], "default": ""}
     coil = models.read((out / "models" / f"{COIL}.hkm").read_bytes())
     v = _resized(out, REACTOR, coil, TALL, np.eye(3), np.zeros(3))
     low, high = v.min(0), v.max(0)

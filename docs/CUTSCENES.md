@@ -57,11 +57,16 @@ A new campaign begins with all of it (`story/Opening`): the two films, the run, 
 - `story/Wreck` looks for dry and fairly flat land, asking the world's generator before anything is there, and changes it a few milliseconds a tick while the film plays: the
   trench, the earth the ship pushed up, no trees under it. The ship is one `HaloProp` whose hull `wreck.py` cuts out of Bungie's whole frigate, with one deck left open. Kept with
   the world; what was not done when it was closed goes on later. There is one in a world.
-- `story/Inside` has the rooms, which are the map `wreck`, the level of the films (`dawn`) as it is after the crash: a tunnel through real dirt leads from the corridor to that deck and back. `Blink` is the moment of black between.
+- `story/Inside` has the rooms, which are the map `wreck`, the level of the films (`dawn`) as it is after the crash. A straight way through real dirt leads from the corridor to
+  that deck and back, and at its end one sees the land that lies there: `Outlook` copies it from the overworld whenever somebody comes in, and the sky is the overworld's too, at
+  its hour and turned the way the ship lies. `Blink` is the moment one sees nothing in between, white by day. `Inside.SHAPE` counts up when the rooms change, so that old worlds follow.
 - `story/Arrival` is the first fight: a Phantom a while after somebody has climbed out. Its troops are `busy` (`Brain.busy`): they notice only who comes close, shoots or hurts one.
 - `converter/h3ek/deck.py` adds to them what Halo never had, out of the level's own pieces: lengths of the corridor that lean more and more, down to a hall with the reactors and
   up to the top of the hull, and the cryo room once more as that hall. `story/Deck` knows where they are, sets the furniture down once in a world, and has the errand: after the
-  first fight Cortana wants the power cell from down there carried to the antenna on the hull. Whoever takes something else in his hands drops it. What is lost comes back.
+  first fight Cortana wants the power cell from down there carried to the antenna on the hull. Each way is shut by a door until the errand needs it (`Deck.Gate`), so nobody gets
+  ahead of the story. Whoever takes something else in his hands drops the cell. What is lost comes back. Once it is in, the antenna takes six seconds to wake.
+- The ship's collision is made of what is seen of it (`skin.py`), so one stands on its plates and not over them.
+- Mouths move by Halo's own curves where Halo has them for a line (`lips.py`), and by the loudness of our recordings where not (`tools/story/lips.py`).
 - To try it out: `/halo3 campaign crash wreck` has it come down near you, `/halo3 campaign crash wake` wakes you in it.
 
 ## Verify

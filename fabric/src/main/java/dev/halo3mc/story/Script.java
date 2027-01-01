@@ -24,8 +24,8 @@ public final class Script {
     /** Ticks between one line and the next. */
     private static final int BREATH = 9;
 
-    /** @param file what its sound is called */
-    public record Line(String who, String says, String file) {
+    /** @param file what its sound is called, @param rest seconds nobody says anything after it */
+    public record Line(String who, String says, String file, float rest) {
         /** How long it takes to say: as long as its sound, or about that where nobody has made one. */
         public float seconds() {
             return LONG.computeIfAbsent(file, f -> {
@@ -50,7 +50,7 @@ public final class Script {
         public int ticks(int talk) {
             float all = 0.0f;
             for (Line l : talks.get(talk)) {
-                all += l.seconds() * 20.0f + BREATH;
+                all += (l.seconds() + l.rest()) * 20.0f + BREATH;
             }
             return Math.round(all);
         }
@@ -73,7 +73,7 @@ public final class Script {
                         String who = l.get("who").getAsString();
                         // The old campaign borrows its lines from the new one.
                         lines.add(new Line(who, l.get("says").getAsString(), l.has("sound") ? l.get("sound").getAsString()
-                                : who + "_" + e.getKey() + "_" + (char) ('a' + talks.size()) + (lines.size() + 1)));
+                                : who + "_" + e.getKey() + "_" + (char) ('a' + talks.size()) + (lines.size() + 1), l.has("rest") ? l.get("rest").getAsFloat() : 0.0f));
                     }
                     talks.add(List.copyOf(lines));
                 }

@@ -69,8 +69,11 @@ public final class Reel {
     public record Light(int on, String marker, float room, List<Around> around, List<Lamp> lamps) {
     }
 
-    /** @param says the words, for whoever reads them; empty for a noise */
-    public record Cue(int at, String sound, String says) {
+    /** @param says the words, for whoever reads them; empty for a noise. @param who says them, @param mouth how his goes with them, or null */
+    public record Cue(int at, String sound, String says, String who, dev.halo3mc.client.sound.Lips mouth) {
+        Cue(int at, String sound) {
+            this(at, sound, "", "", null);
+        }
     }
 
     public record Effect(int at, String effect, int on, String marker) {
@@ -215,7 +218,8 @@ public final class Reel {
             for (JsonElement e : o.getAsJsonArray(name)) {
                 JsonArray cue = e.getAsJsonArray();
                 String who = cue.size() > 3 ? cue.get(2).getAsString() : "";
-                out.add(new Cue(cue.get(0).getAsInt(), cue.get(1).getAsString(), cue.size() > 3 ? (who.isEmpty() ? "" : Script.name(who) + ": ") + cue.get(3).getAsString() : ""));
+                out.add(new Cue(cue.get(0).getAsInt(), cue.get(1).getAsString(), cue.size() > 3 ? (who.isEmpty() ? "" : Script.name(who) + ": ") + cue.get(3).getAsString() : "",
+                        who, cue.size() > 4 ? dev.halo3mc.client.sound.Lips.of(cue.get(4).getAsJsonArray()) : null));
             }
         }
         return List.copyOf(out);

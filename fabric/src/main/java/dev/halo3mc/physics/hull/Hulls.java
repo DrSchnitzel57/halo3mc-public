@@ -128,6 +128,15 @@ public final class Hulls implements AutoCloseable {
         return hulls != null && hulls.world.blocked(entity.getX(), entity.getY(), entity.getZ(), width, height);
     }
 
+    /** Whether a wall, a crate or whatever else has been set down there stands between two points. Nobody hides behind a shield, a fence or a pane. */
+    public static boolean between(Level level, Vec3 from, Vec3 to) {
+        Hulls hulls = of(level);
+        return hulls != null && hulls.world.hit(from.x, from.y, from.z, to.x - from.x, to.y - from.y, to.z - from.z,
+                body -> body.owner() instanceof dev.halo3mc.arena.HaloProp p && !SEEN_THROUGH.matcher(p.what()).find()) != null;
+    }
+
+    private static final java.util.regex.Pattern SEEN_THROUGH = java.util.regex.Pattern.compile("shield|sheild|airlock_field|fence|glass|window|rail|antenn|light");
+
     public static void close(Level level) {
         Hulls hulls = of(level);
         if (hulls == null) return;

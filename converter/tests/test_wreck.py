@@ -4,7 +4,7 @@ import struct
 
 import numpy as np
 
-from converter.h3ek import wreck
+from converter.h3ek import models, wreck
 
 
 def _area(faces):
@@ -38,13 +38,28 @@ def test_ground_added_twice_is_there_once():
     assert head["triangles"] == 2 and head["low"][0] == -10 and head["low"][0] + head["size"][0] == 4 and once.endswith(b"rest")
 
 
-def test_the_deck_stays_open_and_everything_else_solid():
-    box = [[x, y, z] for x in (-200.0, 50.0) for y in (-20.0, 50.0) for z in (-16.0, 17.0)]
-    parts = wreck.body({"parts": [{"points": box, "node": "a"}], "id": "", "source": "", "bounds": []})["parts"]
-    boxes = [(np.min(p["points"], 0) - wreck.BACK, np.max(p["points"], 0) - wreck.BACK) for p in parts]
-    inside = lambda at: any((lo - 1e-3 <= at).all() and (at <= hi + 1e-3).all() for lo, hi in boxes)
-    rng = np.random.default_rng(3)
-    for at in rng.uniform([wreck.TORN + 0.5, -19, -15.9], [49, 49, 16], (400, 3)):
-        free = ((at > wreck.FREE[0]) & (at < wreck.FREE[1])).all()
-        assert inside(at) != free, at
-    assert not inside(np.array([-100.0, 0, 0]))
+def _model(corners, faces) -> bytes:
+    v = np.zeros(len(corners), models.VERTEX)
+    v["position"] = corners
+    index = np.array(faces, "<u2").reshape(-1)
+    head = {"meshes": [{"vertex": 0, "vertices": len(v), "parts": [{"start": 0, "count": len(index)}]}]}
+    text = json.dumps(head).encode()
+    return models.MAGIC + struct.pack("<3I", len(text), len(v), len(index)) + text + v.tobytes() + index.tobytes()
+
+
+def test_one_stands_on_what_one_sees_and_the_deck_stays_open():
+    # A ship like a step: 20 high up to x = 60, 30 high behind that. Its side faces are left out, they say nothing new.
+    top = [(0, 130, -40), (0, 130, 40), (60, 130, 40), (60, 130, -40), (60, 140, -40), (60, 140, 40), (160, 140, 40), (160, 140, -40)]
+    faces = [(0, 1, 2), (0, 2, 3), (3, 2, 5), (3, 5, 4), (4, 5, 6), (4, 6, 7)]
+    parts = wreck.body(_model(top, faces), {"parts": [{"points": [], "node": "a"}], "id": "", "source": "", "bounds": []})["parts"]
+    boxes = [(np.min(p["points"], 0), np.max(p["points"], 0)) for p in parts]
+    inside = lambda *at: any((lo - 1e-3 <= at).all() and (at <= hi + 1e-3).all() for lo, hi in boxes)  # noqa: E731 - all of them are boxes here
+    for x, high in ((10, 130), (50, 130), (70, 140), (150, 140)):
+        assert inside(x, high - 0.1, 20) and not inside(x, high + 0.1, 20) and not inside(x, high + 5, 20)
+    assert len(parts) == 3 + 5  # what lies in one plane is one thing
+    low, high = wreck.FREE + wreck.BACK
+    low[0] = 6.0
+    for at in np.random.default_rng(3).uniform(low + 0.1, high - 0.1, (200, 3)):
+        assert not inside(*at), at
+    assert inside(20, low[1] - 0.1, -10) and inside(20, high[1] + 0.1, -10) and inside(high[0] + 0.1, low[1] + 1, -10)
+

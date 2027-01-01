@@ -8,7 +8,7 @@ The first writes what the game reads. A line without a sound shows as words on t
 it: a text to read and a table for programs. ``python -m converter.h3ek.recorded`` takes the sounds he sends.
 
 A scene begins with ``## name [where]: when``. Where is ``campaign``, ``no campaign`` or ``always``. Then come lines, ``who | mood |
-how | says``; a ``-`` parts one talk from the next. The mood is one word: more made the voices sound wrong. A sound is called after who
+how | says``; a ``-`` parts one talk from the next, and ``~ 2.5`` is that many seconds of nobody saying anything. The mood is one word: more made the voices sound wrong. A sound is called after who
 says it, the scene, the talk and the line, ``cortana_table_a1``: a line put in between shifts the names of those behind it.
 
 ``old_campaign.txt`` has what the campaign says until its missions are built anew.
@@ -63,10 +63,12 @@ def read() -> tuple[list[tuple[str, str, str]], list[dict]]:
                 found = SCENE.fullmatch(line)
                 if not found:
                     raise SystemExit(f"{path.name}:{n}: no scene begins like this")
-                now = {"name": found[1], "where": found[2], "when": found[3], "part": part, "talks": [[]]}
+                now = {"name": found[1], "where": found[2], "when": found[3], "part": part, "talks": [[]], "rests": {}}
                 scenes.append(now)
             elif line.strip() == "-":
                 now["talks"].append([])
+            elif line.startswith("~ "):
+                now["rests"][len(now["talks"]) - 1, len(now["talks"][-1]) - 1] = float(line[2:])
             elif line.strip():
                 who, mood, how, says = (x.strip() for x in line.split("|", 3))
                 now["talks"][-1].append((who, mood, "" if how == "-" else how, says))
@@ -132,7 +134,8 @@ def use() -> None:
     if found := wrong(voices, scenes) + [f"{name} is never said" for name in unheard(scenes)]:
         raise SystemExit("\n".join(found))
     known, recorded = files(scenes), {p.stem for p in SOUNDS.glob("*.hks")}
-    out = {s["name"]: [[{"who": who, "says": says} for who, _, _, says in talk] for talk in s["talks"]] for s in scenes} | old_campaign(known)
+    out = {s["name"]: [[{"who": who, "says": says} | ({"rest": s["rests"][t, n]} if (t, n) in s["rests"] else {}) for n, (who, _, _, says) in enumerate(talk)]
+                       for t, talk in enumerate(s["talks"])] for s in scenes} | old_campaign(known)
     GAME.write_text(json.dumps({"names": {v[0]: v[1] for v in voices}, "scenes": out}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print(len(known), "lines,", len(known.keys() - recorded), "without a sound,", len(recorded - known.keys()), "sounds nobody asks for")
 

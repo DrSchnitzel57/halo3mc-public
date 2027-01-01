@@ -296,7 +296,7 @@ void main() {
         }
     }
 
-    if (on(FLAG_PREMULTIPLIED)) {
+    if (on(FLAG_PREMULTIPLIED) && kindAlbedo != 12) {
         albedo.rgb *= albedo.a; // what glows by itself is there whether or not the rest can be seen
     }
 

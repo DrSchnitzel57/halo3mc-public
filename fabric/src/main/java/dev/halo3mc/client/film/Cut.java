@@ -5,6 +5,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import dev.halo3mc.Halo3Mod;
+import dev.halo3mc.client.sound.Lips;
 import dev.halo3mc.story.Script;
 import java.io.IOException;
 import java.io.InputStream;
@@ -142,8 +143,8 @@ final class Cut {
         if (x.has("lines")) {
             for (JsonElement e : x.getAsJsonArray("lines")) {
                 Script.Line line = talk.get(e.getAsInt() - 1);
-                lines.add(new Reel.Cue(frames(now), "story/" + line.file(), Script.name(line.who()) + ": " + line.says()));
-                now += line.seconds() + BREATH;
+                lines.add(new Reel.Cue(frames(now), "story/" + line.file(), Script.name(line.who()) + ": " + line.says(), line.who(), Lips.own(line.file())));
+                now += line.seconds() + line.rest() + BREATH;
             }
             now += number(x, "rest", 0.4f) - BREATH;
         }
@@ -171,7 +172,7 @@ final class Cut {
         }
         List<Reel.Cue> sounds = new ArrayList<>();
         if (x.has("sounds")) {
-            x.getAsJsonArray("sounds").forEach(e -> sounds.add(new Reel.Cue(frames(e.getAsJsonArray().get(0).getAsDouble()), e.getAsJsonArray().get(1).getAsString(), "")));
+            x.getAsJsonArray("sounds").forEach(e -> sounds.add(new Reel.Cue(frames(e.getAsJsonArray().get(0).getAsDouble()), e.getAsJsonArray().get(1).getAsString())));
         }
         List<Reel.Fade> fades = new ArrayList<>();
         if (x.has("fades")) {

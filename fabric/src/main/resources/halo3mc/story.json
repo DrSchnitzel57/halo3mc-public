@@ -23,7 +23,7 @@
    [
     {
      "who": "cortana",
-     "says": "Day two hundred and six. Hull's cold. Reactor's cold. He's fine. He's fine."
+     "says": "Day two hundred and six. Hull's cold. Reactor's cold."
     },
     {
      "who": "cortana",
@@ -307,31 +307,28 @@
     },
     {
      "who": "adeyemi",
-     "says": "Who is this?"
+     "says": "Who is this?",
+     "rest": 1.2
     },
     {
      "who": "chief",
-     "says": "Sierra one one seven."
+     "says": "Sierra one one seven.",
+     "rest": 4.5
     },
     {
      "who": "adeyemi",
-     "says": "Say that again."
-    },
-    {
-     "who": "chief",
-     "says": "Sierra one one seven."
-    },
-    {
-     "who": "adeyemi",
-     "says": "Spartan, I was at your memorial."
+     "says": "Spartan, I was at your memorial.",
+     "rest": 2.2
     },
     {
      "who": "cortana",
-     "says": "How was it?"
+     "says": "How was it?",
+     "rest": 1.0
     },
     {
      "who": "adeyemi",
-     "says": "Windy."
+     "says": "Windy.",
+     "rest": 1.6
     },
     {
      "who": "chief",
@@ -6671,53 +6668,43 @@
     },
     {
      "who": "adeyemi",
-     "says": "Say that again.",
-     "sound": "adeyemi_m01_radio_a5"
-    },
-    {
-     "who": "chief",
-     "says": "Sierra one one seven.",
-     "sound": "chief_m01_radio_a6"
-    },
-    {
-     "who": "adeyemi",
      "says": "Spartan, I was at your memorial.",
-     "sound": "adeyemi_m01_radio_a7"
+     "sound": "adeyemi_m01_radio_a5"
     },
     {
      "who": "cortana",
      "says": "How was it?",
-     "sound": "cortana_m01_radio_a8"
+     "sound": "cortana_m01_radio_a6"
     },
     {
      "who": "adeyemi",
      "says": "Windy.",
-     "sound": "adeyemi_m01_radio_a9"
+     "sound": "adeyemi_m01_radio_a7"
     },
     {
      "who": "chief",
      "says": "What do you need, Commander?",
-     "sound": "chief_m01_radio_a10"
+     "sound": "chief_m01_radio_a8"
     },
     {
      "who": "adeyemi",
      "says": "I followed that signal, same as you. It pulled half my dropships out of the sky. I have Marines scattered over fifty kilometers and a map that looks like graph paper. There's one good place to land, and the Brutes are sitting on it.",
-     "sound": "adeyemi_m01_radio_a11"
+     "sound": "adeyemi_m01_radio_a9"
     },
     {
      "who": "chief",
      "says": "Mark it.",
-     "sound": "chief_m01_radio_a12"
+     "sound": "chief_m01_radio_a10"
     },
     {
      "who": "adeyemi",
      "says": "I was going to ask if you needed a minute.",
-     "sound": "adeyemi_m01_radio_a13"
+     "sound": "adeyemi_m01_radio_a11"
     },
     {
      "who": "cortana",
      "says": "This is him taking a minute.",
-     "sound": "cortana_m01_radio_a14"
+     "sound": "cortana_m01_radio_a12"
     }
    ]
   ],
