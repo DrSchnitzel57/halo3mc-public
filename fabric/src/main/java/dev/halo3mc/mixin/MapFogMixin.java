@@ -27,6 +27,9 @@ public class MapFogMixin {
         if (!Maps.entering()) {
             return;
         }
+        if (dev.halo3mc.client.story.FallView.buried()) {
+            fog.color.set(0.0f, 0.0f, 0.0f, 1.0f);
+        }
         var camera = net.minecraft.client.Minecraft.getInstance().gameRenderer.mainCamera();
         if (camera.getFogType() == FogType.NONE && player != null
                 && !player.hasEffect(MobEffects.BLINDNESS) && !player.hasEffect(MobEffects.DARKNESS)) {

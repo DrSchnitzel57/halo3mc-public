@@ -57,8 +57,11 @@ A new campaign begins with all of it (`story/Opening`): the two films, the run, 
 - `story/Wreck` looks for dry and fairly flat land, asking the world's generator before anything is there, and changes it a few milliseconds a tick while the film plays: the
   trench, the earth the ship pushed up, no trees under it. The ship is one `HaloProp` whose hull `wreck.py` cuts out of Bungie's whole frigate, with one deck left open. Kept with
   the world; what was not done when it was closed goes on later. There is one in a world.
-- `story/Inside` has the rooms, which are the level `dawn`: a tunnel through real dirt leads from the corridor to that deck and back. `Blink` is the moment of black between.
+- `story/Inside` has the rooms, which are the map `wreck`, the level of the films (`dawn`) as it is after the crash: a tunnel through real dirt leads from the corridor to that deck and back. `Blink` is the moment of black between.
 - `story/Arrival` is the first fight: a Phantom a while after somebody has climbed out. Its troops are `busy` (`Brain.busy`): they notice only who comes close, shoots or hurts one.
+- `converter/h3ek/deck.py` adds to them what Halo never had, out of the level's own pieces: lengths of the corridor that lean more and more, down to a hall with the reactors and
+  up to the top of the hull, and the cryo room once more as that hall. `story/Deck` knows where they are, sets the furniture down once in a world, and has the errand: after the
+  first fight Cortana wants the power cell from down there carried to the antenna on the hull. Whoever takes something else in his hands drops it. What is lost comes back.
 - To try it out: `/halo3 campaign crash wreck` has it come down near you, `/halo3 campaign crash wake` wakes you in it.
 
 ## Verify

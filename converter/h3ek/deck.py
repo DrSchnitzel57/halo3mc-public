@@ -193,7 +193,7 @@ def add(pieces: list[masonry.Piece], solids: list[masonry.Solid], names: list[st
     # The walls give way.
     def behind(p: np.ndarray) -> bool:
         """The shell of the level around the corridor; the walls before it are things of their own."""
-        return bool((p[:, 2] < -44.3).all() or (p[:, 0] > 9.2).all() and (p[:, 2] < 13.6).all())
+        return bool((p[:, 2] < -44.3).all() or (np.abs(p[:, 0] - 9.35) < 0.2).all() and (p[:, 2] < 13.6).all())
 
     for way in (DOWN, UP):
         def torn(corners: np.ndarray) -> bool:

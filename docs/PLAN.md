@@ -146,8 +146,9 @@ The scar is made only in a new world, before the player sees it. A campaign swit
   (an animation is called identifier, underscore, number of the shot), lines and music by frame, effects by marker, lights by subject, and scripts. Places count from the scene's flag.
 
 **Built on January 1**, as a first version: the film up to the ring, the run through the falling ship, the wreck with its trench on any land, waking in it, the way out
-through the dirt, and the Phantom with the first fight. A new campaign begins with it. Still to come: waking up seen from outside, things to find in the wreck, the reactor
-and the antenna, smoke and fire looked at closely, and music after the crash.
+through the dirt, and the Phantom with the first fight. A new campaign begins with it. Since then: Halo 3's own ending before it, a hall with the reactors under the rooms, a
+way up to the top of the hull, the power cell and the antenna, and guns to find on the way. So the first mission can be played from its beginning to Commander Adeyemi's call.
+Still to come: waking up seen from outside, smoke and fire looked at closely, and music after the crash.
 
 **Done when** the owner has played it on five seeds and calls it good. It is the bar for everything after it.
 
