@@ -8,7 +8,6 @@ import dev.halo3mc.client.arms.Hands;
 import dev.halo3mc.client.story.CutsceneScreen;
 import dev.halo3mc.entity.HaloMobEntity;
 import dev.halo3mc.mixin.KeyClicksAccessor;
-import java.nio.IntBuffer;
 import java.util.EnumMap;
 import java.util.Map;
 import net.minecraft.client.KeyMapping;
@@ -19,14 +18,10 @@ import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.phys.Vec2;
 import org.lwjgl.sdl.SDLGamepad;
-import org.lwjgl.sdl.SDLInit;
-import org.lwjgl.sdl.SDLStdinc;
 
 /**
  * Playing with a controller. It is read once a picture, and works the player's own keys: whatever a key does, on foot, in a
  * vehicle or in Minecraft's own work, its button does too. {@link PadMenu} has what it does while a screen is open.
- *
- * <p>{@code -Dhalo3mc.gamepad=1} takes the second one that is connected, and so on.</p>
  */
 public final class Gamepad {
     private static final float INNER_DEADZONE = 0.14f;
@@ -35,14 +30,8 @@ public final class Gamepad {
     private static final float LOOK_SPEED_X = 210.0f;
     private static final float LOOK_SPEED_Y = 145.0f;
     private static final float TRIGGER = 0.35f;
-    /** Nanoseconds between two looks for a new controller. */
-    private static final long LOOK_AGAIN = 2_000_000_000L;
-
-    private static final int PINNED = Integer.getInteger("halo3mc.gamepad", 0);
     private static final PadSettings MINE = PadSettings.MINE;
-    private static boolean ready;
     private static long pad;
-    private static long lookedAt = -LOOK_AGAIN;
     private static boolean[] now = new boolean[Act.BUTTONS], before = new boolean[Act.BUTTONS];
     /** What is held already as he takes it up again is not meant for the game. */
     private static boolean stale;
@@ -413,30 +402,11 @@ public final class Gamepad {
 
     /** @return whether there is one */
     private static boolean find() {
-        if (pad != 0L) {
-            SDLGamepad.SDL_UpdateGamepads();
-            if (SDLGamepad.SDL_GamepadConnected(pad)) {
-                return true;
-            }
-            SDLGamepad.SDL_CloseGamepad(pad);
-            pad = 0L;
+        long was = pad;
+        pad = Pads.now(was);
+        if (pad != was) {
             java.util.Arrays.fill(now, false);
         }
-        long time = System.nanoTime();
-        if (time - lookedAt < LOOK_AGAIN) {
-            return false;
-        }
-        lookedAt = time;
-        ready = ready || SDLInit.SDL_InitSubSystem(SDLInit.SDL_INIT_GAMEPAD);
-        IntBuffer all = ready ? SDLGamepad.SDL_GetGamepads() : null;
-        if (all == null) {
-            return false;
-        }
-        try {
-            pad = all.remaining() > PINNED ? SDLGamepad.SDL_OpenGamepad(all.get(PINNED)) : 0L;
-            return pad != 0L;
-        } finally {
-            SDLStdinc.SDL_free(all);
-        }
+        return pad != 0L;
     }
 }

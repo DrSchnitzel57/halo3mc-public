@@ -97,6 +97,9 @@ hud.HudState.IDS
 hud.HudText.SAID
 input.PadSettings.GSON
 input.PadSettings.MINE
+input.Pads.GUESSED
+input.Pads.OPEN
+input.Pads.TOLD
 item.Showcase.LIGHT
 item.Things.ACTORS
 item.Things.BLOCKS

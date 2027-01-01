@@ -77,4 +77,13 @@ class GamepadTest {
         net.minecraft.client.MouseHandler.class.getDeclaredMethod("onButton", long.class, net.minecraft.client.input.MouseButtonInfo.class, int.class);
         net.minecraft.client.KeyboardHandler.class.getDeclaredMethod("keyPress", long.class, int.class, net.minecraft.client.input.KeyEvent.class);
     }
+
+    /** One that nobody has a list for: enough sticks and buttons, or it is a mouse that says it is a controller. */
+    @Test
+    void strangersGetTheUsualButtons() {
+        assertEquals(null, Pads.usual(2, 20, 1));
+        assertEquals(null, Pads.usual(6, 5, 0));
+        assertTrue(Pads.usual(6, 10, 1).contains("x:b2,") && Pads.usual(6, 10, 1).contains("dpup:h0.1"));
+        assertTrue(Pads.usual(6, 15, 1).contains("x:b3,") && Pads.usual(6, 15, 1).contains("start:b11,"));
+    }
 }
