@@ -11,11 +11,13 @@
 layout(std140) uniform HaloDay {
     vec4 Eye;
     vec4 Force;     // x: how much of all this; w: how high the clouds are
+    vec4 Far;       // x: how near the depth of the far land begins, y, z: from where to where its haze grows; w: whether there is any
 };
 
 uniform sampler2D Picture;
 uniform sampler2D SceneDepth;
 uniform sampler2D Mask;
+uniform sampler2D FarDepth;
 
 layout(location = 0) out vec4 fragColor;
 
@@ -27,21 +29,27 @@ vec3 place(ivec2 at) {
     return placed(back, at, last, texelFetch(SceneDepth, clamp(at, ivec2(0), last), 0).r);
 }
 
+// Distant Horizons' land is not in Minecraft's depth, and its own counts from further out.
+vec3 farPlace(ivec2 at) {
+    return placed(back, at, last, texelFetch(FarDepth, clamp(at, ivec2(0), last), 0).r * 0.05 / Far.x);
+}
+
 void main() {
     ivec2 at = ivec2(gl_FragCoord.xy);
     last = textureSize(SceneDepth, 0) - 1;
     back = inverse(ProjMat);
     vec4 seen = texelFetch(Picture, at, 0);
     // The sky is as it is, and Halo's own things have had their light already.
-    if (texelFetch(SceneDepth, at, 0).r <= 0.0 || seen.a > 0.2 && seen.a < 0.3 || seen.a > 0.45 && seen.a < 0.55) {
+    bool far = texelFetch(SceneDepth, at, 0).r <= 0.0;
+    if (far && (Far.w < 0.5 || textureSize(FarDepth, 0) != last + 1 || texelFetch(FarDepth, at, 0).r <= 0.0) || !far && (seen.a > 0.2 && seen.a < 0.3 || seen.a > 0.45 && seen.a < 0.55)) {
         discard;
     }
-    vec3 here = place(at);
+    vec3 here = far ? farPlace(at) : place(at);
     // The coarse picture of the light, from those of its places that belong to the same face.
     ivec2 edge = textureSize(Mask, 0) - 1, base = at / 2;
     vec2 sum = vec2(0.0);
     float all = 0.0;
-    for (int y = -1; y <= 1; y++) {
+    for (int y = -1; y <= 1 && !far; y++) {
         for (int x = -1; x <= 1; x++) {
             ivec2 m = clamp(base + ivec2(x, y), ivec2(0), edge);
             float same = exp(-abs(place(m * 2).z - here.z) * 6.0 / (0.3 - here.z * 0.05)) + 1e-4;
@@ -50,9 +58,10 @@ void main() {
             all += w;
         }
     }
-    sum /= all;
-    vec3 l = here - place(at - ivec2(1, 0)), r = place(at + ivec2(1, 0)) - here;
-    vec3 d = here - place(at - ivec2(0, 1)), u = place(at + ivec2(0, 1)) - here;
+    // Nobody knows what stands between the sun and the far land: it has all of it.
+    sum = far ? vec2(1.0) : sum / all;
+    vec3 l = here - (far ? farPlace(at - ivec2(1, 0)) : place(at - ivec2(1, 0))), r = (far ? farPlace(at + ivec2(1, 0)) : place(at + ivec2(1, 0))) - here;
+    vec3 d = here - (far ? farPlace(at - ivec2(0, 1)) : place(at - ivec2(0, 1))), u = (far ? farPlace(at + ivec2(0, 1)) : place(at + ivec2(0, 1))) - here;
     vec3 n = mat3(ViewToWorld0.xyz, ViewToWorld1.xyz, ViewToWorld2.xyz) * normalize(cross(abs(l.z) < abs(r.z) ? l : r, abs(d.z) < abs(u.z) ? d : u));
     float faces = max(dot(n, SunDirection.xyz), 0.0);
     vec3 rel = mat3(ViewToWorld0.xyz, ViewToWorld1.xyz, ViewToWorld2.xyz) * here;
@@ -70,6 +79,10 @@ void main() {
     // Only what is there gets it, not the mist in front of it.
     float mist = min(total_fog_value(fog_spherical_distance(rel), fog_cylindrical_distance(rel), FogEnvironmentalStart, FogEnvironmentalEnd, FogRenderDistanceStart, FogRenderDistanceEnd)
             * FogColor.a, 0.97);
+    if (far) {
+        float deep = 2.5 * clamp((length(rel) - Far.y) / (Far.z - Far.y), 0.0, 1.0);
+        mist = min(1.0 - exp(-deep * deep), 0.97);
+    }
     vec3 bare = max(seen.rgb - FogColor.rgb * mist, vec3(0.0)) / (1.0 - mist);
     vec3 c = pow(bare, vec3(2.2)) * mix(vec3(1.0), light, sum.g * Force.x * (1.0 - cloud));
     // Bright things run into white softly instead of being cut off.

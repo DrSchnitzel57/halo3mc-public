@@ -191,4 +191,95 @@ public final class Compat {
             Halo3Mod.LOGGER.warn("Could not sync Iris pipeline for dimension", t);
         }
     }
+
+    // ------------------------------------------------------------------ Distant Horizons
+
+    private static Object farClouds;
+    private static Method farSet, farClear;
+    private static boolean farResolved, farCleared = true;
+
+    /** Distant Horizons hangs clouds of its own into the sky, in boxes as Minecraft's are; under Halo's sky there are none. Whatever its player has set for elsewhere stays. */
+    public static void far(boolean haloSky) {
+        if (!DH_LOADED || haloSky != farCleared) {
+            return;
+        }
+        try {
+            if (!farResolved) {
+                Object configs = Class.forName("com.seibel.distanthorizons.api.DhApi$Delayed").getField("configs").get(null);
+                if (configs == null) {
+                    return; // it is not ready yet
+                }
+                farResolved = true;
+                String api = "com.seibel.distanthorizons.api.interfaces.config.";
+                Object graphics = Class.forName(api + "IDhApiConfig").getMethod("graphics").invoke(configs);
+                Object generic = Class.forName(api + "client.IDhApiGraphicsConfig").getMethod("genericRendering").invoke(graphics);
+                farClouds = Class.forName(api + "client.IDhApiGenericRenderingConfig").getMethod("cloudRenderingEnabled").invoke(generic);
+                farSet = Class.forName(api + "IDhApiConfigValue").getMethod("setValue", Object.class);
+                farClear = Class.forName(api + "IDhApiConfigValue").getMethod("clearValue");
+            }
+            if (farClouds == null) {
+                return;
+            }
+            farCleared = !haloSky;
+            if (haloSky) {
+                farSet.invoke(farClouds, false);
+            } else {
+                farClear.invoke(farClouds);
+            }
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+            farResolved = true;
+            farClouds = null;
+            Halo3Mod.LOGGER.warn("Distant Horizons keeps its clouds", e);
+        }
+    }
+
+    /** The far land as it was drawn just now. @param near what its depth of 1 is, in blocks; @param from, @param to where its haze begins and where it is all there is */
+    public record FarLand(com.mojang.renderpearl.api.textures.GpuTextureView depth, float near, float from, float to) {
+    }
+
+    private static Object farView;
+    private static boolean farDepthFails;
+
+    /** @return null when there is none, or it does not say how deep it lies */
+    public static FarLand farLand(net.minecraft.world.level.Level level, float partial) {
+        if (farDepthFails || !distantHorizonsIn(level)) {
+            return null;
+        }
+        try {
+            Class<?> late = Class.forName("com.seibel.distanthorizons.api.DhApi$Delayed"), proxy = Class.forName("com.seibel.distanthorizons.api.interfaces.render.IDhApiRenderProxy");
+            Object render = late.getField("renderProxy").get(null), configs = late.getField("configs").get(null);
+            if (render == null || configs == null) {
+                return null;
+            }
+            Object found = proxy.getMethod("getDhDepthTextureBlazeWrapper").invoke(render), wrapper = found == null ? null : found.getClass().getField("payload").get(found);
+            if (wrapper == null) {
+                return null;
+            }
+            if (!proxy.getMethod("getDepthDirection").invoke(render).toString().equals("REVERSE_Z")) {
+                farDepthFails = true;
+                return null;
+            }
+            Object inside = Class.forName("com.seibel.distanthorizons.api.interfaces.IDhApiUnsafeWrapper").getMethod("getWrappedMcObject").invoke(wrapper);
+            var view = inside instanceof com.mojang.renderpearl.api.textures.GpuTextureView v ? v : farView instanceof com.mojang.renderpearl.api.textures.GpuTextureView v && v.texture() == inside && !v.isClosed() ? v
+                    : inside instanceof com.mojang.renderpearl.api.textures.GpuTexture t && !t.isClosed() ? com.mojang.blaze3d.systems.RenderSystem.getDevice().createTextureView(t) : null;
+            farView = view;
+            if (view == null || view.isClosed()) {
+                return null;
+            }
+            Object graphics = Class.forName("com.seibel.distanthorizons.api.interfaces.config.IDhApiConfig").getMethod("graphics").invoke(configs);
+            Class<?> looks = Class.forName("com.seibel.distanthorizons.api.interfaces.config.client.IDhApiGraphicsConfig"), fogs = Class.forName("com.seibel.distanthorizons.api.interfaces.config.client.IDhApiFarFogConfig");
+            Object haze = Class.forName("com.seibel.distanthorizons.api.interfaces.config.client.IDhApiFogConfig").getMethod("farFog").invoke(looks.getMethod("fog").invoke(graphics));
+            float all = 16.0f * ((Number) value(looks.getMethod("chunkRenderDistance").invoke(graphics))).floatValue();
+            return new FarLand(view, (Float) proxy.getMethod("getNearClipPlaneDistanceInBlocks", float.class).invoke(render, partial),
+                    all * ((Number) value(fogs.getMethod("farFogStartDistance").invoke(haze))).floatValue(), all * ((Number) value(fogs.getMethod("farFogEndDistance").invoke(haze))).floatValue());
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+            farDepthFails = true;
+            Halo3Mod.LOGGER.warn("Halo's sun does not shine on the far land", e);
+            return null;
+        }
+    }
+
+    private static Object value(Object config) throws ReflectiveOperationException {
+        return Class.forName("com.seibel.distanthorizons.api.interfaces.config.IDhApiConfigValue").getMethod("getValue").invoke(config);
+    }
 }

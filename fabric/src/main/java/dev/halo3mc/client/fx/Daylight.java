@@ -184,11 +184,17 @@ public final class Daylight {
         }
         GpuBufferSlice frame = FxRenderer.block(encoder, HaloLighting.BYTES, HaloLighting::write);
         float[] sun = new float[1];
-        GpuBufferSlice here = FxRenderer.block(encoder, 32, out -> {
+        var far = dev.halo3mc.client.Compat.farLand(mc.level, mc.getDeltaTracker().getGameTimeDeltaPartialTick(false));
+        GpuBufferSlice here = FxRenderer.block(encoder, 48, out -> {
             out.putFloat((float) (eye.x - Math.floor(eye.x / WIDE) * WIDE)).putFloat((float) eye.y).putFloat((float) (eye.z - Math.floor(eye.z / WIDE) * WIDE)).putFloat(WIDE);
             float partial = mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
             sun[0] = force(mc.level, partial);
             out.putFloat(sun[0]).putFloat(REACH).putFloat(0.045f).putFloat(mc.gameRenderer.mainCamera().attributeProbe().getValue(EnvironmentAttributes.CLOUD_HEIGHT, partial));
+            if (far != null) {
+                out.putFloat(far.near()).putFloat(far.from()).putFloat(Math.max(far.to(), far.from() + 1.0f)).putFloat(1.0f);
+            } else {
+                out.putFloat(0.0f).putFloat(0.0f).putFloat(0.0f).putFloat(0.0f);
+            }
         });
         if (sun[0] < 0.02f) {
             return;
@@ -211,6 +217,7 @@ public final class Daylight {
             pass.setUniform("Picture", still, FxRenderer.exact());
             pass.setUniform("SceneDepth", depth, FxRenderer.exact());
             pass.setUniform("Mask", lightView, FxRenderer.exact());
+            pass.setUniform("FarDepth", far == null ? depth : far.depth(), FxRenderer.exact());
             pass.draw(3, 1, 0, 0);
         }
     }

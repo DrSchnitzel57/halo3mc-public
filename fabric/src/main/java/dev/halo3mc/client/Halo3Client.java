@@ -245,6 +245,7 @@ public final class Halo3Client implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             dev.halo3mc.client.vista.Vista.tick(client);
             dev.halo3mc.client.sky.Round.tick(client);
+            dev.halo3mc.client.Compat.far(client.level != null && dev.halo3mc.client.sky.HaloSky.over(client.level));
             if (client.level == null) {
                 dev.halo3mc.client.sky.HaloSky.uploaded(); // there when the first world is
             }
