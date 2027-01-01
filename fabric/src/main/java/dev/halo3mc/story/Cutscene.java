@@ -173,7 +173,7 @@ public final class Cutscene {
 
     /** The opening of the story: how the ship is found, and then the run through it. */
     public static boolean crash(ServerPlayer player) {
-        Inside.again();
+        Inside.again(player.level().getServer());
         return Opening.begin(player, true, at -> { });
     }
 

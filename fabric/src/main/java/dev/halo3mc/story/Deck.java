@@ -51,6 +51,8 @@ public final class Deck {
 
     /** Ticks nobody has seen it, and nobody who dropped it takes it up again. */
     private static int lost, rests;
+    /** Where it lies, looked up once a second. */
+    private static HaloGroundWeaponEntity lying;
 
     private Deck() {
     }
@@ -155,6 +157,11 @@ public final class Deck {
                 || p.level() == p.level().getServer().overworld() && p.position().distanceToSqr(wreck.sill()) < 300.0 * 300.0);
     }
 
+    /** Whether he has gone for a walk, and the story goes on here. */
+    private static boolean far(Wreck wreck, ServerPlayer p, double blocks) {
+        return p.isAlive() && !p.isSpectator() && p.level() == p.level().getServer().overworld() && p.position().distanceToSqr(wreck.sill()) > blocks * blocks;
+    }
+
     /** Whether the campaign waits until the antenna sends. */
     static boolean busy(MinecraftServer server) {
         Wreck wreck = Wreck.of(server);
@@ -237,6 +244,12 @@ public final class Deck {
 
     // ------------------------------------------------------------------ every tick
 
+    /** The world is closed. */
+    static void forget() {
+        lying = null;
+        lost = rests = 0;
+    }
+
     /** @param p somebody in the rooms @return whether he has just gone out at the top */
     static boolean leaves(ServerPlayer p, Wreck wreck) {
         return p.getX() > TOP && p.getY() > 74.0 && Math.abs(p.getZ() - UP.z) < 6.0 && wreck.there();
@@ -262,11 +275,11 @@ public final class Deck {
         if (!wreck.there() || !there()) {
             return;
         }
-        boolean carried = false;
+        ServerPlayer carries = null;
         for (ServerPlayer p : server.getPlayerList().getPlayers()) {
             int slot = slot(p);
             if (slot >= 0) {
-                carried = true;
+                carries = p;
                 if (slot != p.getInventory().getSelectedSlot() || !p.isAlive() || wreck.step() == SENDS) {
                     if (wreck.step() == SENDS) {
                         p.getInventory().setItem(slot, ItemStack.EMPTY);
@@ -285,20 +298,32 @@ public final class Deck {
                 }
             }
         }
-        if (server.getTickCount() % 20 == 0 && wreck.step() != NOTHING && wreck.step() != SENDS) {
-            HaloGroundWeaponEntity lies = carried ? null : lies(server, wreck);
-            lost = carried || lies != null || wreck.step() == WANTED ? 0 : lost + 1;
-            if (lost > 30) {
-                // It is at the bottom of a lake, or went up in smoke. There is another one.
-                ServerLevel dawn = Arenas.level(server, MAP);
-                if (dawn != null && !has(dawn, CELL, WAITS)) {
-                    put(dawn, CELL, WAITS, 0.0);
+        if (wreck.step() == NOTHING || wreck.step() == SENDS) {
+            lying = null;
+            if (wreck.step() == NOTHING && Campaign.active(server)) {
+                for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+                    if (far(wreck, p, 120.0)) {
+                        Marks.show(p, Marks.Mark.at("campaign", entrance(wreck), Marks.Icon.PLACE, Marks.Tone.NEUTRAL, "Forward Unto Dawn"));
+                    }
                 }
-                wreck.step(WANTED);
             }
-            for (ServerPlayer p : server.getPlayerList().getPlayers()) {
-                mark(p, wreck, lies);
+            return;
+        }
+        if (server.getTickCount() % 20 == 0 || lying != null && lying.isRemoved()) {
+            lying = carries != null ? null : lies(server, wreck);
+        }
+        lost = carries != null || lying != null || wreck.step() == WANTED ? 0 : lost + 1;
+        if (lost > 600) {
+            // It is at the bottom of a lake, or went up in smoke. There is another one.
+            ServerLevel rooms = Arenas.level(server, MAP);
+            if (rooms != null && !has(rooms, CELL, WAITS)) {
+                put(rooms, CELL, WAITS, 0.0);
             }
+            lost = 0;
+            wreck.step(WANTED);
+        }
+        for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+            mark(p, wreck, carries != null ? null : lying, carries);
         }
     }
 
@@ -316,8 +341,8 @@ public final class Deck {
     }
 
     /** Shows somebody where to go. */
-    private static void mark(ServerPlayer p, Wreck wreck, HaloGroundWeaponEntity lies) {
-        if (!near(wreck, p) || Cutscene.watching(p) || Fall.in(p)) {
+    private static void mark(ServerPlayer p, Wreck wreck, HaloGroundWeaponEntity lies, ServerPlayer carries) {
+        if (!near(wreck, p) && !(Campaign.active(p.level().getServer()) && far(wreck, p, 0.0)) || Cutscene.watching(p) || Fall.in(p)) {
             return;
         }
         boolean rooms = MAP.equals(Arenas.mapOf(p.level())), has = slot(p) >= 0;
@@ -327,7 +352,10 @@ public final class Deck {
             at = rooms ? p.getX() > 9.5 && p.getY() > 65.0 && Math.abs(p.getZ() - UP.z) < 6.0 ? new Vec3(TOP, 79.5, UP.z) : UP : up(wreck, p) ? wreck.in(MAST).add(0.0, 7.0, 0.0) : entrance(wreck);
         } else if (wreck.step() == TAKEN) {
             if (lies == null) {
-                return; // somebody else has it
+                if (carries != null && carries.level() == p.level()) {
+                    Marks.show(p, Marks.Mark.on("campaign", carries, "", carries.getBbHeight() + 0.5f, Marks.Icon.PLACE, Marks.Tone.NORMAL, word));
+                }
+                return;
             }
             at = lies.level() == p.level() ? lies.position().add(0.0, 0.9, 0.0) : rooms ? UP : entrance(wreck);
         } else {

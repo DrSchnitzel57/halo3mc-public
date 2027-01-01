@@ -64,10 +64,12 @@ public final class Wreck extends SavedData {
 
     private static final Codec<Wreck> CODEC = RecordCodecBuilder.create(i -> i.group(State.CODEC.optionalFieldOf("at").forGetter(w -> java.util.Optional.ofNullable(w.at)),
             Codec.LONG.listOf().optionalFieldOf("done", List.of()).forGetter(w -> List.copyOf(w.done)), Codec.INT.optionalFieldOf("step", 0).forGetter(w -> w.step),
-            Codec.BOOL.optionalFieldOf("furnished", false).forGetter(w -> w.furnished)).apply(i, (at, done, step, furnished) -> {
+            Codec.BOOL.optionalFieldOf("furnished", false).forGetter(w -> w.furnished), Codec.STRING.listOf().optionalFieldOf("said", List.of()).forGetter(w -> List.copyOf(w.said)))
+            .apply(i, (at, done, step, furnished, said) -> {
                 Wreck w = new Wreck(at.orElse(null), done);
                 w.step = step;
                 w.furnished = furnished;
+                w.said.addAll(said);
                 return w;
             }));
     private static final SavedDataType<Wreck> TYPE = new SavedDataType<>(Identifier.fromNamespaceAndPath(Halo3Mod.MOD_ID, "wreck"), () -> new Wreck(null, List.of()), CODEC, null);
@@ -81,6 +83,8 @@ public final class Wreck extends SavedData {
     /** How far the search for the cell has got, and whether its rooms have been filled; {@link Deck} sees to both. */
     private int step;
     private boolean furnished;
+    /** What has been said in the rooms, by scene; {@link Inside} sees to it. */
+    private final java.util.Set<String> said = new java.util.TreeSet<>();
 
     private Wreck(State at, List<Long> done) {
         this.at = at;
@@ -137,6 +141,24 @@ public final class Wreck extends SavedData {
 
     void step(int now) {
         step = now;
+        setDirty();
+    }
+
+    /** @return whether this is the first time */
+    boolean says(String scene) {
+        if (!said.add(scene)) {
+            return false;
+        }
+        setDirty();
+        return true;
+    }
+
+    boolean hasSaid(String scene) {
+        return said.contains(scene);
+    }
+
+    void saysAgain() {
+        said.clear();
         setDirty();
     }
 

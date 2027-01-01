@@ -34,12 +34,18 @@ public final class Inside {
     private static final Vec3 WAKES = new Vec3(1.1, 64.8, Fall.TUBES[0]);
     private static final int QUIET = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
 
+    /** Said without the campaign, too. */
+    private static final String TEST = "test";
+
     /** Who is in there, and since how many ticks. */
     private static final Map<UUID, Integer> IN = new HashMap<>();
-    /** What has been said in there since the world was opened, by scene. */
-    private static final Set<String> SAID = new HashSet<>();
     /** Who has just come through, and how many ticks he cannot go back. */
     private static final Map<UUID, Integer> THROUGH = new HashMap<>();
+    /** Where each of them stood last, and who has died in there and is to come back to that place. */
+    private static final Map<UUID, Vec3> STOOD = new HashMap<>();
+    private static final Set<UUID> DIED = new HashSet<>();
+    /** Below the lowest floor there is. */
+    private static final double BOTTOM = 50.0;
 
     /** They lie in the dark until the land is ready. */
     private static final class Sleep {
@@ -67,8 +73,10 @@ public final class Inside {
         ServerTickEvents.END_SERVER_TICK.register(Inside::tick);
         ServerLifecycleEvents.SERVER_STOPPED.register(s -> {
             IN.clear();
-            SAID.clear();
             THROUGH.clear();
+            STOOD.clear();
+            DIED.clear();
+            Deck.forget();
             sleep = null;
             first = null;
         });
@@ -93,7 +101,7 @@ public final class Inside {
         if (Wreck.of(server).there() && sleep.ticks > 20) {
             Consumer<BlockPos> out = sleep.out;
             sleep = null;
-            SAID.clear();
+            Wreck.of(server).saysAgain();
             wake(all);
             first = out;
             Opening.home(server, Wreck.of(server));
@@ -131,6 +139,16 @@ public final class Inside {
         return true;
     }
 
+    /** Somebody is back from the dead. @return whether that happened in the rooms, where he wakes again */
+    static boolean again(ServerPlayer old, ServerPlayer now) {
+        return Deck.MAP.equals(Arenas.mapOf(old.level())) && Wreck.of(now.level().getServer()).there() && !dev.halo3mc.match.Matches.plays(now) && DIED.add(now.getUUID());
+    }
+
+    /** Back to where he stood, or beside the first tube. */
+    private static void back(ServerPlayer p, ServerLevel rooms, int black) {
+        go(p, rooms, STOOD.getOrDefault(p.getUUID(), WAKES), p.getYRot(), black);
+    }
+
     private static void go(ServerPlayer p, ServerLevel to, Vec3 at, float yaw, int black) {
         ServerPlayNetworking.send(p, new Blink(black, to == p.level().getServer().overworld() ? Wreck.SHIP : ""));
         p.setNoGravity(false);
@@ -151,6 +169,13 @@ public final class Inside {
         THROUGH.replaceAll((id, t) -> t - 1);
         THROUGH.values().removeIf(t -> t <= 0);
         for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+            if (p.isAlive() && DIED.remove(p.getUUID())) {
+                ServerLevel rooms = Arenas.level(server, Deck.MAP);
+                if (rooms != null) {
+                    back(p, rooms, 30);
+                }
+                continue;
+            }
             boolean rooms = Deck.MAP.equals(Arenas.mapOf(p.level())) && !Fall.in(p) && !Cutscene.watching(p) && !sleeps(p);
             if (!rooms) {
                 if (IN.remove(p.getUUID()) != null && !Fall.in(p)) {
@@ -181,6 +206,12 @@ public final class Inside {
             if (p.isSpectator()) {
                 continue;
             }
+            if (p.onGround() && p.getY() > BOTTOM) {
+                STOOD.put(p.getUUID(), p.position());
+            } else if (p.getY() < BOTTOM && p.isAlive() && !p.getAbilities().flying) {
+                back(p, p.level(), 12);
+                continue;
+            }
             if (p.getX() < OUT && !THROUGH.containsKey(p.getUUID())) {
                 IN.remove(p.getUUID());
                 ServerPlayNetworking.send(p, new FallMessage(-1, 0, 0, -1, -1, false, false));
@@ -209,7 +240,7 @@ public final class Inside {
 
     /** What they say in there, each once. */
     private static void talk(ServerPlayer p, int since) {
-        if (!Campaign.active(p.level().getServer()) && !SAID.contains("test")) {
+        if (!Campaign.active(p.level().getServer()) && !Wreck.of(p.level().getServer()).hasSaid(TEST)) {
             return;
         }
         if (since == 90) {
@@ -227,7 +258,7 @@ public final class Inside {
     }
 
     private static boolean say(ServerPlayer p, String scene) {
-        if (Script.scene(scene) == null || !SAID.add(scene)) {
+        if (Script.scene(scene) == null || !Wreck.of(p.level().getServer()).says(scene)) {
             return false;
         }
         Story.show(p, scene, 0);
@@ -235,9 +266,9 @@ public final class Inside {
     }
 
     /** For {@code /halo3 campaign crash wake}: they talk even without the campaign, and say everything again. */
-    public static void again() {
-        SAID.clear();
-        SAID.add("test");
+    public static void again(MinecraftServer server) {
+        Wreck.of(server).saysAgain();
+        Wreck.of(server).says(TEST);
     }
 
     /** Wakes somebody in there, as soon as there is a wreck. @return false when there will be none, or the files lack the rooms */
@@ -247,7 +278,7 @@ public final class Inside {
             return false;
         }
         Fall.stop(server);
-        wakes(List.of(p), at -> again());
+        wakes(List.of(p), at -> again(server));
         return true;
     }
 

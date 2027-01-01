@@ -149,9 +149,10 @@ public final class HullMover implements AutoCloseable {
     private double slideAlong(double dx, double dy, double dz, boolean walking, double x, double z, double want) {
         double rise = dy;
         if (walking) {
-            // Walk along the surface at full speed instead of pressing down into it and creeping.
+            // Walk along the surface at full speed instead of pressing down into it and creeping. Who stands still is not pressed at all, for that
+            // would creep as well.
             character.getGroundNormal(normal);
-            rise = -(normal.getX() * dx + normal.getZ() * dz) / Math.max(WALKABLE, normal.getY()) - PRESS;
+            rise = want < 1.0e-6 ? 0.0 : -(normal.getX() * dx + normal.getZ() * dz) / Math.max(WALKABLE, normal.getY()) - PRESS;
         }
         velocity.set((float) (dx / DT), (float) (rise / DT), (float) (dz / DT));
         slide(DT, walking);

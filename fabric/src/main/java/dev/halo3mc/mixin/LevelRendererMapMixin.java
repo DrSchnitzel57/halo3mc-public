@@ -1,7 +1,9 @@
 package dev.halo3mc.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.renderpearl.api.commands.RenderPass;
+import dev.halo3mc.client.map.Giants;
 import dev.halo3mc.client.map.Maps;
 import dev.halo3mc.client.sky.Behind;
 import dev.halo3mc.client.sky.HaloSky;
@@ -9,6 +11,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.chunk.ChunkSectionsToRender;
 import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
+import net.minecraft.core.BlockPos;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -49,7 +52,7 @@ abstract class LevelRendererMapMixin {
 
     /** One gets to see a level of Halo's when all of it is there, whatever blocks have been put into it. */
     @ModifyReturnValue(method = "isSectionCompiledAndVisible", at = @At("RETURN"))
-    private boolean halo3mc$whole(boolean there) {
-        return Maps.entering() ? Maps.there() : there;
+    private boolean halo3mc$whole(boolean there, @Local(argsOnly = true) BlockPos pos) {
+        return Maps.entering() ? Maps.there() : there || Giants.at(pos);
     }
 }

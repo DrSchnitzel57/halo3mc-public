@@ -127,6 +127,12 @@ class HullMoverTest {
             assertNotNull(mover.standing(), "left the ramp at tick " + tick);
             assertEquals(64 + feet.z * slope, feet.y, 0.12);
         }
+        Vector3d rests = new Vector3d(feet);
+        for (int tick = 0; tick < 400; tick++) {
+            go(feet, 0, -0.0784, 0, true);
+            assertNotNull(mover.standing(), "not on the ramp any more at tick " + tick);
+        }
+        assertEquals(0, feet.distance(rests), 0.03, "crept down while standing still");
     }
 
     @Test

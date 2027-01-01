@@ -27,6 +27,9 @@ public final class Arrival {
     /** How far off the ship's own way it comes, in degrees. */
     private static final float ROUND = 62.0f;
 
+    /** What the wreck remembers once they are there. */
+    private static final String CAME = "came";
+
     private enum Stage { QUIET, COMES, LOOKS, FIGHT, AFTER }
 
     private static Arrival on;
@@ -53,6 +56,8 @@ public final class Arrival {
             if (on != null && on.over()) {
                 on = null;
                 Deck.wanted(server);
+            } else if (on == null && server.getTickCount() % 100 == 0 && Campaign.active(server)) {
+                resumes(server);
             }
         });
         ServerLivingEntityEvents.AFTER_DEATH.register((who, source) -> {
@@ -66,6 +71,22 @@ public final class Arrival {
     /** @param talk ticks somebody still has something to say */
     static void follows(ServerPlayer p, int talk) {
         on = new Arrival(p.level().getServer().overworld(), talk + QUIET);
+    }
+
+    /** The world was closed before it was over. What the Phantom brought is still about then and needs nobody to lead it. */
+    private static void resumes(net.minecraft.server.MinecraftServer server) {
+        Wreck wreck = Wreck.of(server);
+        if (!Deck.there() || !wreck.there() || wreck.step() != Deck.NOTHING) {
+            return;
+        }
+        Arrival again = new Arrival(server.overworld(), QUIET);
+        if (again.near() != null) {
+            if (wreck.hasSaid(CAME)) {
+                Deck.wanted(server);
+            } else {
+                on = again;
+            }
+        }
     }
 
     private ServerPlayer near() {
@@ -107,6 +128,7 @@ public final class Arrival {
             }
             case COMES -> {
                 if (!foes.isEmpty() && since > 200) {
+                    wreck.says(CAME);
                     become(Stage.LOOKS);
                 }
                 return since > 2400;

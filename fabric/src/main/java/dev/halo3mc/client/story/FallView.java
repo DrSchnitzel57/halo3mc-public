@@ -21,6 +21,7 @@ import dev.halo3mc.story.Blink;
 import dev.halo3mc.story.Fall;
 import dev.halo3mc.story.FallMessage;
 import dev.halo3mc.story.FallReady;
+import dev.halo3mc.story.Wreck;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -202,7 +203,7 @@ public final class FallView {
         }
         for (net.minecraft.world.entity.Entity e : mc.level.entitiesForRendering()) {
             if (e instanceof dev.halo3mc.arena.HaloProp p && p.what().equals(waits) && p.tickCount > 2) {
-                return true;
+                return loaded(waits);
             }
         }
         return false;
@@ -248,7 +249,7 @@ public final class FallView {
         // Not before the land around him is there; but nobody waits for ever.
         if (blink > 1 || blink == 1 && mc.player != null && dev.halo3mc.arena.Terrain.arrived(mc.level, mc.player.blockPosition()) && stands(mc)) {
             blink = Math.max(0, blink - 1);
-        } else if (blink == 1 && ++stuck > 200) {
+        } else if (blink == 1 && ++stuck > (waits.isEmpty() ? 200 : 900)) {
             blink = 0;
         }
         if (blink == 0) {
@@ -272,6 +273,9 @@ public final class FallView {
             return;
         }
         Stage stage = stage();
+        if (stage == Stage.WRECK && ticks % 20 == 0) {
+            loaded(Wreck.SHIP); // so that it is there when he climbs out of it
+        }
         float falling = since(told.falling());
         for (int i = 0; i < Fall.LENGTHS && stage != Stage.WRECK; i++) {
             if (falling > falls(i) && falling < falls(i) + 20.0f && done.add(i)) {
@@ -313,8 +317,17 @@ public final class FallView {
         }
         boolean out = true;
         for (String id : all) {
-            HaloAssembly made = HaloAssembly.of(id);
-            out &= made != null && made.parts.stream().allMatch(p -> p.look().ready());
+            out &= loaded(id);
+        }
+        return out;
+    }
+
+    /** Whether this can be drawn; asking is what makes it load. */
+    private static boolean loaded(String id) {
+        HaloAssembly made = HaloAssembly.of(id);
+        boolean out = made != null;
+        for (int i = 0; made != null && i < made.parts.size(); i++) {
+            out &= made.parts.get(i).look().ready();
         }
         return out;
     }

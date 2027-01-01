@@ -43,6 +43,9 @@ final class Together {
         });
         ServerPlayerEvents.AFTER_RESPAWN.register((old, now, alive) -> {
             MinecraftServer server = now.level().getServer();
+            if (!alive && Inside.again(old, now)) {
+                return;
+            }
             Site base = alive ? null : base(now);
             if (base != null) {
                 BlockPos at = floor(server.overworld(), base.middle, now);
