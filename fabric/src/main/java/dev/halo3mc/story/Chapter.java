@@ -33,6 +33,8 @@ abstract class Chapter {
             "vance", "film:objects/characters/marine/marine_female/marine_female@fem3");
     private static final String NOBODY = new UUID(0L, 0L).toString();
     private static final int SECOND = 20;
+    /** Scenes out in the open in which one has to see whom one meets. Those of a night have their own hour. */
+    private static final java.util.Set<String> DAYLIGHT = java.util.Set.of("corner", "asked", "arbiter", "thinks", "gates");
 
     final ServerLevel level;
     final Saga saga;
@@ -360,6 +362,12 @@ abstract class Chapter {
             return over;
         }
         sweeps(stand);
+        if (DAYLIGHT.contains(film)) {
+            long hour = level.getOverworldClockTime() % 24000L;
+            if (hour > 12700L && hour < 22900L) {
+                hour(22900L, 23999L, 23100L); // it was a long way, and the sun comes up
+            }
+        }
         Cutscene.play(all.getFirst(), film, stand.at(), stand.yaw(), -1, () -> {
             flag(seen, true);
             for (String t : talks) {

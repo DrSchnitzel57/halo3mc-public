@@ -237,6 +237,11 @@ public final class Film {
                 && who.position().distanceToSqr(on.here) < 90.0 * 90.0;
     }
 
+    /** Whether its picture is what one sees by now. */
+    public boolean shows() {
+        return ready && shot >= 0;
+    }
+
     /** Whether it belongs where it plays, and one goes on there afterwards. */
     public boolean stays() {
         return outside;

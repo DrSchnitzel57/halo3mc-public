@@ -184,6 +184,9 @@ public final class Cutscene {
             if (onEnd != null) onEnd.run();
             return false;
         }
+        if (!def.film().isEmpty() && level.isRaining()) {
+            server.setWeatherParameters(6000, 0, false, false); // it lets up; nobody would see or hear much of it
+        }
         RUNNING.add(active);
         return true;
     }

@@ -227,7 +227,14 @@ final class Scout {
             for (int d = 3; d < 24; d += 3) {
                 over = Math.max(over, level.getHeight(Heightmap.Types.MOTION_BLOCKING, Mth.floor(x + way.x * d), Mth.floor(z + way.z * d)) - h);
             }
-            double good = h - over * 3.0;
+            // And some room around him that is as high as where he stands: whoever is there with him must not stand in a hole.
+            double rough = 0.0;
+            for (int lx = -5; lx <= 5; lx += 5) {
+                for (int lz = -8; lz <= 8; lz += 4) {
+                    rough += Math.min(Math.abs(level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(x - way.z * lx + way.x * lz), Mth.floor(z + way.x * lx + way.z * lz)) - h), 6);
+                }
+            }
+            double good = h - over * 3.0 - rough * 0.9;
             if (good <= high) {
                 continue;
             }

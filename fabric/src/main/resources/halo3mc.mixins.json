@@ -7,7 +7,7 @@
     "HaloVehicleMovePacketMixin", "StarterProfileMixin", "TerrainProgressMixin", "HaloFeetMixin", "ThrownGunMixin", "LevelTerrainMixin", "ChunkTerrainMixin", "PlayerRoomMixin", "IronGolemMixin", "VillagerFearMixin",
     "PlayerKeepsMixin", "NeverHungryMixin", "ServerPlayerKeepsMixin", "DistanceManagerMixin", "WildsMixin", "ArrivalMixin", "WildsChunkMixin"],
   "client": ["OthersTrailMixin", "ChunkBatchMixin", "FramePaceMixin", "ShoulderPickMixin", "FirstPersonHandsMixin", "EntityRenderDispatcherMixin",
-    "PreviewHudMixin", "CameraZoomMixin", "CameraShoulderMixin", "MouseSensitivityMixin", "GameRendererBobMixin", "GameRendererFxMixin",
+    "PreviewHudMixin", "FilmWeatherMixin", "CameraZoomMixin", "CameraShoulderMixin", "MouseSensitivityMixin", "GameRendererBobMixin", "GameRendererFxMixin",
     "GameRendererHandsMixin",
     "MinecraftGunplayMixin", "SkyRendererMixin", "CubeMapMixin", "CloudRendererMixin", "AtmosphericFogMixin", "MapFogMixin", "SkyFlashAccessor", "TitleScreenMixin", "FontAccessor", "MinecraftFontAccessor", "MenuScreenMixin", "LoadingOverlayMixin", "LevelLoadingScreenMixin", "HullViewMixin", "SoundBufferMixin", "SoundBufferLibraryMixin", "SoundEngineMixin", "LevelRendererMapMixin", "ClientLightMixin", "ClientBlockMixin", "TextureUnitsMixin", "SoundManagerAccessor", "ChannelAccessor",
     "MountMessageMixin",
