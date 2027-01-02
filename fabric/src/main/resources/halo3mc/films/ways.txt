@@ -24,7 +24,7 @@ elite unarmed now patrol:unarmed:posing:var0 patrol:unarmed:posing:var2
 brute unarmed rest patrol:unarmed:idle@
 brute unarmed now patrol:unarmed:posing:var1 patrol:unarmed:posing:var2
 brute rifle rest act_guard_4:idle:var1@ act_guard_2:idle:var1@
-brute hammer rest act_guard_3:idle:var1@ act_guard_1:idle:var1@
+brute hammer rest act_guard_3:idle:var1@
 
 chief,marine rifle point combat:rifle:point
 chief,marine unarmed point patrol:unarmed:point

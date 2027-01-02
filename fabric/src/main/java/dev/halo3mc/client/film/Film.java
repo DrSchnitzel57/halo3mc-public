@@ -450,7 +450,7 @@ public final class Film {
         Player who = player(s, s.actors().get(number));
         if (who != null && who.walks) {
             Lips.lids(pose, who.face, frame / Reel.RATE, number);
-            speak(who, pose);
+            speak(who, pose, true);
         }
     }
 
@@ -711,10 +711,11 @@ public final class Film {
                 Matrix4f[] bones = HaloPose.matrices(who.pose.skeleton.size());
                 double at = p.from() + within * p.rate();
                 who.pose.rest().play(m, (float) Math.clamp(at, 0.0, m.frames - 1.0));
-                if (who.walks && !p.graph().startsWith(who.face + "/")) {
+                boolean bare = who.walks && !p.graph().startsWith(who.face + "/");
+                if (bare) {
                     Lips.lids(who.pose, who.face, frame / Reel.RATE, i); // somebody else's motions know nothing of his face
                 }
-                speak(who, who.pose);
+                speak(who, who.pose, bare);
                 who.pose.place(root, bones);
                 who.body.place(bones);
             }
@@ -765,15 +766,19 @@ public final class Film {
 
     private final float[] mouth = new float[Lips.SHAPES];
 
-    /** Moves his lips, if it is he who says something just now. */
-    private void speak(Player who, HaloPose pose) {
+    /** Moves his lips, if it is he who says something just now. @param shut whether he has his mouth shut otherwise */
+    private void speak(Player who, HaloPose pose, boolean shut) {
         int before = 0;
         for (Reel.Shot s : scene().shots()) {
             for (Reel.Cue c : s.lines()) {
                 double since = (frame - before - c.at()) / Reel.RATE;
                 if (c.mouth() != null && since > -0.3 && since < HaloSound.seconds(c.sound()) + 0.3 && who.as.name().replace("cin_", "").equals(c.who())) {
                     c.mouth().at(since, mouth);
-                    Lips.wear(pose, who.face, mouth);
+                    if (shut) {
+                        Lips.speaks(pose, who.face, mouth);
+                    } else {
+                        Lips.wear(pose, who.face, mouth);
+                    }
                     return;
                 }
             }

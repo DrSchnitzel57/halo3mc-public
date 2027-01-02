@@ -4,6 +4,19 @@ The active Prism build uses **`halo3mc.jar` plus `halo3mc-core-assets.jar`**, th
 
 See [PLAN.md](PLAN.md) for what comes next and what the owner decided.
 
+## Since January 2
+
+- **Fights** (`mind/Lines`): whoever holds a place meets you in front of it, sends two round the side, falls back at 60 % and makes a last stand at a third; whoever comes for
+  one comes in bounds, Jackals and heavy guns behind the others. Story squads get it through `Chapter.guard` and `Chapter.push`, wild places by themselves. `-Dhalo3mc.lines=true`
+  writes down what is decided.
+- **Talk in battle** (`mind/Chatter`): about fifty of Halo's own occasions that nobody spoke at before. The rig's step `ears` prints every word.
+- **Things to find**: thirteen skulls (`combat/Skulls`, each about one kind of place, always at the highest spot; Halo settings > Skulls, or `/halo3 skull <id> on|off|find|lay`), and six
+  recorders of a pilot (`story/Recorders`, text in `tools/story/9_recorders.txt`); whoever has heard all six meets her at a base of ours.
+- **Scenes**: how people stand and point comes from `films/ways.txt`, a table of small moves of Halo's. `client/film/Clearing` plays a scene in the dark first and hides wild blocks
+  that would stand in somebody, on the watcher's side only. Footsteps, rumble and blasts come by themselves. `Lens.choose` looks for a place from which a face can be seen.
+- **Mouths**: a face is a mood plus shapes; the mood shuts the mouth. Our people wear it always (`Lips.lids`), Halo's own scenes only while somebody speaks.
+- Mission 2 and the Outbreak are built anew, see [PLAN.md](PLAN.md).
+
 ## Since January 1
 
 - **Everything is on Minecraft 26.4.1.** Test on the real 26.4.1 and on nothing else.

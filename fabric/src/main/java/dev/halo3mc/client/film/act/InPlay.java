@@ -103,7 +103,7 @@ public final class InPlay {
             } else {
                 mutters(now - s.from, s.to - s.from, id);
             }
-            Lips.wear(pose, s.face, SHAPES);
+            Lips.speaks(pose, s.face, SHAPES);
         }
         TROUPE.fingers(s.part, pose, now);
     }

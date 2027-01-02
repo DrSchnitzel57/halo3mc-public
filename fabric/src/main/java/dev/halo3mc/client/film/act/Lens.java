@@ -422,9 +422,6 @@ public final class Lens {
                 if (Float.isNaN(from) && out.dot(a.shows()) < 0.1f) {
                     score -= 0.9f; // the back of his head
                 }
-                if (a.held.equals("hammer") && Float.isNaN(from) && new Vector3f(there).sub(eyes).normalize().dot(new Vector3f(a.front()).cross(0.0f, 1.0f, 0.0f)) < 0.1f) {
-                    score -= 0.9f; // he has it over that shoulder, in front of his face
-                }
                 if (sight != null) {
                     float clear = sight.clear(eyes, there);
                     score -= clear < 0.999f ? 0.5f + (1.0f - clear) : 0.0f;

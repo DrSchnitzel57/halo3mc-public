@@ -102,7 +102,11 @@ public interface Lips {
         double beat = (seconds + who * 1.37) % 4.3, second = (seconds + who * 1.37) % 11.7;
         float shut = (float) Math.max(0.0, 1.0 - Math.min(Math.abs(beat - 0.2), Math.abs(second - 7.1)) / 0.11);
         how[17] = Math.max(0.45f, shut);
-        wear(pose, id, how);
+        HaloMotions.Motion faces = faces(id);
+        if (faces != null) {
+            pose.add(faces, FIRST, 1.0f); // with his mouth shut: as he stands in his own motions, a Brute's hangs open
+            shapes(pose, faces, how, 1);
+        }
     }
 
     /** Where the shapes of a mood begin in {@code facial_animation_overlay}; the first mood is none. */
@@ -115,13 +119,44 @@ public interface Lips {
      * @param how {@link #SHAPES} shares
      */
     static void wear(HaloPose pose, String id, float[] how) {
-        // The Arbiter has an Elite's face, bone for bone, and nothing of his own for it.
-        HaloMotions graph = HaloMotions.get((id.endsWith("/dervish") ? id.replace("/dervish", "/elite") : id) + "/lipsync/lipsync");
-        HaloMotions.Motion faces = graph == null ? null : graph.named("facial_animation_overlay");
+        HaloMotions.Motion faces = faces(id);
         if (faces == null) {
             return;
         }
-        for (int s = 0; s < SHAPES; s++) {
+        // Halo's shapes go on top of a mood, and its silence is what takes that back.
+        float all = 0.0f;
+        for (int s = 0; s < 16; s++) {
+            all += how[s];
+        }
+        pose.add(faces, FIRST, Math.clamp(all, 0.0f, 1.0f));
+        shapes(pose, faces, how, 0);
+    }
+
+    /** The same for somebody who had his mouth shut, see {@link #lids}: he opens it for the sounds that need it, and shuts it in between. */
+    static void speaks(HaloPose pose, String id, float[] how) {
+        HaloMotions.Motion faces = faces(id);
+        if (faces == null) {
+            return;
+        }
+        float open = 0.0f;
+        for (int s = 1; s < 16; s++) {
+            open += how[s] * OPEN[s];
+        }
+        pose.add(faces, FIRST, -0.6f * Math.clamp(open, 0.0f, 1.0f));
+        shapes(pose, faces, how, 1);
+    }
+
+    /** How far each of them opens a mouth: Silence, Eat, Earth, If, Ox, Oat, Wet, Size, Church, Fave, Though, Told, Bump, New, Roar, Cage. */
+    float[] OPEN = {0.0f, 0.55f, 0.6f, 0.5f, 1.0f, 0.9f, 0.45f, 0.15f, 0.25f, 0.05f, 0.2f, 0.2f, 0.0f, 0.2f, 0.6f, 0.45f};
+
+    private static HaloMotions.Motion faces(String id) {
+        // The Arbiter has an Elite's face, bone for bone, and nothing of his own for it.
+        HaloMotions graph = HaloMotions.get((id.endsWith("/dervish") ? id.replace("/dervish", "/elite") : id) + "/lipsync/lipsync");
+        return graph == null ? null : graph.named("facial_animation_overlay");
+    }
+
+    private static void shapes(HaloPose pose, HaloMotions.Motion faces, float[] how, int from) {
+        for (int s = from; s < SHAPES; s++) {
             int picture = FIRST + (s == 0 ? SILENCE : s < 16 ? s : s == 16 ? BROWS : BLINK);
             pose.add(faces, picture, Math.clamp(how[s], 0.0f, 1.2f));
         }

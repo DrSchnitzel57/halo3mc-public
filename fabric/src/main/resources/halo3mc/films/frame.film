@@ -23,7 +23,7 @@ say 1 rest 0.5
 cut at 3.2 1.8 -4.05 > 2.9 1.9 -3.95 on gorvane mm 30
 +0.3 gorvane does grip left to frame for 6.5
 say 2 after 0.9
-<1.8 cut close gorvane from 32 push 0.14
+<1.8 cut close gorvane from -46 push 0.14
 <3.4 gorvane looks brute
 cut at 0 1.9 3.2 > 0 1.6 4.9 on 0 2.8 -5 mm 25
 gorvane looks frame

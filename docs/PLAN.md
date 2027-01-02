@@ -10,6 +10,17 @@ Work goes in the order below. Nothing is done until it has been watched or playe
 | Topic | Decision |
 |---|---|
 | Order | (Jan 1) All cutscenes flow without a load or a hitch; then all ten missions are played from start to finish on 26.4.1; then people act by themselves in play; then the old list of bugs |
+| Order now | (Jan 2) The list of bugs from his playtest first; then **one mission perfect**, from waking up to the end of First Foothold, until he says it feels like Halo; then the others, one at a time. Later that day: all of them to perfection, without coming back to him before he writes |
+| How scenes move | (Jan 2) He does not act them himself, and no made-up video. Small moves out of his own Halo 3 files (a stand, a turn, a point, a nod) joined by our code; never a whole Halo 3 moment. All thirty scenes stay |
+| No village to save | (Jan 2) Mission 2 has no villagers. He comes to a Pelican that was shot down, with wounded around it, and the gun that did it |
+| The dirt wall | (Jan 2) Whoever wants to builds one. Nothing waits for it, and nobody asks for it |
+| The portal in mission 7 | (Jan 2) He takes the Scarab, drives it there and burns it shut himself. Vance, the Arbiter and the others hold the gate together meanwhile; she is gone when he is back |
+| The Flood's first night | (Jan 2) It comes for his own base, not for somebody's village |
+| Gorvane | (Jan 2) He believes in the Journey, he is angry, and he wants to prove that he is worth it. All three |
+| Brutes | (Jan 2) As in Halo 3, to the number. What felt wrong was who stood there: five bodyguards and a chieftain at the first gun |
+| Nobody knows by magic | (Jan 2) Whoever knows something has seen, heard or been told it |
+| New lines | (Jan 2) One batch of recordings at the end, words on the visor until then |
+| More of Halo | (Jan 2) Fights built the way Bungie builds them, talk in battle, things to find |
 | Opening | Halo 3's own ending first, then "Seven months later" and our story. Each film can be skipped for itself. Watch, then walk through the falling ship, then the impact |
 | The wreck | The real rear half of the *Dawn*, full size, with a crash scar. A starting point to explore and loot, not a home base |
 | Cutscenes | (Jan 1) Halo 3's ending stays as it is. All the others are ours: nothing of Halo's scenes is used in them, because "if it's recognizable as an iconic scene I just think it looks weird". They stay proper cutscenes. The camera is steady, as Halo's is, and people move with the weight and at the pace Halo's do |
@@ -242,7 +253,7 @@ campaign can be left off when a world is made; then a short beginning says who i
 | 5 | Heavy Metal | Steal a Scarab |
 | 6 | The Unveiling | The stronghold, the empty vault, the way down |
 | 7 | Under the Floor | The Nether, the Index, the Flood |
-| 8 | Outbreak | Build defenses and hold a village as the Flood spreads |
+| 8 | Outbreak | Hold the gate of his own base as the Flood comes, then burn the portal shut with the Scarab |
 | 9 | Two Scarabs | The assault on the citadel |
 | 10 | The Control Room | Halo's own control room and the ending |
 | Extra | The First Draft | The End |
