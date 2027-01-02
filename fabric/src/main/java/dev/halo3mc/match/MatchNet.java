@@ -113,6 +113,12 @@ public final class MatchNet {
         return s.bot || !s.here ? null : m.level.getServer().getPlayerList().getPlayer(s.id);
     }
 
+    /** Whether somebody's game can say what it sees. */
+    static boolean hears(Match m, Seat s) {
+        ServerPlayer p = player(m, s);
+        return p != null && ServerPlayNetworking.canSend(p, State.TYPE);
+    }
+
     /** Something everybody hears about. */
     static void happens(Match m, String what, Seat cause, Seat effect) {
         happens(m, what, cause, effect, 0);

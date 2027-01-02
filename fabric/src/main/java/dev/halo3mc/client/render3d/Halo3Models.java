@@ -60,7 +60,12 @@ public final class Halo3Models {
     }
 
     public static Halo3Mesh avatar(dev.halo3mc.HaloSpartanMode.Appearance appearance) {
-        return Halo3Mesh.get(Identifier.fromNamespaceAndPath(Halo3Mod.MOD_ID, "model3d/" + appearance.model()));
+        return Halo3Mesh.get(Identifier.fromNamespaceAndPath(Halo3Mod.MOD_ID, "model3d/" + player(appearance, dev.halo3mc.client.match.MatchClient.plays())));
+    }
+
+    /** Whose body that is: in a match armour that takes the paint of a team, which neither the Chief's nor the Arbiter's does. */
+    public static String player(dev.halo3mc.HaloSpartanMode.Appearance appearance, boolean match) {
+        return !match ? appearance.model() : appearance.elite() ? "player_elite" : "player_spartan";
     }
 
     /** The arms of whoever plays here. */

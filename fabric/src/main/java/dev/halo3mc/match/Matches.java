@@ -240,6 +240,10 @@ public final class Matches {
             Lobby.quit(p);
             return;
         }
+        if (what.equals("sees")) {
+            s.sees = true;
+            return;
+        }
         if (!s.alive() || m.stage != Match.Stage.PLAY) {
             return;
         }

@@ -24,6 +24,8 @@ public final class MatchClient {
     private static MatchView view;
     private static Lobby.View lobby;
     private static long seenAt;
+    /** Ticks for which the map of a match that has not begun has stood before his eyes. */
+    private static int sees;
     private static int slot;
 
     private MatchClient() {
@@ -241,6 +243,12 @@ public final class MatchClient {
         dev.halo3mc.client.sound.PodWind.tick(mc);
         DeathCamera.hold(mc);
         Curtain.tick(mc);
+        boolean there = view != null && view.stage() == 0 && mc.level != null && mc.gui.overlay() == null && (!dev.halo3mc.client.map.Maps.entering() || dev.halo3mc.client.map.Maps.there())
+                && dev.halo3mc.client.menu.Loading.black() <= 0.0f && !(mc.gui.screen() instanceof net.minecraft.client.gui.screens.LevelLoadingScreen);
+        sees = there ? sees + 1 : 0;
+        if (sees == 8) {
+            ask("sees");
+        }
         LocalPlayer p = mc.player;
         if (p == null || view == null || view.mine() == null || !view.mine().alive() || p.isSpectator() || view.survival()) {
             return;

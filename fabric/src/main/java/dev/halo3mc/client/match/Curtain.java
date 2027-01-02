@@ -47,12 +47,14 @@ public final class Curtain implements LiveCamera {
     }
 
     public static LiveCamera leading() {
-        return on() && on.film.shows() ? on : null;
+        return on() && on.film.ready() ? on : null; // asked for in every picture, and reads on with each
     }
 
     /** How black the picture is because of it. */
     public static float black() {
-        return on() && on.film.shows() ? on.film.black() : 0.0f;
+        MatchView v = MatchClient.view();
+        boolean waits = v != null && v.stage() == 0 && v.stand() != null && v.me() >= 0 && (on() ? !on.film.shows() : shown.isEmpty() && (v.left() < 0 || v.left() >= LEAST * 20.0));
+        return waits ? 1.0f : on() && on.film.shows() ? on.film.black() : 0.0f;
     }
 
     static void tick(Minecraft mc) {
@@ -85,8 +87,10 @@ public final class Curtain implements LiveCamera {
             return;
         }
         shown = what;
+        List<double[]> places = places(who.size(), p -> good(mc, v, p));
+        who = who.subList(0, places.size());
         double long_ = after ? AFTER : Math.min(BEFORE, v.left() / 20.0 - 0.3);
-        on = new Curtain(Film.start(Screenplay.read("curtain", "", script(cast(who), after, long_), p -> null), v.stand(), v.faces()), after);
+        on = new Curtain(Film.start(Screenplay.read("curtain", "", script(cast(who), places, after, long_), p -> null), v.stand(), v.faces()), after);
     }
 
     private static void ends() {
@@ -135,10 +139,40 @@ public final class Curtain implements LiveCamera {
 
     // ------------------------------------------------------------------ what they do
 
-    private static final double[][] PLACES = {{0.0, 0.0}, {-1.30, 0.85}, {1.35, 0.95}, {-2.55, 1.75}};
+    /** Where they stand: he in front, and for each of the others the places that would do, the best first. */
+    private static final double[][][] PLACES = {{{0.0, 0.0}}, {{-1.30, 0.85}, {-1.05, 1.35}, {-1.45, 0.35}, {-0.75, 1.9}},
+            {{1.35, 0.95}, {1.05, 1.45}, {1.45, 0.4}, {0.8, 2.0}}, {{-2.55, 1.75}, {2.55, 1.8}, {-2.5, 0.9}, {2.5, 0.9}, {0.15, 2.3}, {-1.9, 2.5}}};
+
+    /** Of those places the first on even ground with nothing between him and it; whoever finds none stays away. */
+    static List<double[]> places(int many, java.util.function.Predicate<double[]> good) {
+        List<double[]> out = new ArrayList<>();
+        for (int i = 0; i < many; i++) {
+            for (double[] p : PLACES[i]) {
+                if (i == 0 || good.test(p) && out.stream().allMatch(o -> Math.hypot(o[0] - p[0], o[1] - p[1]) > 0.95)) {
+                    out.add(p);
+                    break;
+                }
+            }
+        }
+        return out;
+    }
+
+    private static boolean good(Minecraft mc, MatchView v, double[] p) {
+        double rise = Film.rises(v.stand(), v.faces(), p[0], p[1]);
+        if (Double.isNaN(rise) || Math.abs(rise) > 0.45) {
+            return false;
+        }
+        var chest = v.stand().add(0.0, 1.3, 0.0);
+        for (double high : new double[] {0.7, 1.9}) {
+            if (dev.halo3mc.arms.Paths.free(mc.level, chest, Film.place(v.stand(), v.faces(), p[0] * 1.2, rise + high, p[1] * 1.2)) < 1.0) {
+                return false;
+            }
+        }
+        return mc.level.getBlockState(net.minecraft.core.BlockPos.containing(Film.place(v.stand(), v.faces(), p[0], rise + 0.6, p[1]))).isAir();
+    }
 
     private static List<String> cast(List<Chair> who) {
-        return who.stream().map(c -> (c.bot() ? HaloSpartanMode.Appearance.SPARTAN : HaloSpartanMode.appearanceClient(c.id())).model() + " holds " + gun(c.gun()) + " paint " + c.colour()).toList();
+        return who.stream().map(c -> dev.halo3mc.client.render3d.Halo3Models.player(c.bot() ? HaloSpartanMode.Appearance.SPARTAN : HaloSpartanMode.appearanceClient(c.id()), true) + " holds " + gun(c.gun()) + " paint " + c.colour()).toList();
     }
 
     private static String gun(String name) {
@@ -186,13 +220,13 @@ public final class Curtain implements LiveCamera {
             """;
 
     /** All of it, as a scene is written. @param cast who stands there, he himself or the best first */
-    static String script(List<String> cast, boolean after, double long_) {
-        StringBuilder b = new StringBuilder();
+    static String script(List<String> cast, List<double[]> places, boolean after, double long_) {
+        StringBuilder b = new StringBuilder("lamp key at 2.2 3.0 -3.6 rgb 1.5 1.42 1.3 reach 9\nlamp edge at -2.4 2.8 3.4 rgb 0.9 1.1 1.5 reach 8\n");
         for (int i = 0; i < cast.size(); i++) {
             b.append("cast p").append(i).append(' ').append(cast.get(i)).append('\n');
         }
         for (int i = 0; i < cast.size(); i++) {
-            b.append(String.format(Locale.ROOT, "p%d at %.2f %.2f facing 0\n", i, PLACES[i][0], PLACES[i][1]));
+            b.append(String.format(Locale.ROOT, "p%d at %.2f %.2f facing 0\n", i, places.get(i)[0], places.get(i)[1]));
         }
         boolean several = cast.size() > 1;
         String text = after ? WON : String.format(Locale.ROOT, several ? SEVERAL + ALONE : "fade in 0.35\n" + ALONE, long_ * 0.5, several ? long_ * 0.5 - 0.3 : long_ - 0.3);

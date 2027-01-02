@@ -290,11 +290,13 @@ public final class HudMatch {
         int white = 0xFF000000 | skin.colour("highlight");
         if (v.stage() == 0) {
             float in = Math.clamp((now - opened) * 2.0f, 0.0f, 1.0f);
-            words(canvas, big, v.title(), middle, 150.0f, 1.0f, 0.0f, 0xFFFFFFFF, 1.0f);
+            boolean seen = dev.halo3mc.client.match.Curtain.on(); // below and aside, where nobody's face is
+            float x = seen ? 70.0f : middle, pin = seen ? -1.0f : 0.0f;
+            words(canvas, big, v.title(), x, seen ? 566.0f : 150.0f, 1.0f, pin, 0xFFFFFFFF, 1.0f);
             String map = dev.halo3mc.arena.Arenas.title(v.map());
-            words(canvas, small, map + (v.goal() > 0 ? "   First to " + v.goal() : ""), middle, 200.0f, 1.2f, 0.0f, white, 1.0f);
+            words(canvas, small, map + (v.goal() > 0 ? "   First to " + v.goal() : ""), x, seen ? 606.0f : 200.0f, 1.2f, pin, white, 1.0f);
             int left = left(v);
-            words(canvas, small, left > 0 ? "Begins in " + left : "Getting ready", middle, 560.0f, 1.3f, 0.0f, white, 1.0f);
+            words(canvas, small, left > 0 ? "Begins in " + left : "Getting ready", x, seen ? 640.0f : 560.0f, 1.3f, pin, white, 1.0f);
         } else if (v.stage() == 1) {
             Chair by = v.killer() >= 0 && v.killer() < v.chairs().size() ? v.chairs().get(v.killer()) : null;
             if (by != null && by != v.mine()) {
@@ -310,7 +312,7 @@ public final class HudMatch {
         } else {
             float in = Math.clamp((now - opened - 0.6f) * 3.0f, 0.0f, 1.0f);
             if (shown) {
-                words(canvas, big, verdict(v), middle, 96.0f, 1.3f, 0.0f, 0xFFFFFFFF, 1.0f);
+                words(canvas, big, verdict(v), middle, 72.0f, 1.3f, 0.0f, 0xFFFFFFFF, 1.0f);
             } else if (v.stage() == 3 && results) {
                 table(canvas, v, in);
                 words(canvas, big, verdict(v), middle, 62.0f, 1.1f, 0.0f, 0xFFFFFFFF, Math.clamp((now - opened) * 4.0f, 0.0f, 1.0f));

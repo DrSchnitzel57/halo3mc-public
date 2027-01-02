@@ -31,6 +31,8 @@ public final class Match {
 
     private static final TicketType AWAKE = new TicketType(0L, TicketType.FLAG_LOADING | TicketType.FLAG_SIMULATION | TicketType.FLAG_KEEP_DIMENSION_ACTIVE);
     private static final int COUNTS = 100;
+    /** So long everybody waits at most for whoever still loads the map. */
+    private static final int WAITS = 500;
     private static final int BREAKS = 120;
     private static final int SHOWS = 300;
     private static final String DROPPED = "halo3mc.dropped";
@@ -62,6 +64,7 @@ public final class Match {
     public long until;
     public int round;
     private long began;
+    private final long made;
     private int told = Integer.MAX_VALUE;
     /** Whether time is up and somebody is still about to score. */
     private boolean sudden;
@@ -92,7 +95,12 @@ public final class Match {
         Map<String, String> rides = file.vehicles.get(rules.text("map_override_options/vehicle_set_name"));
         stock.match(file, guns, rides, !rules.has("map_override_options/flags") || rules.flag("map_override_options", "grenades on map"));
         Arenas.restore(level);
-        until = now() + COUNTS;
+        made = now();
+        until = made + COUNTS;
+    }
+
+    private boolean waits() {
+        return !wide() && Roads.of(level) == null || seats.stream().anyMatch(s -> s.here && !s.bot && !s.sees && MatchNet.hears(this, s));
     }
 
     public long now() {
@@ -279,6 +287,9 @@ public final class Match {
         long now = now();
         switch (stage) {
             case COUNT -> {
+                if (now - made < WAITS && waits()) {
+                    until = now + COUNTS; // nobody counts for somebody who still looks at a loading screen
+                }
                 if (now >= until && ready()) {
                     begin();
                 }
@@ -462,19 +473,44 @@ public final class Match {
         return order().stream().filter(s -> teams == 0 || s.team == team).findFirst().orElse(null);
     }
 
-    /** Has them look that way in which one can step back from them the farthest. */
+    /** A step or none from there, and looking that way in which one can step back from them the farthest and others have a floor behind him. */
     private Spawns.Place roomy(Spawns.Place at) {
         Spawns.Place best = NOWHERE;
-        double most = 0.72;
-        Vec3 chest = at.at().add(0.0, 1.3, 0.0);
-        for (int i = 0; i < 16; i++) {
-            float yaw = at.yaw() + i * 22.5f;
-            Vec3 way = Vec3.directionFromRotation(0.0f, yaw), side = way.yRot((float) Math.PI / 2.0f);
-            double far = dev.halo3mc.arms.Paths.free(level, chest, chest.add(way.scale(5.4))), room = Math.min(far, 0.35 + 0.65 * Math.min(
-                    dev.halo3mc.arms.Paths.free(level, chest, chest.add(side.scale(2.2))), dev.halo3mc.arms.Paths.free(level, chest, chest.subtract(side.scale(2.2))))) - i * 0.004;
-            if (room > most) {
-                most = room;
-                best = new Spawns.Place(at.at(), yaw);
+        double most = 0.0;
+        for (int step = 0; step < 9; step++) {
+            Vec3 stands = at.at();
+            if (step > 0) {
+                stands = dev.halo3mc.arena.Arenas.stand(level, stands.add(Vec3.directionFromRotation(0.0f, step * 45.0f).scale(1.9)));
+                if (Math.abs(stands.y - at.at().y) > 0.6 || dev.halo3mc.arms.Paths.free(level, at.at().add(0.0, 1.3, 0.0), stands.add(0.0, 1.3, 0.0)) < 1.0) {
+                    continue;
+                }
+            }
+            Vec3 chest = stands.add(0.0, 1.3, 0.0);
+            for (int i = 0; i < 16; i++) {
+                float yaw = at.yaw() + i * 22.5f;
+                Vec3 way = Vec3.directionFromRotation(0.0f, yaw), side = way.yRot((float) -Math.PI / 2.0f);
+                double far = dev.halo3mc.arms.Paths.free(level, chest, chest.add(way.scale(5.4))), room = Math.min(far, 0.35 + 0.65 * Math.min(
+                        dev.halo3mc.arms.Paths.free(level, chest, chest.add(side.scale(2.2))), dev.halo3mc.arms.Paths.free(level, chest, chest.subtract(side.scale(2.2)))));
+                if (room <= 0.72) {
+                    continue;
+                }
+                // From where they are seen nothing low may stand before them either.
+                Vec3 eye = stands.add(way.scale(6.4)).add(side.scale(stage == Stage.OVER ? 2.2 : -1.9)).add(0.0, 0.8, 0.0);
+                for (double high : new double[] {0.45, 1.0, 1.6}) {
+                    room -= dev.halo3mc.arms.Paths.free(level, stands.add(0.0, high, 0.0), eye) < 1.0 ? 0.3 : 0.0;
+                }
+                for (double[] beside : new double[][] {{-1.3, 0.85}, {1.35, 0.95}, {-2.5, 1.75}, {2.5, 1.75}}) {
+                    Vec3 there = chest.add(side.scale(beside[0])).subtract(way.scale(beside[1]));
+                    if (teams > 0 && dev.halo3mc.arms.Paths.free(level, chest, there) >= 1.0) {
+                        double floor = 2.0 * dev.halo3mc.arms.Paths.free(level, there, there.add(0.0, -2.0, 0.0));
+                        room += Math.abs(floor - 1.3) < 0.4 ? 0.2 : 0.0;
+                    }
+                }
+                room -= i * 0.004 + step * 0.003;
+                if (room > most) {
+                    most = room;
+                    best = new Spawns.Place(stands, yaw);
+                }
             }
         }
         return best;

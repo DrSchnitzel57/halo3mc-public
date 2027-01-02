@@ -154,7 +154,7 @@ public final class Film {
     private Film(Reel reel, Vec3 here, float yaw) {
         this.reel = reel;
         this.here = here;
-        way = (float) Math.toRadians(180.0 - yaw);
+        way = facing(yaw);
         outside = reel.room.isEmpty() && (reel.name.startsWith("curtain") || Cut.known(reel.name));
         settle();
     }
@@ -199,19 +199,39 @@ public final class Film {
 
     /** How much higher than where it plays the ground is at a place, which counts from there; not a number where it goes down too far to see. */
     private double under(float x, float z) {
+        return under(here, x, z);
+    }
+
+    /** The same of a place in front of whoever stands there and looks that way, before a scene is played there. */
+    public static double rises(Vec3 here, float yaw, double x, double z) {
+        Vector3f w = new Quaternionf().rotationY(facing(yaw)).transform(new Vector3f((float) x, 0.0f, (float) z));
+        return under(here, w.x, w.z);
+    }
+
+    /** Where that place is. */
+    public static Vec3 place(Vec3 here, float yaw, double x, double y, double z) {
+        Vector3f w = new Quaternionf().rotationY(facing(yaw)).transform(new Vector3f((float) x, (float) y, (float) z));
+        return here.add(w.x, w.y, w.z);
+    }
+
+    private static float facing(float yaw) {
+        return (float) Math.toRadians(180.0 - yaw);
+    }
+
+    private static double under(Vec3 here, float x, float z) {
         var level = Minecraft.getInstance().level;
         if (level == null) {
             return 0.0;
         }
         double sum = 0.0;
         for (int i = 0; i < 4; i++) {
-            sum += floor(level, (int) Math.floor(here.x + x + (i % 2 - 0.5) * 0.5), (int) Math.floor(here.z + z + (i / 2 - 0.5) * 0.5));
+            sum += floor(here, level, (int) Math.floor(here.x + x + (i % 2 - 0.5) * 0.5), (int) Math.floor(here.z + z + (i / 2 - 0.5) * 0.5));
         }
         return sum / 4.0 - here.y;
     }
 
     /** What one stands on there, near the height it plays at, which may be a deck or a roof; not a number where there is nothing. */
-    private double floor(net.minecraft.client.multiplayer.ClientLevel level, int x, int z) {
+    private static double floor(Vec3 here, net.minecraft.client.multiplayer.ClientLevel level, int x, int z) {
         int y = (int) Math.floor(here.y + 0.01) + 2, most = 9;
         var at = new net.minecraft.core.BlockPos.MutableBlockPos(x, y, z);
         if (solid(level, at)) {

@@ -36,15 +36,15 @@ import org.joml.Matrix4f;
 public final class HaloPlayerRenderer extends AvatarRenderer<AbstractClientPlayer> {
     private static final float PER_SECOND = 20.0f;
 
-    private final HaloSpartanMode.Appearance appearance;
+    private final String model;
     private final Halo3Mesh mesh;
     private final HaloAnimPlayers<HaloActor> actors = new HaloAnimPlayers<>();
     private final Matrix4f hand = new Matrix4f();
 
     public HaloPlayerRenderer(EntityRendererProvider.Context context, HaloSpartanMode.Appearance appearance) {
         super(context, false);
-        this.appearance = appearance;
         this.mesh = Halo3Models.avatar(appearance);
+        this.model = Halo3Models.player(appearance, MatchClient.plays());
         shadowRadius = 0.0f;
     }
 
@@ -147,7 +147,7 @@ public final class HaloPlayerRenderer extends AvatarRenderer<AbstractClientPlaye
             s.vx = s.vy = s.vz = 0.0;
         }
         HaloActor actor = !(into instanceof State) ? null : actors.acquire(figure ? -1 - into.id : into.id,
-                mc.level != null ? mc.level.getGameTime() : 0L, () -> HaloActor.of(appearance.model()));
+                mc.level != null ? mc.level.getGameTime() : 0L, () -> HaloActor.of(model));
         if (actor == null) {
             super.submit(into, poseStack, collector, camera);
             return;

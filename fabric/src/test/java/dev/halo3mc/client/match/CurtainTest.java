@@ -14,7 +14,7 @@ class CurtainTest {
         for (int many = 1; many <= 4; many++) {
             for (boolean after : new boolean[] {false, true}) {
                 var cast = Collections.nCopies(many, "masterchief holds assault_rifle paint 0");
-                Reel made = Screenplay.read("curtain", "", Curtain.script(cast, after, 4.3), p -> null);
+                Reel made = Screenplay.read("curtain", "", Curtain.script(cast, Curtain.places(many, p -> true), after, 4.3), p -> null);
                 double seconds = made.scenes.getFirst().frames() / (double) Reel.RATE;
                 assertEquals(after ? 6.4 : 4.3, seconds, 0.35, many + " " + after);
                 assertEquals(many, made.scenes.getFirst().actors().size());

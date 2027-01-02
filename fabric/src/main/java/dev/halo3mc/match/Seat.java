@@ -67,6 +67,8 @@ public final class Seat {
     long diedOn = -100000;
     /** Where he came back last, and when. */
     Spawns.Place place;
+    /** Whether the map stands before his eyes by now. */
+    boolean sees;
     /** Where he had ground under his feet last. */
     Vec3 stood;
     long cameOn = -100000;
