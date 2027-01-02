@@ -12,6 +12,7 @@ layout(std140) uniform HaloDay {
     vec4 Eye;
     vec4 Force;     // x: how much of all this; w: how high the clouds are
     vec4 Far;       // x: how near the depth of the far land begins, y, z: from where to where its haze grows; w: whether there is any
+    vec4 Above;     // the sky overhead as it is shown; w: seconds
 };
 
 uniform sampler2D Picture;
@@ -32,6 +33,78 @@ vec3 place(ivec2 at) {
 // Distant Horizons' land is not in Minecraft's depth, and its own counts from further out.
 vec3 farPlace(ivec2 at) {
     return placed(back, at, last, texelFetch(FarDepth, clamp(at, ivec2(0), last), 0).r * 0.05 / Far.x);
+}
+
+float speck(vec2 p) {
+    vec3 q = fract(vec3(p.xyx) * 0.1031);
+    q += dot(q, q.yzx + 33.33);
+    return fract((q.x + q.y) * q.z);
+}
+
+float hills(vec2 p) {
+    vec2 c = floor(p), f = p - c;
+    f = f * f * (3.0 - 2.0 * f);
+    return mix(mix(speck(c), speck(c + vec2(1.0, 0.0)), f.x), mix(speck(c + vec2(0.0, 1.0)), speck(c + vec2(1.0, 1.0)), f.x), f.y);
+}
+
+// Three sizes of ripples; the small ones end where they would be smaller than a dot of the picture.
+float swell(vec2 p, vec3 each) {
+    float t = Above.w;
+    return each.x * hills(p * 0.9 + vec2(t * 0.42, t * 0.25)) + each.y * hills(p * 2.3 + vec2(-t * 0.55, t * 0.40)) + (each.z > 0.0 ? each.z * hills(p * 5.1 + vec2(t * 0.7, -t * 0.9)) : 0.0);
+}
+
+// Which way still water looks up at a place, the calmer the farther it is, since nobody could tell one ripple from the next there.
+vec3 ripples(vec2 p, float off) {
+    vec3 each = vec3(1.0, 0.55, 0.25) * clamp(1.15 - off / vec3(170.0, 75.0, 28.0), vec3(0.12, 0.0, 0.0), vec3(1.0));
+    float h = swell(p, each), steep = 0.13 / (1.0 + off * 0.035);
+    return normalize(vec3((h - swell(p + vec2(0.12, 0.0), each)) / 0.12 * steep, 1.0, (h - swell(p + vec2(0.0, 0.12), each)) / 0.12 * steep));
+}
+
+// What is seen in still water: whatever of the picture lies that way, and where that ends, the sky. Amounts of light; `light` is what the land has to get yet.
+vec3 mirrored(vec3 from, vec3 way, vec3 world, vec3 light, float open) {
+    vec3 sky = mix(FogColor.rgb, Above.rgb, smoothstep(0.0, 0.45, world.y)) * open;
+    float t = 0.0, by = 0.3 + length(from) * 0.012;
+    vec2 size = vec2(last + 1);
+    for (int i = 0; i < 26; i++) {
+        t += by;
+        vec3 q = from + way * t;
+        vec4 c = ProjMat * vec4(q, 1.0);
+        vec2 s = c.xy / c.w * 0.5 + 0.5;
+        if (q.z > -0.05 || c.w <= 0.0 || any(lessThan(s, vec2(0.0))) || any(greaterThanEqual(s, vec2(1.0)))) {
+            break;
+        }
+        ivec2 a = ivec2(s * size);
+        if (texelFetch(SceneDepth, a, 0).r > 0.0) {
+            float before = place(a).z - q.z;
+            if (before > 0.0 && before < by * 1.6 + 0.5) {
+                float low = t - by, high = t;
+                for (int k = 0; k < 5; k++) {
+                    float half_ = (low + high) * 0.5;
+                    vec4 m = ProjMat * vec4(from + way * half_, 1.0);
+                    ivec2 b = clamp(ivec2((m.xy / m.w * 0.5 + 0.5) * size), ivec2(0), last);
+                    if (texelFetch(SceneDepth, b, 0).r > 0.0 && place(b).z > (from + way * half_).z) {
+                        high = half_;
+                        a = b;
+                    } else {
+                        low = half_;
+                    }
+                }
+                vec4 hit = texelFetch(Picture, a, 0);
+                bool lit = hit.a > 0.2 && hit.a < 0.3 || hit.a > 0.45 && hit.a < 0.55;
+                vec2 rim = min(s, 1.0 - s);
+                return mix(pow(sky, vec3(2.2)), pow(hit.rgb, vec3(2.2)) * (lit ? vec3(1.0) : light), smoothstep(0.0, 0.06, min(rim.x, rim.y)));
+            }
+        }
+        by *= 1.24;
+    }
+    vec4 c = ProjMat * vec4(way * 2000.0, 1.0);
+    if (c.w > 0.0) {
+        vec2 s = c.xy / c.w * 0.5 + 0.5, rim = min(s, 1.0 - s);
+        if (rim.x > 0.0 && rim.y > 0.0) {
+            sky = mix(sky, texelFetch(Picture, ivec2(s * size), 0).rgb, smoothstep(0.0, 0.10, min(rim.x, rim.y)));
+        }
+    }
+    return pow(sky, vec3(2.2));
 }
 
 void main() {
@@ -85,6 +158,20 @@ void main() {
     }
     vec3 bare = max(seen.rgb - FogColor.rgb * mist, vec3(0.0)) / (1.0 - mist);
     vec3 c = pow(bare, vec3(2.2)) * mix(vec3(1.0), light, sum.g * Force.x * (1.0 - cloud));
+    // Still water stands a little below the edge of its block, which nothing else does that is blue or green and quite even. It shows what is above it, the more the
+    // flatter one looks at it, and the sun lies on it.
+    float off = length(rel);
+    if (!far && n.y > 0.985 - off * 0.001 && abs(fract(Eye.y + rel.y) - 0.8889) < min(0.006 + off * 0.0004, 0.035) && max(bare.g, bare.b) > bare.r * 1.03) {
+        mat3 turn = mat3(ViewToWorld0.xyz, ViewToWorld1.xyz, ViewToWorld2.xyz);
+        vec3 eye = rel / max(off, 1e-4), up = ripples(Eye.xz + rel.xz, off), way = reflect(eye, up);
+        way.y = max(way.y, 0.015);
+        way = normalize(way);
+        float flat_ = 1.0 - clamp(dot(-eye, up), 0.0, 1.0), much = 0.03 + 0.85 * flat_ * flat_ * flat_ * flat_ * flat_;
+        // Straight down one sees the bottom, and hardly anything else.
+        c = mix(c, much < 0.036 ? pow(Above.rgb * sum.g, vec3(2.2)) : mirrored(here, transpose(turn) * way, way, mix(vec3(1.0), sky * 0.9 + sun * 0.4, Force.x), sum.g), much);
+        float shine = pow(max(dot(normalize(SunDirection.xyz - eye), up), 0.0), 260.0) * (night ? 0.5 : 5.0) * sum.r * min(Force.x * 2.0, 1.0);
+        c += sun * shine;
+    }
     // Bright things run into white softly instead of being cut off.
     vec3 over = max(c - 0.6, vec3(0.0));
     c = min(c, vec3(0.6)) + over / (1.0 + over * 1.4);

@@ -185,7 +185,7 @@ public final class Daylight {
         GpuBufferSlice frame = FxRenderer.block(encoder, HaloLighting.BYTES, HaloLighting::write);
         float[] sun = new float[1];
         var far = dev.halo3mc.client.Compat.farLand(mc.level, mc.getDeltaTracker().getGameTimeDeltaPartialTick(false));
-        GpuBufferSlice here = FxRenderer.block(encoder, 48, out -> {
+        GpuBufferSlice here = FxRenderer.block(encoder, 64, out -> {
             out.putFloat((float) (eye.x - Math.floor(eye.x / WIDE) * WIDE)).putFloat((float) eye.y).putFloat((float) (eye.z - Math.floor(eye.z / WIDE) * WIDE)).putFloat(WIDE);
             float partial = mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
             sun[0] = force(mc.level, partial);
@@ -195,11 +195,11 @@ public final class Daylight {
             } else {
                 out.putFloat(0.0f).putFloat(0.0f).putFloat(0.0f).putFloat(0.0f);
             }
+            var above = mc.gameRenderer.mainCamera().attributeProbe().getValue(EnvironmentAttributes.SKY_COLOR, partial);
+            out.putFloat(above.x()).putFloat(above.y()).putFloat(above.z()).putFloat((mc.level.getGameTime() % 72000L + partial) / 20.0f);
         });
-        if (sun[0] < 0.02f) {
-            return;
-        }
-        try (RenderPass pass = encoder.createRenderPass(() -> "halo sun", GpuPass.layout(lightView), lightView, Optional.<Vector4fc>empty())) {
+        // While the sun and the moon take turns there is nothing to shade, but water still shows what is above it.
+        if (sun[0] >= 0.02f) try (RenderPass pass = encoder.createRenderPass(() -> "halo sun", GpuPass.layout(lightView), lightView, Optional.<Vector4fc>empty())) {
             GpuPass.use(pass, FxRenderer.dayMask);
             RenderSystem.bindDefaultUniforms(pass);
             pass.setUniform("HaloFrame", frame);
