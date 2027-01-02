@@ -11,6 +11,13 @@ See [PLAN.md](PLAN.md) for what comes next and what the owner decided.
   measured of Halo's own scenes, and how one is ready before it is wanted (`Soon`). The same acting goes on in play (`InPlay`) and before and after a match (`Curtain`).
 - **The campaign has been played through by a machine** that walks to the golden mark, beats whoever is in the way and says where it got stuck. It cannot drive a Scarab, shoot at a core that
   opens for a moment, or take controls; those were tried by hand. Whether it is fun nobody has told yet but the owner.
+- **All missions have been gone through on 26.4.1**, up to the ending and The First Draft. What that run cannot do: drive a Scarab, take its controls, hit its core. Nobody has done those
+  on 26.4.1 yet but by command.
+- **A scene may play anywhere.** `Cutscene.eyes` has the land there sent to whoever watches while he stays where he is (`SceneEyesMixin`); nobody fights near one (`Cutscene.quiet`).
+  The film's -z is where whoever stands there looks, so blocks put down for a stage at -z want `Stand(at, 180)`.
+- **`/halo3 campaign mission N`** counts the steps of `campaign.json` from 0, leaves the ship behind and makes that mission and all after it new again. `goal N` jumps within one.
+- **In a match everybody wears armour that takes paint** (`Halo3Models.player`); the Chief's own does not.
+- **Water in ordinary worlds** mirrors what is above it, in `halo_day.fsh`: it is known by the height of its surface within the block and by its colour.
 - **Lines that are only words yet:** `tools/story/to_record.txt`. He has a page with them and with 34 recordings that may have come out in somebody else's voice.
 - The made-up land beyond the chunks is gone. Distant Horizons does that, and Halo's sky goes with it.
 
