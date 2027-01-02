@@ -141,6 +141,7 @@ public final class Brain {
     public String gear = "";
     private final Map<String, Integer> usedAt = new HashMap<>();
     public final Speech speech;
+    final Chatter chatter;
 
     public Brain(HaloMobEntity mob, String id) {
         this.mob = mob;
@@ -148,6 +149,7 @@ public final class Brain {
         this.random = mob.getRandom();
         this.legs = new Legs(mob);
         this.speech = new Speech(this);
+        chatter = new Chatter(this, mob);
         this.acts = mob instanceof dev.halo3mc.match.Rival ? Rivalry.of(this) : Acts.of(this);
         Minds.Grenade g = mind.grenade();
         grenades = g == null ? 0 : Math.round(g.grenadeCount().high() > 0 ? g.grenadeCount().roll(random) : 1.0f);
@@ -281,6 +283,7 @@ public final class Brain {
 
     /** One of his own side died where he could see it. */
     public void friendDied(HaloMobEntity who, boolean led, LivingEntity by) {
+        chatter.mourns(by);
         if (led) {
             leaderDied = true;
         } else {
@@ -357,6 +360,15 @@ public final class Brain {
     }
 
     /** Puts him in a mood for a while. */
+    /** Where the line goes back to, and until when he tries to get there. */
+    Vec3 falls;
+    int fallsUntil;
+
+    void falls(Vec3 to) {
+        falls = to;
+        fallsUntil = now() + 160;
+    }
+
     public void mood(Attitude attitude, int ticks) {
         this.attitude = attitude;
         moodUntil = now() + ticks;
@@ -407,6 +419,7 @@ public final class Brain {
         legs.tick();
         aim(level);
         mob.crouch(ducks);
+        chatter.tick(level);
         speech.tick(level);
     }
 
@@ -607,6 +620,9 @@ public final class Brain {
             speech.say("surprised", k.who);
         } else {
             speech.say(first ? "sighted_first" : "sighted_new", k.who);
+        }
+        if (k.who instanceof LivingEntity who) {
+            chatter.sees(who);
         }
         Minds.Rules rules = Minds.get().rules;
         for (HaloMobEntity friend : Field.of(level()).friends(mob, Math.max(12.0f, first ? rules.idleClumpDistance() : rules.dangerousClumpDistance()))) {

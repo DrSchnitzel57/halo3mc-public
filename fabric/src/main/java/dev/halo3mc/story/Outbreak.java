@@ -140,6 +140,7 @@ final class Outbreak extends Chapter {
                 flag("made_cave", false);
                 forgets("ridge");
                 forgets("cave");
+                flag("made_view", false);
             }
             place("gate", Vec3.atBottomCenterOf(BlockPos.containing(gate)));
         }

@@ -59,12 +59,12 @@ public final class Lens {
             return new Vector3f(known.set(now));
         }
         Vector3f off = new Vector3f(now).sub(known);
-        float far = off.length(), free = 0.13f * a.size();
+        float far = off.length(), free = (a.hovers ? 0.03f : 0.13f) * a.size();
         if (goes) {
             float k = 1.0f - (float) Math.exp(-step * 8.0f);
             known.add(off.x * k, off.y * (1.0f - (float) Math.exp(-step * 1.6f)), off.z * k);
         } else if (far > free) {
-            known.add(off.mul((far - free) / far * (1.0f - (float) Math.exp(-step * 1.7f))));
+            known.add(off.mul((far - free) / far * (1.0f - (float) Math.exp(-step * (a.hovers ? 4.5f : 1.7f)))));
         }
         return new Vector3f(known);
     }
@@ -275,7 +275,7 @@ public final class Lens {
                 float seen = seen() * size * crest(a);
                 signed = fresh ? new Vector3f(look).cross(0.0f, 1.0f, 0.0f).dot(side) > 0.0f ? -1.0f : 1.0f : signed; // it stays on its side of him
                 float sign = signed;
-                Vector3f out = Float.isNaN(from) ? turned(look, sign * angle + orbit * u) : turned(faced, from + orbit * u);
+                Vector3f out = Float.isNaN(from) ? turned(look, sign * angle + orbit * u) : turned(faced, from + angle + orbit * u);
                 float far = seen / (1.40f * tall) * closer;
                 if (kind == Kind.HAND && a.flesh != null && a.flesh.whole()) {
                     eyes.set(a.flesh.wrist(a.bones, Flesh.LEFT).lerp(a.flesh.wrist(a.bones, Flesh.RIGHT), a.held.equals("unarmed") ? 1.0f : 0.5f));
@@ -292,6 +292,9 @@ public final class Lens {
                     case MEDIUM -> 0.36f;
                     default -> 0.52f;
                 };
+                if (a.hovers) {
+                    put[1] = kind == Kind.MEDIUM ? 0.14f : 0.06f; // it is all head
+                }
             }
             case OVER -> {
                 Troupe.Part b = part(0);
@@ -381,14 +384,21 @@ public final class Lens {
     /** Whom somebody stands across from: along that line he is looked at. */
     private Vector3f talksTo(Troupe.Part a, Vector3f eyes) {
         Troupe.Part near = null;
+        float best = Float.MAX_VALUE;
         for (Troupe.Part p : troupe.parts) {
-            if (p != a && p.bones != null && p.flesh.whole() && (near == null || p.stands().distanceSquared(a.stands()) < near.stands().distanceSquared(a.stands()))) {
-                near = p;
+            if (p != a && p.bones != null && p.flesh.whole()) {
+                // Whoever is right in front of him, rather than whoever stands at his elbow.
+                Vector3f to = new Vector3f(p.stands()).sub(a.stands());
+                float far = to.length() * (1.5f - level(to).dot(a.shows()));
+                if (far < best) {
+                    best = far;
+                    near = p;
+                }
             }
         }
         Vector3f way = near == null || near.stands().distance(a.stands()) > 9.0f ? a.shows() : level(new Vector3f(near.eyes()).sub(eyes));
         // When he faces elsewhere, the camera does not look at the back of his head.
-        return way.dot(a.shows()) < 0.15f ? a.shows() : way;
+        return way.dot(a.shows()) < 0.5f ? a.shows() : way;
     }
 
     /**
@@ -402,15 +412,18 @@ public final class Lens {
         float sign = new Vector3f(look).cross(0.0f, 1.0f, 0.0f).dot(side) > 0.0f ? -1.0f : 1.0f, best = -99.0f;
         for (float near : new float[] {1.0f, 1.3f, 1.65f, 2.1f}) {
             float half = 18.0f / mm * near, far = seen() * a.size() * crest(a) / (1.40f * half * 9.0f / 16.0f) * away;
-            for (float way : Float.isNaN(from) ? WAYS : new float[] {0.0f}) {
-                Vector3f out = Float.isNaN(from) ? turned(look, sign * way) : turned(a.shows(), from), there = new Vector3f(eyes).add(out.mul(far));
+            for (float way : Float.isNaN(from) ? WAYS : ASIDE) {
+                Vector3f out = Float.isNaN(from) ? turned(look, sign * way) : turned(a.shows(), from + way), there = new Vector3f(eyes).add(out.mul(far));
                 if (ground != null) {
                     float low = ground.at(there.x, there.z) + 0.35f;
                     there.y = low > there.y ? low : there.y;
                 }
-                float aside = (Math.abs(way) - 32.0f) / 58.0f, score = -(near - 1.0f) * 0.45f - aside * aside * 0.35f - (way < 0.0f || way > 90.0f ? 0.35f : 0.0f);
-                if (a.held.equals("hammer") && Float.isNaN(from) && new Vector3f(there).sub(eyes).normalize().dot(new Vector3f(a.front()).cross(0.0f, 1.0f, 0.0f)) > 0.25f) {
-                    score -= 0.9f; // what he leans on stands between
+                float aside = (Math.abs(way) - 32.0f) / 58.0f, score = -(near - 1.0f) * 0.45f - (Float.isNaN(from) ? aside * aside * 0.35f + (way < 0.0f || way > 90.0f ? 0.35f : 0.0f) : Math.abs(way) * 0.006f);
+                if (Float.isNaN(from) && out.dot(a.shows()) < 0.1f) {
+                    score -= 0.9f; // the back of his head
+                }
+                if (a.held.equals("hammer") && Float.isNaN(from) && new Vector3f(there).sub(eyes).normalize().dot(new Vector3f(a.front()).cross(0.0f, 1.0f, 0.0f)) < 0.1f) {
+                    score -= 0.9f; // he has it over that shoulder, in front of his face
                 }
                 if (sight != null) {
                     float clear = sight.clear(eyes, there);
@@ -440,5 +453,7 @@ public final class Lens {
         }
     }
 
+    /** And off the way that was asked for. */
+    private static final float[] ASIDE = {0.0f, 14.0f, -14.0f, 28.0f, -28.0f, 44.0f, -44.0f, 62.0f, -62.0f};
     private static final float[] WAYS = {36.0f, 26.0f, 46.0f, 16.0f, 58.0f, 72.0f, 86.0f, -26.0f, -42.0f, 104.0f, -64.0f};
 }

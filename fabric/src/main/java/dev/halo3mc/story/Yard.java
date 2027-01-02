@@ -310,12 +310,12 @@ final class Yard extends Chapter {
         }
         flag("made_people", true);
         Vec3 f = front(yard), side = new Vec3(-f.z, 0.0, f.x), pen = pen(yard), throne = throne(yard);
-        comes(GUARDS, yard.add(f.scale(44.0)), 8.0, "brute_major", "grunt_major", "grunt", "grunt", "grunt", "jackal", "jackal");
-        comes(GUARDS, throne, 9.0, "brute_captain", "brute", "brute", "grunt_heavy", "grunt_heavy");
-        comes(GUARDS, pen.add(side.scale(9.0)), 6.0, "brute_bodyguard", "brute", "grunt", "grunt", "jackal_major");
-        comes(GUARDS, yard.subtract(f.scale(40.0)), 9.0, "brute", "grunt_major", "grunt", "grunt", "jackal_sniper");
+        guard(GUARDS, yard.add(f.scale(44.0)), 8.0, "brute_major", "grunt_major", "grunt", "grunt", "grunt", "jackal", "jackal");
+        guard(GUARDS, throne, 9.0, "brute_captain", "brute", "brute", "grunt_heavy", "grunt_heavy");
+        guard(GUARDS, pen.add(side.scale(9.0)), 6.0, "brute_bodyguard", "brute", "grunt", "grunt", "jackal_major");
+        guard(GUARDS, yard.subtract(f.scale(40.0)), 9.0, "brute", "grunt_major", "grunt", "grunt", "jackal_sniper");
         if (all.size() > 1) {
-            comes(GUARDS, yard.add(side.scale(30.0)), 9.0, "brute_ultra", "brute", "grunt_ultra", "grunt", "grunt");
+            guard(GUARDS, yard.add(side.scale(30.0)), 9.0, "brute_ultra", "brute", "grunt_ultra", "grunt", "grunt");
         }
         left(GUARDS).forEach(m -> m.hold(m.position()));
         for (int i = 0; i < CAPTIVES; i++) {

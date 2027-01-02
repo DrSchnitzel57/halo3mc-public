@@ -204,6 +204,7 @@ abstract class Chapter {
         for (String end : new String[] {"_x", "_y", "_z"}) {
             kept.remove(name + end);
         }
+        kept.remove("even_" + name); // another place there is not level yet
         looks = null;
         saga.setDirty();
     }
@@ -447,6 +448,22 @@ abstract class Chapter {
         return out;
     }
 
+    /** The same, and they hold that place, line by line. */
+    List<HaloMobEntity> guard(String band, Vec3 about, double round, String... kinds) {
+        List<HaloMobEntity> out = comes(band, about, round, kinds);
+        dev.halo3mc.mind.Lines.hold(level, about, round + 4.0, out.stream().map(HaloMobEntity::getUUID).toList());
+        return out;
+    }
+
+    /** They make for a place, in bounds. */
+    void push(List<HaloMobEntity> some, Vec3 to) {
+        dev.halo3mc.mind.Lines lines = dev.halo3mc.mind.Lines.take(level, to);
+        some.forEach(m -> {
+            m.order(to);
+            lines.joins(m);
+        });
+    }
+
     /** Those of them who are alive and here. Whoever has not been seen for a while, with somebody close by, has gone. */
     List<HaloMobEntity> left(String band) {
         List<UUID> ids = band(band);
@@ -486,9 +503,11 @@ abstract class Chapter {
         if (zone == null) {
             return false;
         }
+        dev.halo3mc.mind.Lines lines = dev.halo3mc.mind.Lines.take(level, to);
         HaloDropship ship = Dropships.send(level, kind, team, zone, yaw(zone, to), Loads.of(kind, load), 60, mob -> {
             joins(band, mob);
             mob.order(to);
+            lines.joins(mob);
         });
         if (ship == null) {
             return false;

@@ -289,7 +289,10 @@ public final class Speech {
         }
         if (!rule.hostility.isEmpty() && cause != null && subject != cause) {
             boolean friends = subject instanceof HaloMobEntity a && (cause instanceof HaloMobEntity c && a.sides(c) || cause instanceof Player p && !a.foe(p));
-            if (rule.hostility.equals("enemy") == friends || rule.hostility.equals("traitor")) {
+            if (rule.hostility.equals("traitor")) {
+                return cause instanceof Player && subject instanceof HaloMobEntity t && t.team() == HaloFactions.Team.UNSC && type(rule.cause, cause);
+            }
+            if (rule.hostility.equals("enemy") == friends) {
                 return false;
             }
         }
@@ -368,6 +371,9 @@ public final class Speech {
             case "actor" -> who instanceof HaloMobEntity;
             case "actor_or_player" -> who instanceof HaloMobEntity || who instanceof Player;
             case "majorly_scary" -> !(who instanceof Player) && Brain.scariness(who) >= 15.0f;
+            case "player_empty_vehicle" -> who instanceof Player && who.getVehicle() instanceof HaloVehicleEntity v && v.getPassengers().size() < 2;
+            case "unit_in_turret", "turret" -> who.getVehicle() instanceof HaloVehicleEntity v && v.vehicleId().contains("turret");
+            case "postcombat", "postcombat_won" -> who instanceof HaloMobEntity m && m.brain().status() == Brain.Status.ALERT;
             case "unit_in_vehicle", "vehicle" -> who.getVehicle() instanceof HaloVehicleEntity;
             case "driver" -> who.getVehicle() instanceof HaloVehicleEntity v && v.getControllingPassenger() == who;
             case "gunner" -> who.getVehicle() instanceof HaloVehicleEntity v && v.getControllingPassenger() != who;

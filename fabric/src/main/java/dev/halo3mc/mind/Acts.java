@@ -92,6 +92,7 @@ public final class Acts {
         all.add(new Stunned(b));
         all.add(new Kamikaze(b));
         all.add(new Retreat(b));
+        all.add(new FallBack(b));
         all.add(new Cover(b));
         if (type.equals("carrier_form")) {
             all.add(new Burst(b));
@@ -397,6 +398,44 @@ public final class Acts {
             if (b.target != null && b.target.seen) {
                 b.speech.say("emerge", b.target.who);
             }
+        }
+    }
+
+    /** Runs back to where the line is drawn next, with the others. */
+    static final class FallBack extends Act {
+        private boolean runs;
+
+        FallBack(Brain b) {
+            super(b, "fall back");
+        }
+
+        @Override
+        boolean wants() {
+            Vec3 to = b.falls;
+            if (to == null || mob.isBerserk() || mob.isPassenger()) {
+                return false;
+            }
+            if (b.now() > b.fallsUntil || to.distanceTo(mob.position()) < 2.5 || runs && age() > 40 && b.legs.lost()) {
+                b.falls = null;
+                return false;
+            }
+            return true;
+        }
+
+        @Override
+        void start() {
+            runs = true;
+        }
+
+        @Override
+        void think() {
+            chase(b.falls, RUN);
+        }
+
+        @Override
+        void stop() {
+            runs = false;
+            b.legs.halt();
         }
     }
 
@@ -1213,6 +1252,7 @@ public final class Acts {
                 chase(at, WALK);
             }
             if (at.distanceTo(mob.position()) < 5.0 || b.legs.lost() || !goes && age() > 120) {
+                b.speech.say("investigate_failed", null);
                 b.heardNothing();
                 b.legs.halt();
             }
@@ -1253,7 +1293,7 @@ public final class Acts {
         void start() {
             shown = false;
             b.legs.halt();
-            b.speech.say("postcombat_win", null);
+            b.chatter.won();
         }
 
         @Override

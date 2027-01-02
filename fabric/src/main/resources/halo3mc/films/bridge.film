@@ -32,11 +32,12 @@ chief faces gorvane
 cut close chief
 say 3 to gorvane rest 0.6
 gorvane looks bridge
-cut at -3.2 2.2 2.0 > -3.0 2.2 1.5 on gorvane mm 30
+cut at -3.16 2.25 2.75 > -2.95 2.2 2.35 on gorvane mm 30
 +0.8 gorvane faces arbiter
 +0.9 gorvane looks arbiter
 say 4 to arbiter after 1.0 rest 0.3
 arbiter looks gorvane
+arbiter faces gorvane
 <2.4 cut close arbiter
 cut close arbiter
 say 5 to gorvane rest 0.8

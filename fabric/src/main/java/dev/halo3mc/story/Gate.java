@@ -191,7 +191,7 @@ final class Gate extends Chapter {
         return switch (wave) {
             case 0 -> {
                 var pack = comes(FOES, field, 11.0, "brute_major", "brute", "brute", "grunt_major", "grunt", "grunt", "grunt", "jackal", "jackal");
-                pack.forEach(m -> m.order(gate));
+                push(pack, gate);
                 yield !pack.isEmpty();
             }
             case 1 -> {

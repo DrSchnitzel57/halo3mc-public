@@ -19,6 +19,7 @@ public final class Wars {
 
     public static void init() {
         ServerTickEvents.END_LEVEL_TICK.register(Wars::tick);
+        ServerTickEvents.END_LEVEL_TICK.register(dev.halo3mc.mind.Lines::tick);
     }
 
     public static List<War> in(ServerLevel level) {

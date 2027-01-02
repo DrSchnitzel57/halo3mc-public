@@ -510,6 +510,9 @@ public final class Frontier extends SavedData {
         if (!level.isPositionEntityTicking(s.middle)) {
             return;
         }
+        if (s.manned && s.holder == Team.COVENANT && s.foes.size() > 2 && !dev.halo3mc.mind.Lines.held(level, s.at())) {
+            dev.halo3mc.mind.Lines.hold(level, s.at(), 16.0, s.foes);
+        }
         if (!s.manned && far < MAN && level.getDifficulty() != Difficulty.PEACEFUL) {
             man(level, s, all);
         }

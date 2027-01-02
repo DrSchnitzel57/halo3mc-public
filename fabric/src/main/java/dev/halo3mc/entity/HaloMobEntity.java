@@ -1440,6 +1440,7 @@ public class HaloMobEntity extends Monster implements Bodies.Wounded {
             LivingEntity by = source.getEntity() instanceof LivingEntity l ? l : null;
             brain.speech.cry(source instanceof Blow b && b.toTheHead(Bodies.of(this)) ? "dth_hdsht" : fallDistance > 8.0 ? "dth_fall" : "dth", "dth");
             Speech.happens(this, "death", by, kindOf(source));
+            dev.halo3mc.mind.Chatter.fell(this, by);
             HaloEntities.onFactionDeath(level, this, by);
             if (wounds != null) {
                 breakParts(Shots.of(level), wounds.die(source instanceof Blow last ? last : null, gone), by);

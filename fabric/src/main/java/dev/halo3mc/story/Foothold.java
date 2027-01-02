@@ -629,12 +629,14 @@ final class Foothold extends Chapter {
                 continue;
             }
             Vec3 in = base.subtract(zone);
+            dev.halo3mc.mind.Lines lines = dev.halo3mc.mind.Lines.take(level, base);
             HaloDropship ship = Dropships.send(level, "phantom", Team.COVENANT, zone, (float) Math.toDegrees(Math.atan2(-in.x, in.z)), Loads.of("phantom", loads[wave][i % loads[wave].length]), 60, mob -> {
                 foes.add(mob.getUUID());
                 if (mob.weaponId().equals("brute_shot") && ++heavy > 1) {
                     mob.wield("spiker"); // one of them at a time is enough for the first day
                 }
                 mob.order(base);
+                lines.joins(mob);
             });
             if (ship != null) {
                 ships.add(ship);

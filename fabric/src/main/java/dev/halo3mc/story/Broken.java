@@ -205,8 +205,8 @@ final class Broken extends Chapter {
         Site s = Frontier.of(level).place(level, Kind.LOOKOUT, CAMP, Math.floorMod(Math.round(yaw(hill, foot) / 90.0f), 4), BlockPos.containing(hill));
         s.tells(true);
         Vec3 way = foot.subtract(hill).multiply(1, 0, 1).normalize(), aside = new Vec3(-way.z, 0.0, way.x);
-        comes(SLOPE, hill.add(way.scale(50.0)).add(aside.scale(9.0)), 7.0, "brute", "grunt", "grunt", "jackal");
-        comes(SLOPE, hill.add(way.scale(28.0)).add(aside.scale(-8.0)), 8.0, "brute_major", "brute", "grunt_major", "grunt", "grunt");
+        guard(SLOPE, hill.add(way.scale(50.0)).add(aside.scale(9.0)), 7.0, "brute", "grunt", "grunt", "jackal");
+        guard(SLOPE, hill.add(way.scale(28.0)).add(aside.scale(-8.0)), 8.0, "brute_major", "brute", "grunt_major", "grunt", "grunt");
         for (HaloMobEntity m : left(SLOPE)) {
             m.hold(m.position());
         }

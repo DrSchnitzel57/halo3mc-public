@@ -298,6 +298,21 @@ public final class Saga extends SavedData {
         return tells(server);
     }
 
+    /** The Scarabs a mission had are gone again, as it has not been yet. */
+    private static void tidy(MinecraftServer server, net.minecraft.nbt.CompoundTag own) {
+        for (String key : List.copyOf(own.keySet())) {
+            String id = own.getStringOr(key, "");
+            if (id.length() != 36) {
+                continue;
+            }
+            for (net.minecraft.server.level.ServerLevel level : server.getAllLevels()) {
+                if (level.getEntity(java.util.UUID.fromString(id)) instanceof dev.halo3mc.scarab.HaloScarab scarab) {
+                    scarab.discard();
+                }
+            }
+        }
+    }
+
     /** The same, back to a mission that is over already, by its number among the steps of the campaign. */
     public static boolean back(MinecraftServer server, int mission) {
         if (!Campaign.active(server) || !Campaign.of(server).back(mission)) {
@@ -310,6 +325,7 @@ public final class Saga extends SavedData {
         Saga saga = of(server);
         List<Campaign.Milestone> steps = Campaign.milestones();
         for (int i = mission; i < steps.size(); i++) {
+            tidy(server, saga.own(steps.get(i).id()));
             Chapter.again(saga.own(steps.get(i).id())); // all of them are still to come
             if (steps.get(i).id().equals(Flight.ID) && saga.own(Flight.ID).getBooleanOr("made_field", false)) {
                 // Where the citadel was there is grass by now, so it is built again.

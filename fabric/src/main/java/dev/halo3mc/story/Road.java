@@ -372,7 +372,7 @@ final class Road extends Chapter {
         }
         // The first ones have not heard it yet.
         camp("camp_a", 0.2, share, at -> {
-            comes(FOES, at, 8.0, "brute_major", "brute", "brute", "grunt_major", "grunt", "grunt", "jackal").forEach(m -> m.hold(m.position()));
+            guard(FOES, at, 8.0, "brute_major", "brute", "brute", "grunt_major", "grunt", "grunt", "jackal").forEach(m -> m.hold(m.position()));
             ship(FOES, "phantom", Team.COVENANT, at, yaw(Vec3.ZERO, lane.way(long_ * 0.2)) + 20.0, 60.0, "choppers");
         });
         if (share > 0.27) {

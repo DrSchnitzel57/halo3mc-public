@@ -37,6 +37,16 @@ public final class Trade {
                 .min(Comparator.comparingDouble(m -> m.distanceToSqr(who))).orElse(null);
     }
 
+    /** What a soldier thinks of a gun. */
+    private static int worth(String gun) {
+        return switch (gun) {
+            case "rocket_launcher", "spartan_laser", "sniper_rifle", "beam_rifle", "fuel_rod_gun", "fuel_rod_cannon", "brute_shot", "gravity_hammer", "energy_sword", "energy_blade", "shotgun" -> 3;
+            case "battle_rifle", "covenant_carbine", "carbine", "machinegun_turret", "missile_pod", "flamethrower" -> 2;
+            case "magnum", "plasma_pistol", "mauler", "needler", "smg" -> 0;
+            default -> 1;
+        };
+    }
+
     public static void trade(ServerPlayer who, HaloMobEntity with) {
         if (!can(who, with)) {
             return;
@@ -45,6 +55,8 @@ public final class Trade {
         theirs.set(HaloComponents.WEAPON_STATE, HaloGroundWeaponEntity.dropState(with.weaponId(), with.roundsLeft()));
         with.wield(((HaloWeaponItem) mine.getItem()).weaponId());
         who.setItemInHand(InteractionHand.MAIN_HAND, theirs);
+        int given = worth(((HaloWeaponItem) mine.getItem()).weaponId()), got = worth(((HaloWeaponItem) theirs.getItem()).weaponId());
+        with.brain().speech.say(given > got ? "weapon_trade_better" : given < got ? "weapon_trade_worse" : "weapon_trade_equal", who);
         with.getLookControl().setLookAt(who);
         who.playSound(net.minecraft.sounds.SoundEvents.ITEM_PICKUP, 0.3f, 1.2f);
     }
