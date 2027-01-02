@@ -79,6 +79,11 @@ public final class Wounds {
      * @param scale    more or less than its file says, for difficulty and pairs
      */
     public Harm take(Blow blow, float shield, float scale) {
+        return take(blow, shield, scale, false);
+    }
+
+    /** @param tilt whether it goes by the other table of Halo's, the one of the Tilt skull */
+    public Harm take(Blow blow, float shield, float scale, boolean tilt) {
         Harm harm = new Harm();
         Arms arms = Arms.get();
         Section struck = body.section(blow.skin.section());
@@ -86,7 +91,7 @@ public final class Wounds {
         boolean bare = shield <= 0.0f;
         boolean around = struck != null && struck.flags.contains("ignores_shields");
         if (!bare && !around && !blow.hurt.flags.contains("skips_shields")) {
-            float asked = points * arms.share(blow.hurt, body.shieldMaterial);
+            float asked = points * arms.share(blow.hurt, body.shieldMaterial, tilt);
             if (asked <= 0.0f) {
                 return harm;
             }
@@ -106,7 +111,7 @@ public final class Wounds {
         if (blow.hurt.flags.contains("only_hurts_shields") || points <= 0.0f) {
             return harm;
         }
-        points *= arms.share(blow.hurt, blow.skin.material());
+        points *= arms.share(blow.hurt, blow.skin.material(), tilt);
         if (points <= 0.0f) {
             return harm;
         }

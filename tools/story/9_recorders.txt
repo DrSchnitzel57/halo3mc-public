@@ -1,0 +1,28 @@
+= WARRANT OFFICER CALLOWAY. Six recorders lie about at wrecks, lost positions and supply pods. Whichever he finds first is the first. With the campaign on or off.
+
+## log_1 [always]: He picks up the first recorder
+calloway | dry | - | Kilo Two-Three is down. This is Warrant Officer Calloway. I'm fine, the bird isn't. The beacon's broken, the radio's broken, and the coffee's perfect. I'm walking north.
+
+## log_2 [always]: The second recorder
+calloway | wary | - | Day two. There's a Grunt following me. He stays fifty yards back and thinks I don't see him. I waved my pistol at him. He waved back.
+
+## log_3 [always]: The third recorder
+calloway | quiet | - | Day four. The Brutes shot the rest of his squad for running. He's the one who ran fastest. So that makes two of us nobody's out looking for. I gave him a candy bar. He ate the wrapper too.
+
+## log_4 [always]: The fourth recorder
+calloway | surprised | - | Day five. He has a name. Pipyap. He says he knows which of the Brutes on the hill sleep on watch, and that we should go tonight. I don't know why I believed him.
+calloway | soft | - | He was right about all three.
+
+## log_5 [always]: The fifth recorder
+calloway | awed | - | Day seven. Half a ship came down out of the sky last night. Half. And somebody walked away from it. Pipyap says it's the Demon, and he won't come out from under my coat. I said we should be so lucky.
+
+## log_6 [always]: The last recorder
+calloway | steady | - | Day nine. I can see lights, and they're ours. The trouble is what they'll do when they see him. So he carries my pack, I walk in front, and whoever wants to shoot can explain it to me first. Calloway, out.
+calloway | warm | - | Say something, Pipyap.
+pipyap | shy | - | Something.
+
+## log_home [always]: After all six, she and the Grunt sit at one of our bases, and he comes up to them
+pipyap | terrified | - | Demon. Demon! It's the Demon!
+calloway | dry | pipyap | I can see that. He's the one who came down in half a ship. Be polite.
+pipyap | brave | chief | Hello, Demon. I carry the pack.
+chief | dry | pipyap | Good job.

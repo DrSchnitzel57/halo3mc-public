@@ -1281,6 +1281,11 @@ public class HaloMobEntity extends Monster implements Bodies.Wounded {
             return false;
         }
         LivingEntity by = source.getEntity() instanceof LivingEntity l && l != this ? l : null;
+        if (by instanceof Player && team() != HaloFactions.Team.UNSC && team() != HaloFactions.Team.FORERUNNER) {
+            if (source instanceof Blow b && b.kind() == Blow.Kind.MELEE && dev.halo3mc.combat.Skulls.on(level, dev.halo3mc.combat.Skulls.Skull.BLACK_EYE)) {
+                dev.halo3mc.HaloShields.fill(by.getUUID());
+            }
+        }
         if (by != null && (faction.has(HaloFactions.Ability.RETALIATES_ONLY) || !foe(by) && !(by instanceof HaloMobEntity) && !(by instanceof Player))) {
             grudge = by.getUUID();
             grudgeUntil = tickCount + 200;
@@ -1293,7 +1298,11 @@ public class HaloMobEntity extends Monster implements Bodies.Wounded {
         float points = 0f;
         if (source instanceof Blow blow && wounds() != null) {
             float scale = blow.points <= 0f ? 1f : amount / (blow.points * Arms.HEALTH);
-            var harm = wounds().take(blow, shield, scale);
+            boolean against = by instanceof Player && team() != HaloFactions.Team.UNSC && team() != HaloFactions.Team.FORERUNNER;
+            if (against && dev.halo3mc.combat.Skulls.on(level, dev.halo3mc.combat.Skulls.Skull.MYTHIC)) {
+                scale *= 0.5f;
+            }
+            var harm = wounds().take(blow, shield, scale, against && dev.halo3mc.combat.Skulls.on(level, dev.halo3mc.combat.Skulls.Skull.TILT));
             var shots = Shots.of(level);
             points = harm.shield + harm.body;
             if (harm.shield > 0f) {
@@ -1441,6 +1450,9 @@ public class HaloMobEntity extends Monster implements Bodies.Wounded {
             brain.speech.cry(source instanceof Blow b && b.toTheHead(Bodies.of(this)) ? "dth_hdsht" : fallDistance > 8.0 ? "dth_fall" : "dth", "dth");
             Speech.happens(this, "death", by, kindOf(source));
             dev.halo3mc.mind.Chatter.fell(this, by);
+            if (faction.id().startsWith("grunt") && source instanceof Blow party && party.toTheHead(Bodies.of(this)) && dev.halo3mc.combat.Skulls.on(level, dev.halo3mc.combat.Skulls.Skull.GRUNT_BIRTHDAY)) {
+                Shots.of(level).wear("objects/characters/grunt/fx/grunt_birthday_party", this, "", null);
+            }
             HaloEntities.onFactionDeath(level, this, by);
             if (wounds != null) {
                 breakParts(Shots.of(level), wounds.die(source instanceof Blow last ? last : null, gone), by);
@@ -1518,7 +1530,7 @@ public class HaloMobEntity extends Monster implements Bodies.Wounded {
             return;
         }
         ItemStack stack = new ItemStack(HaloWeapons.weaponItem(id));
-        stack.set(HaloComponents.WEAPON_STATE, HaloGroundWeaponEntity.dropState(id, roundsLeft()));
+        stack.set(HaloComponents.WEAPON_STATE, HaloGroundWeaponEntity.dropState(id, dev.halo3mc.combat.Skulls.on(level, dev.halo3mc.combat.Skulls.Skull.FAMINE) ? Math.max(1, roundsLeft() / 2) : roundsLeft()));
         HaloGroundWeaponEntity gun = HaloGroundWeaponEntity.create(level, getX(), getY() + 0.3, getZ(), stack, HaloGroundWeaponEntity.MODE_LOOT, null,
                 HaloGroundWeaponEntity.yawFromSpot(blockPosition(), 31L * id.hashCode() + getId())).from(this);
         if (level.addFreshEntity(gun)) {

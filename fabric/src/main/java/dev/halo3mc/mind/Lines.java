@@ -90,6 +90,8 @@ public final class Lines {
             if (level.getEntity(id) instanceof HaloMobEntity m) {
                 if (m.isAlive() && !m.isPassenger() && !m.joined() && m.team() != Team.FLOOD) {
                     here.add(m);
+                } else {
+                    away |= m.isAlive(); // still in the ship that brings him
                 }
             } else {
                 away = true;

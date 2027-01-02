@@ -1076,7 +1076,7 @@ public final class Arms {
     public final Row rules;
     private final Map<String, String> ids;
     private final Map<String, String[]> whose = new HashMap<>();
-    private final Map<String, Map<String, Float>> armour = new HashMap<>();
+    private final Map<String, Map<String, Float>> armour = new HashMap<>(), tilted = new HashMap<>();
     private final Material plain;
 
     Arms(Row all) {
@@ -1121,7 +1121,8 @@ public final class Arms {
             whose.put(e.getKey(), new String[] {pair.get(0).getAsString(), pair.get(1).getAsString()});
         }
         if (!all.rows("armour").isEmpty()) {
-            armour.putAll(all.rows("armour").getFirst().all(Row::numbers)); // the other one is for the Tilt skull
+            armour.putAll(all.rows("armour").getFirst().all(Row::numbers));
+            tilted.putAll(all.rows("armour").getLast().all(Row::numbers)); // the one of the Tilt skull
         }
         for (var e : all.in("effects").json().entrySet()) {
             deeds.put(e.getKey(), Deed.list(e.getValue().getAsJsonArray()));
@@ -1159,11 +1160,16 @@ public final class Arms {
 
     /** How much of a blow a material lets through. */
     public float share(Hurt hurt, Material material) {
+        return share(hurt, material, false);
+    }
+
+    /** @param tilt whether the Tilt skull is on, and it is one of them who is hit */
+    public float share(Hurt hurt, Material material, boolean tilt) {
         String broad = material.armour(false);
         String exact = material.armour(true);
         float out = 1.0f;
         for (String kind : new String[] {hurt.kind, hurt.against}) {
-            Map<String, Float> row = armour.get(kind);
+            Map<String, Float> row = (tilt ? tilted : armour).get(kind);
             if (row != null) {
                 out *= row.getOrDefault(broad, 1.0f) * (exact.isEmpty() ? 1.0f : row.getOrDefault(exact, 1.0f));
             }

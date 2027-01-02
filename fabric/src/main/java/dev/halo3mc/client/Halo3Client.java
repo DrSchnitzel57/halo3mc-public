@@ -100,6 +100,7 @@ public final class Halo3Client implements ClientModInitializer {
         dev.halo3mc.client.story.FallView.init();
         dev.halo3mc.client.map.Giants.init();
         dev.halo3mc.client.sound.Cannons.init();
+        dev.halo3mc.client.hud.SkullNews.init();
         dev.halo3mc.arms.Bodies.setDrawn(new DrawnBodies());
         ClientPlayNetworking.registerGlobalReceiver(dev.halo3mc.arms.ShotEvents.TYPE,
                 (payload, context) -> FxShots.INSTANCE.receive(payload, Hands.INSTANCE::felt));

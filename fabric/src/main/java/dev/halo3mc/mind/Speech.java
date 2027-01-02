@@ -230,13 +230,14 @@ public final class Speech {
         for (Map.Entry<HaloMobEntity, List<Word>> e : can.entrySet()) {
             // The more a word says about it, the sooner it is chosen: those come later in Halo's list.
             float all = 0.0f;
+            boolean rare = dev.halo3mc.combat.Skulls.on(subject.level(), dev.halo3mc.combat.Skulls.Skull.IWHBYD);
             for (Word w : e.getValue()) {
-                all += Math.max(0.1f, w.weight);
+                all += weight(w, rare);
             }
             float roll = random.nextFloat() * all;
             Word chosen = e.getValue().getLast();
             for (Word w : e.getValue()) {
-                roll -= Math.max(0.1f, w.weight);
+                roll -= weight(w, rare);
                 if (roll < 0.0f) {
                     chosen = w;
                     break;
@@ -245,7 +246,7 @@ public final class Speech {
             Speech s = e.getKey().brain().speech;
             float skip = cause instanceof HaloMobEntity c && c.team() == HaloFactions.Team.FLOOD ? chosen.skipFlood
                     : cause instanceof Player || subject instanceof Player ? chosen.skipPlayer : chosen.skip;
-            if (random.nextFloat() < skip) {
+            if (!rare && random.nextFloat() < skip) {
                 s.said.put(chosen.name, s.b.now());
                 continue;
             }
@@ -254,6 +255,12 @@ public final class Speech {
                 return;
             }
         }
+    }
+
+    /** How readily something is said; what is hardly ever said comes first when that skull is on. */
+    private static float weight(Word w, boolean rare) {
+        float own = Math.max(0.1f, w.weight);
+        return rare ? 1.0f / own : own;
     }
 
     private static HaloMobEntity speaker(ServerLevel level, Rule rule, LivingEntity subject, LivingEntity cause, RandomSource random) {

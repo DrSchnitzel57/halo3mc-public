@@ -1,5 +1,7 @@
 package dev.halo3mc.client.menu;
 
+import dev.halo3mc.client.hud.SkullNews;
+import dev.halo3mc.combat.Skulls;
 import dev.halo3mc.HaloFiles;
 import dev.halo3mc.HaloNetworking;
 import dev.halo3mc.HaloNetworking.SettingsPayload;
@@ -42,6 +44,9 @@ public final class Rules {
         if (dev.halo3mc.client.input.Gamepad.connected()) {
             out.add(new Choice("Controller", "How fast it turns, and what each button does.", -1, false, List.of(), () -> PadRules.open(mc.gui.screen())));
         }
+        if (mc.player != null) {
+            out.add(new Choice("Skulls", "Thirteen of them lie about in the world, high up, where somebody has to climb. Each changes how the fights go.", -1, false, List.of(), () -> skulls(mc.gui.screen())));
+        }
         out.add(new Choice("Halo's light", "Halo's sun on ordinary worlds: long soft shadows, warm light, and a little glow on what is bright. A shader pack of your own goes before it.", -1, false, List.of(
                 Choice.of("On", dev.halo3mc.client.Looks.daylight(), () -> dev.halo3mc.client.Looks.daylight(true)),
                 Choice.of("Off", !dev.halo3mc.client.Looks.daylight(), () -> dev.halo3mc.client.Looks.daylight(false))), null));
@@ -61,6 +66,19 @@ public final class Rules {
             }
         }
         return out;
+    }
+
+    /** SKULLS: which are found, which are on, and where the others may be. */
+    private static void skulls(Screen before) {
+        Minecraft.getInstance().gui.setScreen(new ListScreen("SKULLS", () -> {
+            List<Choice> out = new ArrayList<>();
+            for (Skulls.Skull s : Skulls.Skull.values()) {
+                boolean has = SkullNews.found(s), on = SkullNews.turned(s);
+                Runnable turn = () -> Minecraft.getInstance().player.connection.sendCommand("halo3 skull " + s.id() + (on ? " off" : " on"));
+                out.add(new Choice(has ? s.title : "Not found yet", has ? s.about : s.where, -1, false, has ? List.of(Choice.of("On", on, on ? null : turn), Choice.of("Off", !on, on ? turn : null)) : List.of(), null));
+            }
+            return out;
+        }, true, before));
     }
 
     private static Choice either(String words, boolean on, boolean theirs, Runnable act) {

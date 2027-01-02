@@ -116,6 +116,7 @@ public final class FrontierClient {
             }
             default -> {
                 HudWords.news(switch (n.what()) {
+                    case "recorder_1", "recorder_2", "recorder_3", "recorder_4", "recorder_5", "recorder_6" -> "Recorder " + n.what().substring(9) + " of 6";
                     case "ammo_wait", "gun_wait" -> "Give them a moment to restock.";
                     case "rest_day" -> "You can rest when it gets dark.";
                     case "rest_foes" -> "Not while there are enemies around.";

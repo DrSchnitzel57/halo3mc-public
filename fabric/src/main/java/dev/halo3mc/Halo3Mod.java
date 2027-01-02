@@ -47,6 +47,7 @@ public final class Halo3Mod implements ModInitializer {
         dev.halo3mc.scarab.HaloScarab.init();
         dev.halo3mc.dropship.HaloDropship.init();
         dev.halo3mc.mark.Marks.init();
+        dev.halo3mc.combat.Skulls.init();
         dev.halo3mc.mind.Mood.init();
         dev.halo3mc.war.Wars.init();
         dev.halo3mc.frontier.Frontier.init();

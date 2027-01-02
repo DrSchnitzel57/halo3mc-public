@@ -319,7 +319,7 @@ public final class FrontierNet {
     }
 
     /** A noise of the menus for one player. */
-    static void sound(ServerPlayer p, String what) {
+    public static void sound(ServerPlayer p, String what) {
         send(p, new News("sound", what, ""));
     }
 }

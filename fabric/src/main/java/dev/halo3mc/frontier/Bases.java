@@ -300,6 +300,14 @@ public final class Bases {
             }
             return;
         }
+        if (prop.use().equals(dev.halo3mc.story.Recorders.USE)) {
+            dev.halo3mc.story.Recorders.take(p, prop);
+            return;
+        }
+        if (prop.use().startsWith(dev.halo3mc.combat.Skulls.USE)) {
+            dev.halo3mc.combat.Skulls.take(p, prop);
+            return;
+        }
         switch (prop.use()) {
             case "search" -> {
                 prop.use("");

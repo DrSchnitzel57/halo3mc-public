@@ -271,6 +271,15 @@ public final class Saga extends SavedData {
         return now == null || now.chats() || who.entityTags().stream().noneMatch(t -> t.startsWith(Chapter.NAMED));
     }
 
+    /** One of them has fallen; with the Iron skull on, what they were doing starts over. */
+    public static void fell(ServerPlayer p) {
+        if (now != null && p.level() == now.level && dev.halo3mc.combat.Skulls.on(p.level(), dev.halo3mc.combat.Skulls.Skull.IRON)) {
+            int step = now.step();
+            now.again();
+            now.step(step);
+        }
+    }
+
     /** What is to be done, for whoever asks. */
     static String goal(MinecraftServer server) {
         return tells(server) ? now.title() + ": " + now.goal() : "";

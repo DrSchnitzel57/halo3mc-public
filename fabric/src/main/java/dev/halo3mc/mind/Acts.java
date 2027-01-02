@@ -280,7 +280,7 @@ public final class Acts {
             Minds.Retreat r = Minds.row(b.mind.retreat, b.attitude);
             boolean leader = b.leaderDied;
             int friends = b.friendsDied;
-            if (b.target == null || !b.mind.can("retreat") && !b.mind.can("flee") || mob.isBerserk() || mob.flies() && !b.mind.can("flee")) {
+            if (b.target == null || b.foeWith(dev.halo3mc.combat.Skulls.Skull.TOUGH_LUCK) || !b.mind.can("retreat") && !b.mind.can("flee") || mob.isBerserk() || mob.flies() && !b.mind.can("flee")) {
                 return false;
             }
             why = "";

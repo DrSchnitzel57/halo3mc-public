@@ -1,5 +1,6 @@
 package dev.halo3mc.client.hud;
 
+import dev.halo3mc.combat.Skulls;
 import dev.halo3mc.HaloSpartanMode;
 import dev.halo3mc.arms.Arms.Weapon;
 import dev.halo3mc.arms.Grenades;
@@ -319,7 +320,8 @@ public final class HaloVisor {
                 case "core" -> "to pull it out";
                 case "free" -> "to let them out";
                 case "index" -> "to take the Index";
-                default -> "to search it";
+                case "recorder" -> "to play the recorder";
+                default -> pull.use().startsWith(dev.halo3mc.combat.Skulls.USE) ? "to pick up the skull" : "to search it";
             };
         }
         if (pull != null && pull.device() != null) {
@@ -421,7 +423,7 @@ public final class HaloVisor {
         LocalPlayer player = mc.player;
         HudFile file = HudFile.get();
         if (file == null || player == null || mc.level == null || mc.gui.hud.isHidden() || mc.gui.screen() instanceof dev.halo3mc.client.story.LiveCamera
-                || dev.halo3mc.client.match.LobbyScreen.covers()) {
+                || dev.halo3mc.client.match.LobbyScreen.covers() || SkullNews.on(Skulls.Skull.BLIND)) {
             return;
         }
         float now = now();
@@ -584,7 +586,7 @@ public final class HaloVisor {
         BODY.set("hidden_state/grenades_unusable", ride != null);
         boolean armed = gun != null || ride != null || !ownsCrosshair();
         BODY.set("unit_armed_state/" + (second != null ? "dual_wielding" : armed ? "single_wielding" : "unarmed"));
-        BODY.set("unit_misc_state/motion_sensor_enabled", suit).set("hindsight_state/sensor_range_25m");
+        BODY.set("unit_misc_state/motion_sensor_enabled", suit && !SkullNews.on(Skulls.Skull.FOG)).set("hindsight_state/sensor_range_25m");
         BODY.set("unit_misc_state/shield_available", suit);
         BODY.value("shield_amount", Math.min(1.0f, shield / most) * 255.0f);
         BODY.value("shield_recent_damage", Math.min(1.0f, shown() / most) * 255.0f);

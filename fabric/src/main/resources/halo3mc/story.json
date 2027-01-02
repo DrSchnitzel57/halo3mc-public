@@ -16,7 +16,9 @@
   "hestus": "The Flood",
   "herald": "Recording",
   "orna": "Commander Orna 'Rethan",
-  "kesh": "Kesh 'Varo"
+  "kesh": "Kesh 'Varo",
+  "calloway": "Warrant Officer Calloway",
+  "pipyap": "Pipyap"
  },
  "scenes": {
   "m01_adrift": [
@@ -6635,6 +6637,86 @@
     {
      "who": "corner",
      "says": "It is very quiet tonight. I used to like that less."
+    }
+   ]
+  ],
+  "log_1": [
+   [
+    {
+     "who": "calloway",
+     "says": "Kilo Two-Three is down. This is Warrant Officer Calloway. I'm fine, the bird isn't. The beacon's broken, the radio's broken, and the coffee's perfect. I'm walking north."
+    }
+   ]
+  ],
+  "log_2": [
+   [
+    {
+     "who": "calloway",
+     "says": "Day two. There's a Grunt following me. He stays fifty yards back and thinks I don't see him. I waved my pistol at him. He waved back."
+    }
+   ]
+  ],
+  "log_3": [
+   [
+    {
+     "who": "calloway",
+     "says": "Day four. The Brutes shot the rest of his squad for running. He's the one who ran fastest. So that makes two of us nobody's out looking for. I gave him a candy bar. He ate the wrapper too."
+    }
+   ]
+  ],
+  "log_4": [
+   [
+    {
+     "who": "calloway",
+     "says": "Day five. He has a name. Pipyap. He says he knows which of the Brutes on the hill sleep on watch, and that we should go tonight. I don't know why I believed him."
+    },
+    {
+     "who": "calloway",
+     "says": "He was right about all three."
+    }
+   ]
+  ],
+  "log_5": [
+   [
+    {
+     "who": "calloway",
+     "says": "Day seven. Half a ship came down out of the sky last night. Half. And somebody walked away from it. Pipyap says it's the Demon, and he won't come out from under my coat. I said we should be so lucky."
+    }
+   ]
+  ],
+  "log_6": [
+   [
+    {
+     "who": "calloway",
+     "says": "Day nine. I can see lights, and they're ours. The trouble is what they'll do when they see him. So he carries my pack, I walk in front, and whoever wants to shoot can explain it to me first. Calloway, out."
+    },
+    {
+     "who": "calloway",
+     "says": "Say something, Pipyap."
+    },
+    {
+     "who": "pipyap",
+     "says": "Something."
+    }
+   ]
+  ],
+  "log_home": [
+   [
+    {
+     "who": "pipyap",
+     "says": "Demon. Demon! It's the Demon!"
+    },
+    {
+     "who": "calloway",
+     "says": "I can see that. He's the one who came down in half a ship. Be polite."
+    },
+    {
+     "who": "pipyap",
+     "says": "Hello, Demon. I carry the pack."
+    },
+    {
+     "who": "chief",
+     "says": "Good job."
     }
    ]
   ],

@@ -58,7 +58,7 @@ public abstract class FirstPersonHandsMixin {
     private void halo3mc$suppressVanillaItem(PlayerRenderState playerState, FirstPersonHandsAndItemsRenderState state, float partialTick,
                                              float pitch, InteractionHand hand, float swing, ItemStack stack, float equip,
                                              PoseStack poseStack, SubmitNodeCollector collector, int light, CallbackInfo ci) {
-        if (hand == InteractionHand.MAIN_HAND && HaloFPRenderer.itemTaken()) {
+        if (hand == InteractionHand.MAIN_HAND && HaloFPRenderer.itemTaken() || dev.halo3mc.client.hud.SkullNews.on(dev.halo3mc.combat.Skulls.Skull.BLIND)) {
             ci.cancel();
         }
     }

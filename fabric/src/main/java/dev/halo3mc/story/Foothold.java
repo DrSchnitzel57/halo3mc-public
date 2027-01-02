@@ -101,6 +101,9 @@ final class Foothold extends Chapter {
             return true;
         }
         company(s);
+        if (!flag("made_skull") && near(base, 60.0) != null && dev.halo3mc.combat.Skulls.lay(level, Kind.DROP, base, true)) {
+            flag("made_skull", true); // the first of them, for whoever climbs about there
+        }
         wounded(base);
         ServerPlayer here = near(base, 130.0);
         switch (step()) {

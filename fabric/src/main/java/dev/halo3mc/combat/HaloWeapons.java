@@ -141,12 +141,27 @@ public final class HaloWeapons {
     }
 
     /** Spawn one faction member at a position (used by commands, map loading and gametests). */
+    /** Who somebody is after a promotion. */
+    private static String promoted(String who) {
+        String next = switch (who) {
+            case "grunt" -> "grunt_major";
+            case "grunt_major", "grunt_heavy" -> "grunt_ultra";
+            case "jackal" -> "jackal_major";
+            case "brute" -> "brute_major";
+            case "brute_major" -> "brute_ultra";
+            case "brute_ultra", "brute_bodyguard" -> "brute_captain";
+            case "elite" -> "elite_major";
+            default -> who;
+        };
+        return HaloEntities.mobs().containsKey(next) ? next : who;
+    }
+
     public static HaloMobEntity spawnFaction(ServerLevel level, String faction, Vec3 pos) {
         return spawnFaction(level, faction, pos.x, pos.y, pos.z);
     }
 
     public static HaloMobEntity spawnFaction(ServerLevel level, String faction, double x, double y, double z) {
-        EntityType<HaloMobEntity> type = HaloEntities.mobs().get(faction);
+        EntityType<HaloMobEntity> type = HaloEntities.mobs().get(dev.halo3mc.combat.Skulls.on(level, dev.halo3mc.combat.Skulls.Skull.THUNDERSTORM) ? promoted(faction) : faction);
         if (type == null) return null;
         HaloMobEntity mob = type.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
         if (mob == null) return null;

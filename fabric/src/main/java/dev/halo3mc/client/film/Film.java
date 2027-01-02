@@ -306,6 +306,7 @@ public final class Film {
                 || who instanceof dev.halo3mc.entity.HaloCorpse || who instanceof net.minecraft.world.entity.item.ItemEntity)
                 && who.position().distanceToSqr(on.here) < 90.0 * 90.0
                 // A cow or a village's golem may be seen farther off, but does not walk in front of the camera.
+                || who instanceof dev.halo3mc.dropship.HaloDropship && who.position().distanceToSqr(on.here) < 150.0 * 150.0 // the last one of the fight, on its way out
                 || who instanceof dev.halo3mc.vehicle.HaloVehicleEntity && who.position().distanceToSqr(on.here) < 13.0 * 13.0 // whatever somebody has parked there
                 || who instanceof net.minecraft.world.entity.LivingEntity && (who.position().distanceToSqr(on.here) < 15.0 * 15.0
                 || who.position().distanceToSqr(Minecraft.getInstance().gameRenderer.mainCamera().position()) < 8.0 * 8.0));

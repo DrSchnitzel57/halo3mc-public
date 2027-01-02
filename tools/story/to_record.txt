@@ -48,3 +48,16 @@ corner_m10_question_a15
 hestus_m10_brother_a4
 cortana_bunks_a1
 chief_bunks_a2
+calloway_log_1_a1
+calloway_log_2_a1
+calloway_log_3_a1
+calloway_log_4_a1
+calloway_log_4_a2
+calloway_log_5_a1
+calloway_log_6_a1
+calloway_log_6_a2
+pipyap_log_6_a3
+pipyap_log_home_a1
+calloway_log_home_a2
+pipyap_log_home_a3
+chief_log_home_a4

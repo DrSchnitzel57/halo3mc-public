@@ -153,7 +153,7 @@ public final class Blows {
         }
         double resist = e instanceof LivingEntity l
                 ? l.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE) : 0.0;
-        double fast = speed / 20.0 * (1.0 - Math.min(1.0, resist));
+        double fast = speed / 20.0 * (1.0 - Math.min(1.0, resist)) * (lift && dev.halo3mc.combat.Skulls.on(e.level(), dev.halo3mc.combat.Skulls.Skull.COWBELL) ? 3.0 : 1.0);
         if (fast < 0.004) {
             return;
         }

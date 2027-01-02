@@ -35,6 +35,8 @@ public final class Site {
     private boolean tells;
     /** Whether it is the first he ever comes to. */
     private boolean early;
+    /** Whether it has been seen to that a skull lies about, if one belongs here. */
+    boolean looked;
     /** Whether nobody has anything left to do there. */
     boolean done;
     /** How well a base of ours is kept, 0 to 3, and how often one may still call for something. */

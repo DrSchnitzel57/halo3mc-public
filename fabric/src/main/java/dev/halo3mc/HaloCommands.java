@@ -78,6 +78,25 @@ public final class HaloCommands {
         root.then(scarabCommands());
         root.then(dropshipCommand("phantom").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS)));
         root.then(dropshipCommand("pelican").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS)));
+        // Whoever has found a skull turns it on and off; for trying things out one can be found or laid down by command.
+        root.then(Commands.literal("skull").then(Commands.argument("skull", StringArgument.word())
+                .suggests(suggest(() -> java.util.Arrays.stream(dev.halo3mc.combat.Skulls.Skull.values()).map(dev.halo3mc.combat.Skulls.Skull::id).toList()))
+                .then(Commands.literal("on").executes(ctx -> skull(ctx, true)))
+                .then(Commands.literal("off").executes(ctx -> skull(ctx, false)))
+                .then(Commands.literal("find").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS)).executes(ctx -> {
+                    var which = dev.halo3mc.combat.Skulls.of(StringArgument.getString(ctx, "skull"));
+                    if (which != null) {
+                        dev.halo3mc.combat.Skulls.find(ctx.getSource().getServer(), which);
+                    }
+                    return which == null ? 0 : 1;
+                }))
+                .then(Commands.literal("lay").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS)).executes(ctx -> {
+                    var which = dev.halo3mc.combat.Skulls.of(StringArgument.getString(ctx, "skull"));
+                    if (which != null) {
+                        dev.halo3mc.combat.Skulls.set(ctx.getSource().getLevel(), which, ctx.getSource().getPosition(), 0.0f);
+                    }
+                    return which == null ? 0 : 1;
+                }))));
         root.then(Commands.literal("campaign")
                 .executes(ctx -> {
                     ctx.getSource().sendSuccess(() -> Component.literal("[halo3mc] " + dev.halo3mc.story.Campaign.of(ctx.getSource().getServer()).status()), false);
@@ -190,6 +209,15 @@ public final class HaloCommands {
      * A completion source over one accessor's live value set. The lambda defers the read to
      * completion time, so suggestions ALWAYS read the same list the execute path accepts.
      */
+    private static int skull(com.mojang.brigadier.context.CommandContext<CommandSourceStack> ctx, boolean on) {
+        var which = dev.halo3mc.combat.Skulls.of(StringArgument.getString(ctx, "skull"));
+        boolean did = which != null && dev.halo3mc.combat.Skulls.of(ctx.getSource().getServer()).turn(ctx.getSource().getServer(), which, on);
+        if (!did) {
+            ctx.getSource().sendFailure(Component.literal("[halo3mc] Nobody has found that one yet."));
+        }
+        return did ? 1 : 0;
+    }
+
     static SuggestionProvider<CommandSourceStack> suggest(Supplier<Iterable<String>> values) {
         return SuggestionProviders.serverOnly(new net.minecraft.commands.suggestions.ServerOnlyCustomSuggestion() {
             @Override

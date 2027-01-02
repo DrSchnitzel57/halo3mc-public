@@ -913,12 +913,17 @@ public final class Brain {
             return false;
         }
         lastFlight = f.seed;
-        if (f.owner == mob || random.nextFloat() >= mind.movement.diveGrenadeChance()) {
+        if (f.owner == mob || random.nextFloat() >= mind.movement.diveGrenadeChance() && !foeWith(dev.halo3mc.combat.Skulls.Skull.TOUGH_LUCK)) {
             return false;
         }
         speech.say("grenade", f.owner instanceof LivingEntity l ? l : null);
         Vec3 away = mob.position().subtract(f.at).multiply(1.0, 0.0, 1.0);
         return aside(away.lengthSqr() < 1.0e-4 ? mob.getLookAngle().scale(-1.0) : away.normalize(), "dive");
+    }
+
+    /** Whether a skull is on that makes it harder for us, and he is one of them. */
+    boolean foeWith(dev.halo3mc.combat.Skulls.Skull skull) {
+        return mob.team() != dev.halo3mc.entity.HaloFactions.Team.UNSC && mob.team() != dev.halo3mc.entity.HaloFactions.Team.FORERUNNER && dev.halo3mc.combat.Skulls.on(level(), skull);
     }
 
     private boolean evade() {
@@ -928,7 +933,7 @@ public final class Brain {
             return false;
         }
         nextEvade = now() + Math.max(10, Math.round(e.evasionDelayTimer() * 20.0f));
-        if (random.nextFloat() >= e.evasionChance()) {
+        if (random.nextFloat() >= e.evasionChance() && !foeWith(dev.halo3mc.combat.Skulls.Skull.TOUGH_LUCK)) {
             return false;
         }
         Vec3 to = target.at.subtract(mob.position()).multiply(1.0, 0.0, 1.0).normalize();
@@ -972,6 +977,11 @@ public final class Brain {
         }
         boolean machine = target.who.getVehicle() instanceof dev.halo3mc.vehicle.HaloVehicleEntity;
         float chance = machine && mind.can("anti_vehicle_grenade") ? g.antiVehicleGrenadeChance() : g.grenadeChance();
+        if (foeWith(dev.halo3mc.combat.Skulls.Skull.CATCH)) {
+            chance = Math.max(chance * 2.5f, 0.5f);
+            grenades = Math.max(grenades, 2);
+            nextGrenade = now() + 60 + random.nextInt(60);
+        }
         if (around < g.minimumEnemyCount() || random.nextFloat() >= chance * hardness().grenadeChanceScale()) {
             return false;
         }

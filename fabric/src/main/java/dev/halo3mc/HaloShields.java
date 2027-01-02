@@ -251,7 +251,9 @@ public final class HaloShields {
     static void tick(ServerPlayer player) {
         State s = getOrCreate(player.getUUID());
         float before = s.shield;
-        tick(player.getUUID());
+        if (!dev.halo3mc.combat.Skulls.on(player.level(), dev.halo3mc.combat.Skulls.Skull.BLACK_EYE)) {
+            tick(player.getUUID());
+        }
         if (s.shield > before && !s.told) {
             s.told = true;
             Arms.Body body = Bodies.of(player);

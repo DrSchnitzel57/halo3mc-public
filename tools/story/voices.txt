@@ -15,3 +15,5 @@ hestus | The Flood | NEW VOICE. Gorvane's younger brother, but it isn't him: it 
 herald | Recording | NEW VOICE. An old Elite on a worn-out recording. Deep, dignified, exhausted. He has read this message many times. (I add the static.)
 orna | Commander Orna 'Rethan | An Elite. Deep, proud, formal, battle-worn. Patient with his troops, just about.
 kesh | Kesh 'Varo | An Elite. Younger, loud, eager. Takes everything literally and everything as a challenge.
+calloway | Warrant Officer Calloway | NEW VOICE. A Pelican pilot. Woman, 30s. Calm, very dry, talks to a recorder because there is nobody else. Tired, never sorry for herself.
+pipyap | Pipyap | NEW VOICE. A Grunt. High and squeaky like the others, but careful and shy. Every word is a big decision.

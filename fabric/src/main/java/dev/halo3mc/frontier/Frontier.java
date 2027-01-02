@@ -526,8 +526,16 @@ public final class Frontier extends SavedData {
             }
         }
         muster(level, s, far);
+        if (s.ours()) {
+            dev.halo3mc.story.Recorders.home(level, s.at(), all);
+        }
         if (s.tells()) {
             return;
+        }
+        if (!s.looked) {
+            s.looked = dev.halo3mc.combat.Skulls.lay(level, s.kind, s.at()) && dev.halo3mc.story.Recorders.lay(level, s.kind, s.at());
+        } else if (far < 70.0 && level.getGameTime() % 60 < 20) {
+            dev.halo3mc.combat.Skulls.glint(level, s.at());
         }
         for (ServerPlayer p : all) {
             if (s.manned && !s.done && !s.ours() && s.far(p.position()) < FIND) {
