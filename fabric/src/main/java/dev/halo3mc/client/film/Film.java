@@ -745,7 +745,7 @@ public final class Film {
         // At night it is the moon that is helped, as films do: cooler, and with an edge of light round whoever stands before the dark.
         boolean under = under(level);
         float night = under ? 0.0f : Math.clamp(-high / 0.18f, 0.0f, 1.0f);
-        float day = under ? 0.38f : Math.clamp((high + 0.2f) / 0.2f, 0.26f, 0.7f) * (1.0f - 0.4f * level.getRainLevel(1.0f));
+        float day = under ? 0.38f : Math.clamp((high + 0.2f) / 0.2f, 0.34f, 0.7f) * (1.0f - 0.4f * level.getRainLevel(1.0f));
         float much = day * switch (lens.kind) {
             case TIGHT, CLOSE -> 1.0f;
             case MEDIUM, OVER, TWO, LEAD -> 0.8f;
@@ -757,7 +757,7 @@ public final class Film {
         sheets.add(new dev.halo3mc.client.fx.FxLights.Light(camera.position().x + at.x, camera.position().y + at.y, camera.position().z + at.z, 400.0f, 400.0f, (1.0f - 0.22f * night) * much, 0.92f * much, (0.80f + 0.34f * night) * much, null, 0.0f, false));
         if (night > 0.0f) {
             Vector3f edge = way(-40.0f, 142.0f).mul(40.0f).add(new Vector3f(0.0f, 0.0f, -3.0f).rotate(camera.rotation()));
-            float some = 0.42f * night;
+            float some = 0.5f * night;
             sheets.add(new dev.halo3mc.client.fx.FxLights.Light(camera.position().x + edge.x, camera.position().y + edge.y, camera.position().z + edge.z, 400.0f, 400.0f, 0.62f * some, 0.82f * some, 1.15f * some, null, 0.0f, false));
         }
     }
