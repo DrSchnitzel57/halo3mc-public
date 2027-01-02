@@ -272,7 +272,6 @@ public final class HaloSky {
             }
             // Any lower and the sky would hang over the land like a bowl.
             float want = Math.clamp(sum / 5.0f, 0.0f, 0.10f);
-            want += (dev.halo3mc.client.vista.Vista.dip(eye.y) - want) * dev.halo3mc.client.vista.Vista.shown();
             if (end == 0) {
                 lowerAhead += (want - lowerAhead) * step;
             } else {
@@ -453,7 +452,6 @@ public final class HaloSky {
         if (!over(level) || !outside(0.0f)) {
             return false;
         }
-        dev.halo3mc.client.vista.Vista.paint();
         Round.paint(RenderSystem.getDevice().createCommandEncoder());
         return true;
     }
@@ -542,7 +540,6 @@ public final class HaloSky {
     /** Draws it wherever nothing stands before it (or into Minecraft 26.4's color-only sky target for improved fog). */
     public static void draw(RenderPass pass) {
         drawWith(pass, pass.activeSubpass().depthStencilAttachment() >= 0 ? pipeline : pipelineColorOnly);
-        dev.halo3mc.client.vista.Vista.lay(pass);
     }
 
     /**

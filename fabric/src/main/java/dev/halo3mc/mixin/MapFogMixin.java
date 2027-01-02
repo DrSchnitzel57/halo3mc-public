@@ -25,7 +25,6 @@ public class MapFogMixin {
             fog.renderDistanceEnd = Math.max(fog.renderDistanceEnd, high * 1.25f);
         }
         if (!Maps.entering()) {
-            dev.halo3mc.client.vista.Vista.air(fog);
             return;
         }
         if (dev.halo3mc.client.story.FallView.buried()) {
