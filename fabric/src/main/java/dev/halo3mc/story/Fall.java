@@ -329,11 +329,11 @@ public final class Fall {
         }
     }
 
-    /** Until she has said the number. */
+    /** Until she says where he has to go. */
     private static int until() {
         float ticks = 0.0f;
         for (Script.Line l : Script.scene("m01_locker").talks().getFirst()) {
-            if (l.says().startsWith("Forty")) {
+            if (l.says().contains("cryo tube")) {
                 break;
             }
             ticks += l.seconds() * 20.0f + 9.0f;

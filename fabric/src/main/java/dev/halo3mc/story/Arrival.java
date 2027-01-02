@@ -120,6 +120,9 @@ public final class Arrival {
     private boolean over() {
         since++;
         ServerPlayer p = near();
+        if (p != null && since % 20 == 0) {
+            Saga.aim(p, stage == Stage.QUIET || stage == Stage.COMES ? "Look around" : "Drive the scavengers off the Dawn");
+        }
         switch (stage) {
             case QUIET -> {
                 if (p != null && since > wait && since % 20 == 0) {

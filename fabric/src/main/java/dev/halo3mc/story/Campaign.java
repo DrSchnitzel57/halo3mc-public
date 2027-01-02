@@ -448,7 +448,7 @@ public final class Campaign extends SavedData {
             }
 
             Milestone next = campaign.current();
-            if (next == null || next.id().equals("first_contact") && Deck.busy(server) || Saga.tells(server)) {
+            if (next == null || next.id().equals("first_contact") && (Deck.busy(server) || Fall.in(player) || player.level() != overworld) || Saga.tells(server)) {
                 continue;
             }
             if (!next.trigger().equals("spawn")) {

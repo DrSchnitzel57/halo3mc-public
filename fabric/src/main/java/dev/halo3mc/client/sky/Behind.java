@@ -26,7 +26,7 @@ public final class Behind {
         FrameLog.begin(FrameLog.Part.SKY);
         if (dev.halo3mc.client.story.FallView.outlook() && HaloSky.outside(dev.halo3mc.client.story.FallView.round())) {
             sky = HaloSky::draw;
-            inSkyPass = true;
+            inSkyPass = open; // where there is no sky, nothing is drawn in its place either
         } else if (Maps.entering()) {
             sky = dev.halo3mc.client.story.FallView.buried() ? pass -> { } : Maps.sky() ? Maps::sky : null;
             HaloSky.Space space = dev.halo3mc.client.film.Film.space();
