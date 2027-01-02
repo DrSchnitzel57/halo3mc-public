@@ -236,7 +236,11 @@ public final class Saga extends SavedData {
     /** Where somebody who has died near what the story is about wakes up again, or null. */
     static BlockPos wakes(ServerPlayer p, Vec3 died, ServerLevel in) {
         Vec3 at = now == null || now.level != in ? null : now.wakes();
-        return at == null || at.subtract(died).horizontalDistance() > now.reach() ? null : BlockPos.containing(at);
+        if (at == null || at.subtract(died).horizontalDistance() > now.reach()) {
+            return null;
+        }
+        now.floors();
+        return BlockPos.containing(at);
     }
 
     /** What everybody has been shown last. */

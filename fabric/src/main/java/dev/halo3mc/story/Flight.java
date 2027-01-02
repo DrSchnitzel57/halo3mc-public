@@ -63,6 +63,17 @@ final class Flight extends Chapter {
         return place(Road.ID, "citadel") == null ? null : step() == AFTER && place("look") != null ? place("look") : world(0.0, HIGH + 0.1, BACK - 8.0);
     }
 
+    /** The hall may have fallen behind him by then; the first steps of it come back at once, and the rest before he gets another car. */
+    @Override
+    void floors() {
+        for (int z = BACK - 2; step() < AFTER && z > BACK - 16; z--) {
+            for (int x = -HALF; x <= HALF; x++) {
+                set(x, HIGH - 1, z, plate(x, HIGH - 1, z));
+                set(x, HIGH - 2, z, f("forerunner_base_floor"));
+            }
+        }
+    }
+
     @Override
     double reach() {
         return 700.0;

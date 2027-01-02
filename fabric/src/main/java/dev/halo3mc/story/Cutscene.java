@@ -109,8 +109,11 @@ public final class Cutscene {
         final Runnable onEnd;
         final long beginsBy;
         final long endsAt;
+        /** From when on whoever is far away is sent the land where it plays instead of that about him, or never. */
+        final long eyesFrom;
 
-        Active(ServerLevel level, Vec3 anchor, long beginsBy, long endsAt, Runnable onEnd) {
+        Active(ServerLevel level, Vec3 anchor, long beginsBy, long endsAt, Runnable onEnd, long eyesFrom) {
+            this.eyesFrom = eyesFrom;
             this.level = level;
             this.anchor = anchor;
             this.beginsBy = beginsBy;
@@ -169,7 +172,8 @@ public final class Cutscene {
         double seconds = sequence.stream().mapToDouble(CutsceneSpec.Definition::playbackSeconds).sum();
         // Clients end on their actual final frame. Bound protection if a client never responds.
         long deadline = server.getTickCount() + (long) Math.ceil((seconds * 2 + 60) * 20);
-        Active active = new Active(level, anchor, server.getTickCount() + WAITS, deadline, onEnd);
+        Active active = new Active(level, anchor, server.getTickCount() + WAITS, deadline, onEnd,
+                def.film().isEmpty() || !def.room().isEmpty() ? Long.MAX_VALUE : server.getTickCount() + 9L);
         StartPayload packet = new StartPayload(id, anchor.x, anchor.y, anchor.z, yaw, focusEntityId, active.session);
         Story story = Story.of(server);
         for (ServerPlayer p : level.players()) {
@@ -206,6 +210,41 @@ public final class Cutscene {
     public static boolean crash(ServerPlayer player) {
         Inside.again(player.level().getServer());
         return Opening.begin(player, true, at -> { });
+    }
+
+    /** Whether everybody there has to keep quiet because one of our scenes plays near by: no fight goes on behind people who talk, nor about somebody who only watches. */
+    public static boolean quiet(net.minecraft.world.entity.Entity who) {
+        for (Active active : RUNNING) {
+            if (active.eyesFrom == Long.MAX_VALUE || active.level != who.level()) {
+                continue;
+            }
+            if (who.distanceToSqr(active.anchor) < 130.0 * 130.0) {
+                return true;
+            }
+            for (UUID uid : active.viewers.all()) {
+                ServerPlayer p = active.level.getServer().getPlayerList().getPlayer(uid);
+                if (p != null && p.level() == active.level && who.distanceToSqr(p) < 80.0 * 80.0) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /** Whether a scene plays so far from somebody that he would not see the land there. */
+    public static boolean far(Vec3 from, Vec3 stage) {
+        return Math.max(Math.abs(from.x - stage.x), Math.abs(from.z - stage.z)) > 56.0;
+    }
+
+    /** From where somebody sees the world just now, when that is not where he stands: a scene may play anywhere, and he himself stays. Null for where he stands. */
+    public static net.minecraft.world.level.ChunkPos eyes(ServerPlayer player) {
+        Active active = WATCHING.isEmpty() ? null : WATCHING.get(player.getUUID());
+        return active == null || active.level != player.level() || player.level().getServer().getTickCount() < active.eyesFrom || !far(player.position(), active.anchor) ? null
+                : net.minecraft.world.level.ChunkPos.containing(net.minecraft.core.BlockPos.containing(active.anchor));
+    }
+
+    private static net.minecraft.server.level.ServerChunkCache level(Active active) {
+        return active.level.getChunkSource();
     }
 
     private static void hears(ServerPlayer player, SayPayload said) {
@@ -268,6 +307,9 @@ public final class Cutscene {
             if (now >= active.endsAt) {
                 end(active);
                 continue;
+            }
+            if (active.eyesFrom != Long.MAX_VALUE && now % 20 == 0) {
+                level(active).addTicketWithRadius(Finale.KEEP, net.minecraft.world.level.ChunkPos.containing(net.minecraft.core.BlockPos.containing(active.anchor)), 6);
             }
             // Keep watching players steady so sprinting into a trigger never slides them off a ledge.
             for (UUID uid : active.viewers.all()) {

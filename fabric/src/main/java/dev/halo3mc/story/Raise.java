@@ -21,7 +21,7 @@ final class Raise {
     private final BlockPos middle, low, high;
     private final Plan plan;
     private final Rotation turn;
-    private int next;
+    private int next, asked;
 
     /** @param turned quarter turns, as {@link #way} counts them */
     Raise(ServerLevel level, BlockPos middle, int turned, BlockPos low, BlockPos high, Plan plan) {
@@ -47,8 +47,20 @@ final class Raise {
     boolean done() {
         int wide = high.getX() - low.getX() + 1, deep = high.getZ() - low.getZ() + 1, tall = high.getY() - low.getY() + 1, all = wide * deep * tall;
         BlockPos a = middle.offset(new BlockPos(low.getX(), 0, low.getZ()).rotate(turn)), b = middle.offset(new BlockPos(high.getX(), 0, high.getZ()).rotate(turn));
-        if (next < all && !Scout.there(level, Math.min(a.getX(), b.getX()), Math.min(a.getZ(), b.getZ()), Math.max(a.getX(), b.getX()), Math.max(a.getZ(), b.getZ()))) {
-            return false;
+        if (next < all) {
+            int west = Math.min(a.getX(), b.getX()), north = Math.min(a.getZ(), b.getZ()), east = Math.max(a.getX(), b.getX()), south = Math.max(a.getZ(), b.getZ());
+            boolean there = Scout.there(level, west, north, east, south);
+            if (asked++ % 20 == 0) {
+                // It may be longer than anybody sees.
+                for (int x = west >> 4; x <= (east >> 4) + 2; x += 5) {
+                    for (int z = north >> 4; z <= (south >> 4) + 2; z += 5) {
+                        level.getChunkSource().addTicketWithRadius(Finale.KEEP, new net.minecraft.world.level.ChunkPos(x, z), 3);
+                    }
+                }
+            }
+            if (!there) {
+                return false;
+            }
         }
         long until = System.nanoTime() + EACH_TICK;
         for (; next < all && (next % 64 != 0 || System.nanoTime() < until); next++) {

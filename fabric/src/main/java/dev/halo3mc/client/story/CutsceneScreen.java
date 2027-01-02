@@ -73,6 +73,10 @@ public final class CutsceneScreen extends Screen implements LiveCamera {
     private boolean voted;
     private int votes;
     private int of = 1;
+    /** Where he stands when the scene plays so far away that the land about him is gone meanwhile; else null. */
+    private final Vec3 home;
+    /** Ticks for which that far land has been drawn behind the black. */
+    private int settles;
 
     private CutsceneScreen(CutsceneSpec.Definition def, Cutscene.StartPayload payload) {
         super(Component.literal(def.title().isEmpty() ? "Cutscene" : def.title()));
@@ -82,6 +86,8 @@ public final class CutsceneScreen extends Screen implements LiveCamera {
         this.forward = Vec3.directionFromRotation(0.0f, baseYaw);
         this.right = new Vec3(-forward.z, 0.0, forward.x);
         this.focusEntityId = payload.focusEntityId();
+        Vec3 stands = Minecraft.getInstance().player.position();
+        this.home = !def.film().isEmpty() && def.room().isEmpty() && Cutscene.far(stands, anchor) ? stands : null;
         begin(def);
     }
 
@@ -150,7 +156,7 @@ public final class CutsceneScreen extends Screen implements LiveCamera {
 
     @Override
     public boolean leads() {
-        return begun() || !first;
+        return begun() || !first || settles > 0;
     }
 
     public boolean voted() {
@@ -187,7 +193,8 @@ public final class CutsceneScreen extends Screen implements LiveCamera {
 
     private boolean ready() {
         if (film != null) {
-            return (film.reel.room.isEmpty() || film.reel.room.equals(dev.halo3mc.arena.Arenas.mapOf(minecraft.level))) && film.ready();
+            return (film.reel.room.isEmpty() || film.reel.room.equals(dev.halo3mc.arena.Arenas.mapOf(minecraft.level))) && film.ready()
+                    && (home == null || dev.halo3mc.arena.Terrain.arrived(minecraft.level, BlockPos.containing(anchor), 4));
         }
         if (!minecraft.level.isLoaded(BlockPos.containing(anchor))) return false;
         for (var shot : def.shots()) {
@@ -335,6 +342,10 @@ public final class CutsceneScreen extends Screen implements LiveCamera {
             onClose();
             return;
         }
+        if (home != null && !minecraft.level.isLoaded(BlockPos.containing(home))) {
+            minecraft.player.setPos(home); // nothing is under his feet here, but there is
+            minecraft.player.setDeltaMovement(Vec3.ZERO);
+        }
         Talks.holds(session.session(), skipping() && !voted ? heldSince : Double.NaN);
         if (!voted && skipping() && Seats.clock() - heldSince >= HOLD_SKIP) {
             voted = true;
@@ -348,13 +359,16 @@ public final class CutsceneScreen extends Screen implements LiveCamera {
             if (++warming < (film == null ? 160 : 500) && readyTicks < (film == null ? 8 : 1)) return;
             if (!saidReady) {
                 saidReady = true;
-                if (readyTicks < 8) dev.halo3mc.Halo3Mod.LOGGER.warn("Cutscene {} timed out waiting for stage", def.id());
+                if (readyTicks < (film == null ? 8 : 1)) dev.halo3mc.Halo3Mod.LOGGER.warn("Cutscene {} timed out waiting for stage", def.id());
                 going |= !say(Cutscene.SayPayload.READY);
             }
             // The server says when everybody is; but nobody waits for ever.
             if (!going && warming < (film == null ? 280 : 620)) return;
             // What he sees goes dark, and out of that it comes.
-            if (first && !def.dark()) {
+            if (first && home != null && (++settles < 4 || settles < 80 && !minecraft.levelRenderer.hasRenderedAllSections())) {
+                return; // the camera is there already, and what it sees is being built
+            }
+            if (first && !def.dark() && home == null) {
                 dims = Double.isNaN(dims) ? Seats.clock() : dims;
                 if (Seats.clock() - dims < DIM) return;
             }
@@ -414,7 +428,7 @@ public final class CutsceneScreen extends Screen implements LiveCamera {
 
         // Clean black fade at very opening and closing moments.
         if (first) {
-            double dark = def.dark() || !def.room().isEmpty() ? 1.0 : !Double.isNaN(dims) ? (Seats.clock() - dims) / DIM : (Seats.clock() - opened - TOO_LONG) / 0.5;
+            double dark = def.dark() || !def.room().isEmpty() ? 1.0 : home != null ? (Seats.clock() - opened) / DIM : !Double.isNaN(dims) ? (Seats.clock() - dims) / DIM : (Seats.clock() - opened - TOO_LONG) / 0.5;
             gui.fill(0, 0, width, height, (int) Math.round(Math.clamp(dark, 0.0, 1.0) * 255.0) << 24);
         } else if (film != null) {
             dev.halo3mc.client.film.Title words = begun() ? film.title() : null;

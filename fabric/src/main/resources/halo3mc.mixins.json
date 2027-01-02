@@ -4,7 +4,7 @@
   "compatibilityLevel": "JAVA_25",
   "mixins": ["PlayerShieldOverflowMixin", "PlayerDismountMixin",
     "PlayerChiefMovementMixin", "EntityHullMixin", "LevelHullMixin", "PlayerHullEdgeMixin", "ServerHullFloatingMixin",
-    "HaloVehicleMovePacketMixin", "StarterProfileMixin", "TerrainProgressMixin", "HaloFeetMixin", "ThrownGunMixin", "LevelTerrainMixin", "ChunkTerrainMixin", "PlayerRoomMixin", "IronGolemMixin", "VillagerFearMixin",
+    "HaloVehicleMovePacketMixin", "StarterProfileMixin", "TerrainProgressMixin", "HaloFeetMixin", "ThrownGunMixin", "LevelTerrainMixin", "ChunkTerrainMixin", "PlayerRoomMixin", "IronGolemMixin", "VillagerFearMixin", "VillagerGolemMixin", "SceneEyesMixin",
     "PlayerKeepsMixin", "NeverHungryMixin", "ServerPlayerKeepsMixin", "DistanceManagerMixin", "WildsMixin", "ArrivalMixin", "WildsChunkMixin"],
   "client": ["OthersTrailMixin", "ChunkBatchMixin", "FramePaceMixin", "ShoulderPickMixin", "FirstPersonHandsMixin", "EntityRenderDispatcherMixin",
     "PreviewHudMixin", "FilmWeatherMixin", "CameraZoomMixin", "CameraShoulderMixin", "MouseSensitivityMixin", "GameRendererBobMixin", "GameRendererFxMixin",

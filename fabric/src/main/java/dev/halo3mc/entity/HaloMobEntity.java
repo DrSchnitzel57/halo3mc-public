@@ -512,7 +512,10 @@ public class HaloMobEntity extends Monster implements Bodies.Wounded {
         if (taken()) {
             dev.halo3mc.mind.Snatch.endures(this);
         } else if (eatenBy == null && !numb) {
-            if (snatch == null || !snatch.tick(level)) {
+            if (getVehicle() == null && dev.halo3mc.story.Cutscene.quiet(this)) {
+                getNavigation().stop();
+                setTarget(null);
+            } else if (snatch == null || !snatch.tick(level)) {
                 brain.tick(level);
             }
         } else if (!numb) {
@@ -924,6 +927,7 @@ public class HaloMobEntity extends Monster implements Bodies.Wounded {
 
     /** One tick of handling its gun. */
     public void fire(ServerLevel level, BotGun gun, boolean may, Entity target, Vec3 point) {
+        may &= !dev.halo3mc.story.Cutscene.quiet(this);
         boolean was = gun.reloading();
         int shots = gun.tick(level, this, haloDifficulty(), may, target, point, muzzlePoint(this));
         if (gun.reloading() && !was) {

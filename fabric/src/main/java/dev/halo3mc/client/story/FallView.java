@@ -266,7 +266,7 @@ public final class FallView {
             blink = 3;
             blinked = ticks;
         }
-        if (blink > 0 && !waits.isEmpty() && mc.player != null) {
+        if (blink > 0 && mc.player != null && (!waits.isEmpty() || !mc.level.isLoaded(mc.player.blockPosition()))) {
             Vec3 at = mc.player.position();
             held = held == null || at.distanceToSqr(held) > 16.0 ? at : held;
             mc.player.setPos(held);
@@ -280,6 +280,7 @@ public final class FallView {
         }
         if (blink == 0) {
             stuck = 0;
+            held = null;
         }
         if (told == null || mc.player == null) {
             return;

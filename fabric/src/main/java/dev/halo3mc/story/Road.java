@@ -105,6 +105,11 @@ final class Road extends Chapter {
         return r.builds() ? r.world(0.0, 0.0, 42.0) : null;
     }
 
+    /** Behind that gate, where the way down begins. */
+    static Vec3 inside(ServerLevel over, Chapter of) {
+        return of(over, of).world(0.0, 0.0, 27.0);
+    }
+
     static boolean through(ServerLevel over, Chapter of, Vec3 at) {
         Road r = of(over, of);
         if (r.place("citadel") == null) {

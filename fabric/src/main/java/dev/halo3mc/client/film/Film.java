@@ -268,9 +268,12 @@ public final class Film {
 
     /** Whether somebody is not to be seen because one of our scenes plays where he stands. */
     public static boolean hides(net.minecraft.world.entity.Entity who) {
-        return on != null && on.outside && on.ready && on.shot >= 0 && (who instanceof net.minecraft.world.entity.player.Player || who instanceof dev.halo3mc.entity.HaloMobEntity
+        return on != null && on.outside && on.ready && on.shot >= 0 && ((who instanceof net.minecraft.world.entity.player.Player || who instanceof dev.halo3mc.entity.HaloMobEntity
                 || who instanceof dev.halo3mc.entity.HaloCorpse || who instanceof net.minecraft.world.entity.item.ItemEntity)
-                && who.position().distanceToSqr(on.here) < 90.0 * 90.0;
+                && who.position().distanceToSqr(on.here) < 90.0 * 90.0
+                // A cow or a village's golem may be seen farther off, but does not walk in front of the camera.
+                || who instanceof net.minecraft.world.entity.LivingEntity && (who.position().distanceToSqr(on.here) < 15.0 * 15.0
+                || who.position().distanceToSqr(Minecraft.getInstance().gameRenderer.mainCamera().position()) < 8.0 * 8.0));
     }
 
     /** Whether its picture is what one sees by now. */
@@ -727,7 +730,10 @@ public final class Film {
         if (level == null) {
             return;
         }
-        float day = !level.dimensionType().hasSkyLight() ? 0.35f : Math.clamp((dev.halo3mc.client.model.HaloLighting.height() + 0.2f) / 0.2f, 0.10f, 0.7f) * (1.0f - 0.4f * level.getRainLevel(1.0f));
+        float high = dev.halo3mc.client.model.HaloLighting.height();
+        // At night it is the moon that is helped, as films do: cooler, and with an edge of light round whoever stands before the dark.
+        float night = !level.dimensionType().hasSkyLight() ? 0.0f : Math.clamp(-high / 0.18f, 0.0f, 1.0f);
+        float day = !level.dimensionType().hasSkyLight() ? 0.35f : Math.clamp((high + 0.2f) / 0.2f, 0.26f, 0.7f) * (1.0f - 0.4f * level.getRainLevel(1.0f));
         float much = day * switch (lens.kind) {
             case TIGHT, CLOSE -> 1.0f;
             case MEDIUM, OVER, TWO, LEAD -> 0.8f;
@@ -736,7 +742,12 @@ public final class Film {
         var camera = Minecraft.getInstance().gameRenderer.mainCamera();
         float far = 7.0f;
         Vector3f at = way(128.0f, 52.0f).mul(far * 1.6f).add(new Vector3f(0.0f, 0.0f, -3.0f).rotate(camera.rotation()));
-        sheets.add(new dev.halo3mc.client.fx.FxLights.Light(camera.position().x + at.x, camera.position().y + at.y, camera.position().z + at.z, 400.0f, 400.0f, 1.0f * much, 0.92f * much, 0.80f * much, null, 0.0f, false));
+        sheets.add(new dev.halo3mc.client.fx.FxLights.Light(camera.position().x + at.x, camera.position().y + at.y, camera.position().z + at.z, 400.0f, 400.0f, (1.0f - 0.22f * night) * much, 0.92f * much, (0.80f + 0.34f * night) * much, null, 0.0f, false));
+        if (night > 0.0f) {
+            Vector3f edge = way(-40.0f, 142.0f).mul(40.0f).add(new Vector3f(0.0f, 0.0f, -3.0f).rotate(camera.rotation()));
+            float some = 0.42f * night;
+            sheets.add(new dev.halo3mc.client.fx.FxLights.Light(camera.position().x + edge.x, camera.position().y + edge.y, camera.position().z + edge.z, 400.0f, 400.0f, 0.62f * some, 0.82f * some, 1.15f * some, null, 0.0f, false));
+        }
     }
 
     /** Towards a light that Bungie placed by the camera: degrees round its axis, and from in front of what it looks at. */

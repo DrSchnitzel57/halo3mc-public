@@ -65,7 +65,7 @@ final class Core extends Chapter {
             if (p.level() != over || gate == null) {
                 continue;
             }
-            guides(p, "Go into the citadel", gate.add(0.0, 5.0, 0.0), "Control room");
+            guides(p, "Go into the citadel", p.position().distanceTo(gate) < 24.0 ? Road.inside(over, this).add(0.0, 2.0, 0.0) : gate.add(0.0, 5.0, 0.0), "Control room");
             if (p.position().distanceTo(gate) < 90.0) {
                 Road.opens(over, this, true);
             }

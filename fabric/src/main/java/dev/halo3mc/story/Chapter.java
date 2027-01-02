@@ -68,6 +68,10 @@ abstract class Chapter {
         return null;
     }
 
+    /** Somebody is about to wake up there: has something be under his feet. */
+    void floors() {
+    }
+
     /** How far from there somebody can have died to wake up there again. */
     double reach() {
         return 260.0;
