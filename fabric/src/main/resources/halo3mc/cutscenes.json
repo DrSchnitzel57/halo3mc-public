@@ -289,19 +289,19 @@
       "id": "always",
       "mission": "nether_index_raid",
       "film": "always",
-      "duration": 20.5
+      "duration": 21.7
     },
     {
       "id": "dusk",
       "mission": "outbreak",
       "film": "dusk",
-      "duration": 34.5
+      "duration": 36.3
     },
     {
       "id": "gate",
       "mission": "outbreak",
       "film": "gate",
-      "duration": 24.5
+      "duration": 29.5
     },
     {
       "id": "morning",
@@ -313,7 +313,7 @@
       "id": "answer",
       "mission": "outbreak",
       "film": "answer",
-      "duration": 49.5
+      "duration": 68.3
     },
     {
       "id": "thinks",
