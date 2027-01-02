@@ -167,10 +167,16 @@ public final class HaloPlayerRenderer extends AvatarRenderer<AbstractClientPlaye
         if (!figure && !shadow) {
             FxModels.begin(state.id);
         }
+        float near = figure || shadow ? 1.0f : near(state, mc);
         int team = MatchClient.paint(state.id);
         actor.burden = MatchClient.burden(state.id);
         Runnable draw = () -> dev.halo3mc.client.model.Camo.INSTANCE.under(hidden, () -> actor.draw(poseStack, collector, state.lightCoords,
-                HaloAnimClock.frameSeconds(mc), state.id, shadow ? 1.0f - hidden : 1.0f, HaloActor.painted(team), HaloActor.paint(team)));
+                HaloAnimClock.frameSeconds(mc), state.id, shadow ? 1.0f - hidden : near, HaloActor.painted(team), HaloActor.paint(team)));
+        if (near <= 0.0f) {
+            FxModels.end();
+            poseStack.popPose();
+            return; // the camera is where he is
+        }
         if (figure || shadow) {
             draw.run();
         } else {
@@ -190,6 +196,16 @@ public final class HaloPlayerRenderer extends AvatarRenderer<AbstractClientPlaye
         if (MatchClient.view() == null) {
             submitNameDisplay(state, poseStack, collector, camera); // the visor has names of its own in a match
         }
+    }
+
+    /** How much of himself he sees over his shoulder: with a wall at his back the camera comes so close that it would look out of his own chest. */
+    private static float near(State state, Minecraft mc) {
+        var camera = mc.gameRenderer.mainCamera();
+        if (mc.player == null || state.id != mc.player.getId() || state.ride != null || !camera.isDetached() || dev.halo3mc.client.story.LiveCamera.now() != null) {
+            return 1.0f;
+        }
+        double x = state.x - camera.position().x, z = state.z - camera.position().z, y = Math.max(0.0, Math.abs(state.y + state.eyeHeight * 0.75 - camera.position().y) - 0.6);
+        return Math.clamp((float) (Math.sqrt(x * x + y * y + z * z) - 0.62) / 0.3f, 0.0f, 1.0f);
     }
 
     /** Ordinary Minecraft things in the hand: tools, blocks, food. */
