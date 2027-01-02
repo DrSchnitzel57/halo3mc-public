@@ -279,6 +279,8 @@ public final class HudMatch {
         if (v == null || skin == null || v.stage() == 1 && !MatchClient.out()) {
             return false;
         }
+        boolean shown = dev.halo3mc.client.match.Curtain.after();
+        opened = shown ? now : opened; // first one sees who has won
         var main = mc.gameRenderer.mainRenderTarget();
         canvas.begin(skin, main.width, main.height);
         HudWords.draw(canvas, skin, now, seconds());
@@ -307,7 +309,9 @@ public final class HudMatch {
             }
         } else {
             float in = Math.clamp((now - opened - 0.6f) * 3.0f, 0.0f, 1.0f);
-            if (v.stage() == 3 && results) {
+            if (shown) {
+                words(canvas, big, verdict(v), middle, 96.0f, 1.3f, 0.0f, 0xFFFFFFFF, 1.0f);
+            } else if (v.stage() == 3 && results) {
                 table(canvas, v, in);
                 words(canvas, big, verdict(v), middle, 62.0f, 1.1f, 0.0f, 0xFFFFFFFF, Math.clamp((now - opened) * 4.0f, 0.0f, 1.0f));
             } else {
@@ -315,7 +319,7 @@ public final class HudMatch {
                 table(canvas, v, 1.0f);
             }
         }
-        int black = Math.round(dev.halo3mc.client.menu.Loading.black() * 255.0f);
+        int black = Math.round(Math.max(dev.halo3mc.client.menu.Loading.black(), dev.halo3mc.client.match.Curtain.black()) * 255.0f);
         canvas.end(black << 24);
         return true;
     }

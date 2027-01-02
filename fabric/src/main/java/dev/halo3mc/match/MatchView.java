@@ -19,11 +19,14 @@ import net.minecraft.world.phys.Vec3;
  * @param tracker how far his motion tracker sees, in blocks
  * @param note   how it stands, where points do not say it
  * @param where  what the place he is at is called, on a map somebody built; empty for nothing
+ * @param stand  where his team is shown before it begins, and whoever has won when it is over; null where there is no room for that
+ * @param faces  which way they look there, as Minecraft counts
  */
 public record MatchView(String map, String kind, String title, int stage, int left, int goal, int round, int rounds, int teams, int[] points,
-                        List<Chair> chairs, List<Sign> signs, int me, int back, int killer, int corpse, boolean carries, float tracker, String note, String where, boolean survival) {
+                        List<Chair> chairs, List<Sign> signs, int me, int back, int killer, int corpse, boolean carries, float tracker, String note, String where, boolean survival,
+                        Vec3 stand, float faces) {
     public record Chair(UUID id, String name, boolean bot, int team, int colour, int score, int kills, int deaths, int assists, int best,
-                        boolean here, boolean alive, boolean zombie, boolean crowned, int entity, int medals) {
+                        boolean here, boolean alive, boolean zombie, boolean crowned, int entity, int medals, String gun) {
     }
 
     /**
@@ -70,6 +73,7 @@ public record MatchView(String map, String kind, String title, int stage, int le
             b.writeVarInt(c.best);
             b.writeVarInt(c.entity + 1);
             b.writeVarInt(c.medals);
+            b.writeUtf(c.gun);
         }
         b.writeVarInt(signs.size());
         for (Sign s : signs) {
@@ -99,6 +103,13 @@ public record MatchView(String map, String kind, String title, int stage, int le
         b.writeUtf(note);
         b.writeUtf(where);
         b.writeBoolean(survival);
+        b.writeBoolean(stand != null);
+        if (stand != null) {
+            b.writeDouble(stand.x);
+            b.writeDouble(stand.y);
+            b.writeDouble(stand.z);
+            b.writeFloat(faces);
+        }
     }
 
     static MatchView read(FriendlyByteBuf b) {
@@ -111,7 +122,7 @@ public record MatchView(String map, String kind, String title, int stage, int le
             String name = b.readUtf();
             int is = b.readByte();
             chairs.add(new Chair(id, name, (is & 1) != 0, b.readByte(), b.readByte(), b.readInt(), b.readVarInt(), b.readVarInt(), b.readVarInt(),
-                    b.readVarInt(), (is & 2) != 0, (is & 4) != 0, (is & 8) != 0, (is & 16) != 0, b.readVarInt() - 1, b.readVarInt()));
+                    b.readVarInt(), (is & 2) != 0, (is & 4) != 0, (is & 8) != 0, (is & 16) != 0, b.readVarInt() - 1, b.readVarInt(), b.readUtf()));
         }
         List<Sign> signs = new ArrayList<>();
         for (int n = Math.min(256, b.readVarInt()); n > 0; n--) {
@@ -123,7 +134,13 @@ public record MatchView(String map, String kind, String title, int stage, int le
             signs.add(shape > 0 ? new Sign(what, at, team, seat, share, number, shape, b.readFloat(), b.readFloat(), b.readFloat(), b.readFloat(), b.readFloat())
                     : new Sign(what, at, team, seat, share, number, 0, 0, 0, 0, 0, 0));
         }
-        return new MatchView(map, kind, title, stage, left, goal, round, rounds, teams, points, chairs, signs, b.readByte(), b.readVarInt() - 1,
-                b.readByte(), b.readVarInt() - 1, b.readBoolean(), b.readFloat(), b.readUtf(), b.readUtf(), b.readBoolean());
+        int me = b.readByte(), back = b.readVarInt() - 1, killer = b.readByte(), corpse = b.readVarInt() - 1;
+        boolean carries = b.readBoolean();
+        float tracker = b.readFloat();
+        String note = b.readUtf(), where = b.readUtf();
+        boolean survival = b.readBoolean(), shown = b.readBoolean();
+        Vec3 at = shown ? new Vec3(b.readDouble(), b.readDouble(), b.readDouble()) : null;
+        return new MatchView(map, kind, title, stage, left, goal, round, rounds, teams, points, chairs, signs, me, back, killer, corpse, carries, tracker, note, where, survival,
+                at, shown ? b.readFloat() : 0.0f);
     }
 }

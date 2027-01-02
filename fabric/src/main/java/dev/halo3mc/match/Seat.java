@@ -67,6 +67,8 @@ public final class Seat {
     long diedOn = -100000;
     /** Where he came back last, and when. */
     Spawns.Place place;
+    /** Where he had ground under his feet last. */
+    Vec3 stood;
     long cameOn = -100000;
     /** The body he left where he died; less than 0 for none. */
     int corpse = -1;

@@ -156,7 +156,8 @@ public final class MatchNet {
         List<MatchView.Chair> chairs = new ArrayList<>();
         for (Seat s : m.seats) {
             chairs.add(new MatchView.Chair(s.id, s.name, s.bot, s.team < 0 && m.rules.kind.equals(Royale.KIND) ? s.pack : s.team, s.colour(), s.total(), s.kills, s.deaths, s.assists, s.best, s.here, s.alive() || s.away,
-                    s.zombie, s.crowned, s.alive() ? s.body.getId() : -1, s.medals.values().stream().mapToInt(i -> i).sum()));
+                    s.zombie, s.crowned, s.alive() ? s.body.getId() : -1, s.medals.values().stream().mapToInt(i -> i).sum(),
+                    s.traits.first == null || s.traits.first.isEmpty() ? "assault_rifle" : s.traits.first));
         }
         int[] points = new int[m.teams];
         for (int i = 0; i < points.length; i++) {
@@ -189,9 +190,11 @@ public final class MatchNet {
                 }
             }
             int back = s.alive() || s.away ? 0 : s.back == Long.MAX_VALUE || s.back == 0 ? -1 : (int) Math.max(1, s.back - m.now());
+            Spawns.Place shown = m.shown(s);
             send(p, new State(Optional.of(new MatchView(m.map, m.rules.kind, m.rules.title, m.stage.ordinal(), left, m.goal(), m.round,
                     Math.max(1, m.rules.whole("miscellaneous_options/number_of_rounds", 1)), m.teams, points, chairs, signs, i, back,
-                    m.seats.indexOf(s.killer), s.corpse, m.mode.carries(s), s.traits.tracker, m.mode.note(), m.where(s), m.setup.survival()))));
+                    m.seats.indexOf(s.killer), s.corpse, m.mode.carries(s), s.traits.tracker, m.mode.note(), m.where(s), m.setup.survival(),
+                    shown == null ? null : shown.at(), shown == null ? 0.0f : shown.yaw()))));
         }
     }
 }

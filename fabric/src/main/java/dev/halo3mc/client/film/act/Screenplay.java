@@ -222,7 +222,7 @@ public final class Screenplay {
             events.add(new Event(0.0, events.size(), p.number, new String[] {"plays", wordAfter(w, "plays"), "rate", "" + after(w, "rate", 1.0f), "from", "" + after(w, "from", 0.0f), has(w, "once") ? "once" : "on"}));
         }
         parts.add(p);
-        actors.add(new Reel.Actor(w[1], w[2], gun == null ? "" : gun, prop || hovers));
+        actors.add(new Reel.Actor(w[1], w[2], gun == null ? "" : gun, prop || hovers, (int) after(w, "paint", -1.0f)));
     }
 
     /** say [talk] n [to who] [rest s] [quiet] [over], or say a-b: the lines of its talk or of another, one after the other. "over" lets time stand, so that something can go on meanwhile. */

@@ -240,6 +240,7 @@ public final class MatchClient {
         Announcer.tick();
         dev.halo3mc.client.sound.PodWind.tick(mc);
         DeathCamera.hold(mc);
+        Curtain.tick(mc);
         LocalPlayer p = mc.player;
         if (p == null || view == null || view.mine() == null || !view.mine().alive() || p.isSpectator() || view.survival()) {
             return;

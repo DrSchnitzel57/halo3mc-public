@@ -28,7 +28,10 @@ public final class Reel {
 
     /** @param id what of {@code objects.json} he is */
     /** @param holds the gun in his right hand, by the name the game has for it; "" for none; @param floats whether the ground does not lift him */
-    public record Actor(String name, String id, String holds, boolean floats) {
+    public record Actor(String name, String id, String holds, boolean floats, int paint) {
+        public Actor(String name, String id, String holds, boolean floats) {
+            this(name, id, holds, floats, -1);
+        }
     }
 
     /**

@@ -53,6 +53,9 @@ public final class Film {
             this.body = body;
             pose = new HaloPose(body.hull.machine.skeleton);
             body.parts.forEach(part -> part.machine.values.mood(mood));
+            if (as.paint() >= 0) {
+                body.parts.forEach(part -> part.wear(dev.halo3mc.client.HaloActor.painted(as.paint()), dev.halo3mc.client.HaloActor.paint(as.paint())));
+            }
             var entry = HaloModels.entry(as.id());
             String model = entry == null || entry.modelPath() == null ? "" : entry.modelPath();
             walks = model.contains("/characters/") && !as.floats();
@@ -152,7 +155,7 @@ public final class Film {
         this.reel = reel;
         this.here = here;
         way = (float) Math.toRadians(180.0 - yaw);
-        outside = reel.room.isEmpty() && Cut.known(reel.name);
+        outside = reel.room.isEmpty() && (reel.name.startsWith("curtain") || Cut.known(reel.name));
         settle();
     }
 
@@ -161,6 +164,13 @@ public final class Film {
         Reel reel = Reel.get(name);
         stop();
         on = reel == null ? null : new Film(reel, here, yaw);
+        return on;
+    }
+
+    /** Starts one that somebody has just written. */
+    public static Film start(Reel reel, Vec3 here, float yaw) {
+        stop();
+        on = new Film(reel, here, yaw);
         return on;
     }
 
@@ -213,6 +223,12 @@ public final class Film {
             if (solid(level, at.move(0, -1, 0))) {
                 return at.getY() + Math.min(1.0, level.getBlockState(at).getCollisionShape(level, at).max(net.minecraft.core.Direction.Axis.Y));
             }
+        }
+        if (dev.halo3mc.client.map.Maps.entering()) {
+            // One of Halo's floors, which is not made of blocks.
+            Vec3 over = new Vec3(x + 0.5, here.y + 1.4, z + 0.5);
+            double free = dev.halo3mc.arms.Paths.free(level, over, over.add(0.0, -4.0, 0.0));
+            return free < 1.0 && free > 0.0 ? over.y - 4.0 * free : Double.NaN;
         }
         return Double.NaN;
     }
@@ -381,6 +397,10 @@ public final class Film {
         }
         Vector3f a = out(from), b = out(to);
         Vec3 start = origin.add(a.x, a.y, a.z), end = origin.add(b.x, b.y, b.z);
+        double hull = dev.halo3mc.client.map.Maps.entering() ? dev.halo3mc.arms.Paths.free(mc.level, start, end) : 1.0;
+        if (hull < 1.0) {
+            return (float) hull;
+        }
         var hit = mc.level.clip(new net.minecraft.world.level.ClipContext(start, end, net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, mc.player));
         return hit.getType() == net.minecraft.world.phys.HitResult.Type.MISS ? 1.0f : (float) (hit.getLocation().distanceTo(start) / Math.max(end.distanceTo(start), 1.0e-3));
     }

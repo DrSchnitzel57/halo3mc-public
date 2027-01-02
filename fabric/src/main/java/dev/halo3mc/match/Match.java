@@ -379,6 +379,9 @@ public final class Match {
                 // His body went without a word: fallen out of the world or taken away.
                 gone(s);
             }
+            if (now % 10 == 0 && s.alive() && s.body.onGround() && !s.body.isPassenger()) {
+                s.stood = s.body.position();
+            }
             if (s.alive()) {
                 adjust(s);
             }
@@ -433,6 +436,48 @@ public final class Match {
     /** What it takes to win a round. */
     public int goal() {
         return setup.score() > 0 ? setup.score() : rules.goal();
+    }
+
+    // ------------------------------------------------------------------ who is shown before and after
+
+    private final java.util.Map<Integer, Spawns.Place> shown = new java.util.HashMap<>();
+    private static final Spawns.Place NOWHERE = new Spawns.Place(Vec3.ZERO, Float.NaN);
+
+    /** Where somebody's team is shown before it begins, or whoever has won when it is over; null where there is no room. */
+    Spawns.Place shown(Seat seat) {
+        if (rules.kind.equals("firefight") || stage != Stage.OVER && (stage != Stage.COUNT || round > 0 || wide() || Roads.of(level) == null)) {
+            return null;
+        }
+        Spawns.Place at = shown.computeIfAbsent(stage == Stage.OVER ? 99 : seat.team, t -> {
+            Seat won = t == 99 ? won() : seat;
+            Spawns.Place stood = won == null ? null : t == 99 ? won.stood == null ? won.place : new Spawns.Place(won.stood, 0.0f) : spawns.pick(seat, true);
+            return stood == null ? NOWHERE : roomy(stood);
+        });
+        return Float.isNaN(at.yaw()) ? null : at;
+    }
+
+    /** The best of those who have won, or null when nobody has. */
+    private Seat won() {
+        int team = best();
+        return order().stream().filter(s -> teams == 0 || s.team == team).findFirst().orElse(null);
+    }
+
+    /** Has them look that way in which one can step back from them the farthest. */
+    private Spawns.Place roomy(Spawns.Place at) {
+        Spawns.Place best = NOWHERE;
+        double most = 0.72;
+        Vec3 chest = at.at().add(0.0, 1.3, 0.0);
+        for (int i = 0; i < 16; i++) {
+            float yaw = at.yaw() + i * 22.5f;
+            Vec3 way = Vec3.directionFromRotation(0.0f, yaw), side = way.yRot((float) Math.PI / 2.0f);
+            double far = dev.halo3mc.arms.Paths.free(level, chest, chest.add(way.scale(5.4))), room = Math.min(far, 0.35 + 0.65 * Math.min(
+                    dev.halo3mc.arms.Paths.free(level, chest, chest.add(side.scale(2.2))), dev.halo3mc.arms.Paths.free(level, chest, chest.subtract(side.scale(2.2))))) - i * 0.004;
+            if (room > most) {
+                most = room;
+                best = new Spawns.Place(at.at(), yaw);
+            }
+        }
+        return best;
     }
 
     private void finish() {
