@@ -25,7 +25,7 @@ cortana | urgent | fast | Straight ahead. No, there's no floor there anymore. Go
 ## m01_locker [campaign]: At the locker, one rifle is still on the rack
 cortana | dry | - | Take it. We don't know who else got the invitation.
 chief | calm | - | Ground's coming up.
-cortana | tense | fast | Forty seconds. The strongest thing on this ship is your cryo tube.
+cortana | tense | fast | The strongest thing on this ship is your cryo tube.
 chief | flat | - | I just got out of it.
 cortana | apologetic | - | I know.
 
@@ -84,19 +84,33 @@ cortana | tense | - | That's it. It's heavy, it's warm, and please don't drop it
 chief | calm | - | Which way?
 cortana | brisk | - | Up. All the way up.
 
+## m01_mast [campaign]: He comes near the antenna with the power cell
+cortana | focused | - | There's our antenna. Seat the cell at the foot of it, and let's see if we can get this thing working.
+
+## m01_power [campaign]: The cell is in. The antenna sparks and hums, and then it runs
+cortana | tense | quiet | Come on. Hold together.
+~ 2.2
+cortana | relieved | - | There. We have power. Let's see who's listening.
+
 ## m01_radio [campaign]: The power cell is in, and the antenna on the wreck comes to life
 adeyemi | urgent | - | Any station on this channel, this is Commander Adeyemi of the UNSC Level Best. If you can hear this, do not land. I repeat, do not land.
 cortana | dry | - | You're a little late, Commander.
 adeyemi | sharp | - | Who is this?
 ~ 1.2
 chief | steady | slow | Sierra one one seven.
-~ 4.5
+~ 3.5
+adeyemi | cold | quiet | ...Whoever this is, that isn't funny.
+~ 0.8
+cortana | gentle | - | It's him, Commander. I'd know.
+~ 3.5
 adeyemi | stunned | slow | Spartan, I was at your memorial.
 ~ 2.2
 cortana | light | - | How was it?
 ~ 1.0
 adeyemi | dry | - | Windy.
-~ 1.6
+~ 1.8
+adeyemi | shaken | quiet | A signal started up where your ship went missing. They sent me to see who was calling. I told them not to get their hopes up.
+~ 1.2
 chief | calm | - | What do you need, Commander?
 adeyemi | tired | - | I followed that signal, same as you. It pulled half my dropships out of the sky. I have Marines scattered over fifty kilometers and a map that looks like graph paper. There's one good place to land, and the Brutes are sitting on it.
 chief | firm | - | Mark it.
@@ -178,7 +192,12 @@ cortana | impressed | - | All right. It was a good wall.
 cortana | amused | - | What happened to the wall?
 chief | flat | - | Didn't need it.
 
-## m02_landing [campaign]: Cutscene. Adeyemi steps off the first Pelican and looks at your wall. It is mostly dirt
+## m02_meets [campaign]: Cutscene. Adeyemi steps off the first Pelican, and stands in front of him
+adeyemi | stunned | quiet | It really is you.
+chief | calm | - | Commander.
+adeyemi | warm | - | I gave a speech about you in March. It was all in the past tense.
+
+## m02_landing [campaign]: The same scene goes on. She looks at your wall. It is mostly dirt
 adeyemi | flat | - | You built that?
 chief | respectful | - | Yes, ma'am.
 adeyemi | skeptical | - | Out of dirt.

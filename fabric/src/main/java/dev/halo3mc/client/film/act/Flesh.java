@@ -88,6 +88,11 @@ public final class Flesh {
                 Vector3f face = new Vector3f(out).cross(to).normalize().mul(s == LEFT ? 1.0f : -1.0f);
                 own(rest, hand[s], out, along[s]);
                 own(rest, hand[s], face, palm[s]);
+            } else if (hand[s] >= 0 && fore[s] >= 0) {
+                // No fingers, as where the Flood has grown over them: it goes on as his arm does.
+                Vector3f out = at(rest, hand[s]).sub(at(rest, fore[s])).normalize();
+                own(rest, hand[s], out, along[s]);
+                own(rest, hand[s], new Vector3f(out).cross(AHEAD).normalize(), palm[s]);
             }
         }
         arm = upper[0] < 0 || hand[0] < 0 ? 0.0f : at(rest, upper[0]).distance(at(rest, fore[0])) + at(rest, fore[0]).distance(at(rest, hand[0]));

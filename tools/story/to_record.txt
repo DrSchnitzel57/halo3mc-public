@@ -1,3 +1,14 @@
 # Lines that are words on the visor for now, until they have been spoken. One name of a sound on each line; take it out when its sound is there.
 chief_bunks_a2
 cortana_bunks_a1
+cortana_m01_adrift_a8
+cortana_m01_mast_a1
+cortana_m01_power_a1
+cortana_m01_power_a2
+chief_m01_radio_a4
+adeyemi_m01_radio_a5
+cortana_m01_radio_a6
+adeyemi_m01_radio_a10
+adeyemi_m02_meets_a1
+chief_m02_meets_a2
+adeyemi_m02_meets_a3

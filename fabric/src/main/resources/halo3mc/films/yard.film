@@ -46,14 +46,14 @@ cut close gorvane from -28
 gorvane faces panel
 say 6 to dunn
 # two hundred metres away, through a scope
-cut at 17 9 21 on -0.4 1.4 -2.0 mm 88 hand 0.35
+cut at 17 9 21 on -0.4 1.4 -2.0 mm 88
 say 7
 cut at 1.4 1.7 -1.8 > 1.0 1.7 -2.2 on panel mm 26
 say 8
 <2.6 cut close dunn from 40
 <4.4 cut close gorvane
 <5.2 gorvane looks men
-cut at 17 9 21 on -0.4 1.4 -2.0 mm 96 hand 0.35
+cut at 17 9 21 on -0.4 1.4 -2.0 mm 96
 say 9 rest 0.2
 lamp panel dims 0.25 over 1.0
 cut medium gorvane low

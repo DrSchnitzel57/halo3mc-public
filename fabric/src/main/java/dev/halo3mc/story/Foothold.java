@@ -532,6 +532,7 @@ final class Foothold extends Chapter {
             saga.setDirty();
         };
         if (stand == null || !Campaign.cutscenesEnabled(level.getServer()) || CutsceneSpec.get(words) == null) {
+            says("m02_meets");
             says(words.replace("landing", "m02_landing"));
             if (says("m02_signal")) {
                 then.run();

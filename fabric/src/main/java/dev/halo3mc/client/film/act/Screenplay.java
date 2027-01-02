@@ -225,8 +225,13 @@ public final class Screenplay {
         actors.add(new Reel.Actor(w[1], w[2], gun == null ? "" : gun, prop || hovers));
     }
 
-    /** say n [to who] [rest s] [quiet] [over], or say a-b: the lines of the talk, one after the other. "over" lets time stand, so that something can go on meanwhile. */
+    /** say [talk] n [to who] [rest s] [quiet] [over], or say a-b: the lines of its talk or of another, one after the other. "over" lets time stand, so that something can go on meanwhile. */
     private void say(String[] w) {
+        List<Script.Line> lines = this.lines;
+        if (!Character.isDigit(w[1].charAt(0))) {
+            lines = Script.scene(w[1]).talks().getFirst();
+            w = Arrays.copyOfRange(w, 1, w.length);
+        }
         String[] range = w[1].split("-");
         int first = Integer.parseInt(range[0]), last = Integer.parseInt(range[range.length - 1]);
         for (int n = first; n <= last; n++) {
@@ -330,7 +335,7 @@ public final class Screenplay {
         lens.orbit = after(w, "orbit", 0.0f);
         lens.crane = after(w, "crane", 0.0f);
         lens.roll = after(w, "roll", 0.0f);
-        lens.hand = after(w, "hand", kind == Lens.Kind.AT ? 0.06f : 0.12f);
+        lens.hand = after(w, "hand", 0.0f);
         lens.height = after(w, "height", has(w, "low") ? -0.62f : has(w, "high") ? 0.75f : 0.0f);
         lens.away = after(w, "away", 1.0f);
         lens.cross = has(w, "cross");
@@ -486,7 +491,7 @@ public final class Screenplay {
                     to = new Vector3f(to).add(back.normalize().mul(after(w, "leaves", 1.5f)));
                 }
                 to.y = to.y == 0.0f ? last.b().y : to.y;
-                float pace = after(w, "pace", w[0].equals("runs") ? 4.2f : 1.55f), dist = last.b().distance(to), way = Troupe.way(last.b(), to);
+                float pace = after(w, "pace", w[0].equals("runs") ? 4.2f : 1.35f), dist = last.b().distance(to), way = Troupe.way(last.b(), to);
                 if (dist < 0.05f) {
                     return;
                 }
@@ -582,7 +587,7 @@ public final class Screenplay {
             String says = said.get(i).toLowerCase(java.util.Locale.ROOT);
             double free = s.from() - 0.2;
             for (int b = 0; b < s.beats().length; b++) {
-                double t = s.beats()[b] - 0.38;
+                double t = s.beats()[b] - 0.55;
                 float roll = dice(i * 101 + b * 7), what = dice(i * 101 + b * 7 + 3);
                 if (t < free || t > s.to() - 0.35 || roll > p.temper.hands() * (p.held.equals("unarmed") ? 0.72f : 0.5f)) {
                     continue;
@@ -609,9 +614,15 @@ public final class Screenplay {
     private void cut() {
         List<Cut> own = new ArrayList<>(cuts);
         int shown = -1, times = 0;
+        double since = -9.0;
         for (int i = 0; i < speeches.size(); i++) {
             Troupe.Speech s = speeches.get(i);
             double at = Math.max(0.0, i == 0 ? 0.0 : s.from() - 0.16);
+            // A word thrown in is heard over the face of whoever it is for; nobody cuts there and back within two seconds.
+            if (i > 0 && i < speeches.size() - 1 && at - since < 2.1 && s.to() - s.from() < 1.5) {
+                continue;
+            }
+            since = at;
             if (own.stream().anyMatch(c -> c.at() > at - 0.7 && c.at() < Math.max(at + 0.5, s.from() + 0.4))) {
                 shown = -1;
                 continue;
@@ -648,11 +659,11 @@ public final class Screenplay {
             cuts.add(new Cut(at, lens));
             shown = who.number;
             times++;
-            if (to != null && !to.graph.isEmpty() && long_ > 5.2 && own.stream().noneMatch(c -> c.at() > s.from() + 0.4 && c.at() < s.to())) {
+            if (to != null && !to.graph.isEmpty() && long_ > 6.4 && own.stream().noneMatch(c -> c.at() > s.from() + 0.4 && c.at() < s.to())) {
                 double half = s.from() + long_ * (0.42 + 0.14 * dice(i * 19));
                 cuts.add(new Cut(half, lens(new String[] {"close", to.name})));
-                if (s.to() - half > 3.0) {
-                    cuts.add(new Cut(half + 1.9, lens(new String[] {"close", who.name})));
+                if (s.to() - half > 3.6) {
+                    cuts.add(new Cut(half + 2.2, lens(new String[] {"close", who.name})));
                 }
                 times++;
             }

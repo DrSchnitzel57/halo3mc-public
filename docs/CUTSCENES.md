@@ -64,7 +64,7 @@ Time goes on with `say` and `wait`. All else happens at once: at the present mom
 | `cast <name> <id> [holds <gun>] [like <class>] [graph <g>] [as <temper>] [scale s] [floats] [hovers]` | somebody; `as` borrows how lively another one is, `floats` does without the ground, `hovers` has no legs |
 | `prop <name> <id> at x y z [turn yaw pitch roll] [spin a b c] [drift x y z] [graph <g> plays <motion> rate r from n]` | a thing |
 | `mark <name> x [y] z` | a place to look at, point to or walk to |
-| `say n`, `say a-b` `[to <who>] [after s] [rest s] [quiet] [over]` | lines of the talk; `over` lets time stand, so that something can go on meanwhile |
+| `say [talk] n`, `say a-b` `[to <who>] [after s] [rest s] [quiet] [over]` | lines of the talk; `over` lets time stand, so that something can go on meanwhile |
 | `wait s` | nobody says anything |
 | `cut <kind> <who>…` | `tight`, `close`, `medium`, `full`, `two`, `wide`, `insert` (hands), `over a b` (past a at b), `pov`, `follow`, `lead` |
 | … `[mm n] [push n] [orbit n] [crane n] [roll n] [height n] [away n] [low] [high] [cross] [still] [from front, behind, left, right or degrees] [on <target>]` | `push 0.1` goes a tenth nearer, `cross` changes sides, `on` is what it looks at besides |

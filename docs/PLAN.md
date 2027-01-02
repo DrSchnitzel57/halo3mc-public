@@ -9,16 +9,20 @@ Work goes in the order below. Nothing is done until it has been watched or playe
 
 | Topic | Decision |
 |---|---|
-| Order | Fix broken things first, then the opening, then the rest of the campaign |
+| Order | (Jan 1) All cutscenes flow without a load or a hitch; then all ten missions are played from start to finish on 26.4.1; then people act by themselves in play; then the old list of bugs |
 | Opening | Halo 3's own ending first, then "Seven months later" and our story. Each film can be skipped for itself. Watch, then walk through the falling ship, then the impact |
 | The wreck | The real rear half of the *Dawn*, full size, with a crash scar. A starting point to explore and loot, not a home base |
-| Cutscenes | Fewer and much better. Reuse Halo's own animation and cameras where they fit, with an engine that can do anything else too |
+| Cutscenes | (Jan 1) Halo 3's ending stays as it is. All the others are ours: nothing of Halo's scenes is used in them, because "if it's recognizable as an iconic scene I just think it looks weird". They stay proper cutscenes. The camera is steady, as Halo's is, and people move with the weight and at the pace Halo's do |
+| Acting in play | (Jan 1) What moves people in cutscenes is to move them in play as well: Marines at bases, partners in missions, enemies before a fight, teams before and after a match |
+| Far land | (Jan 1) None of our own, "its not minecraft". Whoever wants to see farther has Distant Horizons |
+| Shader packs | (Jan 1) Halo's own look comes first; packs stay possible |
+| Who it is for | (Jan 1) First whoever sits on his couch and friends online, then everybody. No release before he says so |
 | Seeds | Everything has to work on any newly generated world |
 | Structure | Open world like Halo Infinite, about as long as a full Halo campaign (8 to 10 hours) |
 | Tone | Serious Halo with dry humor. The square-world premise and the Minecraft jokes stay |
 | Story | Needs a full plot, better lore for the Covenant and Flood, and characters that sound like themselves |
 | Crossover | Mobs join the war, the Flood infects them, Minecraft places matter to the story, building helps in missions. Mobs exist because the Monitor's work is full of mistakes |
-| Voices | All 1,148 lines of the new script, `tools/story`, are recorded and in the game (Dec 31) |
+| Voices | All 1,148 lines of the new script, `tools/story`, were recorded on Dec 31. Lines changed since are words on the visor until he has recorded them; `tools/story/to_record.txt` names them |
 | New worlds | The campaign is on by default in survival and creative |
 | Scripts | A draft for each act, approved by the owner before anything is built |
 | Split screen | One game, one window, no second account, the way Couchcraft does it |

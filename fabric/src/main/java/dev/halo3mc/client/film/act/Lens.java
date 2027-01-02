@@ -22,7 +22,7 @@ public final class Lens {
     /** Whom it is about; for {@link Kind#OVER} first the one it looks past. */
     final List<Integer> who;
     // What the script may say about it.
-    float mm, push = Float.NaN, orbit, crane, roll, hand = 0.10f, height, away = 1.0f, from = Float.NaN;
+    float mm, push = Float.NaN, orbit, crane, roll, hand, height, away = 1.0f, from = Float.NaN;
     boolean cross, still;
     /** A place of its own, and where it goes from there; what it looks at, when it is none of those it is about. */
     Vector3f place, then;
@@ -34,18 +34,24 @@ public final class Lens {
     private float angle, pulled = 1.0f, zoom = 1.0f, tight = 1.0f;
     private double last = Double.NaN;
     private int bodies;
+    /** The widest lens there is for people, and how far off a place of its own counts as being with them. */
+    private static final float WIDEST = 34.0f, NEAR = 22.0f;
+    /** What a place of its own steps back from, and how much, so that it need not see wider than that. */
+    private final Vector3f about = new Vector3f(), before = new Vector3f();
+    private float back = 1.0f, step, looks;
 
     public Lens(Kind kind, List<Integer> who, Troupe troupe) {
         this.kind = kind;
         this.who = who;
         this.troupe = troupe;
         mm = switch (kind) {
-            case TIGHT -> 85.0f;
-            case CLOSE -> 65.0f;
-            case MEDIUM, OVER -> 45.0f;
-            case HAND -> 60.0f;
-            case WIDE, AT -> 26.0f;
-            default -> 35.0f;
+            // As long as Halo's own: of its shots half see less than 23 degrees from top to bottom, and only one in ten more than 32.
+            case TIGHT -> 95.0f;
+            case CLOSE -> 72.0f;
+            case MEDIUM, OVER -> 50.0f;
+            case HAND -> 66.0f;
+            case WIDE, AT -> WIDEST;
+            default -> 40.0f;
         };
     }
 
@@ -108,13 +114,16 @@ public final class Lens {
         boolean fresh = Double.isNaN(last) || dt < 0.0f || dt > 0.5f || bodies != troupe.bodies();
         bodies = troupe.bodies();
         last = t;
+        step = fresh ? 0.0f : dt;
         if (fresh) {
             zoom = tight = 1.0f;
             if (kind == Kind.TIGHT || kind == Kind.CLOSE || kind == Kind.MEDIUM || kind == Kind.FULL) {
                 choose(line, sight, ground);
+            } else if (kind == Kind.AT) {
+                stepBack(sight);
             }
         }
-        float half = 18.0f / mm * zoom, tall = half * 9.0f / 16.0f; // half the picture, a block away
+        float half = 18.0f / (mm * back) * zoom, tall = half * 9.0f / 16.0f; // half the picture, a block away
         float u = (float) Math.clamp(t / length, 0.0, 1.0);
         u = u * 0.82f + 0.18f * u * u * (3.0f - 2.0f * u);
         Vector3f to = new Vector3f(), want = new Vector3f();
@@ -126,12 +135,16 @@ public final class Lens {
                 want.lerp(then, u * u * (3.0f - 2.0f * u) * 0.5f + u * 0.5f);
             }
             to.set(target(want));
+            want.x += (want.x - about.x) * (back - 1.0f);
+            want.z += (want.z - about.z) * (back - 1.0f);
             put[1] = on != null && on.who() >= 0 || on == null && !who.isEmpty() ? 0.15f : 0.02f;
         } else {
             shot(t, u, fresh, line, sight, half, tall, want, to, put);
         }
         want.y += height + crane * u;
-        boolean moves = who.stream().anyMatch(i -> troupe.parts.get(i).walking());
+        // Whoever it is about may be on his way, on his feet or through the air.
+        boolean moves = who.stream().anyMatch(i -> troupe.parts.get(i).walking()) || !fresh && kind != Kind.AT && dt > 0.0f && to.distance(before) / dt > 0.5f;
+        before.set(to);
         if (fresh) {
             eye.set(want);
             aim.set(to);
@@ -169,6 +182,22 @@ public final class Lens {
         return (float) (Math.sin(t * 2.1 + seed * 1.7) * 0.6 + Math.sin(t * 3.7 + seed * 4.1) * 0.4);
     }
 
+    /** A wide lens near people looks like a door's spyhole. Where there is room behind it the camera goes back, and takes a longer one. */
+    private void stepBack(Sight sight) {
+        back = 1.0f;
+        about.set(target(place));
+        float far = about.distance(place), much = WIDEST / mm;
+        if (much <= 1.0f || far > NEAR || still) {
+            return;
+        }
+        for (Vector3f p : then == null ? List.of(place) : List.of(place, then)) {
+            Vector3f there = new Vector3f(p).add((p.x - about.x) * (much - 1.0f) * 1.15f, 0.0f, (p.z - about.z) * (much - 1.0f) * 1.15f);
+            float clear = sight == null ? 1.0f : sight.clear(p, there);
+            much = clear >= 0.999f ? much : 1.0f + (much - 1.0f) * Math.max(clear - 0.1f, 0.0f);
+        }
+        back = much;
+    }
+
     private Vector3f target(Vector3f from) {
         if (on == null) {
             return who.isEmpty() ? new Vector3f(from).add(0.0f, 0.0f, -5.0f) : new Vector3f(part(0).eyes());
@@ -186,6 +215,10 @@ public final class Lens {
         switch (kind) {
             case TIGHT, CLOSE, MEDIUM, FULL, HAND -> {
                 Vector3f look = on != null ? level(target(eyes).sub(eyes)) : talksTo(a, eyes);
+                // It goes round him and not through him when he turns or passes somebody.
+                double way = Math.atan2(look.x, look.z);
+                looks = fresh ? (float) way : looks + (float) Math.IEEEremainder(way - looks, Math.PI * 2.0) * (1.0f - (float) Math.exp(-step * 1.3f));
+                look.set((float) Math.sin(looks), 0.0f, (float) Math.cos(looks));
                 if (fresh && kind == Kind.HAND) {
                     side.set(line.beside(look, cross));
                     angle = 34.0f;
@@ -217,7 +250,7 @@ public final class Lens {
                     side.set(line.beside(ahead, cross));
                 }
                 float s = b.size();
-                want.set(back).add(new Vector3f(ahead).mul(-1.40f * s * closer)).add(new Vector3f(side).mul(0.86f * s)).add(0.0f, 0.20f * s, 0.0f);
+                want.set(back).add(new Vector3f(ahead).mul(-1.56f * s * closer)).add(new Vector3f(side).mul(0.88f * s)).add(0.0f, 0.20f * s, 0.0f);
                 to.set(eyes);
                 float right = new Vector3f(side).dot(new Vector3f(ahead).cross(0.0f, 1.0f, 0.0f)) > 0.0f ? 1.0f : -1.0f;
                 put[0] = right * 0.20f;
@@ -270,7 +303,7 @@ public final class Lens {
                 Vector3f ahead = a.front(), beside = new Vector3f(ahead).cross(0.0f, 1.0f, 0.0f);
                 boolean before = kind == Kind.LEAD;
                 middle.set(eyes);
-                want.set(eyes).add(new Vector3f(ahead).mul((before ? 2.5f : -2.3f) * size * closer)).add(beside.mul((before ? 0.55f : 0.62f) * size)).add(0.0f, before ? -0.05f : 0.22f * size, 0.0f);
+                want.set(eyes).add(new Vector3f(ahead).mul((before ? 2.85f : -2.6f) * size * closer)).add(beside.mul((before ? 0.55f : 0.62f) * size)).add(0.0f, before ? -0.05f : 0.22f * size, 0.0f);
                 to.set(before ? eyes : on != null ? target(eyes) : new Vector3f(eyes).add(ahead.mul(5.0f)).add(0.0f, -0.25f, 0.0f));
                 put[1] = before ? 0.28f : 0.08f;
             }

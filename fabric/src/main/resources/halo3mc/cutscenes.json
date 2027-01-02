@@ -198,17 +198,17 @@
     {
       "id": "landing",
       "film": "landing",
-      "duration": 44.5
+      "duration": 56.5
     },
     {
       "id": "landing_other",
       "film": "landing:m02_landing_other",
-      "duration": 45.5
+      "duration": 57.8
     },
     {
       "id": "landing_bare",
       "film": "landing:m02_landing_bare",
-      "duration": 45.5
+      "duration": 57.6
     },
     {
       "id": "ridge",

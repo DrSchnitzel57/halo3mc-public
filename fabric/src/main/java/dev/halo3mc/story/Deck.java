@@ -61,7 +61,7 @@ public final class Deck {
     /** What is heard and seen while the antenna gets its power: ticks since the cell is in. */
     private static final String CLICKS = "sound/device_machines/terminals/activation", HUMS = "sound/device_machines/zanzibar_main_crane/main_crane_activate",
             SPARKS = "levels/solo/010_jungle/fx/sparks/sparks_medium/sparks_medium";
-    private static final int STARTS = 130;
+    private static final int STARTS = 250;
     /** Ticks since somebody has put the cell in, or -1, and who that was. */
     private static int starting = -1;
     private static java.util.UUID starter;
@@ -344,6 +344,8 @@ public final class Deck {
                     starting = 0;
                     starter = p.getUUID();
                     return;
+                } else if (p.level() == server.overworld() && p.position().distanceToSqr(wreck.in(MAST)) < 17.0 * 17.0) {
+                    Story.of(server).once(p, "m01_mast", Story.Rank.STORY);
                 }
             } else if (wreck.step() == WANTED && MAP.equals(Arenas.mapOf(p.level())) && !p.isSpectator() && p.position().distanceToSqr(WAITS) < 3.2) {
                 List<HaloProp> waits = p.level().getEntitiesOfClass(HaloProp.class, AABB.ofSize(WAITS, 2.0, 2.0, 2.0), e -> e.what().equals(CELL));
@@ -442,10 +444,18 @@ public final class Deck {
         ServerLevel world = server.overworld();
         var shots = dev.halo3mc.arms.Shots.of(world);
         Vec3 foot = foot(wreck).add(0.0, 0.5, 0.0), up = new Vec3(0.0, 1.0, 0.0), mast = wreck.in(MAST);
+        if (starting == 10 && starter != null && server.getPlayerList().getPlayer(starter) instanceof ServerPlayer p && !Story.of(server).quiet(p, 5L)) {
+            return; // she has not finished yet
+        }
         switch (starting++) {
             case 0 -> {
                 shots.heard(CLICKS, foot);
                 shots.show(SPARKS, null, foot, up, Vec3.ZERO);
+            }
+            case 10 -> {
+                if (starter != null && server.getPlayerList().getPlayer(starter) instanceof ServerPlayer p) {
+                    Story.show(p, "m01_power", 0);
+                }
             }
             case 22 -> shots.show(SPARKS, null, mast.add(0.0, 2.6, 0.0), up, Vec3.ZERO);
             case 30 -> shots.heard(HUMS, foot);

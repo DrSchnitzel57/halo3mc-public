@@ -119,7 +119,7 @@ public final class Troupe {
         public Flesh flesh;
         private final Vector3f at = new Vector3f();
         private float yaw, speed, gone, walking, turning;
-        private float headYaw, headPitch, headYawBy, headPitchBy, up = Float.NaN, ease = Float.NaN;
+        private float headYaw, headPitch, headYawBy, headPitchBy, chestYaw, chestYawBy, heads = 8.0f, follows = 0.25f, goal, up = Float.NaN, ease = Float.NaN;
         private final Vector3f eyes = new Vector3f();
         private boolean fresh = true;
 
@@ -447,7 +447,8 @@ public final class Troupe {
     // ------------------------------------------------------------------ what he does there
 
     private float share(Act a, double t) {
-        return smooth((t - a.at()) / 0.34) * smooth((a.at() + a.seconds() - t) / 0.46);
+        float whole = Math.min(1.0f, a.seconds() / 1.5f);
+        return smooth((t - a.at()) / (0.58 * whole)) * smooth((a.at() + a.seconds() - t) / (0.80 * whole));
     }
 
     /** Which hand does it: the one that holds no gun, or the one on the side of what it is about. */
@@ -565,8 +566,19 @@ public final class Troupe {
                 nod -= 0.10f * (float) (Math.sin(Math.PI * u) * Math.abs(Math.sin(Math.PI * 2.0 * u)));
             }
         }
+        // His shoulders come after his head, and not all the way.
+        if (p.fresh) {
+            p.chestYaw = p.follows * p.headYaw;
+            p.chestYawBy = 0.0f;
+        } else {
+            for (float left = dt; left > 0.0f; left -= 1.0f / 90.0f) {
+                float s = Math.min(left, 1.0f / 90.0f), c = 5.0f;
+                p.chestYawBy += (c * c * (p.follows * p.headYaw - p.chestYaw) - 2.0f * c * p.chestYawBy) * s;
+                p.chestYaw += p.chestYawBy * s;
+            }
+        }
         f.lean(at, breath + press + (speaks ? 0.025f : 0.0f) + 0.012f * life * drift(t * 0.3, p.number * 31 + 8), 0.014f * life * drift(t * 0.24, p.number * 31 + 9),
-                0.030f * life * drift(t * 0.27, p.number * 31 + 10), front);
+                p.chestYaw + 0.040f * life * drift(t * 0.27, p.number * 31 + 10), front);
         for (int s = 0; s < 2; s++) {
             f.shrug(at, s, breath * 0.35f * size);
         }
@@ -603,8 +615,14 @@ public final class Troupe {
             p.headPitch = pitch;
             p.headYawBy = p.headPitchBy = 0.0f;
         } else {
-            // A head has weight: it gets going, and it does not swing past.
-            float w = 8.5f, left = dt;
+            // A head has weight: it gets going, and it does not swing past. No two turns are as quick as each other, and the far ones take the shoulders along.
+            if (Math.abs(yaw - p.goal) > 0.14f) {
+                int which = (int) (t * 30.0);
+                p.heads = (4.6f + 6.0f * dice(which, p.number + 50)) * (float) Math.sqrt(p.temper.life() * 0.5f + 0.5f);
+                p.follows = Math.min(0.06f + 0.36f * dice(which, p.number + 51) * (0.5f + Math.abs(yaw)), 0.55f);
+                p.goal = yaw;
+            }
+            float w = p.heads, left = dt;
             while (left > 0.0f) {
                 float s = Math.min(left, 1.0f / 90.0f);
                 p.headYawBy += (w * w * (yaw - p.headYaw) - 2.0f * w * p.headYawBy) * s;
@@ -615,7 +633,11 @@ public final class Troupe {
             }
         }
         float free = to == null ? 0.35f : 1.0f; // with nothing to look at his head stays as he carries it
-        f.head(p.bones, (p.headYaw - yawNow) * free, (p.headPitch - pitchNow) * free + nod, 0.028f * p.temper.life() * drift(t * 0.33, p.number * 31 + 12), front);
+        // It is never quite still, and least of all while he talks.
+        float lives = p.temper.life() * (speaks ? 1.9f : 1.0f);
+        f.head(p.bones, (p.headYaw - yawNow) * free + lives * (0.030f * drift(t * 0.62, p.number * 31 + 13) + 0.012f * drift(t * 1.7, p.number * 31 + 14)),
+                (p.headPitch - pitchNow) * free + nod + lives * (0.020f * drift(t * 0.55, p.number * 31 + 15) + 0.008f * drift(t * 1.5, p.number * 31 + 16)),
+                lives * 0.030f * drift(t * 0.45, p.number * 31 + 12), front);
         if (want != null) {
             f.gaze(p.bones, want);
         }

@@ -26,9 +26,9 @@ cut at 1.9 1.6 4.8 > 1.4 1.6 3.3 on 0 3.8 -11 mm 24
 +1.6 shake 0 1.2
 +0.9 chief holds ready
 +2.4 chief walks to 0.5 -7 pace 1.7
-+2.9 arbiter walks to -0.9 -6 pace 1.7
++2.9 arbiter walks to 1.9 -6 pace 1.7
 wait 3.6
-cut medium corner
+cut medium corner from 62
 corner moves -1.8 1.45 -3.0 over 1.2
 corner looks chief
 say 3 rest 0.5

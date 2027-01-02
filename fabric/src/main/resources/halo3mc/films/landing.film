@@ -31,7 +31,7 @@ one at -0.2 0.35 0.9 facing ramp
 two at -0.9 0.35 2.0 facing ramp
 +0.2 one here
 +0.2 two here
-+1.0 one runs to -6.2 -2.6 facing 20
++1.0 one runs to -9.5 -7.5 facing 20
 +1.4 two runs to -5.4 8.6 facing 160
 wait 2.2
 sarge at 0.3 0.35 0.6 facing ramp
@@ -42,11 +42,23 @@ sarge walks to -5.2 1.2 pace 2.0 facing chief
 +1.1 adeyemi walks to -8.5 5.1 pace 1.75 facing chief
 adeyemi looks chief
 wait 1.1
-cut lead adeyemi hand 0.2
-wait 2.3
+cut lead adeyemi
+wait 2.2
+# she has buried him, and there he stands
+cut close adeyemi push 0.12
+wait 1.0
+say m02_meets 1 to chief rest 0.5
+cut close chief
+say m02_meets 2 to adeyemi rest 0.2
 cut over chief adeyemi
-+0.9 adeyemi looks wall
-wait 1.5
+say m02_meets 3 to chief rest 0.2
+<1.4 adeyemi does offer
+cut medium chief
+wait 1.1
+cut over adeyemi chief cross
+adeyemi looks wall
+wait 1.3
+cut medium adeyemi
 say 1 to chief rest 0.3
 cut close chief
 say 2 rest 0.1

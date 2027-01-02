@@ -107,7 +107,7 @@
     },
     {
      "who": "cortana",
-     "says": "Forty seconds. The strongest thing on this ship is your cryo tube."
+     "says": "The strongest thing on this ship is your cryo tube."
     },
     {
      "who": "chief",
@@ -295,6 +295,27 @@
     }
    ]
   ],
+  "m01_mast": [
+   [
+    {
+     "who": "cortana",
+     "says": "There's our antenna. Seat the cell at the foot of it, and let's see if we can get this thing working."
+    }
+   ]
+  ],
+  "m01_power": [
+   [
+    {
+     "who": "cortana",
+     "says": "Come on. Hold together.",
+     "rest": 2.2
+    },
+    {
+     "who": "cortana",
+     "says": "There. We have power. Let's see who's listening."
+    }
+   ]
+  ],
   "m01_radio": [
    [
     {
@@ -313,7 +334,17 @@
     {
      "who": "chief",
      "says": "Sierra one one seven.",
-     "rest": 4.5
+     "rest": 3.5
+    },
+    {
+     "who": "adeyemi",
+     "says": "...Whoever this is, that isn't funny.",
+     "rest": 0.8
+    },
+    {
+     "who": "cortana",
+     "says": "It's him, Commander. I'd know.",
+     "rest": 3.5
     },
     {
      "who": "adeyemi",
@@ -328,7 +359,12 @@
     {
      "who": "adeyemi",
      "says": "Windy.",
-     "rest": 1.6
+     "rest": 1.8
+    },
+    {
+     "who": "adeyemi",
+     "says": "A signal started up where your ship went missing. They sent me to see who was calling. I told them not to get their hopes up.",
+     "rest": 1.2
     },
     {
      "who": "chief",
@@ -565,6 +601,22 @@
     {
      "who": "chief",
      "says": "Didn't need it."
+    }
+   ]
+  ],
+  "m02_meets": [
+   [
+    {
+     "who": "adeyemi",
+     "says": "It really is you."
+    },
+    {
+     "who": "chief",
+     "says": "Commander."
+    },
+    {
+     "who": "adeyemi",
+     "says": "I gave a speech about you in March. It was all in the past tense."
     }
    ]
   ],
@@ -6680,43 +6732,58 @@
     },
     {
      "who": "adeyemi",
-     "says": "Spartan, I was at your memorial.",
+     "says": "...Whoever this is, that isn't funny.",
      "sound": "adeyemi_m01_radio_a5"
     },
     {
      "who": "cortana",
-     "says": "How was it?",
+     "says": "It's him, Commander. I'd know.",
      "sound": "cortana_m01_radio_a6"
     },
     {
      "who": "adeyemi",
-     "says": "Windy.",
+     "says": "Spartan, I was at your memorial.",
      "sound": "adeyemi_m01_radio_a7"
+    },
+    {
+     "who": "cortana",
+     "says": "How was it?",
+     "sound": "cortana_m01_radio_a8"
+    },
+    {
+     "who": "adeyemi",
+     "says": "Windy.",
+     "sound": "adeyemi_m01_radio_a9"
+    },
+    {
+     "who": "adeyemi",
+     "says": "A signal started up where your ship went missing. They sent me to see who was calling. I told them not to get their hopes up.",
+     "sound": "adeyemi_m01_radio_a10"
     },
     {
      "who": "chief",
      "says": "What do you need, Commander?",
-     "sound": "chief_m01_radio_a8"
+     "sound": "chief_m01_radio_a11"
     },
     {
      "who": "adeyemi",
      "says": "I followed that signal, same as you. It pulled half my dropships out of the sky. I have Marines scattered over fifty kilometers and a map that looks like graph paper. There's one good place to land, and the Brutes are sitting on it.",
-     "sound": "adeyemi_m01_radio_a9"
+     "sound": "adeyemi_m01_radio_a12"
     },
     {
      "who": "chief",
      "says": "Mark it.",
-     "sound": "chief_m01_radio_a10"
+     "sound": "chief_m01_radio_a13"
     },
     {
      "who": "adeyemi",
      "says": "I was going to ask if you needed a minute.",
-     "sound": "adeyemi_m01_radio_a11"
+     "sound": "adeyemi_m01_radio_a14"
     },
     {
      "who": "cortana",
      "says": "This is him taking a minute.",
-     "sound": "cortana_m01_radio_a12"
+     "sound": "cortana_m01_radio_a15"
     }
    ]
   ],

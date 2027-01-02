@@ -130,7 +130,7 @@ Everything reported after playtesting, in the owner's words where they matter. K
 | Brute shields come back too fast | 25 s then 6 s is Halo's own. A bodyguard's regenerator filled them in under 2 s, under fire too: now 8 s, and only one regenerator at a place |
 | The black door "teleports you to the top of the ship"; the dirt tunnel was closed off | Done: a wide, straight tunnel with the real land at its end; doors stay shut until the story needs them |
 | Cores way too big; floats on top of the ship; the door up there is not attached to anything | Done: cores as tall as he is; the hull is solid where one sees it; the door and the antenna are on it |
-| Adeyemi answers the moment the cell is in; her surprise lasts ".1 seconds"; Chief says his number twice | Done: the antenna wakes first, there are silences in that talk, and one answer |
+| Adeyemi answers the moment the cell is in; her surprise lasts ".1 seconds"; Chief says his number twice; "why she is there and how surprised she is to see you just all not right" | Done: Cortana gets the antenna going first; Adeyemi does not believe it, says what sent her, and stops before him when she lands. New lines, words on the visor until he records them |
 | "He's fine, he's fine"; Cortana in Humble Corner's voice for a line | The first is cut; the second is a stopgap until he records it again |
 | Cortana's skin and everybody's mouths stand still in the films; they jolt at cuts | Done: her circuits flow, mouths move, and what a film draws is ready before it begins |
 | The ring's land turned faster than its blocks; a film had other Halo music under it; the tube's film ran backwards | Done |
