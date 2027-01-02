@@ -207,7 +207,29 @@ public final class Deck {
     /** Whether the campaign waits until the antenna sends. */
     static boolean busy(MinecraftServer server) {
         Wreck wreck = Wreck.of(server);
-        return there() && wreck.there() && wreck.step() < SENDS;
+        return there() && wreck.there() && wreck.step() < SENDS && !Campaign.of(server).done("first_contact");
+    }
+
+    /** For whoever jumps to a later mission: the antenna has sent long ago, and nobody is in the ship any more. */
+    static void past(MinecraftServer server) {
+        Fall.stop(server);
+        Wreck wreck = Wreck.of(server);
+        if (wreck.there() && wreck.step() < SENDS) {
+            wreck.step(SENDS);
+        }
+        for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+            String in = dev.halo3mc.arena.Arenas.mapOf(p.level());
+            if (!MAP.equals(in) && !Fall.MAP.equals(in)) {
+                continue;
+            }
+            if (wreck.there()) {
+                Vec3 out = outside(wreck);
+                p.teleportTo(server.overworld(), out.x, out.y + 0.2, out.z, java.util.Set.of(), p.getYRot(), 0.0f, true);
+            } else {
+                dev.halo3mc.arena.Arenas.leave(p);
+            }
+            p.resetFallDistance();
+        }
     }
 
     public static boolean is(ItemStack stack) {

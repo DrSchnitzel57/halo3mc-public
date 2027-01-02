@@ -248,6 +248,11 @@ public final class HaloScarab extends Entity implements HullCarrier, Bodies.Fram
     private long framed = Long.MIN_VALUE;
 
     @Override
+    public float reaches() {
+        return frame == null ? -1.0f : frame.reach + 24.0f; // its body swings far about where it counts as being
+    }
+
+    @Override
     public Frame frame(double[] origin) {
         if (pose == null || frame == null && (frame = Frame.of("scarab")) == null) {
             return null;

@@ -304,6 +304,9 @@ public final class Saga extends SavedData {
             return false;
         }
         close();
+        if (mission > 0) {
+            Deck.past(server);
+        }
         Saga saga = of(server);
         List<Campaign.Milestone> steps = Campaign.milestones();
         for (int i = mission; i < steps.size(); i++) {

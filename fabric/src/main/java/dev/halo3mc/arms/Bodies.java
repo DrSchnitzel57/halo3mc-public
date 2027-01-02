@@ -64,6 +64,11 @@ public final class Bodies {
         /** Its frame as it is this moment, or null while its files are not there. */
         Frame frame(double[] origin);
 
+        /** How far from where it stands anything of it may be, in any pose; less than 0 while nobody knows. Costs nothing, unlike the frame. */
+        default float reaches() {
+            return -1.0f;
+        }
+
         /** Whether what is mounted at a marker is still there. */
         default boolean wears(String mount) {
             return !regionState(MOUNTED + mount).equals("gone");
@@ -183,12 +188,27 @@ public final class Bodies {
         if (hulls != null) {
             // These are far bigger than the boxes Minecraft looks them up by.
             for (Entity e : hulls.carriers()) {
-                if (which.test(e)) {
+                if (!far(e, from, to, width) && which.test(e)) {
                     best = nearer(best, meet(e, from, to, width));
                 }
             }
         }
         return best;
+    }
+
+    /** Whether a line cannot come near something, whatever pose it is in: a base has hundreds of things in it, and there are many shots. */
+    private static boolean far(Entity e, Vec3 from, Vec3 to, float width) {
+        float reach = e instanceof Framed f ? f.reaches() : -1.0f;
+        if (reach < 0.0f) {
+            return false;
+        }
+        double wx = to.x - from.x, wy = to.y - from.y, wz = to.z - from.z, x = e.getX() - from.x, y = e.getY() - from.y, z = e.getZ() - from.z;
+        double length = wx * wx + wy * wy + wz * wz, along = length < 1e-12 ? 0.0 : Math.clamp((x * wx + y * wy + z * wz) / length, 0.0, 1.0);
+        x -= wx * along;
+        y -= wy * along;
+        z -= wz * along;
+        reach += width;
+        return x * x + y * y + z * z > reach * reach;
     }
 
     private static Flight.Contact nearer(Flight.Contact a, Flight.Contact b) {

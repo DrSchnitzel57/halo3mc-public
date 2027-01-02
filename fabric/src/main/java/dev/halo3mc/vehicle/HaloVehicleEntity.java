@@ -886,6 +886,11 @@ public class HaloVehicleEntity extends Entity implements HullCarrier, Bodies.Fra
     }
 
     @Override
+    public float reaches() {
+        return frame == null ? -1.0f : frame.reach + Math.abs(frame.lowest) + 4.0f;
+    }
+
+    @Override
     public Frame frame(double[] origin) {
         if (frame == null && !frameless) {
             frame = Frame.of(vehicleId);

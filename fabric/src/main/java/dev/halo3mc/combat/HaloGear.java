@@ -244,6 +244,11 @@ public final class HaloGear extends Entity implements Bodies.Framed, HullCarrier
     private boolean frameless;
 
     @Override
+    public float reaches() {
+        return frame == null ? -1.0f : frame.reach + (float) Math.abs(stands()) + 1.0f;
+    }
+
+    @Override
     public Frame frame(double[] origin) {
         if (frame == null && !frameless) {
             frame = Frame.of(hullId());

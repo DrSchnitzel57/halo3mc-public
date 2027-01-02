@@ -526,6 +526,14 @@ public class HaloProp extends Entity implements Bodies.Framed, HullCarrier {
         return Arms.get().body(what());
     }
 
+    /** What it was last laid out for; most of them never move. */
+    private final Quaternionf laid = new Quaternionf(0.0f, 0.0f, 0.0f, 0.0f);
+
+    @Override
+    public float reaches() {
+        return frame == null ? -1.0f : frame.reach + offset().length() + 0.5f;
+    }
+
     @Override
     public Frame frame(double[] origin) {
         if (frame == null && !frameless && !what().isEmpty()) {
@@ -539,8 +547,10 @@ public class HaloProp extends Entity implements Bodies.Framed, HullCarrier {
         if (m != null && body() != null && body().vitality > 0.0f) {
             // What has opened can be hit there, and not where it was while it was shut.
             frame.place(m.stands(position(0.0f), new Matrix4f().rotation(turn())), at -> null);
-        } else if (frame != null) {
-            frame.place(new Matrix4f().rotation(turn()), true, at -> null);
+            laid.set(0.0f, 0.0f, 0.0f, 0.0f);
+        } else if (frame != null && !laid.equals(turn())) {
+            laid.set(turn());
+            frame.place(new Matrix4f().rotation(laid), true, at -> null);
         }
         return frame;
     }

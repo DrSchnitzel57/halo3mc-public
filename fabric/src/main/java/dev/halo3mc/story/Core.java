@@ -62,6 +62,9 @@ final class Core extends Chapter {
         ServerLevel over = level.getServer().overworld();
         Vec3 gate = Road.gate(over, this);
         for (ServerPlayer p : others) {
+            if (p.level() == over && gate == null) {
+                Saga.aim(p, "Get ready");
+            }
             if (p.level() != over || gate == null) {
                 continue;
             }
