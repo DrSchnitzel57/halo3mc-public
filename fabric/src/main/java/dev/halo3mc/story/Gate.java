@@ -218,7 +218,7 @@ final class Gate extends Chapter {
         if (place("gate") != null) {
             if (evens("gate", 11.0, 9.0)) {
                 Vec3 out = out(), side = new Vec3(-out.z, 0.0, out.x), gate = place("gate").subtract(out.scale(5.0));
-                fence(gate, out, side);
+                fence(this, gate, out, side);
                 burns(gate, out, side);
                 place("gate", gate);
                 flag("made_gate", true);
@@ -280,23 +280,24 @@ final class Gate extends Chapter {
                 || s.is(net.minecraft.tags.BlockTags.LOGS) || s.is(net.minecraft.tags.BlockTags.TERRACOTTA);
     }
 
-    private void set(Vec3 at, int up, BlockState s) {
+    private static void set(ServerLevel level, Vec3 at, int up, BlockState s) {
         level.setBlock(BlockPos.containing(at.x, at.y + up, at.z), s, 2);
     }
 
     /** Stakes, as high as somebody could reach, in a bow about the gate; and two strong posts with a beam over them. */
-    private void fence(Vec3 gate, Vec3 out, Vec3 side) {
+    static void fence(Chapter of, Vec3 gate, Vec3 out, Vec3 side) {
+        ServerLevel level = of.level;
         var random = net.minecraft.util.RandomSource.create(BlockPos.containing(gate).asLong());
         for (int i = -WING; i <= WING; i++) {
             int a = Math.abs(i);
             Vec3 at = gate.add(side.scale(i)).subtract(out.scale(Math.round(a * a / 34.0)));
-            Vec3 g = ground(at.x, at.z);
+            Vec3 g = of.ground(at.x, at.z);
             if (g == null) {
                 continue;
             }
             // Whatever grew there is gone; they needed the wood.
             for (int k = -3; k <= 6; k++) {
-                Vec3 free = ground(at.x + out.x * k, at.z + out.z * k);
+                Vec3 free = of.ground(at.x + out.x * k, at.z + out.z * k);
                 for (int up = 0; free != null && up < 9; up++) {
                     BlockPos p = BlockPos.containing(free.x, free.y + up, free.z);
                     if (dev.halo3mc.frontier.SitePiece.grown(level.getBlockState(p)) && !level.getBlockState(p).isAir()) {
@@ -304,10 +305,10 @@ final class Gate extends Chapter {
                     }
                 }
             }
-            g = ground(at.x, at.z);
+            g = of.ground(at.x, at.z);
             if (a <= OPEN) {
                 for (int k = -2; k <= 2; k++) {
-                    Vec3 path = ground(at.x + out.x * k, at.z + out.z * k);
+                    Vec3 path = of.ground(at.x + out.x * k, at.z + out.z * k);
                     if (path != null && level.getBlockState(BlockPos.containing(path).below()).is(Blocks.GRASS_BLOCK)) {
                         level.setBlock(BlockPos.containing(path).below(), Blocks.DIRT_PATH.defaultBlockState(), 2);
                     }
@@ -324,13 +325,13 @@ final class Gate extends Chapter {
             }
             int high = 3 + random.nextInt(2) + (a > WING - 3 ? -1 : 0);
             for (int up = -1; up < high; up++) {
-                set(g, up, Blocks.SPRUCE_LOG.defaultBlockState());
+                set(level, g, up, Blocks.SPRUCE_LOG.defaultBlockState());
             }
-            set(g, high, Blocks.SPRUCE_FENCE.defaultBlockState());
+            set(level, g, high, Blocks.SPRUCE_FENCE.defaultBlockState());
             if (a % 5 == 0) {
-                set(g.subtract(out), 2, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, false));
-                set(g.subtract(out), 1, Blocks.SPRUCE_FENCE.defaultBlockState());
-                set(g.subtract(out), 0, Blocks.SPRUCE_FENCE.defaultBlockState());
+                set(level, g.subtract(out), 2, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, false));
+                set(level, g.subtract(out), 1, Blocks.SPRUCE_FENCE.defaultBlockState());
+                set(level, g.subtract(out), 0, Blocks.SPRUCE_FENCE.defaultBlockState());
             }
         }
         Direction.Axis axis = side.x != 0.0 ? Direction.Axis.X : Direction.Axis.Z;
@@ -357,12 +358,12 @@ final class Gate extends Chapter {
                 for (int z = -1; z <= 1; z++) {
                     Vec3 at = ground(g.x + x, g.z + z);
                     if (at != null && level.getRandom().nextInt(4) > 0) {
-                        set(at, 0, (x == 0 && z == 0 ? Blocks.HAY_BLOCK : level.getRandom().nextBoolean() ? Blocks.COAL_BLOCK : Blocks.HAY_BLOCK).defaultBlockState());
-                        set(at, -1, Blocks.COARSE_DIRT.defaultBlockState());
+                        set(level, at, 0, (x == 0 && z == 0 ? Blocks.HAY_BLOCK : level.getRandom().nextBoolean() ? Blocks.COAL_BLOCK : Blocks.HAY_BLOCK).defaultBlockState());
+                        set(level, at, -1, Blocks.COARSE_DIRT.defaultBlockState());
                     }
                 }
             }
-            set(g, 1, Blocks.CAMPFIRE.defaultBlockState().setValue(net.minecraft.world.level.block.CampfireBlock.SIGNAL_FIRE, true));
+            set(level, g, 1, Blocks.CAMPFIRE.defaultBlockState().setValue(net.minecraft.world.level.block.CampfireBlock.SIGNAL_FIRE, true));
         }
         Vec3 g = ground(gate.x + out.x * heaps[1][0], gate.z + out.z * heaps[1][0]);
         if (g != null) {

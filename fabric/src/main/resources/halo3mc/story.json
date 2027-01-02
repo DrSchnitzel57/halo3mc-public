@@ -1942,7 +1942,7 @@
    [
     {
      "who": "cortana",
-     "says": "It's heading straight for them. Sixty people, and one old gate."
+     "says": "It's heading straight for our base. Sixty people, and half of them can't walk."
     },
     {
      "who": "adeyemi",
@@ -1961,20 +1961,16 @@
      "says": "He's right. And nothing we can carry will even scratch it."
     },
     {
-     "who": "arbiter",
-     "says": "Then I will take this. Hold the village until it is done."
-    },
-    {
-     "who": "cortana",
-     "says": "Have you ever driven one?"
+     "who": "chief",
+     "says": "Then we won't carry it."
     },
     {
      "who": "arbiter",
-     "says": "I commanded a fleet."
+     "says": "Go when the time comes. I will stand at your gate."
     },
     {
      "who": "cortana",
-     "says": "That's not a yes."
+     "says": "He does prefer gates."
     }
    ]
   ],
@@ -1983,22 +1979,6 @@
     {
      "who": "vance",
      "says": "You heard the Commander. Forty minutes. Nothing gets through this gate. Dig in."
-    }
-   ]
-  ],
-  "m08_flower": [
-   [
-    {
-     "who": "dunn",
-     "says": "Is that... good?"
-    },
-    {
-     "who": "vance",
-     "says": "Just say thank you."
-    },
-    {
-     "who": "dunn",
-     "says": "Thank you."
     }
    ]
   ],
@@ -2027,6 +2007,38 @@
     {
      "who": "vance",
      "says": "Contact! Pigs! What happened to those pigs?!"
+    }
+   ]
+  ],
+  "m08_go": [
+   [
+    {
+     "who": "cortana",
+     "says": "There's no end to them. It has to be now, Chief. The Scarab's still up on the ridge."
+    },
+    {
+     "who": "vance",
+     "says": "We've got the gate, sir. Go break something."
+    }
+   ]
+  ],
+  "m08_mouth": [
+   [
+    {
+     "who": "cortana",
+     "says": "There's the cave. Put everything this thing has into that black frame, and don't stop until it falls."
+    }
+   ]
+  ],
+  "m08_closed": [
+   [
+    {
+     "who": "cortana",
+     "says": "It's down. Nothing else is coming through."
+    },
+    {
+     "who": "chief",
+     "says": "Vance. It's done."
     }
    ]
   ],
@@ -2072,14 +2084,6 @@
     }
    ]
   ],
-  "m08_bread": [
-   [
-    {
-     "who": "dunn",
-     "says": "That's everybody from the bakery, sir! He won't leave without the bread!"
-    }
-   ]
-  ],
   "m08_third": [
    [
     {
@@ -2093,14 +2097,6 @@
     {
      "who": "cortana",
      "says": "Those were Brutes. They've still got their armor."
-    }
-   ]
-  ],
-  "m08_cave": [
-   [
-    {
-     "who": "arbiter",
-     "says": "The cave is ahead of me. Hold a little longer, Spartan."
     }
    ]
   ],
@@ -2124,11 +2120,28 @@
     },
     {
      "who": "vance",
-     "says": "Stay on that wall, Chief. If your side goes, nobody gets out."
+     "says": "First half, back to the ship! Second half, cover them! Go!"
     },
     {
-     "who": "arbiter",
-     "says": "It is done. The portal is closed."
+     "who": "dunn",
+     "says": "Sarge! Tanaka's down!"
+    },
+    {
+     "who": "vance",
+     "says": "I've got him. Keep moving, Private."
+    }
+   ]
+  ],
+  "m08_silent": [
+   [
+    {
+     "who": "cortana",
+     "says": "Vance, it's closed. You can come off that gate now. ...Sergeant?",
+     "rest": 2.5
+    },
+    {
+     "who": "chief",
+     "says": "Hold on."
     }
    ]
   ],
@@ -2148,11 +2161,22 @@
    [
     {
      "who": "gorvane",
-     "says": "This is Gorvane. I have the ring. I have the Icon. Open the gates."
+     "says": "This is Gorvane. I have the ring. I have the Icon. Open the gates.",
+     "rest": 3.0
+    },
+    {
+     "who": "brute",
+     "says": "Nobody answers, Chieftain."
+    },
+    {
+     "who": "gorvane",
+     "says": "The Demon broke our tower. The sky is open again. Listen.",
+     "rest": 2.5
     },
     {
      "who": "herald",
-     "says": "...to any who still hear this. High Charity has fallen. The Prophet of Truth is dead. There is no Covenant. Go home, if you have one."
+     "says": "...to any who still hear this. High Charity has fallen. The Prophet of Truth is dead. There is no Covenant. Go home, if you have one.",
+     "rest": 1.5
     },
     {
      "who": "brute",
@@ -2164,7 +2188,7 @@
     },
     {
      "who": "gorvane",
-     "says": "The Great Journey gives back everyone who was lost. That is the promise. Everyone."
+     "says": "They cast us out. They called us unworthy. And now nobody is left to take it back."
     },
     {
      "who": "brute",
@@ -2172,7 +2196,7 @@
     },
     {
      "who": "gorvane",
-     "says": "We light it. And then he can tell me himself that he was right."
+     "says": "We light it. If only the gods are left to judge us, then let them look."
     },
     {
      "who": "gorvane",
@@ -2386,15 +2410,15 @@
    [
     {
      "who": "gorvane",
-     "says": "Come, Demon. Put your hand where it belongs. My brother has waited long enough."
+     "says": "Come, Demon. Put your hand where it belongs. The gods have waited long enough."
     },
     {
      "who": "chief",
-     "says": "It won't bring him back."
+     "says": "Nobody is waiting, Gorvane."
     },
     {
      "who": "gorvane",
-     "says": "It brings back everyone. That is the promise."
+     "says": "The worthy will rise. That is the promise."
     },
     {
      "who": "chief",
@@ -2438,11 +2462,11 @@
     },
     {
      "who": "gorvane",
-     "says": "And the dead?"
+     "says": "And the Journey?"
     },
     {
      "who": "corner",
-     "says": "They stay dead. I am sorry. I thought you knew. You seemed so sure."
+     "says": "There isn't one. I am sorry. I thought you knew. You seemed so sure."
     },
     {
      "who": "gorvane",
@@ -2722,7 +2746,7 @@
     },
     {
      "who": "hestus",
-     "says": "You were right, brother. Everyone comes back. Put it down, and come and see."
+     "says": "You were right, brother. There is a place for all of us. Put it down, and come and see."
     },
     {
      "who": "gorvane",

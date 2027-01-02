@@ -22,9 +22,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.animal.golem.IronGolem;
 import net.minecraft.world.entity.monster.Creeper;
-import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
@@ -32,20 +30,22 @@ import net.minecraft.world.level.block.NetherPortalBlock;
 import net.minecraft.world.level.block.entity.BarrelBlockEntity;
 import net.minecraft.world.level.block.entity.BellBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Mission 8, Outbreak: out of Gorvane's cave with the Flood behind them, and then a night at the village's gate, while whoever lives there is flown out. The
- * Arbiter takes the Scarab to close the way it comes through.
+ * Mission 8, Outbreak: out of Gorvane's cave with the Flood behind them, and then a night at the gate of his own base, while the wounded are flown out. He
+ * takes the Scarab himself to close the way it comes through, and is back too late for those who have held the gate.
  */
 final class Outbreak extends Chapter {
     static final String ID = "outbreak";
-    private static final int OUT = 0, RIDGE = 1, DIG = 2, HOLD = 3, LAST = 4, MORNING = 5, ANSWER = 6;
-    private static final int SECOND = 20, READY = 200 * SECOND, WAVES = 7;
+    private static final int OUT = 0, RIDGE = 1, DIG = 2, HOLD = 3, GO = 4, BACK = 5, MORNING = 6, ANSWER = 7;
+    private static final int SECOND = 20, READY = 100 * SECOND, WAVES = 2;
+    /** How long he has to burn the black frame, in ticks: two shots and a little. */
+    private static final int BURNS = 64;
     private static final String FLOOD = "flood", WALL = "wall";
-    /** The wave with which each Pelican comes. */
-    private static final int[] TRIPS = {1, 3, 5};
+    /** Seconds after the first of it has come until each Pelican is away. */
+    private static final int[] TRIPS = {70, 190, 330};
+    private static final String[][] SQUAD = {{"reyes", "Cpl. Reyes", "assault_rifle"}, {"osei", "Pfc. Osei", "shotgun"}, {"lindqvist", "Pvt. Lindqvist", "battle_rifle"}, {"tanaka", "Pvt. Tanaka", "assault_rifle"}};
     private static final String[] AWAY = {"m08_first", "m08_second", "m08_third"};
 
     private HaloDropship lift;
@@ -57,7 +57,7 @@ final class Outbreak extends Chapter {
     }
 
     static boolean can() {
-        return Gate.can();
+        return Foothold.can() && Scarabs.missing().isEmpty();
     }
 
     @Override
@@ -73,12 +73,12 @@ final class Outbreak extends Chapter {
     @Override
     Vec3 wakes() {
         Vec3 gate = gate();
-        return step() == OUT ? place("cave") : gate == null ? place("ridge") : gate.subtract(out().scale(9.0));
+        return step() == OUT || step() == BACK ? place("cave") : gate == null || step() == GO ? place("ridge") : gate.subtract(out().scale(9.0));
     }
 
     @Override
     boolean fights() {
-        return step() == OUT || step() == HOLD || step() == LAST;
+        return step() == OUT || step() == HOLD || step() == GO;
     }
 
     @Override
@@ -86,13 +86,14 @@ final class Outbreak extends Chapter {
         return false;
     }
 
+    /** The middle of the gate of his base, which they have put up since the ground began to shake. */
     private Vec3 gate() {
-        return place(Gate.ID, "gate");
+        return place("gate");
     }
 
     /** Out of the gate. */
     private Vec3 out() {
-        return switch (saga.kept(Gate.ID).getIntOr("faces", 0)) {
+        return switch (count("faces")) {
             case 0 -> new Vec3(1.0, 0.0, 0.0);
             case 1 -> new Vec3(0.0, 0.0, 1.0);
             case 2 -> new Vec3(-1.0, 0.0, 0.0);
@@ -117,15 +118,30 @@ final class Outbreak extends Chapter {
     }
 
     private boolean digs() {
-        if (flag("made_cave")) {
+        if (flag("made_cave") && gate() != null) {
             return true;
         }
         Vec3 gate = gate();
         if (gate == null) {
-            gate = place(Foothold.ID, "base"); // somebody has skipped what was before
-            if (gate == null) {
+            Vec3 base = place(Foothold.ID, "base");
+            if (base == null) {
                 return false;
             }
+            // Away from where he fell out of the sky: that is where nobody has looked yet.
+            Wreck wreck = Wreck.of(level.getServer());
+            Vec3 way = base.subtract(wreck.there() ? wreck.sill() : Vec3.ZERO);
+            count("faces", Math.abs(way.x) > Math.abs(way.z) ? way.x > 0.0 ? 0 : 2 : way.z > 0.0 ? 1 : 3);
+            gate = ground(base.x + out().x * 36.0, base.z + out().z * 36.0);
+            if (gate == null) {
+                keeps(base.add(out().scale(36.0)), 3);
+                return false;
+            }
+            if (flag("made_cave")) { // from when it was a village that they held
+                flag("made_cave", false);
+                forgets("ridge");
+                forgets("cave");
+            }
+            place("gate", Vec3.atBottomCenterOf(BlockPos.containing(gate)));
         }
         Vec3 ridge = hill("ridge", gate, yaw(Vec3.ZERO, out()), 50.0f, 85, 150, 12);
         Vec3 cave = ridge == null ? null : find("cave", ridge, yaw(gate, ridge), 55.0f, 150, 260, 20);
@@ -203,9 +219,10 @@ final class Outbreak extends Chapter {
         }
         Vec3 gate = gate(), ridge = place("ridge");
         if (gate == null) {
-            return false; // there is no village that anybody could hold
+            return true;
         }
         scarab(ridge);
+        palisade(gate);
         switch (step()) {
             case OUT -> leaves(ridge);
             case RIDGE -> {
@@ -221,29 +238,33 @@ final class Outbreak extends Chapter {
                     return true;
                 }
                 if (plays("dusk", new Scout.Stand(at, yaw(ridge, gate)), "m08_ridge")) {
-                    gone("arbiter");
-                    flag("made_off", true);
+                    gone("arbiter"); // he goes ahead
                     step(DIG);
                 }
             }
             case DIG -> digsIn(gate);
             case HOLD -> holds(gate);
-            case LAST -> {
-                goal("Hold the gate");
-                mark(gate.add(0.0, 7.0, 0.0), "Gate");
-                people(gate);
-                if (!plays("gate", new Scout.Stand(gate, yaw(Vec3.ZERO, out())), "m08_gate")) {
-                    return true;
+            case GO -> goes(gate, ridge);
+            case BACK -> {
+                goal("Get back to the base");
+                mark(gate.add(0.0, 7.0, 0.0), "Base");
+                if (!flag("made_ride")) {
+                    flag("made_ride", true);
+                    Vec3 cave = place("cave"), by = ground(frame(-34.0).x, frame(-34.0).z);
+                    if (by != null) {
+                        Dropships.machine(level, "warthog", by.add(0.0, 0.5, 0.0), yaw(cave, gate));
+                    }
+                    ruins(gate);
                 }
-                for (HaloMobEntity m : left(FLOOD)) {
-                    m.kill(level);
+                if (since > 7 * SECOND) {
+                    says("m08_silent");
                 }
-                gone("vance");
-                Saga.notes(level.getServer(), "vance");
-                step(MORNING);
+                if (near(gate, 26.0) != null && since > 9 * SECOND && quiet()) {
+                    step(MORNING);
+                }
             }
             case MORNING -> {
-                goal("Morning");
+                goal("Find Sergeant Vance");
                 hour(22900L, 23900L, 23100L);
                 if (!plays("morning", new Scout.Stand(gate, yaw(Vec3.ZERO, out())), "m08_morning")) {
                     return true;
@@ -304,7 +325,7 @@ final class Outbreak extends Chapter {
     }
 
     private void leaves(Vec3 ridge) {
-        goal("Get to the ridge above the village");
+        goal("Get to the ridge above your base");
         Vec3 cave = place("cave");
         HaloMobEntity he = person("arbiter", "arbiter", "energy_sword", Script.name("arbiter"), () -> frame(-8.0));
         if (he != null) {
@@ -350,45 +371,147 @@ final class Outbreak extends Chapter {
         }
     }
 
-    // ------------------------------------------------------------------ the Scarab, which goes the other way
+    // ------------------------------------------------------------------ the Scarab, and the way to the cave
 
-    private void scarab(Vec3 ridge) {
+    private HaloScarab machine() {
         String id = kept.getStringOr("scarab", "");
-        HaloScarab s = !id.isEmpty() && level.getEntity(UUID.fromString(id)) instanceof HaloScarab h ? h : null;
+        return !id.isEmpty() && level.getEntity(UUID.fromString(id)) instanceof HaloScarab h && !h.isRemoved() ? h : null;
+    }
+
+    /** It stands on the ridge, as they have left it there, until he comes for it. */
+    private void scarab(Vec3 ridge) {
+        HaloScarab s = machine();
+        if (s != null && s.stage() == HaloScarab.Stage.WRECK || s == null && flag("made_scarab") && step() == GO && since % 100 == 0 && near(ridge, 90.0) != null) {
+            flag("made_scarab", false); // the Brutes had more than one
+        }
+        if (step() > GO || flag("made_scarab") || near(ridge, 150.0) == null || !keeps(ridge, 3)) {
+            return;
+        }
+        flag("made_scarab", true);
         Vec3 gate = gate(), cave = place("cave");
-        if (s == null) {
-            if (step() <= RIDGE && !flag("made_scarab") && near(ridge, 150.0) != null && keeps(ridge, 3)) {
-                flag("made_scarab", true);
-                // Behind them and a little aside, already turned the way it will go.
-                Vec3 back = ridge.subtract(gate).multiply(1, 0, 1).normalize(), side = new Vec3(-back.z, 0.0, back.x), at = ridge.add(back.scale(24.0)).add(side.scale(15.0));
-                HaloScarab made = Scarabs.stand(level, at.x, at.z, yaw(at, cave));
-                if (made != null) {
-                    made.setQuiet(true);
-                    kept.putString("scarab", made.getStringUUID());
-                }
-            }
-            return;
-        }
-        if (!flag("made_off")) {
-            return;
-        }
-        // He walks it to the cave as well as he can, until nobody sees it any more.
-        float off = net.minecraft.util.Mth.wrapDegrees(yaw(s.position(), cave) - s.getYRot());
-        s.lead(0.8f, Math.clamp(off / 40.0f, -0.6f, 0.6f));
-        if (s.position().subtract(cave).horizontalDistance() < 40.0 || near(s.position(), 190.0) == null || step() > HOLD) {
-            s.discard();
+        // Behind them and a little aside, already turned the way it will go.
+        Vec3 back = ridge.subtract(gate).multiply(1, 0, 1).normalize(), side = new Vec3(-back.z, 0.0, back.x), at = ridge.add(back.scale(24.0)).add(side.scale(15.0));
+        HaloScarab made = Scarabs.stand(level, at.x, at.z, yaw(at, cave));
+        if (made != null) {
+            made.setQuiet(true);
+            kept.putString("scarab", made.getStringUUID());
         }
     }
 
+    /** Back up to it, through what comes out of the cave, and then into the cave itself with all it has. */
+    private void goes(Vec3 gate, Vec3 ridge) {
+        HaloScarab s = machine();
+        ServerPlayer driver = s == null ? null : s.driver();
+        Vec3 cave = place("cave"), black = frame(8.0).add(0.0, 4.0, 0.0);
+        people(gate);
+        lifts(gate);
+        if (flag("closed")) {
+            goal("The portal is closed");
+            if (says("m08_closed") && since > 5 * SECOND && plays("gate", new Scout.Stand(gate, yaw(Vec3.ZERO, out())), "m08_gate")) {
+                leaves(FLOOD);
+                for (String who : new String[] {"vance", "arbiter", "dunn", "reyes", "osei", "lindqvist", "tanaka"}) {
+                    gone(who);
+                }
+                for (HaloMobEntity m : left(WALL)) {
+                    m.discard();
+                }
+                Saga.notes(level.getServer(), "vance");
+                step(BACK);
+            }
+            return;
+        }
+        if (s != null && !s.taken()) {
+            s.take(null);
+        }
+        if (driver == null) {
+            goal("Get to the Scarab on the ridge");
+            if (s == null) {
+                mark(ridge.add(0.0, 6.0, 0.0), "Scarab");
+            } else {
+                mark(s, 20.0f, "Scarab");
+            }
+        } else {
+            goal("Bring the portal down with the Scarab's main gun");
+            mark(black, "Portal");
+            if (driver.position().distanceTo(cave) < 150.0) {
+                says("m08_mouth");
+            }
+        }
+        // It comes out of there without an end, and goes where the people are.
+        if (since % (5 * SECOND) == 0 && left(FLOOD).size() < 20 && near(cave, 190.0) != null) {
+            String[] kinds = {"flood_combat_human", "flood_combat_elite", "flood_infection", "flood_infection", "flood_combat_brute", "flood_combat_human"};
+            for (int i = 0; i < 4; i++) {
+                HaloMobEntity m = joins(FLOOD, HaloWeapons.spawnFaction(level, kinds[level.getRandom().nextInt(kinds.length)], frame(-10.0 - i * 2.0).add(level.getRandom().nextInt(5) - 2.0, 0.1, level.getRandom().nextInt(5) - 2.0)));
+                if (m != null) {
+                    m.order(driver == null ? gate : driver.position());
+                }
+            }
+        }
+        if (s != null && driver != null && s.beam() > 1.0f) {
+            Vec3 eye = s.marker("primary_trigger"), to = black.subtract(eye), way = s.aims();
+            double along = to.dot(way);
+            if (along > 0.0 && along < 190.0 && to.subtract(way.scale(along)).length() < 9.0) {
+                int burned = count("burned") + 1;
+                count("burned", burned);
+                if (burned % 9 == 1) {
+                    blast(black.add(level.getRandom().nextDouble() * 6.0 - 3.0, level.getRandom().nextDouble() * 6.0 - 3.0, level.getRandom().nextDouble() * 6.0 - 3.0));
+                }
+                if (burned >= BURNS) {
+                    flag("falls", true);
+                }
+            }
+        }
+        if (flag("falls") && falls()) {
+            for (int i = 0; i < 7; i++) {
+                blast(frame(10.0 - i * 3.0).add(0.0, 2.0 + i % 3 * 2.5, 0.0));
+            }
+            level.playSound(null, BlockPos.containing(cave), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.BLOCKS, 12.0f, 0.5f);
+            for (HaloMobEntity m : left(FLOOD)) {
+                if (m.position().distanceTo(cave) < 55.0) {
+                    m.kill(level);
+                }
+            }
+            flag("closed", true);
+            since = 0;
+        }
+    }
+
+    private void blast(Vec3 at) {
+        dev.halo3mc.arms.Shots.of(level).show("objects/gear/covenant/military/battery/fx/trans_battery_destroyed", null, at, new Vec3(0.0, 1.0, 0.0), new Vec3(0.0, 1.0, 0.0));
+    }
+
     // ------------------------------------------------------------------ who is at the gate
+
+    /** Stakes in a bow before his base, with a way through them, as soon as somebody is close enough for it. */
+    private void palisade(Vec3 gate) {
+        if (flag("made_gate") || near(gate, 170.0) == null || !keeps(gate, 2)) {
+            return;
+        }
+        flag("made_gate", true);
+        Gate.fence(this, gate, out(), new Vec3(-out().z, 0.0, out().x));
+    }
+
+    /** What the night has left of it. Nothing that he has built himself is touched. */
+    private void ruins(Vec3 gate) {
+        var random = level.getRandom();
+        for (BlockPos p : BlockPos.betweenClosed(BlockPos.containing(gate.add(-18.0, -3.0, -18.0)), BlockPos.containing(gate.add(18.0, 9.0, 18.0)))) {
+            BlockState s = level.getBlockState(p);
+            boolean stake = s.is(Blocks.SPRUCE_LOG) || s.is(Blocks.SPRUCE_FENCE) || s.is(Blocks.STRIPPED_SPRUCE_LOG) || s.is(Blocks.LANTERN) || s.is(Blocks.COBBLESTONE_WALL);
+            double far = Vec3.atCenterOf(p).subtract(gate).horizontalDistance();
+            if (stake && Math.sin(p.getX() * 1.7 + p.getZ() * 2.3) * 2.4 + 2.0 + far * 0.18 < p.getY() - gate.y + random.nextDouble()) {
+                level.setBlock(p.immutable(), Blocks.AIR.defaultBlockState(), 2);
+            }
+        }
+    }
 
     private void people(Vec3 gate) {
         if (near(gate, 120.0) == null) {
             return;
         }
         Vec3 side = new Vec3(-out().z, 0.0, out().x);
-        HaloMobEntity vance = person("vance", "marine_sgt", "battle_rifle", "Sgt. Vance", () -> spot(gate, side, -3.0, 4.5)), dunn = person("dunn", "marine", "assault_rifle", "Pvt. Dunn", () -> spot(gate, side, -5.0, -3.0));
-        for (HaloMobEntity m : new HaloMobEntity[] {vance, dunn}) {
+        HaloMobEntity vance = person("vance", "marine_sgt", "battle_rifle", "Sgt. Vance", () -> spot(gate, side, -3.0, 4.5)), dunn = person("dunn", "marine", "assault_rifle", "Pvt. Dunn", () -> spot(gate, side, -4.5, -5.0)),
+                arbiter = person("arbiter", "arbiter", "energy_sword", Script.name("arbiter"), () -> spot(gate, side, 2.0, -1.0));
+        for (HaloMobEntity m : new HaloMobEntity[] {vance, dunn, arbiter}) {
             if (m != null) {
                 m.setPermanentlyInvulnerable(true);
                 if (!m.holdsPost()) {
@@ -396,14 +519,25 @@ final class Outbreak extends Chapter {
                 }
             }
         }
-        // Some of hers along the fence; there are always a few more.
-        int few = 6 + Math.min(4, all.size());
+        // Those four have been with her since the first day.
+        for (int i = 0; i < SQUAD.length; i++) {
+            double aside = (i - 1.5) * 3.6;
+            HaloMobEntity m = person(SQUAD[i][0], "marine", SQUAD[i][2], SQUAD[i][1], () -> spot(gate, side, -3.5, aside));
+            if (m != null) {
+                m.setPermanentlyInvulnerable(true);
+                if (!m.holdsPost()) {
+                    m.hold(m.position());
+                }
+            }
+        }
+        // And some more along the stakes; there are always a few more.
+        int few = 3 + Math.min(4, all.size());
         List<HaloMobEntity> wall = left(WALL);
-        if (wall.size() < 3 && since > 3 * SECOND || !flag("made_wall")) {
+        if (wall.size() < 2 && since > 3 * SECOND || !flag("made_wall")) {
             flag("made_wall", true);
             for (int i = wall.size(); i < few; i++) {
-                Vec3 at = spot(gate, side, -3.0 - i % 2, (i - few / 2) * 3.4 + 1.7);
-                HaloMobEntity m = at == null ? null : joins(WALL, HaloWeapons.spawnFaction(level, i % 4 == 1 ? "odst" : "marine", at));
+                Vec3 at = spot(gate, side, -4.0 - i % 2, (i - few / 2) * 5.0 + 2.5);
+                HaloMobEntity m = at == null ? null : joins(WALL, HaloWeapons.spawnFaction(level, i % 3 == 1 ? "odst" : "marine", at));
                 if (m != null) {
                     if (i % 4 == 2) {
                         m.wield("shotgun");
@@ -424,7 +558,7 @@ final class Outbreak extends Chapter {
         people(gate);
         ServerPlayer here = near(gate, 45.0);
         if (here == null) {
-            goal("Get to the village gate");
+            goal("Get down to the gate of your base");
             mark(gate.add(0.0, 7.0, 0.0), "Gate");
             return;
         }
@@ -435,10 +569,7 @@ final class Outbreak extends Chapter {
         goal("Dig in. Ring the bell when you are ready");
         mark(gate.add(0.0, 7.0, 0.0), String.format("%d:%02d", left / 60, left % 60));
         says("m08_dig");
-        if (past > 35 * SECOND) {
-            flower(gate);
-        }
-        if (past > 75 * SECOND) {
+        if (past > 30 * SECOND) {
             says("m08_pigs");
         }
         BlockPos bell = place("bell") == null ? null : BlockPos.containing(place("bell"));
@@ -494,36 +625,6 @@ final class Outbreak extends Chapter {
         }
     }
 
-    private void flower(Vec3 gate) {
-        HaloMobEntity dunn = person("dunn");
-        if (dunn == null || said("m08_flower")) {
-            return;
-        }
-        IronGolem golem = null;
-        for (IronGolem g : level.getEntitiesOfClass(IronGolem.class, AABB.ofSize(dunn.position(), 60.0, 20.0, 60.0))) {
-            golem = golem == null || g.distanceTo(dunn) < golem.distanceTo(dunn) ? g : golem;
-        }
-        if (golem == null) {
-            golem = EntityTypes.IRON_GOLEM.create(level, EntitySpawnReason.EVENT);
-            Vec3 at = ground(gate.x - out().x * 20.0, gate.z - out().z * 20.0);
-            if (golem != null && at != null) {
-                golem.setPos(at);
-                level.addFreshEntity(golem);
-            }
-            return;
-        }
-        if (golem.distanceTo(dunn) > 3.2) {
-            if (since % 20 == 0) {
-                golem.getNavigation().moveTo(dunn, 0.9);
-            }
-            return;
-        }
-        golem.getNavigation().stop();
-        golem.getLookControl().setLookAt(dunn);
-        golem.offerFlower(true);
-        shouts("m08_flower");
-    }
-
     // ------------------------------------------------------------------ the night
 
     private void holds(Vec3 gate) {
@@ -531,26 +632,19 @@ final class Outbreak extends Chapter {
         lifts(gate);
         creeps();
         int wave = count("wave_" + FLOOD);
-        goal(count("trip") >= TRIPS.length ? "Hold the gate. One more Pelican" : "Hold the gate until everybody is out");
+        goal("Hold the gate with the others");
         mark(gate.add(0.0, 7.0, 0.0), "Gate");
-        if (since % 20 == 0) {
+        if (since % 100 == 0) {
             Vec3 in = gate.subtract(out().scale(4.0));
-            for (HaloMobEntity m : left(FLOOD)) {
-                if (since % 100 == 0) {
-                    m.order(in);
-                }
-            }
+            left(FLOOD).forEach(m -> m.order(in));
         }
         if (wave > 1 && since % (37 * SECOND) == 12 * SECOND) {
             saysNext("m08_holding");
         }
-        if (wave >= 6 && since > 15 * SECOND) {
-            says("m08_cave");
-        }
         boolean over = waves(FLOOD, gate, 130.0, WAVES, 7, n -> comes(gate, n));
-        // Nobody has to kill all of the last of it: there is always more.
-        if (over || wave >= WAVES && since > 75 * SECOND && count("trip") >= TRIPS.length && quiet()) {
-            step(LAST);
+        // Nobody has to kill all of it: there is always more.
+        if ((over || wave >= WAVES && since > 60 * SECOND) && quiet() && says("m08_go")) {
+            step(GO);
         }
     }
 
@@ -565,38 +659,13 @@ final class Outbreak extends Chapter {
                 pigs(field);
                 shouts("m08_contact");
             }
-            case 1 -> {
-                add(who, "flood_combat_human", 5 + more);
-                add(who, "flood_infection", 8);
-                add(who, "flood_carrier", 1);
-            }
-            case 2 -> {
-                add(who, "flood_combat_elite", 3 + more);
-                add(who, "flood_combat_human", 4);
-                add(who, "flood_pure_stalker", 2);
-            }
-            case 3 -> {
-                add(who, "flood_combat_human", 9 + more);
-                add(who, "flood_infection", 12);
-                add(who, "flood_carrier", 3);
-                creepers(field.add(side.scale(34.0)));
-            }
-            case 4 -> {
-                add(who, "flood_combat_brute", 6 + more);
-                add(who, "flood_combat_elite", 2);
-                shouts("m08_armor");
-            }
-            case 5 -> {
-                add(who, "flood_pure_tank", 2);
-                add(who, "flood_pure_ranged", 2);
-                add(who, "flood_combat_human", 5 + more);
-            }
             default -> {
-                add(who, "flood_combat_brute", 4);
-                add(who, "flood_combat_elite", 4 + more);
-                add(who, "flood_pure_stalker", 3);
-                add(who, "flood_pure_tank", 1 + more / 2);
-                add(who, "flood_infection", 10);
+                add(who, "flood_combat_human", 6 + more);
+                add(who, "flood_combat_brute", 2);
+                add(who, "flood_infection", 9);
+                add(who, "flood_carrier", 2);
+                creepers(field.add(side.scale(34.0)));
+                shouts("m08_armor");
             }
         }
         List<HaloMobEntity> all = comes(FLOOD, field, 17.0, who.toArray(String[]::new));
@@ -680,59 +749,28 @@ final class Outbreak extends Chapter {
         return place("pad");
     }
 
+    /** The wounded are flown out, whether he sees it or only hears of it. */
     private void lifts(Vec3 gate) {
-        int trip = count("trip"), wave = count("wave_" + FLOOD);
-        if (trip >= TRIPS.length || wave <= TRIPS[trip] - 1) {
+        int trip = count("trip"), past = count("flown") + 1;
+        count("flown", past);
+        if (trip >= TRIPS.length) {
             return;
         }
         Vec3 pad = pad(gate);
-        if (lift == null) {
-            lift = Dropships.send(level, "pelican", Team.UNSC, pad, yaw(Vec3.ZERO, out()) + 180.0f, Dropships.Load.of("", false), 26 * SECOND);
-            if (lift == null) {
-                count("trip", trip + 1);
-                says(AWAY[trip]);
-                return;
-            }
-            lift.peaceful(true);
-            gathers(pad);
-        }
-        also(dev.halo3mc.mark.Marks.Mark.at("pad", pad.add(0.0, 5.0, 0.0), dev.halo3mc.mark.Marks.Icon.PLACE, dev.halo3mc.mark.Marks.Tone.NORMAL, "Pelican"));
-        boolean here = lift.stage() == HaloDropship.Stage.HOLDING, off = lift.isRemoved() || lift.stage() != HaloDropship.Stage.COMING && !here;
-        if (here && trip == 2) {
-            says("m08_bread");
-        }
-        for (Villager v : level.getEntitiesOfClass(Villager.class, AABB.ofSize(pad, 70.0, 30.0, 70.0))) {
-            double far = v.position().subtract(pad).horizontalDistance();
-            if (here && far < 5.0 || off && far < 11.0) {
-                v.discard();
-                level.playSound(null, v.blockPosition(), SoundEvents.VILLAGER_YES, SoundSource.NEUTRAL, 0.6f, 1.0f);
-            } else if (v.tickCount % 20 == 0 && (here || far > 12.0)) {
-                v.getNavigation().moveTo(pad.x, pad.y, pad.z, here ? 0.85 : 0.6);
+        if (lift == null && past > (TRIPS[trip] - 45) * SECOND && near(pad, 150.0) != null) {
+            lift = Dropships.send(level, "pelican", Team.UNSC, pad, yaw(Vec3.ZERO, out()) + 180.0f, Dropships.Load.of("", false), 22 * SECOND);
+            if (lift != null) {
+                lift.peaceful(true);
             }
         }
-        if (off) {
+        if (past > TRIPS[trip] * SECOND) {
             lift = null;
             count("trip", trip + 1);
             says(AWAY[trip]);
         }
     }
 
-    /** Enough of them that one sees it is everybody. */
-    private void gathers(Vec3 pad) {
-        int there = level.getEntitiesOfClass(Villager.class, AABB.ofSize(pad, 60.0, 30.0, 60.0)).size();
-        for (int i = there; i < 11; i++) {
-            Villager v = EntityTypes.VILLAGER.create(level, EntitySpawnReason.EVENT);
-            double a = level.getRandom().nextDouble() * Math.PI * 2.0;
-            Vec3 at = ground(pad.x + Math.cos(a) * 13.0 - out().x * 6.0, pad.z + Math.sin(a) * 13.0 - out().z * 6.0);
-            if (v != null && at != null) {
-                v.setPos(at);
-                v.finalizeSpawn(level, level.getCurrentDifficultyAt(v.blockPosition()), EntitySpawnReason.EVENT, null);
-                level.addFreshEntity(v);
-            }
-        }
-    }
-
-    /** The cave falls in, as the Arbiter has said. @return whether it has */
+    /** The cave falls in. @return whether it has */
     private boolean falls() {
         if (flag("made_rubble")) {
             return true;

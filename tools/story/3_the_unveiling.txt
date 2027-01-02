@@ -151,24 +151,18 @@ adeyemi | steely | - | Understood. All units, pull back from that cave. Now.
 
 = MISSION 8: OUTBREAK. Act 3, campaign only.
 
-## m08_ridge [campaign]: Cutscene. Dusk on the ridge, the village below and the Scarab beside you
-cortana | grim | - | It's heading straight for them. Sixty people, and one old gate.
+## m08_ridge [campaign]: Cutscene. Dusk on the ridge, his own base below and the Scarab behind them
+cortana | grim | - | It's heading straight for our base. Sixty people, and half of them can't walk.
 adeyemi | urgent | radio | I can fly them out, but I'm down to two Pelicans. I need forty minutes, Chief.
 chief | certain | - | You'll have them.
 arbiter | grave | - | It will not be enough. As long as that portal stands open, there will always be more.
 cortana | grim | - | He's right. And nothing we can carry will even scratch it.
-arbiter | resolute | - | Then I will take this. Hold the village until it is done.
-cortana | wary | - | Have you ever driven one?
-arbiter | proud | - | I commanded a fleet.
-cortana | dry | - | That's not a yes.
+chief | certain | - | Then we won't carry it.
+arbiter | resolute | - | Go when the time comes. I will stand at your gate.
+cortana | warm | - | He does prefer gates.
 
-## m08_dig [campaign]: In the village, ten minutes before the Flood comes
+## m08_dig [campaign]: At the gate of his base, before the Flood comes
 vance | commanding | - | You heard the Commander. Forty minutes. Nothing gets through this gate. Dig in.
-
-## m08_flower [campaign]: An iron golem gives Dunn a flower
-dunn | uncertain | - | Is that... good?
-vance | dry | - | Just say thank you.
-dunn | shy | - | Thank you.
 
 ## m08_pigs [campaign]: The radio switches itself on
 corner | timid | - | Reclaimer? I would like to help. I could send some pigs.
@@ -178,6 +172,17 @@ chief | flat | - | Send all of them.
 
 ## m08_contact [campaign]: The first wave reaches the gate
 vance | shocked | shouting | Contact! Pigs! What happened to those pigs?!
+
+## m08_go [campaign]: The first waves are beaten, and he has to go. The Scarab stands on the ridge
+cortana | tense | - | There's no end to them. It has to be now, Chief. The Scarab's still up on the ridge.
+vance | steely | - | We've got the gate, sir. Go break something.
+
+## m08_mouth [campaign]: The cave comes into sight, with him at the controls of the Scarab
+cortana | focused | - | There's the cave. Put everything this thing has into that black frame, and don't stop until it falls.
+
+## m08_closed [campaign]: The portal falls in on itself
+cortana | relieved | - | It's down. Nothing else is coming through.
+chief | alert | - | Vance. It's done.
 
 ## m08_holding [campaign]: The gate holds. One of these at a time
 vance | steely | shouting | Gate's holding!
@@ -194,39 +199,44 @@ adeyemi | brisk | - | First Pelican's away. Fifteen out, forty-five to go.
 ## m08_second [campaign]: The second Pelican leaves
 adeyemi | tense | - | That's thirty. We're halfway, Chief.
 
-## m08_bread [campaign]: Villagers board the third Pelican
-dunn | exasperated | shouting | That's everybody from the bakery, sir! He won't leave without the bread!
-
 ## m08_third [campaign]: The third Pelican leaves
 adeyemi | tense | - | Third one's away. One more trip. Hold on.
 
 ## m08_armor [campaign]: The first wave with armor on
 cortana | horrified | - | Those were Brutes. They've still got their armor.
 
-## m08_cave [campaign]: Late in the defense
-arbiter | resolute | radio | The cave is ahead of me. Hold a little longer, Spartan.
-
 ## m08_bought [campaign]: Hundreds of creepers have walked into the Flood
 cortana | brisk | - | That bought us a few minutes. Reload while you can.
 
-## m08_gate [campaign]: Cutscene. The last Pelican is loading, and the gate is failing
-cortana | urgent | - | Sergeant, that gate won't last. Fall back to the Pelican.
+## m08_gate [campaign]: Cutscene. At the same time at the gate. It is failing, and the squad falls back one half at a time
+cortana | urgent | radio | Sergeant, that gate won't last. Fall back to the Pelican.
 vance | steely | shouting | Negative. They're still loading the wounded. Two more minutes. We can hold it for two minutes.
-vance | firm | - | Stay on that wall, Chief. If your side goes, nobody gets out.
-arbiter | grave | radio | It is done. The portal is closed.
+vance | commanding | shouting | First half, back to the ship! Second half, cover them! Go!
+dunn | panicking | shouting | Sarge! Tanaka's down!
+vance | steely | - | I've got him. Keep moving, Private.
+
+## m08_silent [campaign]: On the way back to the base. Nobody answers
+cortana | worried | - | Vance, it's closed. You can come off that gate now. ...Sergeant?
+~ 2.5
+chief | grim | quiet | Hold on.
 
 ## m08_morning [campaign]: Cutscene. Sunrise. Dunn sits at the gate with Vance's helmet
 dunn | hollow | quiet | She said two minutes, sir. She held it for four.
 chief | gentle | quiet | I know.
 
-## m08_answer [campaign]: Cutscene. Gorvane at a Covenant radio, high on the citadel
+## m08_answer [campaign]: Cutscene. Gorvane at a Covenant radio, high on the citadel. At first there is only noise
 gorvane | weary | slow | This is Gorvane. I have the ring. I have the Icon. Open the gates.
+~ 3.0
+brute | uncertain | - | Nobody answers, Chieftain.
+gorvane | calm | slow | The Demon broke our tower. The sky is open again. Listen.
+~ 2.5
 herald | weary | recording | ...to any who still hear this. High Charity has fallen. The Prophet of Truth is dead. There is no Covenant. Go home, if you have one.
+~ 1.5
 brute | fearful | - | That message is old, Chieftain. We never heard it before. The tower you had us build the day we landed, to hide the ring...
 gorvane | broken | quiet | Brother.
-gorvane | calm | slow | The Great Journey gives back everyone who was lost. That is the promise. Everyone.
+gorvane | bitter | slow | They cast us out. They called us unworthy. And now nobody is left to take it back.
 brute | fearful | - | What do we do, Chieftain?
-gorvane | calm | slow | We light it. And then he can tell me himself that he was right.
+gorvane | calm | slow | We light it. If only the gods are left to judge us, then let them look.
 gorvane | calm | quiet | The Demon will come for the Icon. Let him come.
 
 ## m08_dunn [campaign]: Dunn at your base, between missions, after her death. One of these at a time

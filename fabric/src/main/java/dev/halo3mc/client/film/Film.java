@@ -380,7 +380,7 @@ public final class Film {
     public boolean ready() {
         if (!ready) {
             waited += Pictures.seconds();
-            ready = there(scene()) && clears(scene(), 9_000_000L) || waited > PATIENCE;
+            ready = there(scene()) && clears(scene(), 40_000_000L) || waited > PATIENCE;
             if (ready && room.containsKey(scene())) {
                 room.get(scene()).begins();
             }

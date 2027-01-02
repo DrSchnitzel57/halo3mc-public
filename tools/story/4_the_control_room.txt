@@ -62,9 +62,9 @@ corner | matter-of-fact | - | The second was faster.
 arbiter | grave | hushed | They let us pass. They have seen what is behind us.
 
 ## m10_question [campaign]: Cutscene. Gorvane waits beside the core with the Index
-gorvane | calm | slow | Come, Demon. Put your hand where it belongs. My brother has waited long enough.
-chief | steady | - | It won't bring him back.
-gorvane | certain | - | It brings back everyone. That is the promise.
+gorvane | calm | slow | Come, Demon. Put your hand where it belongs. The gods have waited long enough.
+chief | steady | - | Nobody is waiting, Gorvane.
+gorvane | certain | - | The worthy will rise. That is the promise.
 chief | steady | - | It kills everyone. That's all it does.
 gorvane | scornful | slow | And you, Arbiter? They say you stood in a room like this one before.
 arbiter | grave | - | I did. The chieftain who stood there believed what you believe. I told him the truth, and he would not hear it.
@@ -75,8 +75,8 @@ gorvane | uncertain | slow | Oracle. I asked you how the ring is lit. I never as
 corner | meek | - | No. You didn't.
 gorvane | firm | - | I am asking.
 corner | honest | slow | It kills everything that can think, for twenty-five thousand light-years. Then the Flood has nothing left to eat. That is what it is for. It was never for anything else.
-gorvane | quiet | slow | And the dead?
-corner | sorry | quiet | They stay dead. I am sorry. I thought you knew. You seemed so sure.
+gorvane | quiet | slow | And the Journey?
+corner | sorry | quiet | There isn't one. I am sorry. I thought you knew. You seemed so sure.
 gorvane | broken | quiet | My brother said there was nothing at the end of it. I killed him so the others would not hear.
 
 ## m10_bridge [campaign]: Cutscene. The far door opens, the way a door is supposed to
@@ -151,7 +151,7 @@ corner | exhausted | slow | Forty-one. That is all of them.
 hestus | gentle | slow | Brother.
 cortana | horrified | quiet | That's not him. That's the Flood. They buried his brother here, and it found the body. It has his voice, and everything he knew.
 hestus | gentle | quiet | Demon. They all talk about you in here.
-hestus | gentle | slow | You were right, brother. Everyone comes back. Put it down, and come and see.
+hestus | gentle | slow | You were right, brother. There is a place for all of us. Put it down, and come and see.
 gorvane | calm | slow | My brother never once told me I was right.
 
 ## m10_run [campaign]: Goal. The floor begins to sink

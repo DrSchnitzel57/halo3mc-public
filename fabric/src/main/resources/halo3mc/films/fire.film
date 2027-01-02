@@ -1,6 +1,6 @@
 # Cards, and a few words that were due for a long time.
 talk m05_fire
-cast vance film:objects/characters/marine/marine_female/marine_female@fem3 graph objects/characters/marine/marine
+cast vance film:objects/characters/marine/marine_female/marine_female@fem2 graph objects/characters/marine/marine
 cast dunn marine graph objects/characters/marine/marine
 cast chief masterchief
 cast arbiter arbiter

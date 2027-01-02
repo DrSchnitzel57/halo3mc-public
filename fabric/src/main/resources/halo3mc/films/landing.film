@@ -8,10 +8,21 @@ cast adeyemi film:objects/characters/marine/marine_female/marine_female@fem1 gra
 cast sarge marine_sgt graph objects/characters/marine/marine holds battle_rifle
 cast one marine graph objects/characters/marine/marine holds assault_rifle
 cast two marine graph objects/characters/marine/marine holds battle_rifle
+cast hurt marine graph objects/characters/marine/marine
+cast lame marine graph objects/characters/marine/marine
+cast osei marine graph objects/characters/marine/marine
 mark ramp -3.2 2.2
 mark wall -26 2.6 15
 chief at -10.6 6.6 facing ramp
 chief looks pelican
+# those he has held the field for
+hurt at -14.6 11.4 facing chief
+hurt plays act_injured_gut:idle:var1
+lame at -12.6 12.4 facing ramp
+lame plays act_injured_ankle:idle:var2
+lame looks pelican
+osei at -13.8 10.6 facing hurt
+osei plays act_medic:idle:var0
 adeyemi gone
 sarge gone
 one gone
@@ -31,7 +42,7 @@ one at -0.2 0.35 0.9 facing ramp
 two at -0.9 0.35 2.0 facing ramp
 +0.2 one here
 +0.2 two here
-+1.0 one runs to -9.5 -7.5 facing 20
++1.0 one runs to -11.7 11.5 facing lame
 +1.4 two runs to -5.4 8.6 facing 160
 wait 2.2
 sarge at 0.3 0.35 0.6 facing ramp
@@ -75,7 +86,9 @@ adeyemi looks sarge
 say 5 after 0.5
 <0.6 sarge looks wall
 <1.0 sarge does point to wall
-one runs to -17 8.6
+lame plays nothing
++0.3 lame walks to ramp pace 0.9
++0.2 one walks to -4.5 4.0 pace 0.95
 two runs to -15.5 12.5
 +0.5 sarge runs to -14 10.5
 fade out 0.9

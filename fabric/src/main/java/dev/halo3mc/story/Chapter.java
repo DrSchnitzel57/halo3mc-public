@@ -30,7 +30,7 @@ abstract class Chapter {
     static final String LASTS = "halo3mc.lasts";
     /** Those who look like nobody else. */
     static final java.util.Map<String, String> FACES = java.util.Map.of("adeyemi", "film:objects/characters/marine/marine_female/marine_female@fem1",
-            "vance", "film:objects/characters/marine/marine_female/marine_female@fem3");
+            "vance", "film:objects/characters/marine/marine_female/marine_female@fem2");
     private static final String NOBODY = new UUID(0L, 0L).toString();
     private static final int SECOND = 20;
     /** Scenes out in the open in which one has to see whom one meets. Those of a night have their own hour. */

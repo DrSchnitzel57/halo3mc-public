@@ -93,23 +93,33 @@ final class Clearing {
             return;
         }
         Vector3f at = new Vector3f();
-        eyes.lens().at(eyes.since() + Math.min(t - before, shot.frames() / Reel.RATE), scene.line(), this::made, film::stageGround, at, new Quaternionf());
+        Quaternionf turn = new Quaternionf();
+        eyes.lens().at(eyes.since() + Math.min(t - before, shot.frames() / Reel.RATE), scene.line(), this::made, film::stageGround, at, turn);
         ball(at, 0.55);
-        for (int i : eyes.lens().sees()) {
-            Troupe.Part p = troupe.parts.get(i);
-            if (p.bones == null || !p.here(t)) {
+        // Everybody who is in the picture and not far off is to be seen, and whatever it looks at.
+        Vector3f ahead = turn.transform(new Vector3f(0.0f, 0.0f, -1.0f)), goal = eyes.lens().spot(at);
+        if (goal != null) {
+            free(at, goal);
+        }
+        for (Troupe.Part p : troupe.parts) {
+            if (p.bones == null || p.flesh == null || !p.here(t)) {
                 continue;
             }
-            for (float up : new float[] {0.05f, -0.75f * p.size()}) {
-                Vector3f to = new Vector3f(p.eyes()).add(0.0f, up, 0.0f), by = new Vector3f(to).sub(at);
-                float far = by.length();
-                if (far > 48.0f) {
-                    continue;
-                }
-                for (float k = 0.3f; k < far - 0.3f; k += 0.35f) {
-                    ball(new Vector3f(by).mul(k / far).add(at), k < 2.0f ? 0.30 : 0.16);
-                }
+            Vector3f by = new Vector3f(p.eyes()).sub(at);
+            float far = by.length();
+            if (!eyes.lens().sees().contains(p.number) && (far > 22.0f || far > 0.5f && by.dot(ahead) / far < 0.87f)) {
+                continue;
             }
+            free(at, new Vector3f(p.eyes()).add(0.0f, 0.05f, 0.0f));
+            free(at, new Vector3f(p.eyes()).add(0.0f, -0.8f * p.size(), 0.0f));
+        }
+    }
+
+    private void free(Vector3f at, Vector3f to) {
+        Vector3f by = new Vector3f(to).sub(at);
+        float far = by.length();
+        for (float k = 0.3f; far < 48.0f && k < far - 0.3f; k += 0.35f) {
+            ball(new Vector3f(by).mul(k / far).add(at), k < 2.0f ? 0.30 : 0.16);
         }
     }
 
@@ -160,6 +170,7 @@ final class Clearing {
                 level.setBlock(at, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
             }
         }
+        dev.halo3mc.Halo3Mod.LOGGER.info("Scene {}: {} blocks are not shown", scene.name(), gone.size());
     }
 
     /** Everything is there again. */

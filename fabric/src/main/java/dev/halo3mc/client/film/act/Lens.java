@@ -39,6 +39,8 @@ public final class Lens {
     /** What a place of its own steps back from, and how much, so that it need not see wider than that. */
     private final Vector3f about = new Vector3f(), before = new Vector3f();
     private float back = 1.0f, step, looks, signed = 1.0f;
+    /** Which way he faced when it was put there. */
+    private final Vector3f faced = new Vector3f(0.0f, 0.0f, -1.0f);
     /** Where it thinks the heads of those it is about are. */
     private final Vector3f[] heads = {new Vector3f(), new Vector3f()};
 
@@ -94,6 +96,11 @@ public final class Lens {
         List<Integer> all = new java.util.ArrayList<>(who);
         all.add(on.who());
         return all;
+    }
+
+    /** The place it looks at when that is nobody, as seen from there; null when it is somebody, or only a way to look. */
+    public Vector3f spot(Vector3f from) {
+        return on == null || on.place() == null ? null : new Vector3f(on.place());
     }
 
     public int main() {
@@ -247,6 +254,9 @@ public final class Lens {
         Troupe.Part a = part(who.size() - 1);
         float size = a.size();
         Vector3f eyes = head(0, a, fresh);
+        if (fresh) {
+            faced.set(kind == Kind.WIDE ? part(0).front() : a.shows()); // it does not swing round with whoever turns
+        }
         float in = Float.isNaN(push) ? (still ? 0.0f : 0.05f) : push;
         float closer = (1.0f - in * u) * away;
         switch (kind) {
@@ -265,7 +275,7 @@ public final class Lens {
                 float seen = seen() * size * crest(a);
                 signed = fresh ? new Vector3f(look).cross(0.0f, 1.0f, 0.0f).dot(side) > 0.0f ? -1.0f : 1.0f : signed; // it stays on its side of him
                 float sign = signed;
-                Vector3f out = Float.isNaN(from) ? turned(look, sign * angle + orbit * u) : turned(a.shows(), from + orbit * u);
+                Vector3f out = Float.isNaN(from) ? turned(look, sign * angle + orbit * u) : turned(faced, from + orbit * u);
                 float far = seen / (1.40f * tall) * closer;
                 if (kind == Kind.HAND && a.flesh != null && a.flesh.whole()) {
                     eyes.set(a.flesh.wrist(a.bones, Flesh.LEFT).lerp(a.flesh.wrist(a.bones, Flesh.RIGHT), a.held.equals("unarmed") ? 1.0f : 0.5f));
@@ -321,7 +331,7 @@ public final class Lens {
                 if (fresh) {
                     side.set(who.size() > 1 && Float.isNaN(from) ? line.beside(level(new Vector3f(part(1).stands()).sub(part(0).stands())), cross) : lead.front());
                 }
-                Vector3f out = Float.isNaN(from) ? turned(side, 24.0 + orbit * u) : turned(lead.front(), from + orbit * u);
+                Vector3f out = Float.isNaN(from) ? turned(side, 24.0 + orbit * u) : turned(faced, from + orbit * u);
                 float far = (reach + 1.9f * size) / half * 1.15f * closer;
                 middle.y += 1.15f * size;
                 want.set(middle).add(out.mul(far)).add(0.0f, 0.35f * size + 0.10f * far, 0.0f);

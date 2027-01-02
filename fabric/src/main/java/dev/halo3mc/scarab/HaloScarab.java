@@ -1109,6 +1109,11 @@ public final class HaloScarab extends Entity implements HullCarrier, Bodies.Fram
         }
     }
 
+    /** Which way its big gun points. */
+    public Vec3 aims() {
+        return Vec3.directionFromRotation(-stance.headPitch, stance.yaw + stance.headYaw);
+    }
+
     /** What its big gun does: nothing at 0, gathering strength up to 1, burning above that. */
     public float beam() {
         return stance.beam;

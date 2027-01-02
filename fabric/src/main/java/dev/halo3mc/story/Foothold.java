@@ -222,7 +222,7 @@ final class Foothold extends Chapter {
         crash.tells(true);
         crash.holder = null;
         place("crash", Vec3.atBottomCenterOf(found));
-        looks = null;
+        forgets("beds");
         flag("fresh", true);
         step(GO);
         dev.halo3mc.Halo3Mod.LOGGER.info("First Foothold: the landing site is at {}, the Pelican at {}", place("base"), place("crash"));
@@ -315,6 +315,11 @@ final class Foothold extends Chapter {
             }
             m.setPermanentlyInvulnerable(true);
             Vec3 to = ground(own.x, own.z);
+            if (!up && to != null && !said("m02_marines") && m.position().distanceTo(to) > 6.0) {
+                m.stage().stop();
+                m.teleportTo(to.x, to.y, to.z);
+                m.hold(to);
+            }
             if (up && !kept.getBooleanOr("up_" + who, false)) {
                 // Nobody sees them get here faster than they can walk: they come over the edge of the hill.
                 if (m.position().distanceTo(base) > 75.0 && near(m.position(), 40.0) == null) {
@@ -345,8 +350,10 @@ final class Foothold extends Chapter {
         if (known != null) {
             return known;
         }
+        List<AABB> hulls = level.getEntitiesOfClass(HaloProp.class, AABB.ofSize(crash, 110.0, 60.0, 110.0), p -> dev.halo3mc.physics.hull.Hulls.hasHull(p.what())).stream()
+                .map(p -> p.getBoundingBox().inflate(1.0)).toList();
         double least = 1e9, toward = Math.atan2(base.z - crash.z, base.x - crash.x);
-        for (double far = 15.0; far <= 33.0; far += 3.0) {
+        for (double far = 15.0; far <= 39.0; far += 3.0) {
             for (int i = 0; i < 16; i++) {
                 double a = toward + i * Math.PI / 8.0;
                 Vec3 at = ground(crash.x + Math.cos(a) * far, crash.z + Math.sin(a) * far);
@@ -354,6 +361,8 @@ final class Foothold extends Chapter {
                     return null; // the land there has not come yet
                 }
                 double rough = far * 0.12 + Math.abs(Math.sin((a - toward) / 2.0)) * 2.0;
+                Vec3 here = at;
+                rough += hulls.stream().anyMatch(h -> h.contains(here.add(0.0, 1.0, 0.0))) ? 30.0 : 0.0;
                 for (int k = 0; k < 24; k++) {
                     double b = k * Math.PI / 4.0, r = 2.0 + k / 8 * 2.2;
                     Vec3 by = ground(at.x + Math.cos(b) * r, at.z + Math.sin(b) * r);
@@ -361,6 +370,7 @@ final class Foothold extends Chapter {
                     if (by != null && !level.noCollision(new AABB(by.x - 0.4, by.y + 0.2, by.z - 0.4, by.x + 0.4, by.y + 2.2, by.z + 0.4))) {
                         rough += 3.0;
                     }
+                    rough += by != null && hulls.stream().anyMatch(h -> h.contains(by.add(0.0, 1.0, 0.0))) ? 2.5 : 0.0;
                 }
                 if (rough < least) {
                     least = rough;
@@ -370,6 +380,7 @@ final class Foothold extends Chapter {
         }
         if (best != null) {
             place("beds", best);
+            dev.halo3mc.Halo3Mod.LOGGER.info("First Foothold: the wounded lie at {}", best);
         }
         return best;
     }
