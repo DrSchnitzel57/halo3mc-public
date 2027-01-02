@@ -147,7 +147,7 @@ final class Yard extends Chapter {
             }
             default -> {
                 Vec3 cave = cave();
-                if (cave != null && plays("frame", new Scout.Stand(cave, 0.0f), "m05_frame")) {
+                if (cave != null && plays("frame", new Scout.Stand(cave, 180.0f), "m05_frame")) {
                     hour(0L, 9000L, 200L);
                     return false;
                 }

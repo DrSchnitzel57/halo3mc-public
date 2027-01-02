@@ -109,14 +109,18 @@ abstract class Chapter {
 
     /** Forgets what was said and done, but not where it is or who is in it. */
     void again() {
+        again(kept);
+        waiting.clear();
+        until = 0L;
+        saga.setDirty();
+    }
+
+    static void again(CompoundTag kept) {
         for (String key : List.copyOf(kept.keySet())) {
             if (!key.matches("(is|lost|even|made|band|turn)_.*|.*_[xyz]|turned|faces|real|village|scarab")) {
                 kept.remove(key);
             }
         }
-        waiting.clear();
-        until = 0L;
-        saga.setDirty();
     }
 
     Vec3 place(String name) {
@@ -645,6 +649,9 @@ abstract class Chapter {
 
     /** Has it be some time of the day for a scene, when it is not about that already; the clock only ever goes on. */
     void hour(long from, long to, long then) {
+        if (!all.isEmpty() && Cutscene.watching(all.getFirst())) {
+            return; // the sun does not jump while somebody looks at it
+        }
         var server = level.getServer();
         var clock = server.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.WORLD_CLOCK).getOrThrow(net.minecraft.world.clock.WorldClocks.OVERWORLD);
         long now = server.clockManager().getInstance(clock).totalTicks(), hour = Math.floorMod(now, 24000L);

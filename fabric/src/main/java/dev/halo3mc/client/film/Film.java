@@ -184,10 +184,15 @@ public final class Film {
         }
     }
 
+    /** Whether no sky is over the stage, so that it is the same there at any hour. */
+    private boolean under(net.minecraft.client.multiplayer.ClientLevel level) {
+        return !level.dimensionType().hasSkyLight() || level.getBrightness(net.minecraft.world.level.LightLayer.SKY, net.minecraft.core.BlockPos.containing(here.x, here.y + 1.5, here.z)) < 3;
+    }
+
     /** What light there is for them: that of the day, or where no sky ever is, of whatever burns there. */
     private int lit() {
         var level = Minecraft.getInstance().level;
-        if (!outside || level == null || level.dimensionType().hasSkyLight()) {
+        if (!outside || level == null || !under(level)) {
             return 0x00F00000;
         }
         int near = 0;
@@ -272,8 +277,14 @@ public final class Film {
                 || who instanceof dev.halo3mc.entity.HaloCorpse || who instanceof net.minecraft.world.entity.item.ItemEntity)
                 && who.position().distanceToSqr(on.here) < 90.0 * 90.0
                 // A cow or a village's golem may be seen farther off, but does not walk in front of the camera.
+                || who instanceof dev.halo3mc.vehicle.HaloVehicleEntity && who.position().distanceToSqr(on.here) < 13.0 * 13.0 // whatever somebody has parked there
                 || who instanceof net.minecraft.world.entity.LivingEntity && (who.position().distanceToSqr(on.here) < 15.0 * 15.0
                 || who.position().distanceToSqr(Minecraft.getInstance().gameRenderer.mainCamera().position()) < 8.0 * 8.0));
+    }
+
+    /** Whether a fire there burns without smoke: that would stand before the faces. */
+    public static boolean clears(net.minecraft.core.BlockPos fire) {
+        return on != null && on.outside && fire.distToCenterSqr(on.here.x, on.here.y, on.here.z) < 12.0 * 12.0;
     }
 
     /** Whether its picture is what one sees by now. */
@@ -732,8 +743,9 @@ public final class Film {
         }
         float high = dev.halo3mc.client.model.HaloLighting.height();
         // At night it is the moon that is helped, as films do: cooler, and with an edge of light round whoever stands before the dark.
-        float night = !level.dimensionType().hasSkyLight() ? 0.0f : Math.clamp(-high / 0.18f, 0.0f, 1.0f);
-        float day = !level.dimensionType().hasSkyLight() ? 0.35f : Math.clamp((high + 0.2f) / 0.2f, 0.26f, 0.7f) * (1.0f - 0.4f * level.getRainLevel(1.0f));
+        boolean under = under(level);
+        float night = under ? 0.0f : Math.clamp(-high / 0.18f, 0.0f, 1.0f);
+        float day = under ? 0.38f : Math.clamp((high + 0.2f) / 0.2f, 0.26f, 0.7f) * (1.0f - 0.4f * level.getRainLevel(1.0f));
         float much = day * switch (lens.kind) {
             case TIGHT, CLOSE -> 1.0f;
             case MEDIUM, OVER, TWO, LEAD -> 0.8f;

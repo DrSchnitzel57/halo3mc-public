@@ -8,6 +8,10 @@ gorvane looks frame
 gorvane walks to 0 -3.2 pace 1.45
 brute at 2.5 2.2 facing gorvane
 brute looks gorvane
+lamp soul at -4.6 1.0 -1.6 rgb 0.5 2.6 3.0 reach 8 flicker 0.12
+lamp other at 4.6 1.0 2.0 rgb 0.5 2.4 2.8 reach 8 flicker 0.1
+lamp high at 2.6 5.2 1.4 rgb 2.0 1.9 2.2 reach 12
+lamp behind at 0 2.8 -7.2 rgb 2.2 0.9 3.4 reach 7
 cut at -2.4 0.6 7.6 > -1.9 0.8 5.9 on 0.2 2.4 -5 mm 24
 fade in 1.5
 wait 4.6
@@ -16,7 +20,7 @@ brute looks freely
 brute faces gorvane
 say 1 rest 0.5
 <2.4 brute does shrug
-cut at 3.0 1.8 -4.6 > 2.7 1.9 -4.6 on gorvane mm 30
+cut at 3.2 1.8 -4.05 > 2.9 1.9 -3.95 on gorvane mm 30
 +0.3 gorvane does grip left to frame for 6.5
 say 2 after 0.9
 <1.8 cut close gorvane from 32 push 0.14

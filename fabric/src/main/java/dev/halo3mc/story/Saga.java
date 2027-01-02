@@ -304,6 +304,18 @@ public final class Saga extends SavedData {
             return false;
         }
         close();
+        Saga saga = of(server);
+        List<Campaign.Milestone> steps = Campaign.milestones();
+        for (int i = mission; i < steps.size(); i++) {
+            Chapter.again(saga.own(steps.get(i).id())); // all of them are still to come
+            if (steps.get(i).id().equals(Flight.ID) && saga.own(Flight.ID).getBooleanOr("made_field", false)) {
+                // Where the citadel was there is grass by now, so it is built again.
+                saga.own(Flight.ID).remove("made_field");
+                saga.own(Flight.ID).remove("made_road");
+                saga.own(Road.ID).remove("made_citadel");
+            }
+        }
+        saga.setDirty();
         return tells(server);
     }
 }
