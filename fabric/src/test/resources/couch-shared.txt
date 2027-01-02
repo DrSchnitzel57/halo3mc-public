@@ -40,6 +40,8 @@ film.act.Gesture.ALL
 film.act.InPlay.ALL
 film.act.InPlay.SHAPES
 film.act.InPlay.TROUPE
+film.act.Ways.LINES
+film.act.Ways.WHO
 fx.FxBeam.COLOUR
 fx.FxBeam.IN
 fx.FxBeam.V

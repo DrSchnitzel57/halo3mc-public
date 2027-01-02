@@ -223,6 +223,8 @@ public final class Inside {
             int since = IN.merge(p.getUUID(), 1, Integer::sum);
             if (since == 1) {
                 rooms(p.level(), wreck);
+            }
+            if (since % 40 == 1) { // again and again: his game forgets it when it takes long to get here, and then there is no sky outside
                 ServerPlayNetworking.send(p, new FallMessage(Fall.Stage.WRECK.ordinal(), Math.floorMod(Math.round(wreck.yaw()), 360), 100000, 100000, -1, false, false));
             }
             if (p.isSpectator()) {

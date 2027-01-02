@@ -1,6 +1,8 @@
 package dev.halo3mc.client.map;
 
 import dev.halo3mc.arena.HaloProp;
+import dev.halo3mc.dropship.HaloDropship;
+import dev.halo3mc.scarab.HaloScarab;
 import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -15,7 +17,7 @@ import net.minecraft.world.entity.Entity;
 public final class Giants {
     /** From this size on, in blocks. */
     private static final double BIG = 32.0;
-    private static List<BlockPos> at = List.of();
+    private static List<Entity> all = List.of();
 
     private Giants() {
     }
@@ -25,20 +27,25 @@ public final class Giants {
     }
 
     private static void tick(Minecraft mc) {
-        List<BlockPos> now = null;
+        List<Entity> now = null;
         if (mc.level != null) {
             for (Entity e : mc.level.entitiesForRendering()) {
-                if (e instanceof HaloProp p && (p.what().contains("frigate") || p.getBoundingBox().getSize() > BIG)) {
+                if (e instanceof HaloScarab || e instanceof HaloDropship || e instanceof HaloProp p && (p.what().contains("frigate") || p.getBoundingBox().getSize() > BIG)) {
                     now = now == null ? new ArrayList<>() : now;
-                    now.add(p.blockPosition());
+                    now.add(e);
                 }
             }
         }
-        at = now == null ? List.of() : now;
+        all = now == null ? List.of() : now;
     }
 
     /** Whether one of them has its middle there. */
     public static boolean at(BlockPos pos) {
-        return !at.isEmpty() && at.contains(pos);
+        for (Entity e : all) {
+            if (e.blockPosition().equals(pos)) {
+                return true;
+            }
+        }
+        return false;
     }
 }

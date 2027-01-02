@@ -400,6 +400,18 @@
     }
    ]
   ],
+  "m02_down": [
+   [
+    {
+     "who": "cortana",
+     "says": "There's a Pelican down, right on our way. Somebody just switched its beacon on by hand."
+    },
+    {
+     "who": "chief",
+     "says": "Survivors."
+    }
+   ]
+  ],
   "m02_marines": [
    [
     {
@@ -416,11 +428,11 @@
     },
     {
      "who": "vance",
-     "says": "No, sir. Private Dunn fell in a hole."
+     "says": "Four, sir. Two of them won't see tomorrow without a surgeon."
     },
     {
      "who": "dunn",
-     "says": "It was a very square hole, sir. You don't see them coming."
+     "says": "I fell in a hole, sir. I'm fine. It was a very square hole."
     }
    ]
   ],
@@ -428,7 +440,15 @@
    [
     {
      "who": "vance",
-     "says": "There's a big gun on that ridge keeping our birds away. Take it out, and the Commander can land."
+     "says": "There's a medical ship up there. It's been circling since this morning. Every time it comes down, that gun on the ridge takes a shot at it."
+    },
+    {
+     "who": "chief",
+     "says": "Then the gun goes first."
+    },
+    {
+     "who": "vance",
+     "says": "Corporal Reyes stays with the wounded. Dunn and I go with you, sir."
     }
    ]
   ],
@@ -504,16 +524,28 @@
     }
    ]
   ],
-  "m02_wall": [
+  "m02_field": [
    [
     {
+     "who": "adeyemi",
+     "says": "That gun's burning, I can see it from here. The medical ship is coming down for your wounded. Four minutes."
+    },
+    {
      "who": "cortana",
-     "says": "No walls, no cover, and about three minutes."
+     "says": "The beacon called for help before we got to it. The Brutes are closer than four minutes."
+    },
+    {
+     "who": "vance",
+     "says": "Reyes is bringing the wounded up the hill now. They can't run back down it, sir."
     },
     {
      "who": "chief",
-     "says": "There's dirt."
-    },
+     "says": "They won't have to."
+    }
+   ]
+  ],
+  "m02_wall": [
+   [
     {
      "who": "cortana",
      "says": "...You're going to build a wall. Out of dirt."
@@ -592,15 +624,11 @@
     }
    ]
   ],
-  "m02_held_bare": [
+  "m02_clear": [
    [
     {
      "who": "cortana",
-     "says": "What happened to the wall?"
-    },
-    {
-     "who": "chief",
-     "says": "Didn't need it."
+     "says": "Field's clear. Commander, bring them in."
     }
    ]
   ],

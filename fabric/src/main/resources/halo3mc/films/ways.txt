@@ -1,0 +1,42 @@
+# What people do with themselves while they only stand there, and how they point and wave: small moves out of ordinary play, never any of a scene.
+# who <graph of whoever plays> <name here> <graph the moves are from>
+# <name here> <what the hands hold> rest: what he stands in. @a-b: he comes into it up to picture a, stays between a and b, and goes out of it again;
+#   @ alone goes round and round. now: what he does once in between. Everything else is called like the gesture of a script that it stands for.
+who objects/characters/marine/marine marine objects/characters/marine/marine
+who objects/characters/masterchief/masterchief chief objects/characters/marine/marine
+who objects/characters/elite/elite elite objects/characters/elite/elite
+who objects/characters/dervish/dervish elite objects/characters/elite/elite
+who objects/characters/brute/brute brute objects/characters/brute/brute
+
+chief rifle rest combat:rifle:posing:var7@24-78 combat:rifle:posing:var6@24-96
+chief unarmed rest combat:unarmed:idle@
+marine rifle rest combat:rifle:posing:var6@24-96 combat:rifle:posing:var4@22-88 combat:rifle:posing:var7@24-78
+marine rifle now combat:rifle:posing:var3 combat:rifle:posing:var5
+marine pistol rest combat:unarmed:idle@
+marine unarmed rest patrol:unarmed:any:idle@ combat:unarmed:idle@
+marine unarmed now patrol:unarmed:posing:var1 patrol:unarmed:posing:var2
+elite rifle rest patrol:rifle:idle@
+elite rifle now patrol:rifle:posing:var1 patrol:rifle:posing:var2
+elite sword rest patrol:sword:idle@
+elite sword now patrol:sword:posing:var1 patrol:sword:posing:var4
+elite unarmed rest patrol:unarmed:idle@
+elite unarmed now patrol:unarmed:posing:var0 patrol:unarmed:posing:var2
+brute unarmed rest patrol:unarmed:idle@
+brute unarmed now patrol:unarmed:posing:var1 patrol:unarmed:posing:var2
+brute rifle rest act_guard_4:idle:var1@ act_guard_2:idle:var1@
+brute hammer rest act_guard_3:idle:var1@ act_guard_1:idle:var1@
+
+chief,marine rifle point combat:rifle:point
+chief,marine unarmed point patrol:unarmed:point
+chief,marine rifle wave combat:rifle:wave
+chief,marine unarmed wave combat:unarmed:wave
+chief,marine rifle fist combat:rifle:shakefist:var1
+chief,marine unarmed fist combat:unarmed:shakefist:var1
+elite unarmed point patrol:unarmed:point
+elite rifle point combat:rifle:point
+elite sword point combat:sword:signal_attack
+elite rifle wave combat:rifle:wave
+brute unarmed point patrol:unarmed:point:var1
+brute rifle point armored:rifle:point
+brute rifle fist armored:rifle:shakefist:var1
+brute hammer point combat:hammer:point

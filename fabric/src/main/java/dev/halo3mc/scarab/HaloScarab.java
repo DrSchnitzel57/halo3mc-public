@@ -1109,6 +1109,11 @@ public final class HaloScarab extends Entity implements HullCarrier, Bodies.Fram
         }
     }
 
+    /** What its big gun does: nothing at 0, gathering strength up to 1, burning above that. */
+    public float beam() {
+        return stance.beam;
+    }
+
     /** A marker on the machine, in the world; the middle of the hull when there is none of that name. */
     public Vec3 marker(String name) {
         Matrix4f m = new Matrix4f();

@@ -312,6 +312,8 @@ public final class Flight {
                 speed = before.normalize().scale(1e-3);
                 if (round.timerHigh > 0.0f || round.timerLow > 0.0f) {
                     lit(watcher);
+                } else if (round.slowest > 0.0f) {
+                    finish(watcher, c.normal()); // it has no clock, but stands still now: a brute shot's grenade that struck at a slant
                 }
                 return null;
             }

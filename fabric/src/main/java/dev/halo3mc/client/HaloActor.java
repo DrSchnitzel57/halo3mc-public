@@ -236,13 +236,17 @@ public final class HaloActor {
         weaponValues.set("illumination", Math.clamp(1.0f - since / 0.12f, 0.0f, 1.0f)).set("primary_barrel_firing", since < 0.15f ? 1.0f : 0.0f)
                 .set("primary_barrel_firing_single", since < 0.15f ? 1.0f : 0.0f)
                 .set("primary_ejection_port", Math.clamp(1.0f - since / 0.1f, 0.0f, 1.0f));
-        if (ride != null) {
+        boolean bend = body.laid;
+        body.laid = false;
+        if (ride != null && bend) {
             ride.hold(body);
         }
         weaponBones = null;
         if (thing != null && body.marker(object.rightHand, grip) != null) {
             weaponBones = thing.place(grip, weaponValues);
-            body.hold(weapon.look().model, weaponBones, body.reaching() * (1.0f - waves));
+            if (bend) {
+                body.hold(weapon.look().model, weaponBones, body.reaching() * (1.0f - waves));
+            }
         }
         Halo3MeshRenderer.as(seed, values, stateKey, states, () ->
                 Halo3MeshRenderer.renderPosed(mesh, poseStack, collector, light, body.bones, fade));

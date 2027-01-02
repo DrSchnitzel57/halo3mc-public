@@ -103,6 +103,7 @@ public final class Fallen {
             ragdoll.leans(at.x, at.z);
             Vec3 middle = trunk(at);
             // The model is drawn from where it lies, so that it is lit and seen by that place.
+            actor.body.laid = true;
             ragdoll.pose(actor.body.bones, middle.x, middle.y + raised * size, middle.z);
             return middle;
         }

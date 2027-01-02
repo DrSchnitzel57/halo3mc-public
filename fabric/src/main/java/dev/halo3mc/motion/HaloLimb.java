@@ -101,15 +101,15 @@ public final class HaloLimb {
         grip.lerp(goal, amount, goal);
         float upper = shoulder.distance(elbow);
         float lower = elbow.distance(grip);
-        if (upper < 1e-4f || lower < 1e-4f) {
-            return;
+        if (!(upper > 1e-4f && lower > 1e-4f && upper + lower < 1e4f)) {
+            return; // no limb at all, or one that is not anywhere
         }
         // Bend about the limb's mechanical hinge axis so raising the target past the rest upper bone never flips 180 deg.
         goal.sub(shoulder, way);
         float reach = way.length();
         float far = (upper + lower) * 0.9995f;
         float near = Math.abs(upper - lower) + 1e-3f;
-        if (reach < 1e-4f) {
+        if (!(reach > 1e-4f && reach < 1e6f)) {
             return;
         }
         way.div(reach);

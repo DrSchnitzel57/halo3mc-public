@@ -33,6 +33,8 @@ public final class Site {
     boolean manned;
     /** Whether the story says what happens there just now, and not the war. */
     private boolean tells;
+    /** Whether it is the first he ever comes to. */
+    private boolean early;
     /** Whether nobody has anything left to do there. */
     boolean done;
     /** How well a base of ours is kept, 0 to 3, and how often one may still call for something. */
@@ -85,6 +87,18 @@ public final class Site {
         return tells;
     }
 
+    public void early(boolean now) {
+        early = now;
+    }
+
+    public boolean early() {
+        return early;
+    }
+
+    public boolean done() {
+        return done;
+    }
+
     /** Whether the Covenant is there and has not lost it yet. */
     public boolean held() {
         return holder == Team.COVENANT && manned && !done;
@@ -128,6 +142,7 @@ public final class Site {
         t.putBoolean("manned", manned);
         t.putBoolean("done", done);
         t.putBoolean("tells", tells);
+        t.putBoolean("early", early);
         t.putInt("level", level);
         t.putInt("orders", orders);
         t.putInt("boss", boss);
@@ -158,6 +173,7 @@ public final class Site {
         s.manned = t.getBooleanOr("manned", false);
         s.done = t.getBooleanOr("done", false);
         s.tells = t.getBooleanOr("tells", false);
+        s.early = t.getBooleanOr("early", false);
         s.level = t.getIntOr("level", 0);
         s.orders = t.getIntOr("orders", 0);
         s.boss = t.getIntOr("boss", -1);

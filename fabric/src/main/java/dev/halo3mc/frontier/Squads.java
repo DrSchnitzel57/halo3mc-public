@@ -92,6 +92,25 @@ public final class Squads {
         return out;
     }
 
+    /**
+     * The same place on the first day. The one good camp with a gun is from the end of a level, with a chieftain, five bodyguards and heavy arms;
+     * Halo begins with a few of the lowest Brutes, spikers, Jackals and Grunts.
+     */
+    public static List<Post> early(List<Post> all) {
+        List<Post> out = new ArrayList<>();
+        int brutes = 0;
+        for (Post p : all) {
+            if (rank(p.who()) < 2) {
+                continue; // the story has a captain of its own there
+            }
+            boolean brute = p.who().startsWith("brute");
+            brutes += brute ? 1 : 0;
+            String who = brute && brutes <= 3 ? "brute" : brute || p.who().equals("grunt_heavy") || p.who().equals("grunt_ultra") ? "grunt" : p.who();
+            out.add(new Post(who, who.equals("brute") ? "spike_rifle" : who.equals(p.who()) ? p.gun() : "plasma_pistol", p.at(), p.yaw()));
+        }
+        return out;
+    }
+
     /** Halo's name of somebody as the game's own. */
     public static String who(String name) {
         return WHO.getOrDefault(name, name);

@@ -51,6 +51,11 @@ public final class HaloBody {
     public float facing;
     /** Every bone relative to the point it stands on, in blocks. */
     public final Matrix4f[] bones;
+    /**
+     * Whether the bones were laid anew since his hands last took hold of something. Bending an arm that is bent already
+     * adds up: while the game stood still it was done again for each picture, until the numbers ran away.
+     */
+    public boolean laid = true;
     public final HaloSkeleton skeleton;
     /** What is done to him before his bones are placed, such as his face; or null. */
     public java.util.function.Consumer<HaloPose> face;
@@ -743,6 +748,7 @@ public final class HaloBody {
             root.setTranslation(-hips.m30() * lairs, 0.0f, -hips.m32() * lairs);
         }
         pose.place(root, bones);
+        laid = true;
         reaching = 1.0f - Math.max(busy, stunt == null ? 0.0f : stunt.amount());
     }
 

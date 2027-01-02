@@ -198,7 +198,11 @@ public final class Cutscene {
     /** Shows somebody one of Halo's own, in the rooms it plays in, and brings him back afterwards. */
     public static boolean film(ServerPlayer player, String id) {
         if (CutsceneSpec.get(id).room().isEmpty()) {
-            return play(player, id, player.position(), player.getYRot(), -1, () -> { });
+            // On the nearest even ground. Where he stands just now may be a hole, or a wood.
+            Scout.Stand stand = player.level() != player.level().getServer().overworld() ? null
+                    : Scout.stands(player.level(), player.position(), 70.0, new Vec3(-10.0, 0.0, -9.0), new Vec3(10.0, 0.0, 10.0));
+            return stand == null ? play(player, id, player.position(), player.getYRot(), -1, () -> { })
+                    : play(player, id, stand.at(), stand.yaw(), -1, () -> { });
         }
         if (!dev.halo3mc.arena.Arenas.visit(player, CutsceneSpec.get(id).room())) {
             return false;

@@ -95,6 +95,7 @@ public final class Troupe {
         public final List<Leg> legs = new ArrayList<>();
         final List<Look> looks = new ArrayList<>();
         final List<Act> acts = new ArrayList<>();
+        private final java.util.Map<Act, Integer> hands = new java.util.IdentityHashMap<>();
         final List<Hold> holds = new ArrayList<>();
         final List<Plays> plays = new ArrayList<>();
         /** From when to when he is there; always when there is nothing in it. */
@@ -115,6 +116,19 @@ public final class Troupe {
         private HaloPose pose, other;
         /** How he stands at his ease; null for whoever cannot. */
         private HaloPose stance, bare;
+        /** What he does with himself when he only stands, out of ordinary play; null for whoever has nothing of the kind. */
+        private Ways ways;
+        /** Which foot has just come down, 1 for the left, 2 for the right, 0 for none; and how far his stride was. */
+        public int falls;
+        private float strode;
+        private boolean left;
+        private double turnedAt;
+        private HaloPose own, spare;
+        /** How he held himself just before he was told to do something else, and since when he does that. */
+        private HaloPose frozen, based;
+        private Plays playing;
+        private float acted;
+        private double since = -9.0;
         public Matrix4f[] bones;
         public Flesh flesh;
         private final Vector3f at = new Vector3f();
@@ -153,6 +167,11 @@ public final class Troupe {
             return eyes;
         }
 
+        /** Whether he stands the way somebody really stood once, and needs no life made up for him. */
+        private boolean natural() {
+            return ways != null && ways.stands(now);
+        }
+
         /** His size against a grown man's. */
         public float size() {
             return flesh == null || !flesh.whole() ? scale : flesh.tall / 1.72f * scale;
@@ -164,6 +183,11 @@ public final class Troupe {
 
         public boolean walking() {
             return walking > 0.3f;
+        }
+
+        /** Blocks a second. */
+        public float speed() {
+            return speed;
         }
 
         /** Which way one sees his face: whoever has no neck turns all of himself. */
@@ -224,6 +248,8 @@ public final class Troupe {
         p.pose = new HaloPose(skeleton);
         p.other = new HaloPose(skeleton);
         p.bones = HaloPose.matrices(skeleton.size());
+        p.frozen = new HaloPose(skeleton);
+        p.based = new HaloPose(skeleton);
         p.flesh = new Flesh(skeleton);
         if (p.flesh.whole() && p.flesh.stands() && !p.hovers) {
             HaloPose gun = null;
@@ -235,6 +261,11 @@ public final class Troupe {
             }
             p.stance = p.flesh.stance(gun, dice(number, 77) < 0.5f, p.held.equals("hammer"));
             p.bare = gun == null ? p.stance : p.flesh.stance(null, dice(number, 77) < 0.5f, false);
+            String own = p.motions == null ? "" : p.motions.path, source = Ways.source(own);
+            HaloMotions moves = source.isEmpty() ? null : source.equals(own) ? p.motions : graphs.apply(source);
+            p.ways = moves == null ? null : new Ways(own, moves, number * 17);
+            p.own = new HaloPose(skeleton);
+            p.spare = new HaloPose(skeleton);
         }
     }
 
@@ -286,7 +317,9 @@ public final class Troupe {
         float now = Float.NaN;
         for (Value v : p.values) {
             if (v.name().equals(name) && v.at() <= t) {
-                now = Float.isNaN(now) || v.over() <= 0.0f ? v.to() : now + (v.to() - now) * (float) Math.min((t - v.at()) / v.over(), 1.0);
+                // Whoever has not leaned yet stands upright.
+                now = Float.isNaN(now) && (name.equals("leans") || name.equals("tips")) ? 0.0f : now;
+                now = Float.isNaN(now) || v.over() <= 0.0f ? v.to() : now + (v.to() - now) * smooth((t - v.at()) / v.over());
             }
         }
         return now;
@@ -338,6 +371,7 @@ public final class Troupe {
     /** Where he is, and on what legs. */
     private void stand(Part p, double t, float dt, Ground ground) {
         Leg leg = null;
+        p.falls = 0;
         p.gone = 0.0f;
         for (Leg l : p.legs) {
             if (l.from() > t && leg != null) {
@@ -348,6 +382,7 @@ public final class Troupe {
             }
             leg = l;
         }
+        float walked = p.walking, round = p.turning, fast = p.speed;
         p.walking = p.turning = p.speed = 0.0f;
         if (leg != null) {
             double length = Math.max(leg.to() - leg.from(), 1.0e-3), since = t - leg.from();
@@ -370,15 +405,20 @@ public final class Troupe {
                 p.turning = much < 4.0f ? 0.0f : smooth(since / 0.15) * smooth((length - since) / 0.2) * Math.min(1.0f, much / 30.0f);
             }
         }
+        // Nobody stops between two pictures, whatever the script has him do next: he comes out of his last step.
+        if (!p.fresh && !p.world) {
+            p.walking = Math.clamp(p.walking, walked - dt * 4.2f, walked + dt * 5.5f);
+            p.turning = Math.clamp(p.turning, round - dt * 5.0f, round + dt * 7.0f);
+            p.speed = p.speed == 0.0f && p.walking > 0.0f ? fast : p.speed;
+        }
         float floor = ground == null || p.hovers || p.floats || p.graph.isEmpty() ? 0.0f : ground.at(p.at.x, p.at.z);
         floor = Float.isNaN(floor) ? 0.0f : floor;
         p.up = p.fresh || Float.isNaN(p.up) || Math.abs(floor - p.up) > 2.0f ? floor : p.up + (floor - p.up) * Math.min(1.0f, dt * 7.0f);
         HaloPose pose = p.pose;
         p.now = p.armed(t) ? p.held : "unarmed";
-        Plays own = null, was = null;
+        Plays own = null;
         for (Plays x : p.plays) {
             if (x.at() <= t) {
-                was = own;
                 own = x;
             }
         }
@@ -392,11 +432,14 @@ public final class Troupe {
         float want = atEase ? 1.0f : 0.0f;
         p.ease = p.fresh || Float.isNaN(p.ease) ? want : p.ease + (want - p.ease) * Math.min(1.0f, dt * 5.0f);
         base(p, pose, own, t);
-        float since = own == null ? 9.0f : (float) (t - own.at());
-        if (since < 0.45f && own.at() > 0.05) {
-            // From what he did before into what he does now, and not from one picture to the next.
-            base(p, p.other, was, t);
-            pose.toward(p.other, 1.0f - smooth(since / 0.45));
+        if (own != p.playing) {
+            // From whatever he was in the middle of into what he does now, and not from one picture to the next.
+            p.since = p.fresh ? -9.0 : t;
+            p.frozen.set(p.based);
+            p.playing = own;
+        }
+        if (t >= p.since && t - p.since < 0.5) {
+            pose.toward(p.frozen, 1.0f - smooth((t - p.since) / 0.5));
         }
         for (double[] a : p.arms) {
             double ago = t - a[0];
@@ -409,21 +452,47 @@ public final class Troupe {
                 pose.toward(p.other, 1.0f - smooth(ago / 0.6));
             }
         }
-        if (p.walking > 0.0f && !acts) {
+        p.based.set(pose);
+        // Somebody told to kneel in the middle of a step finishes it.
+        p.acted = p.fresh ? acts ? 1.0f : 0.0f : Math.clamp(p.acted + (acts ? dt : -dt) * 3.3f, 0.0f, 1.0f);
+        float legs = 1.0f - smooth(p.acted);
+        if (p.walking * legs > 0.0f) {
             Motion walk = motion(p, p.speed > 3.2f ? "move_front" : "walk_front");
             walk = walk == null ? motion(p, "move_front") : walk;
             if (walk != null) {
                 float pace = walk.speed() > 0.3f ? walk.speed() : 1.7f;
-                p.other.rest().play(walk, (float) (p.gone / pace * 30.0 % Math.max(1, walk.frames - 1)));
+                float foot = HaloPose.loop(walk, p.gone / pace);
+                if (p.walking > 0.45f && !p.fresh) {
+                    for (HaloMotions.Event e : walk.events) {
+                        boolean left = e.mark() == HaloMotions.Mark.LEFT_FOOT;
+                        if ((left || e.mark() == HaloMotions.Mark.RIGHT_FOOT) && (foot >= p.strode ? e.frame() > p.strode && e.frame() <= foot : e.frame() > p.strode || e.frame() <= foot)) {
+                            p.falls = left ? 1 : 2;
+                        }
+                    }
+                }
+                p.strode = foot;
+                p.other.rest().play(walk, foot);
                 // He goes as everybody goes, but he carries himself as he does otherwise.
                 float own_ = p.ease * (p.speed > 3.2f ? 0.3f : 1.0f), armed = p.now.equals("unarmed") ? 0.0f : 1.0f;
-                p.flesh.mix(pose, p.other, p.walking, p.walking * (1.0f - 0.72f * own_), p.walking * (1.0f - (0.35f + 0.60f * armed) * own_));
+                p.flesh.mix(pose, p.other, p.walking * legs, p.walking * legs * (1.0f - 0.72f * own_), p.walking * legs * (1.0f - (0.35f + 0.60f * armed) * own_));
             }
-        } else if (p.turning > 0.0f && !acts && leg != null) {
-            Motion step = motion(p, wrap(leg.yawB() - leg.yawA()) > 0.0f ? "turn_left" : "turn_right");
+        } else if (p.turning * legs > 0.0f && leg != null) {
+            if (Math.abs(wrap(leg.yawB() - leg.yawA())) > 4.0f) {
+                p.left = wrap(leg.yawB() - leg.yawA()) > 0.0f;
+                p.turnedAt = leg.from();
+            }
+            Motion step = motion(p, p.left ? "turn_left" : "turn_right");
             if (step != null) {
-                p.other.rest().play(step, (float) ((t - leg.from()) * 30.0 % Math.max(1, step.frames - 1)));
-                p.flesh.mix(pose, p.other, p.turning * 0.8f, p.turning * 0.15f, 0.0f);
+                p.other.rest().play(step, HaloPose.loop(step, Math.max(0.0, t - p.turnedAt)));
+                p.flesh.mix(pose, p.other, p.turning * legs * 0.8f, p.turning * legs * 0.15f, 0.0f);
+            }
+        }
+        for (Act a : p.acts) {
+            Motion m = made(p, a);
+            float w = m == null ? 0.0f : share(a, t);
+            if (w > 0.0f) {
+                p.other.rest().play(m, along(a, m, t));
+                p.flesh.mix(pose, p.other, 0.0f, 0.75f * w, w);
             }
         }
         hands(p, t);
@@ -451,14 +520,18 @@ public final class Troupe {
         Motion m = own == null || own.motion() == null || p.motions == null ? null : p.motions.named(own.motion());
         if (m != null) {
             double frame = own.from() + (t - own.at()) * 30.0 * own.rate();
-            pose.play(m, own.rate() == 0.0f ? own.from() : own.once() ? (float) Math.clamp(frame, 0.0, m.frames - 1.0) : (float) (frame % Math.max(1, m.frames - 1)));
+            pose.play(m, own.rate() == 0.0f ? own.from() : own.once() ? (float) Math.clamp(frame, 0.0, m.frames - 1.0) : HaloPose.loop(m, Math.max(0.0, frame / 30.0)));
             return;
         }
         Motion idle = motion(p, "idle");
         if (idle != null && p.ease < 0.999f) {
-            pose.play(idle, (float) ((t * (0.86 + 0.2 * dice(p.number, 3)) + 7.0 * dice(p.number, 1)) * 30.0 % Math.max(1, idle.frames - 1)));
+            pose.play(idle, HaloPose.loop(idle, t * (0.86 + 0.2 * dice(p.number, 3)) + 7.0 * dice(p.number, 1)));
         }
         HaloPose stance = p.now.equals("unarmed") ? p.bare : p.stance;
+        if (p.natural()) {
+            p.ways.at(p.own, p.spare, p.now, t);
+            stance = p.own;
+        }
         if (stance != null && p.ease >= 0.999f) {
             pose.set(stance);
         } else if (stance != null && p.ease > 0.001f) {
@@ -506,10 +579,31 @@ public final class Troupe {
             return a.hand();
         }
         if (a.to() != null) {
+            // Nobody changes hands in the middle of it because the other one has moved.
+            Integer known = p.hands.get(a);
+            if (known != null) {
+                return known;
+            }
             Vector3f to = place(p, a.to()).sub(p.at), right = new Vector3f(p.front()).cross(0.0f, 1.0f, 0.0f);
-            return to.dot(right) > 0.0f ? Flesh.RIGHT : Flesh.LEFT;
+            int hand = to.dot(right) > 0.0f ? Flesh.RIGHT : Flesh.LEFT;
+            if (p.hands.size() > 64) {
+                p.hands.clear(); // somebody who stands about in the world for hours
+            }
+            p.hands.put(a, hand);
+            return hand;
         }
         return dice((int) (a.at() * 3.0), p.number) < 0.62f ? Flesh.RIGHT : Flesh.LEFT;
+    }
+
+    /** The move of ordinary play that a gesture is, or null. */
+    private static Motion made(Part p, Act a) {
+        return p.ways == null || p.world || a.hand() >= 0 ? null : p.ways.does(a.what().name(), p.now);
+    }
+
+    /** How far that has got: in its own time, and in its middle for as long as the script wants it longer. */
+    private static float along(Act a, Motion m, double t) {
+        double since = t - a.at(), half = m.frames / 60.0, left = a.seconds() - since;
+        return (float) Math.clamp(a.seconds() <= half * 2.0 || since < half ? since * 30.0 : left < half ? m.frames - 1.0 - left * 30.0 : half * 30.0, 0.0, m.frames - 1.0);
     }
 
     private void hands(Part p, double t) {
@@ -518,7 +612,7 @@ public final class Troupe {
         }
         for (Act a : p.acts) {
             float w = share(a, t);
-            if (w > 0.0f && a.what().open() > 0.0f) {
+            if (w > 0.0f && a.what().open() > 0.0f && made(p, a) == null) {
                 int side = side(p, a);
                 p.flesh.fingers(p.pose, side, w * Math.min(1.0f, a.what().open()), a.what().open() > 1.5f);
                 if (a.what().both() && p.now.equals("unarmed")) {
@@ -583,7 +677,7 @@ public final class Troupe {
         Matrix4f[] at = p.bones;
         boolean plays = p.world || p.plays.stream().anyMatch(x -> x.at() <= t) && p.plays.stream().filter(x -> x.at() <= t).reduce((a, b) -> b).get().motion() != null;
         Vector3f front = p.front(), right = new Vector3f(front).cross(0.0f, 1.0f, 0.0f);
-        float life = p.temper.life(), size = p.size();
+        float life = p.temper.life() * (p.natural() && !p.world ? 0.15f : 1.0f), size = p.size();
         Speech now = said(p, t);
         boolean speaks = now != null && now.who() == p.number && t < now.to();
         // He shifts his weight, and his feet stay where they are.
@@ -647,7 +741,9 @@ public final class Troupe {
             if (way.lengthSquared() > 1.0e-4f) {
                 way.normalize();
                 yaw = Math.clamp(angle(front, way), -1.15f, 1.15f);
-                pitch = Math.clamp((float) Math.asin(Math.clamp(way.y, -1.0f, 1.0f)), -0.65f, 0.62f);
+                pitch = (float) Math.asin(Math.clamp(way.y, -1.0f, 1.0f));
+                // The eyes do most of it. A helmet that is turned to the ground looks as if its owner were sad.
+                pitch = Math.clamp(pitch < 0.0f ? pitch * (way.y < -0.55f ? 0.8f : 0.45f) : pitch * 0.8f, -0.55f, 0.55f);
                 // Nobody stares: whoever talks looks aside while he thinks, whoever listens less so.
                 double beat = t * (speaks ? 0.36 : 0.19) + p.number * 0.37;
                 float aside = told ? 0.0f : smooth((beat % 1.0 - 0.80) / 0.05) * smooth((1.0 - beat % 1.0) / 0.05);
@@ -718,6 +814,10 @@ public final class Troupe {
             if (w <= 0.0f) {
                 continue;
             }
+            if (made(p, a) != null) {
+                points(p, a, w, front);
+                continue;
+            }
             int side = side(p, a);
             float u = (float) ((t - a.at()) / a.seconds());
             reach(p, a, side, u, w, front, right, t);
@@ -731,6 +831,38 @@ public final class Troupe {
                 }
             }
         }
+    }
+
+    /** Somebody who points does so straight ahead; the arm that is out goes on to what it is about. */
+    private void points(Part p, Act a, float w, Vector3f front) {
+        Flesh f = p.flesh;
+        if (a.to() == null || !a.what().name().equals("point")) {
+            return;
+        }
+        int side = -1;
+        float most = 0.55f;
+        Vector3f way = new Vector3f(), right = new Vector3f(front).cross(0.0f, 1.0f, 0.0f);
+        for (int s = 0; s < 2; s++) {
+            Vector3f out = f.wrist(p.bones, s).sub(f.shoulder(p.bones, s));
+            float far = out.dot(front) / (f.arm * p.scale);
+            if (far > most) {
+                most = far;
+                side = s;
+                way.set(out);
+            }
+        }
+        if (side < 0) {
+            return;
+        }
+        Vector3f shoulder = f.shoulder(p.bones, side), want = place(p, a.to()).sub(shoulder).normalize();
+        float length = way.length(), off = angle(front, want);
+        if (Math.abs(off) > 1.3f) {
+            want = new Quaternionf().rotateY(Math.signum(off) * 1.3f).transform(new Vector3f(front)).add(0.0f, want.y, 0.0f).normalize();
+        }
+        Quaternionf by = new Quaternionf().slerp(new Quaternionf().rotationTo(way.normalize(), want), w * smooth((most - 0.55f) / 0.3));
+        Vector3f fingers = by.transform(f.along(p.bones, side)), palm = by.transform(f.palm(p.bones, side));
+        f.reach(p.bones, side, by.transform(way).mul(length).add(shoulder), right.mul(side == Flesh.LEFT ? -0.8f : 0.8f).add(0.0f, -1.0f, 0.0f));
+        f.turn(p.bones, side, fingers, palm, 1.0f);
     }
 
     /** Both arms and what they hold, as one piece. */

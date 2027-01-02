@@ -609,7 +609,8 @@ public final class Frontier extends SavedData {
             s.bossId = boss.getUUID();
             s.foes.add(s.bossId);
         }
-        for (Squads.Post post : Squads.roster(camp, s.holder, Squads.many(level, s.kind, players), level.getRandom())) {
+        List<Squads.Post> posts = Squads.roster(camp, s.holder, Squads.many(level, s.kind, players), level.getRandom());
+        for (Squads.Post post : s.early() ? Squads.early(posts) : posts) {
             HaloMobEntity mob = Squads.set(level, post, s.at(), s.turn);
             if (mob != null) {
                 s.foes.add(mob.getUUID());

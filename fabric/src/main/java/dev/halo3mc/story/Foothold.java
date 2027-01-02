@@ -22,7 +22,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -34,7 +33,7 @@ import net.minecraft.world.phys.Vec3;
 final class Foothold extends Chapter {
     static final String ID = "fob_drop";
     private static final int SEEK = 0, GO = 1, GUN = 2, CAPTAIN = 3, BEACON = 4, WALL = 5, WAVES = 6, HELD = 7, LAND = 8;
-    private static final int SECOND = 20, READY = 180 * SECOND, WAVES_IN_ALL = 4;
+    private static final int SECOND = 20, ETA = 240 * SECOND, WAVES_IN_ALL = 4;
     private static final String CAMP = "gun_1", CANNON = "objects/levels/shared/bfg/bfg", MAST = "/antennae_comm/antennae_comm", CORE = "fx_plasma_core";
     /** Blocks around the middle in which what somebody builds counts, and how high. */
     private static final int AROUND = 40, UP = 14, DOWN = 4;
@@ -47,6 +46,8 @@ final class Foothold extends Chapter {
     private BitSet stood;
     private final BitSet built = new BitSet();
     private int torn;
+    /** How many of those who come now shoot what bursts. */
+    private int heavy;
 
     Foothold(ServerLevel level, Saga saga, CompoundTag kept) {
         super(level, saga, kept);
@@ -91,19 +92,34 @@ final class Foothold extends Chapter {
             return true;
         }
         Site s = site();
-        if (s == null) {
+        if (s == null || step() == GO && !flag("fresh") && s.done()) {
+            // It is gone, or somebody begins this again after he has won it: everything is set up anew.
+            forgets("base");
+            forgets("crash");
+            forgets("beds");
+            step(SEEK);
             return true;
         }
         company(s);
+        wounded(base);
         ServerPlayer here = near(base, 130.0);
         switch (step()) {
             case GO -> {
-                goal("Reach the Brutes' landing site");
-                mark(base.add(0.0, 10.0, 0.0), "Landing site");
-                if (since > 40 && !said("m02_goal")) {
+                Vec3 crash = place("crash");
+                if (since > 40) {
                     says("m02_goal");
                 }
-                if (here != null && near(base, 90.0) != null && s.held()) {
+                if (crash != null && !said("m02_marines") && here == null) {
+                    goal("Find out who is at the crashed Pelican");
+                    mark(crash.add(0.0, 6.0, 0.0), "Crashed Pelican");
+                    if (said("m02_goal") && since > 20 * SECOND) {
+                        says("m02_down");
+                    }
+                } else {
+                    goal("Reach the anti-air gun on the ridge");
+                    mark(base.add(0.0, 10.0, 0.0), "Anti-air gun");
+                }
+                if (here != null && near(base, 90.0) != null && (s.held() || s.done())) {
                     step(GUN);
                 }
             }
@@ -116,7 +132,7 @@ final class Foothold extends Chapter {
                 says("m02_guns");
                 HaloProp gun = cannon(base);
                 if (gun == null) {
-                    if (s.held() && here != null && level.isPositionEntityTicking(s.middle) && since > 60) {
+                    if ((s.held() || s.done()) && here != null && level.isPositionEntityTicking(s.middle) && since > 60) {
                         step(CAPTAIN);
                     }
                     mark(base.add(0.0, 10.0, 0.0), "Landing site");
@@ -133,6 +149,8 @@ final class Foothold extends Chapter {
                 HaloMobEntity boss = captain(s);
                 if (boss != null) {
                     mark(boss, 0.7f, "Captain");
+                } else if (!kept.getBooleanOr("captain", false) && since > 15 * SECOND && here != null) {
+                    step(BEACON); // there was no room for him, or no time
                 } else if (kept.getBooleanOr("captain", false) && here != null && kept.getIntOr("lost_captain", 0) > 20) {
                     step(BEACON);
                 } else {
@@ -152,13 +170,13 @@ final class Foothold extends Chapter {
                     mark(mast, 1.5f, "Beacon");
                 }
             }
-            case WALL -> wall(base, here);
+            case WALL -> field(base, here);
             case WAVES -> waves(s, base);
             case HELD -> {
                 goal("Meet the Marines");
-                boolean any = kept.getIntOr("dirt", 0) + kept.getIntOr("other", 0) > 7;
-                mark(base.add(0.0, 5.0, 0.0), "Landing site");
-                if (says(any ? "m02_held" : "m02_held_bare") && here != null && since > 60) {
+                boolean any = kept.getIntOr("dirt", 0) > 7;
+                mark(base.add(0.0, 5.0, 0.0), "Landing field");
+                if (says("m02_clear") && (!any || says("m02_held")) && here != null && since > 60) {
                     step(LAND);
                 }
             }
@@ -169,13 +187,18 @@ final class Foothold extends Chapter {
         return true;
     }
 
+    private CompletableFuture<BlockPos> halfway(Vec3 from, Vec3 base) {
+        Vec3 way = base.subtract(from);
+        return Scout.looks(level, from, (float) Math.toDegrees(Math.atan2(-way.x, way.z)), 14.0f, (int) (way.horizontalDistance() * 0.45), (int) (way.horizontalDistance() * 0.62), 22);
+    }
+
     /** Where it is to be: far enough to be a way, before the ship's open end. */
     private void seek() {
         Wreck wreck = Wreck.of(level.getServer());
         Vec3 from = wreck.there() ? wreck.sill() : Vec3.atCenterOf(level.getRespawnData().pos());
         float yaw = wreck.there() ? wreck.yaw() : 0.0f;
         if (looks == null) {
-            looks = Scout.looks(level, from, yaw, 75.0f, 430, 620, 56);
+            looks = place("base") == null ? Scout.looks(level, from, yaw, 75.0f, 430, 620, 56) : halfway(from, place("base"));
             return;
         }
         if (!looks.isDone()) {
@@ -186,11 +209,13 @@ final class Foothold extends Chapter {
             Vec3 base = Vec3.atBottomCenterOf(found);
             // The gun's core can only be seen from one side: he comes from there.
             double seen = Math.toDegrees(Math.atan2(base.x - from.x, from.z - base.z)) - 50.0;
-            Frontier.of(level).place(level, Kind.BATTERY, CAMP, Math.floorMod(Math.round(seen / 90.0), 4), found).tells(true);
+            Frontier.of(level).place(level, Kind.BATTERY, CAMP, Math.floorMod(Math.round(seen / 90.0), 4), found);
+            Site first = Frontier.of(level).nearest(base, 24.0, x -> x.kind == Kind.BATTERY);
+            first.tells(true);
+            first.early(true);
             place("base", base);
             // The Pelican did not get all the way, and came down off the straight one.
-            Vec3 way = base.subtract(from);
-            looks = Scout.looks(level, from, (float) Math.toDegrees(Math.atan2(-way.x, way.z)), 14.0f, (int) (way.horizontalDistance() * 0.45), (int) (way.horizontalDistance() * 0.62), 22);
+            looks = halfway(from, base);
             return;
         }
         Site crash = Frontier.of(level).place(level, Kind.WRECK, null, level.getRandom().nextInt(4), found);
@@ -198,6 +223,7 @@ final class Foothold extends Chapter {
         crash.holder = null;
         place("crash", Vec3.atBottomCenterOf(found));
         looks = null;
+        flag("fresh", true);
         step(GO);
         dev.halo3mc.Halo3Mod.LOGGER.info("First Foothold: the landing site is at {}, the Pelican at {}", place("base"), place("crash"));
     }
@@ -206,17 +232,18 @@ final class Foothold extends Chapter {
 
     /** They wait behind their Pelican, and come along; whoever has gone around them finds them at the base. */
     private void company(Site s) {
-        Vec3 crash = place("crash"), base = place("base");
+        Vec3 crash = place("crash"), base = place("base"), beds = crash == null || near(crash, 120.0) == null ? null : beds(crash, base);
         boolean met = said("m02_marines"), late = step() >= WALL;
         ServerPlayer lead = all.getFirst();
         ServerPlayer close = crash == null ? null : near(crash, 120.0);
         HaloMobEntity vance, dunn;
         if (!met && !late) {
-            if (close == null) {
+            if (close == null || beds == null) {
                 return;
             }
-            vance = person("vance", "marine_sgt", "battle_rifle", "Sgt. Vance", () -> beside(crash, lead, 1.5));
-            dunn = person("dunn", "marine", "assault_rifle", "Pvt. Dunn", () -> beside(crash, lead, -1.8));
+            Vec3 toward = lead.position().subtract(beds).multiply(1, 0, 1).normalize();
+            vance = person("vance", "marine_sgt", "battle_rifle", "Sgt. Vance", () -> ground(beds.x + toward.x * 4.5 - toward.z * 1.4, beds.z + toward.z * 4.5 + toward.x * 1.4));
+            dunn = person("dunn", "marine", "assault_rifle", "Pvt. Dunn", () -> ground(beds.x + toward.x * 4.0 + toward.z * 1.6, beds.z + toward.z * 4.0 - toward.x * 1.6));
             if (vance != null && dunn != null) {
                 for (HaloMobEntity m : List.of(vance, dunn)) {
                     m.setPermanentlyInvulnerable(true);
@@ -256,12 +283,102 @@ final class Foothold extends Chapter {
         }
     }
 
-    /** Behind what lies there, as seen by him. */
-    private Vec3 beside(Vec3 crash, ServerPlayer from, double aside) {
-        Vec3 away = crash.subtract(from.position()).multiply(1, 0, 1).normalize();
-        for (double far = 9.0; far < 20.0; far += 2.0) {
-            Vec3 at = ground(crash.x + away.x * far - away.z * aside, crash.z + away.z * far + away.x * aside);
-            if (at != null && level.noCollision(new AABB(at.x - 0.5, at.y + 0.1, at.z - 0.5, at.x + 0.5, at.y + 2.1, at.z + 0.5))) {
+    /** Who lies there, and what of. Corporal Reyes is with them, and Osei, who has the bandages. */
+    private static final String[][] HURT = {{"lindqvist", "Pvt. Lindqvist", "act_injured_gut:idle:var1", "act_injured_gut:idle:var2"},
+            {"tanaka", "Pvt. Tanaka", "act_injured_ankle:idle:var1", "act_injured_ankle:idle:var2", "act_injured_ankle:idle:var3", "act_injured_ankle:idle:var4"},
+            {"okafor", "Pvt. Okafor", "act_injured_shoulder:idle:var1"}, {"brandt", "Cpl. Brandt", "act_injured_gut:idle:var2", "act_injured_gut:idle:var1"}};
+    private static final String[] TENDS = {"act_medic:idle:var0", "act_medic:idle:var1", "act_medic:idle:var2"};
+
+    /** They lie behind their Pelican until the gun is out, and then in the middle of the field, where the ship comes down for them. */
+    private void wounded(Vec3 base) {
+        Vec3 crash = place("crash");
+        boolean up = step() >= WALL;
+        Vec3 middle = crash == null || near(up ? base : crash, 120.0) == null ? null : up ? base : beds(crash, base);
+        if (middle == null || step() > WAVES && kept.getBooleanOr("landed", false)) {
+            return;
+        }
+        ServerPlayer close = near(middle, 120.0);
+        if (close == null) {
+            return;
+        }
+        Vec3 by = crash == null ? new Vec3(1, 0, 0) : crash.subtract(base).multiply(1, 0, 1).normalize(), aside = new Vec3(-by.z, 0, by.x);
+        for (int i = 0; i < HURT.length + 2; i++) {
+            boolean hurt = i < HURT.length;
+            String who = hurt ? HURT[i][0] : i == HURT.length ? "reyes" : "osei";
+            String name = hurt ? HURT[i][1] : i == HURT.length ? "Cpl. Reyes" : "Pfc. Osei";
+            // On the side of the gun that faces away from where they came, close together.
+            double a = (i - 2.0) * 2.1, far = hurt ? 8.0 + i % 2 : i == HURT.length ? 5.5 : 9.4;
+            Vec3 own = middle.add(by.scale(up ? far : far - 8.0)).add(aside.scale(hurt ? a : i == HURT.length ? 4.0 : -3.0));
+            HaloMobEntity m = person(who, "marine", hurt ? "magnum" : "assault_rifle", name, () -> up ? from(base, by, close) : ground(own.x, own.z));
+            if (m == null) {
+                continue;
+            }
+            m.setPermanentlyInvulnerable(true);
+            Vec3 to = ground(own.x, own.z);
+            if (up && !kept.getBooleanOr("up_" + who, false)) {
+                // Nobody sees them get here faster than they can walk: they come over the edge of the hill.
+                if (m.position().distanceTo(base) > 75.0 && near(m.position(), 40.0) == null) {
+                    Vec3 edge = from(base, by, close);
+                    if (edge != null) {
+                        m.stage().stop();
+                        m.teleportTo(edge.x, edge.y, edge.z);
+                    }
+                }
+                if (to == null || m.position().distanceTo(to) < 2.2 || since > 60 * SECOND) {
+                    kept.putBoolean("up_" + who, true);
+                } else if (since % 30 == 0) {
+                    m.order(to);
+                }
+            } else if (hurt) {
+                stays(m, java.util.Arrays.copyOfRange(HURT[i], 2, HURT[i].length));
+            } else if (who.equals("osei")) {
+                stays(m, TENDS);
+            } else if (since % 60 == 0 && m.ordered() == null) {
+                m.hold(m.position());
+            }
+        }
+    }
+
+    /** The most even spot beside the hole that the Pelican made, where one can lay somebody down. */
+    private Vec3 beds(Vec3 crash, Vec3 base) {
+        Vec3 known = place("beds"), best = null;
+        if (known != null) {
+            return known;
+        }
+        double least = 1e9, toward = Math.atan2(base.z - crash.z, base.x - crash.x);
+        for (double far = 15.0; far <= 33.0; far += 3.0) {
+            for (int i = 0; i < 16; i++) {
+                double a = toward + i * Math.PI / 8.0;
+                Vec3 at = ground(crash.x + Math.cos(a) * far, crash.z + Math.sin(a) * far);
+                if (at == null) {
+                    return null; // the land there has not come yet
+                }
+                double rough = far * 0.12 + Math.abs(Math.sin((a - toward) / 2.0)) * 2.0;
+                for (int k = 0; k < 24; k++) {
+                    double b = k * Math.PI / 4.0, r = 2.0 + k / 8 * 2.2;
+                    Vec3 by = ground(at.x + Math.cos(b) * r, at.z + Math.sin(b) * r);
+                    rough += by == null ? 4.0 : Math.min(4.0, Math.abs(by.y - at.y) * 1.3);
+                    if (by != null && !level.noCollision(new AABB(by.x - 0.4, by.y + 0.2, by.z - 0.4, by.x + 0.4, by.y + 2.2, by.z + 0.4))) {
+                        rough += 3.0;
+                    }
+                }
+                if (rough < least) {
+                    least = rough;
+                    best = at;
+                }
+            }
+        }
+        if (best != null) {
+            place("beds", best);
+        }
+        return best;
+    }
+
+    /** Where somebody who climbs the hill comes into sight. */
+    private Vec3 from(Vec3 base, Vec3 by, ServerPlayer close) {
+        for (double far = 44.0; far > 18.0; far -= 5.0) {
+            Vec3 at = ground(base.x + by.x * far + level.getRandom().nextDouble() * 4.0, base.z + by.z * far + level.getRandom().nextDouble() * 4.0);
+            if (at != null && at.distanceTo(close.position()) > 14.0) {
                 return at;
             }
         }
@@ -307,9 +424,6 @@ final class Foothold extends Chapter {
         HaloMobEntity boss = person("captain", "brute_captain_major", "brute_shot", "Brute Captain", () -> ground(s.at().x + 9.0, s.at().z + 9.0));
         if (boss != null && !kept.getBooleanOr("captain", false)) {
             kept.putBoolean("captain", true);
-            var life = boss.getAttribute(Attributes.MAX_HEALTH);
-            life.setBaseValue(life.getBaseValue() * 2.2);
-            boss.setHealth(boss.getMaxHealth());
             boss.hold(boss.position());
         }
         return boss;
@@ -327,35 +441,21 @@ final class Foothold extends Chapter {
             Shots.of(level).heard("sound/device_machines/terminals/activation", what.position());
             shouts("m02_beacon");
             step(WALL);
-        } else if (step() == WALL && what.use().equals("begin")) {
-            what.use("");
-            kept.putInt("ready", READY);
         }
     }
 
     // ------------------------------------------------------------------ keeping it
 
-    private void wall(Vec3 base, ServerPlayer here) {
-        HaloProp mast = mast(base);
+    /** The ship for the wounded is on its way, and so are the Brutes. */
+    private void field(Vec3 base, ServerPlayer here) {
         if (!says("m02_beacon")) {
             return;
         }
-        says("m02_wall");
-        int past = kept.getIntOr("ready", 0);
-        if (here != null) {
-            kept.putInt("ready", ++past);
-        }
+        goal("Get ready. The Brutes want their gun back");
+        mark(base.add(0.0, 5.0, 0.0), "Landing field");
         builds(base);
-        int left = Math.max(0, (READY - past) / SECOND);
-        goal("Dig in before they come. Build walls, or anything else");
-        mark(base.add(0.0, 5.0, 0.0), String.format("%d:%02d", left / 60, left % 60));
-        if (mast != null && past > 20 * SECOND && !mast.use().equals("begin") && left > 5) {
-            mast.use("begin");
-        }
-        if (past >= READY) {
-            if (mast != null) {
-                mast.use("");
-            }
+        if (says("m02_field") && here != null && since > 12 * SECOND) {
+            kept.putInt("eta", ETA);
             step(WAVES);
         }
     }
@@ -414,9 +514,16 @@ final class Foothold extends Chapter {
     private void waves(Site s, Vec3 base) {
         int wave = kept.getIntOr("wave", 0);
         builds(base);
+        if (kept.getIntOr("dirt", 0) > 5) {
+            says("m02_wall");
+        }
         ServerPlayer here = near(base, 110.0);
-        mark(base.add(0.0, 5.0, 0.0), "Hold");
-        goal("Hold the landing site");
+        int eta = kept.getIntOr("eta", 0);
+        if (here != null && eta > 0) {
+            kept.putInt("eta", --eta);
+        }
+        mark(base.add(0.0, 5.0, 0.0), eta > 0 ? String.format("%d:%02d", eta / SECOND / 60, eta / SECOND % 60) : "Clear the field");
+        goal(eta > 0 ? "Keep the field clear until the medical ship lands" : "The ship is overhead. Clear the field");
         if (here == null) {
             // He has died, or run: they wait, and then begin that one again.
             if (++alone == 60 * SECOND) {
@@ -427,12 +534,20 @@ final class Foothold extends Chapter {
             return;
         }
         alone = 0;
-        ships.removeIf(ship -> ship.isRemoved() || !ship.fightsOn());
+        ships.removeIf(ship -> ship.isRemoved() || !ship.fightsOn() || since > 70 * SECOND); // one that hangs somewhere holds up nobody
         List<UUID> foes = foes();
         int before = foes.size();
         foes.removeIf(id -> level.getEntity(id) instanceof HaloMobEntity m ? !m.isAlive() : since > 15 * SECOND && level.getEntity(id) == null);
         if (foes.size() != before) {
             foes(foes);
+        }
+        if (since > 50 * SECOND && since % 40 == 0) {
+            // Whoever has lost his way is not worth waiting for.
+            for (UUID id : foes) {
+                if (level.getEntity(id) instanceof HaloMobEntity m && near(m.position(), 64.0) == null) {
+                    m.discard();
+                }
+            }
         }
         if (foes.size() <= 3 && since > 20 * SECOND) {
             for (UUID id : foes) {
@@ -447,16 +562,20 @@ final class Foothold extends Chapter {
         if (torn >= 2) {
             says("m02_through");
         }
-        boolean through = wave == 0 || ships.isEmpty() && since > 14 * SECOND && (foes.isEmpty() || foes.size() <= 2 && since > 75 * SECOND);
+        // The next ones come whether all of them are dead or not, as long as it does not get too much; only the last have to be.
+        boolean last = wave >= WAVES_IN_ALL;
+        boolean through = wave == 0 || since > 14 * SECOND && (foes.isEmpty() && ships.isEmpty() || foes.size() <= 2 && since > (last ? 60 : 30) * SECOND
+                || !last && foes.size() <= 5 && since > 55 * SECOND || since > 150 * SECOND);
         if (!through) {
             return;
         }
-        if (wave >= WAVES_IN_ALL) {
+        if (last) {
             clear();
+            kept.putInt("eta", 0);
             step(HELD);
             return;
         }
-        if (wave == 0 ? since < 6 * SECOND : since < 20 * SECOND) {
+        if (wave == 0 ? since < 8 * SECOND : since < 20 * SECOND) {
             return;
         }
         if (sends(base, here, wave, foes)) {
@@ -481,6 +600,7 @@ final class Foothold extends Chapter {
     private boolean sends(Vec3 base, ServerPlayer here, int wave, List<UUID> foes) {
         String[] sides = {"m02_front", "m02_behind", "m02_left", "m02_right"};
         float[] turns = {0.0f, 180.0f, -90.0f, 90.0f};
+        heavy = 0;
         boolean last = wave == WAVES_IN_ALL - 1;
         int from = wave == 0 ? 0 : 1 + (int) Math.floorMod(level.getSeed() + wave, 3L);
         for (int i = 0; i < 4 && said(sides[from]); i++) {
@@ -500,6 +620,9 @@ final class Foothold extends Chapter {
             Vec3 in = base.subtract(zone);
             HaloDropship ship = Dropships.send(level, "phantom", Team.COVENANT, zone, (float) Math.toDegrees(Math.atan2(-in.x, in.z)), Loads.of("phantom", loads[wave][i % loads[wave].length]), 60, mob -> {
                 foes.add(mob.getUUID());
+                if (mob.weaponId().equals("brute_shot") && ++heavy > 1) {
+                    mob.wield("spiker"); // one of them at a time is enough for the first day
+                }
                 mob.order(base);
             });
             if (ship != null) {

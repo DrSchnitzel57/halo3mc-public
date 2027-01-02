@@ -417,6 +417,22 @@ abstract class Chapter {
         return one;
     }
 
+    /** Has him do one of these over and over: sit wounded against a wall, bend over somebody. Names of whole motions of his own. */
+    void stays(HaloMobEntity m, String... motions) {
+        m.setPermanentlyInvulnerable(true);
+        if (m.ordered() == null && !m.joined()) {
+            m.hold(m.position());
+        }
+        var graph = m.stage().graph();
+        if (graph == null || m.stage().busy()) {
+            return;
+        }
+        var what = graph.named(motions[level.getRandom().nextInt(motions.length)]);
+        if (what != null) {
+            m.stage().play(what, false, null);
+        }
+    }
+
     /** Some of them, on the ground about a place. */
     List<HaloMobEntity> comes(String band, Vec3 about, double round, String... kinds) {
         List<HaloMobEntity> out = new ArrayList<>();

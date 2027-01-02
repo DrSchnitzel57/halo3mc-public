@@ -139,6 +139,7 @@ public class HaloMobEntity extends Monster implements Bodies.Wounded {
 
     public HaloMobEntity(EntityType<? extends Monster> type, Level level, HaloFactions faction) {
         super(type, level);
+        blocksBuilding = false; // whoever wants a block where he stands gets it, and he makes room
         this.faction = faction;
         float hp = Vigour.of(faction, HaloDifficulty.current(level.getDifficulty())).health();
         getAttribute(Attributes.MAX_HEALTH).setBaseValue(hp);
@@ -537,6 +538,25 @@ public class HaloMobEntity extends Monster implements Bodies.Wounded {
         return steps.off(partialTick);
     }
 
+    /** Out of the blocks that somebody has put where he stands, or that he was put into: to the nearest place where there is room. */
+    private void makesRoom(ServerLevel level) {
+        Vec3 best = null;
+        for (int y = -1; y <= 3; y++) {
+            for (int x = -4; x <= 4; x++) {
+                for (int z = -4; z <= 4; z++) {
+                    Vec3 by = new Vec3(x * 0.5, Math.ceil(getY() - 0.01) - getY() + y, z * 0.5);
+                    if ((best == null || by.lengthSqr() < best.lengthSqr()) && level.noCollision(this, getBoundingBox().move(by).deflate(0.01))
+                            && !level.noBlockCollision(this, getBoundingBox().move(by.x, by.y - 1.1, by.z))) {
+                        best = by;
+                    }
+                }
+            }
+        }
+        if (best != null) {
+            teleportTo(getX() + best.x, getY() + best.y, getZ() + best.z);
+        }
+    }
+
     @Override
     public void tick() {
         super.tick();
@@ -549,6 +569,9 @@ public class HaloMobEntity extends Monster implements Bodies.Wounded {
         }
         if (wounds != null && tickCount % 5 == 0) {
             wounds.rest(0.25f);
+        }
+        if (tickCount % 6 == 0 && !noPhysics && !isPassenger() && !level.noBlockCollision(this, getBoundingBox().deflate(0.12))) {
+            makesRoom(level);
         }
         if (burnsOut > 0 && --burnsOut == 0) {
             hurtServer(level, level.damageSources().onFire(), getHealth() + 1000f);

@@ -123,15 +123,21 @@ cortana | fond | - | This is him taking a minute.
 cortana | relaxed | - | It's marked. It's a long way, and nobody says we have to hurry.
 chief | calm | - | We'll look around.
 
-## m02_marines [campaign]: You meet Vance and Dunn, behind a crashed Pelican on the way. If you go around them, they come to the base by themselves
+## m02_down [campaign]: A while after the goal, on the way
+cortana | alert | - | There's a Pelican down, right on our way. Somebody just switched its beacon on by hand.
+chief | alert | - | Survivors.
+
+## m02_marines [campaign]: You meet Vance and Dunn with their wounded, behind a crashed Pelican on the way. If you go around them, they come to the base by themselves
 vance | shouting | - | Friendlies! Hold your... Is that a Spartan?
 dunn | awed | - | Is that the Spartan?
 chief | calm | - | Is anyone hurt?
-vance | crisp | - | No, sir. Private Dunn fell in a hole.
-dunn | embarrassed | - | It was a very square hole, sir. You don't see them coming.
+vance | tired | - | Four, sir. Two of them won't see tomorrow without a surgeon.
+dunn | embarrassed | - | I fell in a hole, sir. I'm fine. It was a very square hole.
 
 ## m02_gun [campaign]: Right after that, as long as the anti-air gun still stands
-vance | crisp | - | There's a big gun on that ridge keeping our birds away. Take it out, and the Commander can land.
+vance | bitter | - | There's a medical ship up there. It's been circling since this morning. Every time it comes down, that gun on the ridge takes a shot at it.
+chief | calm | - | Then the gun goes first.
+vance | firm | - | Corporal Reyes stays with the wounded. Dunn and I go with you, sir.
 
 ## m02_statue [campaign]: Vance and Dunn come along, on a quiet stretch
 dunn | curious | whispered | Sarge? If he's alive, do we have to take the memorial down?
@@ -157,9 +163,13 @@ gorvane | calm | slow | Brothers. We were cast out, and called unworthy. And the
 cortana | uneasy | - | He thinks there's still a Covenant to go home to.
 chief | grim | - | And he wants to light the ring.
 
-## m02_wall [campaign]: The Brutes are coming to take the base back, and you have about three minutes
-cortana | tense | - | No walls, no cover, and about three minutes.
-chief | calm | - | There's dirt.
+## m02_field [campaign]: The gun and the beacon are out. The medical ship comes for the wounded, and the Brutes come for their gun
+adeyemi | brisk | radio | That gun's burning, I can see it from here. The medical ship is coming down for your wounded. Four minutes.
+cortana | tense | - | The beacon called for help before we got to it. The Brutes are closer than four minutes.
+vance | grim | - | Reyes is bringing the wounded up the hill now. They can't run back down it, sir.
+chief | certain | - | They won't have to.
+
+## m02_wall [campaign]: Only if he begins to build something out of dirt while they hold the field
 cortana | disbelieving | - | ...You're going to build a wall. Out of dirt.
 chief | certain | - | It'll hold.
 
@@ -188,9 +198,8 @@ cortana | tense | - | That's the last ship they have. Let's make it a short visi
 ## m02_held [campaign]: The last wave is beaten, and you built something
 cortana | impressed | - | All right. It was a good wall.
 
-## m02_held_bare [campaign]: The last wave is beaten, and you built nothing
-cortana | amused | - | What happened to the wall?
-chief | flat | - | Didn't need it.
+## m02_clear [campaign]: The last wave is beaten
+cortana | relieved | - | Field's clear. Commander, bring them in.
 
 ## m02_meets [campaign]: Cutscene. Adeyemi steps off the first Pelican, and stands in front of him
 adeyemi | stunned | quiet | It really is you.

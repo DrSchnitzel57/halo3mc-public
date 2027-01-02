@@ -24,7 +24,7 @@ final class ScarabMind {
     private static final float HEAD_TURN = 60.0f, HEAD_UP = 30.0f, HEAD_DOWN = -60.0f;
     private static final int CHARGE_TICKS = 34, BURN_TICKS = 70, PAUSE_TICKS = 180;
     /** How long whoever took one waits for the next shot. This number is ours: its own mind takes its time. */
-    private static final int RELOAD_TICKS = 60;
+    private static final int RELOAD_TICKS = 8;
     private static final double BEAM_RANGE = 110.0;
 
     private final HaloScarab scarab;
@@ -95,9 +95,9 @@ final class ScarabMind {
             shot = shot == -1 && !(trigger && bears) ? -2 : shot;
         } else if (!load(level)) {
             shot = -2;
-        } else if (shot >= CHARGE_TICKS + BURN_TICKS || !trigger || by == null) {
+        } else if (shot >= CHARGE_TICKS && !head.gun.firing() || shot >= CHARGE_TICKS + BURN_TICKS || !trigger || by == null) {
             head.gun.release();
-            shot = shot < CHARGE_TICKS ? -RELOAD_TICKS / 4 : -RELOAD_TICKS;
+            shot = -RELOAD_TICKS; // and again, for as long as he holds the button
         } else {
             head.tick(level, by, scarab, true, Mounted.Aim.fixed(eye, Vec3.directionFromRotation(-s.headPitch, s.yaw + s.headYaw)), null);
             s.beam = head.gun.firing() ? 2.0f : Math.max(head.gun.charge, shot >= CHARGE_TICKS ? 2.0f : 0.01f);

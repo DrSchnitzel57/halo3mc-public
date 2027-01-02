@@ -115,7 +115,8 @@ public interface Lips {
      * @param how {@link #SHAPES} shares
      */
     static void wear(HaloPose pose, String id, float[] how) {
-        HaloMotions graph = HaloMotions.get(id + "/lipsync/lipsync");
+        // The Arbiter has an Elite's face, bone for bone, and nothing of his own for it.
+        HaloMotions graph = HaloMotions.get((id.endsWith("/dervish") ? id.replace("/dervish", "/elite") : id) + "/lipsync/lipsync");
         HaloMotions.Motion faces = graph == null ? null : graph.named("facial_animation_overlay");
         if (faces == null) {
             return;

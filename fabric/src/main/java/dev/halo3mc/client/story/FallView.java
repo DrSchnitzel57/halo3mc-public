@@ -138,6 +138,10 @@ public final class FallView {
         }
         boolean first = told == null;
         boolean lies = m.stage() == Stage.WRECK.ordinal();
+        if (lies && m.equals(told)) {
+            came = ready ? came : ticks;
+            return;
+        }
         if (first && !lies) {
             blink = 0;
         }
@@ -275,12 +279,13 @@ public final class FallView {
         // Not before the land around him is there; but nobody waits for ever.
         if (blink > 1 || blink == 1 && mc.player != null && dev.halo3mc.arena.Terrain.arrived(mc.level, mc.player.blockPosition(), seen(mc)) && stands(mc) && (waits.isEmpty() || stuck > 120 || mc.levelRenderer.hasRenderedAllSections())) {
             blink = Math.max(0, blink - 1);
-        } else if (blink == 1 && ++stuck > (waits.isEmpty() ? 200 : 900)) {
+        } else if (blink == 1 && ++stuck > (waits.isEmpty() ? 100 : 900)) {
             blink = 0;
         }
         if (blink == 0) {
             stuck = 0;
             held = null;
+            waits = ""; // whatever he was taken to, he is there; the next time he goes somewhere else
         }
         if (told == null || mc.player == null) {
             return;

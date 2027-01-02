@@ -47,10 +47,14 @@ public final class Film {
         final HaloInputs gunValues = new HaloInputs();
         /** His bones in the world, when he acts by himself. */
         final Matrix4f[] placed;
+        /** What his feet sound like. */
+        final String surfaces;
 
         Player(Reel.Actor as, HaloAssembly body) {
             this.as = as;
             this.body = body;
+            var made = dev.halo3mc.arms.Arms.get().body(as.id().startsWith("film:") ? as.id().contains("/marine") ? "marine" : "" : as.id());
+            surfaces = made == null ? "" : made.surfaces;
             pose = new HaloPose(body.hull.machine.skeleton);
             body.parts.forEach(part -> part.machine.values.mood(mood));
             if (as.paint() >= 0) {
@@ -150,6 +154,9 @@ public final class Film {
     private final boolean outside;
     /** The last shot that somebody was missing from. */
     private int lacks = -1;
+    /** The ground as it was when the scene began, by column: what is taken out of the way for it changes nothing of that. */
+    private final Map<Long, Double> floors = new HashMap<>();
+    private final Map<Reel.Scene, Clearing> room = new HashMap<>();
 
     private Film(Reel reel, Vec3 here, float yaw) {
         this.reel = reel;
@@ -237,6 +244,24 @@ public final class Film {
 
     /** What one stands on there, near the height it plays at, which may be a deck or a roof; not a number where there is nothing. */
     private static double floor(Vec3 here, net.minecraft.client.multiplayer.ClientLevel level, int x, int z) {
+        if (on == null || on.here != here) {
+            return finds(here, level, x, z);
+        }
+        return on.floors.computeIfAbsent((long) x << 32 | z & 0xFFFFFFFFL, k -> finds(here, level, x, z));
+    }
+
+    /** The height of one column. */
+    double floorAt(int x, int z) {
+        return floor(here, Minecraft.getInstance().level, x, z);
+    }
+
+    /** A place of the stage in the world. */
+    Vec3 world(Vector3f at) {
+        Vector3f w = out(at);
+        return origin.add(w.x, w.y, w.z);
+    }
+
+    private static double finds(Vec3 here, net.minecraft.client.multiplayer.ClientLevel level, int x, int z) {
         int y = (int) Math.floor(here.y + 0.01) + 2, most = 9;
         var at = new net.minecraft.core.BlockPos.MutableBlockPos(x, y, z);
         if (solid(level, at)) {
@@ -267,6 +292,10 @@ public final class Film {
         if (on != null) {
             on.hung.forEach(Hung::stop);
             on.heard.forEach(HaloSound::end);
+            if (on.rumble != null) {
+                on.rumble.stop();
+            }
+            on.room.values().forEach(Clearing::back);
             on = null;
         }
     }
@@ -351,11 +380,23 @@ public final class Film {
     public boolean ready() {
         if (!ready) {
             waited += Pictures.seconds();
-            ready = there(scene()) || waited > PATIENCE;
-        } else if (scene + 1 < reel.scenes.size()) {
-            there(reel.scenes.get(scene + 1));
+            ready = there(scene()) && clears(scene(), 9_000_000L) || waited > PATIENCE;
+            if (ready && room.containsKey(scene())) {
+                room.get(scene()).begins();
+            }
+        } else if (scene + 1 < reel.scenes.size() && there(reel.scenes.get(scene + 1))) {
+            clears(reel.scenes.get(scene + 1), 1_500_000L);
         }
         return ready;
+    }
+
+    /** Goes through a scene that plays in the open before it is seen, for what is in its way. @return whether that is done */
+    private boolean clears(Reel.Scene s, long nanos) {
+        if (!outside || s.troupe() == null) {
+            return true;
+        }
+        bodies(s);
+        return room.computeIfAbsent(s, k -> new Clearing(this, k)).goes(nanos);
     }
 
     /** Reads what a scene needs, as much of it in every picture as goes unnoticed. */
@@ -417,7 +458,7 @@ public final class Film {
         return turned.transform(new Vector3f(v));
     }
 
-    private float stageGround(float x, float z) {
+    float stageGround(float x, float z) {
         Vector3f w = out(new Vector3f(x, 0.0f, z));
         double y = under(w.x, w.z);
         return Double.isNaN(y) ? Float.NaN : (float) y;
@@ -450,6 +491,10 @@ public final class Film {
                 scene++;
                 shot = -1;
                 told = -1.0;
+                room.values().forEach(Clearing::back);
+                if (room.containsKey(scene())) {
+                    room.get(scene()).begins();
+                }
             }
         }
         int number = 0;
@@ -463,6 +508,7 @@ public final class Film {
         if (scene().troupe() != null) {
             bodies(scene());
             scene().troupe().at(frame / Reel.RATE, outside ? this::stageGround : null);
+            noises();
         }
         if (number != shot) {
             shot = number;
@@ -471,6 +517,42 @@ public final class Film {
             hang(all.get(shot));
         }
         cue(all);
+    }
+
+    private static final String RUMBLE = "sound/levels/110_hc/hc_escape_rumble/hc_escape_rumble", BLAST = "sound/visual_fx/h3_lrg_explosion";
+    private HaloSound.Going rumble;
+    private float shaking;
+
+    /** What nobody has to write down: feet that come down, and the thunder of whatever shakes the place. */
+    private void noises() {
+        for (dev.halo3mc.client.film.act.Troupe.Part p : scene().troupe().parts) {
+            if (p.falls == 0 || held || !p.here(frame / Reel.RATE)) {
+                continue;
+            }
+            Player who = player(scene(), scene().actors().get(p.number));
+            if (who != null && !who.surfaces.isEmpty()) {
+                Vector3f at = new Vector3f(p.stands());
+                float floor = outside ? stageGround(at.x, at.z) : 0.0f;
+                Vec3 w = world(at.add(0.0f, Float.isNaN(floor) ? 0.0f : floor, 0.0f));
+                dev.halo3mc.client.fx.FxShots.touch(who.surfaces, p.speed() > 3.2f ? dev.halo3mc.arms.Touches.RUN : dev.halo3mc.arms.Touches.WALK, dev.halo3mc.client.fx.FxShots.under(w),
+                        new dev.halo3mc.client.fx.FxImpact(w.add(0.0, 0.02, 0.0), new Vec3(0.0, 1.0, 0.0), Vec3.ZERO, 1.0f, 1.0f));
+            }
+        }
+        float hard = held ? 0.0f : scene().troupe().shaken(frame / Reel.RATE);
+        if (hard > 0.45f && shaking < 0.15f) {
+            HaloSound.play(BLAST, HaloSound.at(0.0, 0.0, 0.0), Math.min(1.0f, 0.35f + hard * 0.5f), true, FxModels.FILM);
+        }
+        if (hard > 0.04f && rumble == null) {
+            rumble = HaloSound.loop(RUMBLE, HaloSound.at(0.0, 0.0, 0.0), 0.0f, true, FxModels.FILM);
+        }
+        if (rumble != null) {
+            rumble.scale(Math.min(1.0f, 0.25f + hard * 1.1f));
+            if (hard < 0.02f) {
+                rumble.stop();
+                rumble = null;
+            }
+        }
+        shaking = hard;
     }
 
     private void hang(Reel.Shot now) {
