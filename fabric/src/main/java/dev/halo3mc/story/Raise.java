@@ -47,7 +47,7 @@ final class Raise {
     boolean done() {
         int wide = high.getX() - low.getX() + 1, deep = high.getZ() - low.getZ() + 1, tall = high.getY() - low.getY() + 1, all = wide * deep * tall;
         BlockPos a = middle.offset(new BlockPos(low.getX(), 0, low.getZ()).rotate(turn)), b = middle.offset(new BlockPos(high.getX(), 0, high.getZ()).rotate(turn));
-        if (next < all && !level.hasChunksAt(Math.min(a.getX(), b.getX()), Math.min(a.getZ(), b.getZ()), Math.max(a.getX(), b.getX()), Math.max(a.getZ(), b.getZ()))) {
+        if (next < all && !Scout.there(level, Math.min(a.getX(), b.getX()), Math.min(a.getZ(), b.getZ()), Math.max(a.getX(), b.getX()), Math.max(a.getZ(), b.getZ()))) {
             return false;
         }
         long until = System.nanoTime() + EACH_TICK;

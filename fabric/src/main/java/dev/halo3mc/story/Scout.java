@@ -120,6 +120,18 @@ final class Scout {
         return 1 + chunks.getGenerator().getFirstOccupiedHeight(Mth.floor(x), Mth.floor(z), Heightmap.Types.WORLD_SURFACE_WG, level, chunks.randomState());
     }
 
+    /** Whether all of a piece of land is there. The game's own question for it says yes as soon as somebody has asked for the land, and whoever believes that waits for it with everybody else. */
+    static boolean there(ServerLevel level, int lowX, int lowZ, int highX, int highZ) {
+        for (int x = lowX >> 4; x <= highX >> 4; x++) {
+            for (int z = lowZ >> 4; z <= highZ >> 4; z++) {
+                if (level.getChunkSource().getChunkNow(x, z) == null) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
     /** Where a scene is put down, and which way it looks. */
     record Stand(Vec3 at, float yaw) {
         /** A place of the scene in the world. */

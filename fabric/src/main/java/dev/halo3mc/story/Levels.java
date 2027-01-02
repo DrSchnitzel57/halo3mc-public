@@ -31,7 +31,7 @@ final class Levels {
     /** Goes on with it. @return whether all of it is done */
     boolean done() {
         int wide = reach * 2 + 1, mx = Mth.floor(middle.x), mz = Mth.floor(middle.z), my = Mth.floor(middle.y);
-        if (next < wide * wide && !level.hasChunksAt(mx - reach, mz - reach, mx + reach, mz + reach)) {
+        if (next < wide * wide && !Scout.there(level, mx - reach, mz - reach, mx + reach, mz + reach)) {
             return false;
         }
         long until = System.nanoTime() + EACH_TICK;

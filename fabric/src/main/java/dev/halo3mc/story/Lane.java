@@ -122,13 +122,13 @@ final class Lane {
         while (next < at.length && System.nanoTime() < until) {
             Vec3 p = at[next];
             int cx = (int) Math.floor(p.x) >> 4, cz = (int) Math.floor(p.z) >> 4;
-            if (next % 16 == 0 || !level.hasChunksAt(cx - 1 << 4, cz - 1 << 4, (cx + 1 << 4) + 15, (cz + 1 << 4) + 15)) {
+            if (next % 16 == 0 || !Scout.there(level, cx - 1 << 4, cz - 1 << 4, (cx + 1 << 4) + 15, (cz + 1 << 4) + 15)) {
                 for (int ahead = 0; ahead <= 96; ahead += 32) {
                     Vec3 q = at[Math.min(at.length - 1, next + ahead)];
                     level.getChunkSource().addTicketWithRadius(Finale.KEEP, new ChunkPos((int) Math.floor(q.x) >> 4, (int) Math.floor(q.z) >> 4), 2);
                 }
             }
-            if (!level.hasChunksAt(cx - 1 << 4, cz - 1 << 4, (cx + 1 << 4) + 15, (cz + 1 << 4) + 15)) {
+            if (!Scout.there(level, cx - 1 << 4, cz - 1 << 4, (cx + 1 << 4) + 15, (cz + 1 << 4) + 15)) {
                 return false;
             }
             lay(next++);

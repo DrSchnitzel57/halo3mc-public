@@ -4,6 +4,16 @@ The active Prism build uses **`halo3mc.jar` plus `halo3mc-core-assets.jar`**, th
 
 See [PLAN.md](PLAN.md) for what comes next and what the owner decided.
 
+## Since January 1
+
+- **Everything is on Minecraft 26.4.1.** Test on the real 26.4.1 and on nothing else.
+- **The cutscene engine** (`client/film/act`) makes up how people act and where the camera stands; 30 scenes are written for it. [CUTSCENES.md](CUTSCENES.md) has every word, what was
+  measured of Halo's own scenes, and how one is ready before it is wanted (`Soon`). The same acting goes on in play (`InPlay`) and before and after a match (`Curtain`).
+- **The campaign has been played through by a machine** that walks to the golden mark, beats whoever is in the way and says where it got stuck. It cannot drive a Scarab, shoot at a core that
+  opens for a moment, or take controls; those were tried by hand. Whether it is fun nobody has told yet but the owner.
+- **Lines that are only words yet:** `tools/story/to_record.txt`. He has a page with them and with 34 recordings that may have come out in somebody else's voice.
+- The made-up land beyond the chunks is gone. Distant Horizons does that, and Halo's sky goes with it.
+
 ## Start here (Dec 31)
 
 The owner moved his drive into another computer on December 31. The chat before this one could not reach it, so everything since `28c0bd4b` was made and

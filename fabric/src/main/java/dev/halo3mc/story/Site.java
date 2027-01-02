@@ -86,7 +86,7 @@ record Site(float yaw, boolean free) {
 
     /** Whether everything from the floor up is as the world made it. Unknown blocks count as built. */
     static boolean nobodys(ServerLevel level, BlockPos middle, int around, int high) {
-        if (!level.hasChunksAt(middle.getX() - around, middle.getZ() - around, middle.getX() + around, middle.getZ() + around)) {
+        if (!Scout.there(level, middle.getX() - around, middle.getZ() - around, middle.getX() + around, middle.getZ() + around)) {
             return false;
         }
         int floor = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, middle.getX(), middle.getZ()) - 1;

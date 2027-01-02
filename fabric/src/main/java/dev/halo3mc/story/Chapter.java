@@ -655,7 +655,7 @@ abstract class Chapter {
         if (since % SECOND == 0 || since < 3) {
             level.getChunkSource().addTicketWithRadius(Finale.KEEP, new net.minecraft.world.level.ChunkPos(x, z), chunks);
         }
-        return level.hasChunksAt(x - chunks + 1 << 4, z - chunks + 1 << 4, (x + chunks - 1 << 4) + 15, (z + chunks - 1 << 4) + 15);
+        return Scout.there(level, x - chunks + 1 << 4, z - chunks + 1 << 4, (x + chunks - 1 << 4) + 15, (z + chunks - 1 << 4) + 15);
     }
 
     private final java.util.Map<String, Levels> evens = new java.util.HashMap<>();

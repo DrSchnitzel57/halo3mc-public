@@ -367,7 +367,7 @@ final class Foothold extends Chapter {
         }
         BlockPos m = BlockPos.containing(base);
         int wide = AROUND * 2 + 1, high = UP + DOWN;
-        if (!level.hasChunksAt(m.getX() - AROUND, m.getZ() - AROUND, m.getX() + AROUND, m.getZ() + AROUND)) {
+        if (!Scout.there(level, m.getX() - AROUND, m.getZ() - AROUND, m.getX() + AROUND, m.getZ() + AROUND)) {
             return;
         }
         boolean first = stood == null;

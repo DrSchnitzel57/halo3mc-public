@@ -13,7 +13,7 @@ captain at 2.2 -0.1 facing dunn
 guard at -4.6 1.8 facing men
 dunn at 0.1 -1.5 facing panel
 dunn plays act_cower_2:idle:var1
-cut at 8.2 3.6 7.4 > 6.2 2.6 5.4 on -0.3 1.4 -1.6 mm 24
+cut at 8.2 3.6 7.4 > 6.2 2.6 5.4 on -0.3 1.4 -1.6 mm 24 still
 fade in 1.0
 wait 2.6
 cut medium gorvane low

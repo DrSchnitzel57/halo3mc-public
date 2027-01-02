@@ -537,7 +537,7 @@ final class Yard extends Chapter {
             leaves(HUNT);
             leaves(GUARDS);
             for (ServerPlayer p : all) {
-                Vec3 at = ground(base.x + level.getRandom().nextInt(7) - 3.0, base.z + level.getRandom().nextInt(7) + 4.0);
+                Vec3 on = ground(base.x + level.getRandom().nextInt(7) - 3.0, base.z + level.getRandom().nextInt(7) + 4.0), at = on == null ? base : on;
                 p.stopRiding();
                 p.teleportTo(level, at.x, at.y + 0.1, at.z, java.util.Set.of(), p.getYRot(), 0.0f, true);
             }
