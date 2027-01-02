@@ -251,7 +251,7 @@ public final class Screenplay {
                 }
             }
             Lips mouth = Lips.own(l.file());
-            speeches.add(new Troupe.Speech(from, from + long_, speaker, to, beats(mouth, from, long_)));
+            speeches.add(new Troupe.Speech(from, from + long_, speaker, to, beats(mouth, from, long_, speeches.size() * 37)));
             said.add(l.says());
             quiet.add(has(w, "quiet"));
             cues.computeIfAbsent(from, k -> new ArrayList<>()).add(new Reel.Cue(0, "story/" + l.file(), Script.name(l.who()) + ": " + l.says(), l.who(), mouth));
@@ -264,10 +264,10 @@ public final class Screenplay {
     }
 
     /** Where in a line the voice comes down on a word: where a mouth opens widest. */
-    private double[] beats(Lips mouth, double from, double long_) {
+    static double[] beats(Lips mouth, double from, double long_, int seed) {
         List<Double> out = new ArrayList<>();
         if (mouth == null) {
-            for (double t = 0.35; t < long_ - 0.25; t += 0.95 + 0.7 * dice((int) (t * 10) + speeches.size() * 37)) {
+            for (double t = 0.35; t < long_ - 0.25; t += 0.95 + 0.7 * Troupe.dice((int) (t * 10), seed)) {
                 out.add(from + t);
             }
             return out.stream().mapToDouble(Double::doubleValue).toArray();
@@ -584,29 +584,36 @@ public final class Screenplay {
                 continue;
             }
             Troupe.Part p = parts.get(s.who());
-            String says = said.get(i).toLowerCase(java.util.Locale.ROOT);
-            double free = s.from() - 0.2;
-            for (int b = 0; b < s.beats().length; b++) {
-                double t = s.beats()[b] - 0.55;
-                float roll = dice(i * 101 + b * 7), what = dice(i * 101 + b * 7 + 3);
-                if (t < free || t > s.to() - 0.35 || roll > p.temper.hands() * (p.held.equals("unarmed") ? 0.72f : 0.5f)) {
-                    continue;
-                }
-                boolean ends = b >= s.beats().length - 2;
-                String g = ends && says.endsWith("?") && what < 0.6f ? what < 0.2f ? "shrug" : "open" : says.matches(".*\\b(no|not|never|nobody|nothing|don't|won't|can't|isn't)\\b.*") && what < 0.28f ? "no"
-                        : says.matches(".*\\b(you|your)\\b.*") && what < 0.45f && what > 0.3f ? "offer" : says.matches(".*\\b(i|my|me|i'm|i'd|i've)\\b.*") && what > 0.94f ? "heart"
-                        : what < 0.62f ? "beat" : what < 0.84f ? "open" : what < 0.92f ? "sweep" : "count";
-                Gesture is = Gesture.named(g);
-                double from = t, to = t + is.seconds() * (0.9 + 0.3 * roll);
-                if (p.acts.stream().anyMatch(a -> a.at() < to + 0.2 && a.at() + a.seconds() > from - 0.2) || p.legs.stream().anyMatch(l -> l.walks() && l.from() < to && l.to() > from)
-                        || p.plays.stream().anyMatch(x -> x.motion() != null)) {
-                    continue;
-                }
-                p.acts.add(new Troupe.Act(t, is, g.equals("offer") && s.toWhom() >= 0 ? Troupe.Target.who(s.toWhom()) : null, -1, (float) (to - t), p.temper.large() * (0.75f + 0.35f * dice(i * 101 + b * 7 + 5))));
-                free = to + 0.5 + 1.2 * dice(i * 101 + b * 7 + 6);
-            }
+            p.acts.addAll(gestures(p, s, said.get(i), seed + i * 101, now -> p.acts.stream().noneMatch(a -> a.at() < now.at() + now.seconds() + 0.2 && a.at() + a.seconds() > now.at() - 0.2)
+                    && p.legs.stream().noneMatch(l -> l.walks() && l.from() < now.at() + now.seconds() && l.to() > now.at()) && p.plays.stream().noneMatch(x -> x.motion() != null)));
         }
         parts.forEach(p -> p.acts.sort(Comparator.comparingDouble(Troupe.Act::at)));
+    }
+
+    /** What somebody does with his hands while he says something. @param free whether there is room for one of them */
+    static List<Troupe.Act> gestures(Troupe.Part p, Troupe.Speech s, String words, int seed, java.util.function.Predicate<Troupe.Act> free) {
+        List<Troupe.Act> out = new ArrayList<>();
+        String says = words.toLowerCase(java.util.Locale.ROOT);
+        double next = s.from() - 0.2;
+        for (int b = 0; b < s.beats().length; b++) {
+            double t = s.beats()[b] - 0.55;
+            float roll = Troupe.dice(seed + b * 7, 1), what = Troupe.dice(seed + b * 7, 2);
+            if (t < next || t > s.to() - 0.35 || roll > p.temper.hands() * (p.held.equals("unarmed") ? 0.72f : 0.5f)) {
+                continue;
+            }
+            boolean ends = b >= s.beats().length - 2;
+            String g = ends && says.endsWith("?") && what < 0.6f ? what < 0.2f ? "shrug" : "open" : says.matches(".*\\b(no|not|never|nobody|nothing|don't|won't|can't|isn't)\\b.*") && what < 0.28f ? "no"
+                    : says.matches(".*\\b(you|your)\\b.*") && what < 0.45f && what > 0.3f ? "offer" : says.matches(".*\\b(i|my|me|i'm|i'd|i've)\\b.*") && what > 0.94f ? "heart"
+                    : what < 0.62f ? "beat" : what < 0.84f ? "open" : what < 0.92f ? "sweep" : "count";
+            Gesture is = Gesture.named(g);
+            Troupe.Act act = new Troupe.Act(t, is, g.equals("offer") && s.toWhom() >= 0 ? Troupe.Target.who(s.toWhom()) : null, -1, (float) (is.seconds() * (0.9 + 0.3 * roll)),
+                    p.temper.large() * (0.75f + 0.35f * Troupe.dice(seed + b * 7, 3)));
+            if (free.test(act)) {
+                out.add(act);
+                next = act.at() + act.seconds() + 0.5 + 1.2 * Troupe.dice(seed + b * 7, 4);
+            }
+        }
+        return out;
     }
 
     // ------------------------------------------------------------------ cuts, where nobody has said anything of them

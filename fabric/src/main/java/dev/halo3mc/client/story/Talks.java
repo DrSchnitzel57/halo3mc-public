@@ -237,6 +237,7 @@ public final class Talks {
         float seconds = next.line.seconds();
         if (spoken) {
             seconds = Math.max(0.4f, HaloSound.seconds(path));
+            dev.halo3mc.client.film.act.InPlay.says(next.by, dev.halo3mc.client.sound.Lips.own(next.line.file()), next.line.says(), seconds, dev.halo3mc.client.render3d.HaloAnimClock.frameSeconds(mc));
             Entity from = next.by < 0 ? null : mc.level.getEntity(next.by);
             switch (next.line.who()) {
                 case "chief", "cortana" -> HaloSound.play(path, HaloSound.at(0.0, 0.0, 0.0), 1.0f, true, 0);

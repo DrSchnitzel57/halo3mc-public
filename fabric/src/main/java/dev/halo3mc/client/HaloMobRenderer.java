@@ -54,6 +54,8 @@ public class HaloMobRenderer extends EntityRenderer<HaloMobEntity, HaloMobRender
         state.berserk = mob.isBerserk();
         state.ready = mob.ready();
         state.alive = mob.isAlive();
+        state.friend = !mob.hostileToPlayer();
+        state.named = mob.getCustomName() == null ? "" : dev.halo3mc.story.Script.who(mob.getCustomName().getString());
         state.shieldUp = mob.hasShield();
         state.shield = mob.shieldFraction();
         state.health = mob.getHealth() / Math.max(1.0f, mob.getMaxHealth());
@@ -106,6 +108,7 @@ public class HaloMobRenderer extends EntityRenderer<HaloMobEntity, HaloMobRender
             return;
         }
         pose(actor, state, faction);
+        actor.body.face = !actor.face.isEmpty() && state.alive ? p -> dev.halo3mc.client.film.act.InPlay.face(state.entityId, p, HaloAnimClock.frameSeconds(mc)) : null;
         if (!actor.coloured) {
             // A black figure is nobody: he is there when his pictures are, which takes a moment the first time.
             double now = HaloAnimClock.frameSeconds(mc);
@@ -124,6 +127,15 @@ public class HaloMobRenderer extends EntityRenderer<HaloMobEntity, HaloMobRender
         var made = dev.halo3mc.arms.Arms.get().body(faction.modelId());
         if (made != null && made.raised > 0.0f) {
             poseStack.translate(0.0f, made.raised, 0.0f);
+        }
+        if (state.alive && state.ride == null && !state.slung && mc.player != null) {
+            double now = HaloAnimClock.frameSeconds(mc);
+            actor.body.update(now);
+            String who = state.named.isEmpty() ? state.faction : state.named;
+            actor.waves = dev.halo3mc.client.film.act.InPlay.acts(new dev.halo3mc.client.film.act.InPlay.State(state.entityId, who, actor.face, actor.body.held, state.friend, !state.ready && state.act.isEmpty() && !state.berserk, state.vx * state.vx + state.vz * state.vz < 0.1, new net.minecraft.world.phys.Vec3(state.x, state.y, state.z),
+                    state.scale, made == null ? 0.0f : made.raised, actor.body.facing), actor.body.skeleton, actor.body.graph, actor.body.bones, mc.player.getEyePosition(), now);
+        } else {
+            actor.waves = 0.0f;
         }
         boolean bare = !state.shieldUp;
         if (actor.broken != state.broken || actor.bare != bare) {

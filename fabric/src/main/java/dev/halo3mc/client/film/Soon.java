@@ -78,6 +78,7 @@ public final class Soon {
     public static void tick(net.minecraft.client.Minecraft mc) {
         if (mc.level == null) {
             forget();
+            dev.halo3mc.client.film.act.InPlay.forget();
             return;
         }
         String id = READ.poll();

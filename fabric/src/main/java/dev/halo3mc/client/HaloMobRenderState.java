@@ -17,6 +17,9 @@ public class HaloMobRenderState extends LivingEntityRenderState {
     public boolean berserk;
     public boolean ready;
     public boolean alive = true;
+    /** Whether he means the player no harm, and who he is if he has a name in the story. */
+    public boolean friend;
+    public String named = "";
     /** Energy shield left, 0..1; and whether the creature has one that is up. */
     public float shield = 1.0f;
     public boolean shieldUp = true;

@@ -52,6 +52,8 @@ public final class HaloBody {
     /** Every bone relative to the point it stands on, in blocks. */
     public final Matrix4f[] bones;
     public final HaloSkeleton skeleton;
+    /** What is done to him before his bones are placed, such as his face; or null. */
+    public java.util.function.Consumer<HaloPose> face;
     public final HaloMotions graph;
 
     private static final float TURN_LIMIT = 65.0f;
@@ -724,6 +726,9 @@ public final class HaloBody {
             if (p.motion.kind == Kind.OVERLAY) {
                 pose.add(p.motion, p.frame(), p.amount());
             }
+        }
+        if (face != null) {
+            face.accept(pose);
         }
         if (seat != null) {
             root.set(seat);

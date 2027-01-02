@@ -214,6 +214,9 @@ public final class HaloSound {
      */
     public static void play(String path, FxPlace place, float scale, boolean near, int owner) {
         play(path, place, scale, near, owner, 0.0f, 1.0f);
+        if (owner > 0 && !near && path.contains("dialog")) {
+            dev.halo3mc.client.film.act.InPlay.says(owner, null, "", seconds(path), dev.halo3mc.client.render3d.HaloAnimClock.frameSeconds(Minecraft.getInstance()));
+        }
     }
 
     /** How long a sound lasts; a guess while it has not been read. */

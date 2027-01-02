@@ -99,4 +99,13 @@ public final class Script {
     public static String name(String who) {
         return NAMES.getOrDefault(who, who);
     }
+
+    /** Who somebody is by what stands over his head, whatever his rank is by now; empty for nobody the story knows. */
+    public static String who(String shown) {
+        if (shown.isEmpty()) {
+            return "";
+        }
+        String last = shown.substring(shown.lastIndexOf(' ') + 1);
+        return NAMES.entrySet().stream().filter(e -> e.getValue().substring(e.getValue().lastIndexOf(' ') + 1).equals(last)).map(Map.Entry::getKey).findFirst().orElse("");
+    }
 }

@@ -37,6 +37,9 @@ film.Soon.READ
 film.Title.CANVAS
 film.act.Flesh.AHEAD
 film.act.Gesture.ALL
+film.act.InPlay.ALL
+film.act.InPlay.SHAPES
+film.act.InPlay.TROUPE
 fx.FxBeam.COLOUR
 fx.FxBeam.IN
 fx.FxBeam.V

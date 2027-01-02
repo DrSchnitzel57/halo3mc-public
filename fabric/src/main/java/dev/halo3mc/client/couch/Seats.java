@@ -43,7 +43,7 @@ public final class Seats {
             "client.model.HaloModelFeature", "client.model.HaloModels", "client.model.HaloTextures", "client.model.MapLook", "client.model.MapPlants",
             "client.model.Runs", "client.model.Shadows", "client.model.Shimmer", "client.fx.FxLibrary", "client.fx.FxPicture",
             "client.fx.FxRenderer", "client.map.MapSky", "client.sky.Behind", "client.sky.Air", "client.sound.Air", "client.sound.Echo", "client.sound.HaloSound",
-            "client.sound.MapAir", "client.sound.Noises", "client.sound.PodWind", "client.sound.Score", "client.match.Announcer", "client.story.Talks",
+            "client.sound.MapAir", "client.sound.Noises", "client.sound.PodWind", "client.sound.Score", "client.match.Announcer", "client.story.Talks", "client.film.act.InPlay",
             "client.item.Showcase", "client.render3d.Halo3Models", "client.input.PadMenu", "client.menu.Board", "client.menu.Loading",
             "client.menu.MainMenu", "client.menu.MenuLetters", "client.menu.Stage");
 

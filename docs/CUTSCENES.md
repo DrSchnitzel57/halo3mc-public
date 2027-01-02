@@ -177,3 +177,9 @@ Halo 3's own scenes were measured, and ours are made to the same numbers (Jan 1)
 A mission's scenes name it in `cutscenes.json` (`mission`). When somebody is on it the server says so (`Cutscene.soon`), and `Soon` reads their bodies, motions,
 pictures and voices while he walks. When one is asked for, what he sees goes on, the bars come in over it, it goes dark for a quarter of a second, and out of
 that the scene comes. `dark` is for those one comes to from somewhere else: black before and after. The log says how long each took to begin.
+
+## The same people in play
+
+`InPlay` puts the same acting on top of whatever somebody does in the world, within 26 blocks: he looks at whoever speaks, at a player who comes by and at those he stands with, talks with
+his free hand, and his mouth moves, with our lines as with Halo's own shouts. Two who stand together talk now and then, enemies too, until they notice somebody: then
+their heads come round, and one may point. In a fight only the mouth is left. `HaloMobRenderer` asks for it after a body has its bones; `Talks` and `HaloSound` say who speaks.

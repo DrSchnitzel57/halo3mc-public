@@ -122,6 +122,9 @@ public final class Troupe {
         private float headYaw, headPitch, headYawBy, headPitchBy, chestYaw, chestYawBy, heads = 8.0f, follows = 0.25f, goal, up = Float.NaN, ease = Float.NaN;
         private final Vector3f eyes = new Vector3f();
         private boolean fresh = true;
+        /** Whether he stands in the world by himself and only what is his own is added; and what he says there. */
+        private boolean world;
+        Speech hears;
 
         /** @param held the class of what he carries, or "unarmed"; @param hovers whether he has neither legs nor arms and hangs in the air */
         public Part(int number, String name, String graph, String held, boolean hovers, Temper temper) {
@@ -235,6 +238,49 @@ public final class Troupe {
         }
     }
 
+    // ------------------------------------------------------------------ those who stand in the world by themselves, see InPlay
+
+    /** Gives one of them his body. */
+    void joins(Part p, HaloSkeleton skeleton, HaloMotions graph) {
+        p.world = true;
+        p.motions = graph;
+        p.flesh = new Flesh(skeleton);
+        Motion idle = p.flesh.whole() ? motion(p, "idle") : null;
+        if (idle != null) {
+            p.flesh.looksAhead(new HaloPose(skeleton).rest().play(idle, 0.0f));
+        }
+    }
+
+    /** Adds to how he stands what he does by himself. @param bones where they are on the stage, and changed there; @param still whether he stands */
+    void acts(Part p, Matrix4f[] bones, Vector3f at, float yaw, float scale, boolean still, double t, float dt) {
+        p.bones = bones;
+        p.at.set(at);
+        p.yaw = yaw;
+        p.scale = scale;
+        p.walking = still ? 0.0f : 1.0f;
+        p.eyes.set(p.flesh.eyes(bones));
+        live(p, t, dt);
+        p.fresh = false;
+    }
+
+    /** His fingers, where he does something with a hand. */
+    void fingers(Part p, HaloPose pose, double t) {
+        if (!p.acts.isEmpty()) {
+            p.pose = pose;
+            hands(p, t);
+        }
+    }
+
+    /** How much his left hand is busy with it. */
+    float left(Part p, double t) {
+        float most = 0.0f;
+        for (Act a : p.acts) {
+            float w = share(a, t);
+            most = w > most && (side(p, a) == Flesh.LEFT || a.what().both() && p.now.equals("unarmed")) ? w : most;
+        }
+        return most;
+    }
+
     /** What a value of his is at a moment; not a number while nobody has said anything about it. */
     public static float value(Part p, String name, double t) {
         float now = Float.NaN;
@@ -248,7 +294,7 @@ public final class Troupe {
 
     // ------------------------------------------------------------------ chance that is the same every time
 
-    private static float dice(int a, int b) {
+    static float dice(int a, int b) {
         int h = a * 0x9E3779B1 ^ b * 0x85EBCA77;
         h = (h ^ h >>> 15) * 0x2C1B3C6D;
         h = (h ^ h >>> 12) * 0x297A2D39;
@@ -494,7 +540,10 @@ public final class Troupe {
         return new Vector3f(p.eyes).add(right.mul(to.way().x * 8.0f)).add(0.0f, to.way().y * 8.0f, 0.0f).add(front.mul(to.way().z * 8.0f));
     }
 
-    private Speech said(double t) {
+    private Speech said(Part p, double t) {
+        if (p.world) {
+            return p.hears != null && p.hears.from() <= t ? p.hears : null;
+        }
         Speech now = null;
         for (Speech s : speeches) {
             now = s.from() <= t ? s : now;
@@ -505,7 +554,7 @@ public final class Troupe {
     /** What he looks at of his own accord: whoever speaks, and whoever speaks at whoever listens, though not all the time. */
     private Target minds(Part p, double t) {
         // Nobody knows who will speak until he does.
-        Speech s = said(t - 0.18 - 0.34 * dice(p.number, 11));
+        Speech s = said(p, t - 0.18 - 0.34 * dice(p.number, 11));
         if (s != null && s.who() < 0) {
             return null; // a voice from nowhere
         }
@@ -522,20 +571,20 @@ public final class Troupe {
         for (Look l : p.looks) {
             if (l.at() <= t) {
                 to = l.to();
-                told = to != null;
+                told = to != null && !p.world;
             }
         }
-        to = told ? to : minds(p, t);
+        to = told || p.world ? to : minds(p, t);
         if (p.hovers || !p.flesh.whole()) {
             hover(p, t, dt, to);
             return;
         }
         Flesh f = p.flesh;
         Matrix4f[] at = p.bones;
-        boolean plays = p.plays.stream().anyMatch(x -> x.at() <= t) && p.plays.stream().filter(x -> x.at() <= t).reduce((a, b) -> b).get().motion() != null;
+        boolean plays = p.world || p.plays.stream().anyMatch(x -> x.at() <= t) && p.plays.stream().filter(x -> x.at() <= t).reduce((a, b) -> b).get().motion() != null;
         Vector3f front = p.front(), right = new Vector3f(front).cross(0.0f, 1.0f, 0.0f);
         float life = p.temper.life(), size = p.size();
-        Speech now = said(t);
+        Speech now = said(p, t);
         boolean speaks = now != null && now.who() == p.number && t < now.to();
         // He shifts his weight, and his feet stay where they are.
         if (f.stands() && !plays) {
@@ -763,7 +812,7 @@ public final class Troupe {
                 pitch = Math.clamp((float) Math.asin(Math.clamp(way.y, -1.0f, 1.0f)), -0.6f, 0.6f);
             }
         }
-        Speech now = said(t);
+        Speech now = said(p, t);
         if (now != null && now.who() == p.number) {
             for (double beat : now.beats()) {
                 double u = (t - beat + 0.1) / 0.4;

@@ -51,6 +51,8 @@ public final class HaloActor {
     private int told = -1;
     private final Matrix4f seat = new Matrix4f();
     public boolean reloading;
+    /** How much of his left hand does something else than hold his gun, 0 to 1. */
+    public float waves;
     public boolean swinging;
     /** What is broken off it, as last worked out. */
     Map<String, String> broken = Map.of();
@@ -64,7 +66,11 @@ public final class HaloActor {
     /** Where the world was for him when he was drawn last. */
     public Vec3 drawnFrom;
 
-    private HaloActor(Halo3Mesh mesh, HaloObject object, HaloMotions graph, Arms.Body made) {
+    /** The folder of his body, which the shapes of his mouth lie beside; empty for whoever has no face. */
+    public final String face;
+
+    private HaloActor(Halo3Mesh mesh, HaloObject object, HaloMotions graph, Arms.Body made, String model) {
+        face = model != null && model.contains("/characters/") ? model.substring(0, model.lastIndexOf('/')) : "";
         this.mesh = mesh;
         this.object = object;
         body = new HaloBody(graph, mesh.look().model);
@@ -81,7 +87,7 @@ public final class HaloActor {
         if (graph != null) {
             mesh.look().prepare();
         }
-        return graph == null ? null : new HaloActor(mesh, entry.object(), graph, Arms.get().body(id));
+        return graph == null ? null : new HaloActor(mesh, entry.object(), graph, Arms.get().body(id), entry.modelPath());
     }
 
     /** Somebody who moves like all of his kind and looks like nobody else, if the files have that look. */
@@ -93,7 +99,8 @@ public final class HaloActor {
             return of(id);
         }
         mesh.look().prepare();
-        return new HaloActor(mesh, entry.object(), graph, Arms.get().body(id));
+        HaloModels.Entry looks = HaloModels.entry(guise);
+        return new HaloActor(mesh, entry.object(), graph, Arms.get().body(id), looks == null ? entry.modelPath() : looks.modelPath());
     }
 
     /** Puts a weapon in its hands; null or empty for bare hands or claws. */
@@ -235,7 +242,7 @@ public final class HaloActor {
         weaponBones = null;
         if (thing != null && body.marker(object.rightHand, grip) != null) {
             weaponBones = thing.place(grip, weaponValues);
-            body.hold(weapon.look().model, weaponBones, body.reaching());
+            body.hold(weapon.look().model, weaponBones, body.reaching() * (1.0f - waves));
         }
         Halo3MeshRenderer.as(seed, values, stateKey, states, () ->
                 Halo3MeshRenderer.renderPosed(mesh, poseStack, collector, light, body.bones, fade));
