@@ -197,167 +197,200 @@
     },
     {
       "id": "landing",
+      "mission": "fob_drop",
       "film": "landing",
       "duration": 56.5
     },
     {
       "id": "landing_other",
+      "mission": "fob_drop",
       "film": "landing:m02_landing_other",
       "duration": 57.8
     },
     {
       "id": "landing_bare",
+      "mission": "fob_drop",
       "film": "landing:m02_landing_bare",
       "duration": 57.6
     },
     {
       "id": "ridge",
+      "mission": "fob_drop",
       "film": "ridge",
       "duration": 26.5
     },
     {
       "id": "corner",
+      "mission": "spire_meeting",
       "film": "corner",
       "duration": 43.5
     },
     {
       "id": "yard",
+      "mission": "scarab_yard",
       "film": "yard",
       "duration": 44.5
     },
     {
       "id": "aboard",
+      "mission": "scarab_yard",
       "film": "aboard",
       "duration": 11.5
     },
     {
       "id": "cliff",
+      "mission": "scarab_yard",
       "film": "cliff",
       "duration": 46.5
     },
     {
       "id": "fire",
+      "mission": "scarab_yard",
       "film": "fire",
       "duration": 33.5
     },
     {
       "id": "frame",
+      "mission": "scarab_yard",
       "film": "frame",
       "duration": 19.5
     },
     {
       "id": "unveiling",
+      "mission": "cartographer_secret",
       "film": "unveiling",
       "duration": 57.5
     },
     {
       "id": "door",
+      "mission": "vault_breach",
       "film": "door",
       "duration": 55.5
     },
     {
       "id": "door_seen",
+      "mission": "vault_breach",
       "film": "door_seen",
       "duration": 59.5
     },
     {
       "id": "step",
+      "mission": "vault_breach",
       "film": "step",
       "duration": 14.5
     },
     {
       "id": "thanks",
+      "mission": "nether_index_raid",
       "film": "thanks",
       "duration": 11.5
     },
     {
       "id": "always",
+      "mission": "nether_index_raid",
       "film": "always",
       "duration": 20.5
     },
     {
       "id": "dusk",
+      "mission": "outbreak",
       "film": "dusk",
       "duration": 34.5
     },
     {
       "id": "gate",
+      "mission": "outbreak",
       "film": "gate",
       "duration": 24.5
     },
     {
       "id": "morning",
+      "mission": "outbreak",
       "film": "morning",
       "duration": 14.5
     },
     {
       "id": "answer",
+      "mission": "outbreak",
       "film": "answer",
       "duration": 49.5
     },
     {
       "id": "thinks",
+      "mission": "citadel_two_scarabs",
       "film": "thinks",
       "duration": 8.5
     },
     {
       "id": "gates",
+      "mission": "citadel_two_scarabs",
       "film": "gates",
       "duration": 17.5
     },
     {
       "id": "question",
+      "mission": "control_room_finale",
       "film": "question",
       "duration": 74.5
     },
     {
       "id": "bridge",
+      "mission": "control_room_finale",
       "film": "bridge",
       "duration": 31.5
     },
     {
       "id": "core",
+      "mission": "control_room_finale",
       "film": "core",
       "duration": 51.5
     },
     {
       "id": "after",
+      "mission": "way_out",
       "film": "after",
       "duration": 20.5
     },
     {
       "id": "names",
+      "mission": "homecoming",
       "film": "names",
       "duration": 19.5
     },
     {
       "id": "room",
+      "mission": "homecoming",
       "film": "room",
       "duration": 18.5
     },
     {
       "id": "sunset",
+      "mission": "homecoming",
       "film": "sunset",
       "duration": 21.5
     },
     {
       "id": "arbiter",
+      "mission": "arbiter_rally",
       "film": "arbiter",
       "duration": 33.5
     },
     {
       "id": "asked",
+      "mission": "spire_meeting",
       "film": "asked",
       "duration": 45.5
     },
     {
       "id": "adrift",
+      "dark": true,
       "film": "adrift",
       "room": "dawn",
       "duration": 74.5
     },
     {
       "id": "halo_epilogue",
+      "dark": true,
       "film": "epilogue",
       "room": "dawn",
       "duration": 138.8

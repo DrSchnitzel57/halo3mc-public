@@ -54,6 +54,7 @@ public final class Saga extends SavedData {
         ServerLifecycleEvents.SERVER_STOPPED.register(s -> {
             close();
             TOLD.clear();
+            KNOWS.clear();
         });
         ServerPlayerEvents.AFTER_RESPAWN.register((old, now, alive) -> {
             if (!alive) {
@@ -151,6 +152,9 @@ public final class Saga extends SavedData {
         return now != null;
     }
 
+    /** Of which mission everybody has the scenes ready. */
+    private static final Map<UUID, String> KNOWS = new HashMap<>();
+
     /** Whether they have walked off from a mission that is under way, and for how long nobody has been near it. */
     private static boolean left;
     private static int off;
@@ -201,6 +205,13 @@ public final class Saga extends SavedData {
         Vec3 about = now.wakes();
         if (about != null) {
             awake.sort(Comparator.comparingDouble(p -> p.position().distanceToSqr(about)));
+        }
+        for (ServerPlayer p : awake) {
+            String he = now.id() + "@" + System.identityHashCode(p.connection);
+            if (!he.equals(KNOWS.put(p.getUUID(), he))) {
+                String mission = now.id();
+                Cutscene.soon(p, CutsceneSpec.all().values().stream().filter(d -> d.mission().equals(mission)).map(CutsceneSpec.Definition::id).toList());
+            }
         }
         boolean on = true;
         try {

@@ -59,6 +59,7 @@ public final class Opening {
             Inside.wakes(party, out);
             return true;
         }
+        party.forEach(p -> Cutscene.soon(p, List.of("adrift")));
         Runnable ours = () -> Cutscene.play(lead, "adrift", lead.position(), lead.getYRot(), -1, () -> {
             List<ServerPlayer> there = party.stream().filter(p -> !p.hasDisconnected() && Fall.MAP.equals(Arenas.mapOf(p.level()))).toList();
             if (!Fall.begin(there, () -> Inside.wakes(there, out))) {

@@ -115,7 +115,7 @@ public final class Reel {
         }
     }
 
-    private static final Map<String, Reel> READ = new HashMap<>();
+    private static final Map<String, Reel> READ = new java.util.concurrent.ConcurrentHashMap<>();
 
     public final String name;
     /** The map it plays in. */

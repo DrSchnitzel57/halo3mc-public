@@ -25,6 +25,16 @@ public interface LiveCamera {
 
     float fovScale();
 
+    /** Whether the picture is its own by now; until then one still sees what one saw before. */
+    default boolean leads() {
+        return true;
+    }
+
+    /** The one that shows something else than what the player sees, or null. */
+    static LiveCamera now() {
+        return net.minecraft.client.Minecraft.getInstance().gui.screen() instanceof LiveCamera c && c.leads() ? c : null;
+    }
+
     /** How wide it sees from top to bottom, in degrees; no number where the player's own setting counts. */
     default float fov() {
         return Float.NaN;

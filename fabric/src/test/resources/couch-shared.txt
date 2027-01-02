@@ -1,6 +1,6 @@
+# Something that is not in here and changes inside belongs in a static that is not final, in a class of Seats.OWN.
 # What the client keeps once, however many play in one window. Each was looked at: files and pictures, the graphics card, the loudspeakers,
 # numbers that never change, scratch paper that is filled and read within one drawing, and things that tell the players apart themselves.
-# Something that is not in here and changes inside belongs in a static that is not final, in a class of Seats.OWN.
 FrameLog.depth
 FrameLog.draws
 FrameLog.gpuPart
@@ -31,6 +31,9 @@ couch.Seats.ALL
 couch.Seats.SEATS
 film.Cut.MADE
 film.Reel.READ
+film.Soon.ASKED
+film.Soon.DONE
+film.Soon.READ
 film.Title.CANVAS
 film.act.Flesh.AHEAD
 film.act.Gesture.ALL

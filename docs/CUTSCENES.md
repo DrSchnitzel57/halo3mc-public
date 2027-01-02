@@ -157,3 +157,23 @@ Close Minecraft first. From `fabric` with the project JDK, run these individuall
 `opening` starts a fresh campaign in the rig. It samples both parts, waits for the natural handoff and walks forward past the hangar sill. Other IDs stage individual scenes on generated terrain, capture three frames and exercise early close. Screenshots stay under the ignored rig directory. The pilot run captures the overview, the forward head-brow scope (2.2x optic with Halo targeting visor), and the dorsal top-turret optic looking down after swapping weapons. It checks that scope stays active across the switch, then toggles off.
 
 The opening depends on the local converted ship model, its collision hull and native physics. The side deck avoids the open shaft pits. The landing search fits the full bay footprint to nearby surface heights without editing terrain. It cannot guarantee a clear hull on every steep, wooded or ocean seed.
+
+## As heavy as Halo's people, as steady as its camera
+
+Halo 3's own scenes were measured, and ours are made to the same numbers (Jan 1). Of Halo only these were taken, no motion:
+
+| | Halo 3: half of them, one in ten less, one in ten more | Where it is with us |
+|---|---|---|
+| What the camera sees from top to bottom | 23 degrees, 11, 32 | `Lens`: 34 mm is the widest for people; a shot written wider steps back when there is room |
+| How steady it is | nothing but what is written moves it | `hand` is 0 unless a film says otherwise |
+| How long a shot lasts | 3.2 s, 1.3, 7.3 | the films; nobody cuts there and back within two seconds |
+| A stroke of a hand | 0.5 s, 0.3, 1.1, at 0.65 m/s | `Troupe.share`, the seconds in `Gesture` |
+| A head that turns by 45 to 100 degrees | 0.8 s, 0.4, 2.6; the chest goes along by a quarter | `Troupe.look`: every turn has its own haste, the shoulders follow later |
+| A head that stays | never quite still, 2.7 degrees a second | `Troupe.look` |
+| Walking | 1.3 m/s, 0.7, 2.5 | 1.35 unless a film gives a `pace` |
+
+## Without a wait
+
+A mission's scenes name it in `cutscenes.json` (`mission`). When somebody is on it the server says so (`Cutscene.soon`), and `Soon` reads their bodies, motions,
+pictures and voices while he walks. When one is asked for, what he sees goes on, the bars come in over it, it goes dark for a quarter of a second, and out of
+that the scene comes. `dark` is for those one comes to from somewhere else: black before and after. The log says how long each took to begin.

@@ -71,7 +71,7 @@ public abstract class GameRendererFxMixin {
             return;
         }
         Minecraft mc = Minecraft.getInstance();
-        if (mc.gui.screen() instanceof dev.halo3mc.client.story.LiveCamera) {
+        if (dev.halo3mc.client.story.LiveCamera.now() != null) {
             return;
         }
         if (!HaloFPRenderer.render(mc, poseStack, this.handAndScreenSubmitNodeStorage,

@@ -29,12 +29,14 @@ public final class CutsceneSpec {
     /**
      * @param film one of Halo's own cutscenes, which brings its own camera, actors and sounds; or empty
      * @param room the map that one plays in
+     * @param mission whose it is, so that whoever goes on that can have it ready
+     * @param dark  whether he comes to it from somewhere else and leaves for somewhere else, so that it is black before and after
      */
     public record Definition(String id, String title, String scene, double duration, double fadeIn, double fadeOut,
-                             List<Shot> shots, List<Key> motion, String next, List<Integer> talks, String film, String room) {
+                             List<Shot> shots, List<Key> motion, String next, List<Integer> talks, String film, String room, String mission, boolean dark) {
         public Definition(String id, String title, String scene, double duration, double fadeIn, double fadeOut,
                           List<Shot> shots, List<Key> motion, String next, List<Integer> talks) {
-            this(id, title, scene, duration, fadeIn, fadeOut, shots, motion, next, talks, "", "");
+            this(id, title, scene, duration, fadeIn, fadeOut, shots, motion, next, talks, "", "", "", false);
         }
 
         public Definition(String id, String title, String scene, double duration, double fadeIn, double fadeOut,
@@ -134,7 +136,8 @@ public final class CutsceneSpec {
                         o.has("fadeIn") ? o.get("fadeIn").getAsDouble() : 0.5,
                         o.has("fadeOut") ? o.get("fadeOut").getAsDouble() : 0.6,
                         List.copyOf(shots), List.copyOf(motion), o.has("next") ? o.get("next").getAsString() : "", List.copyOf(talks),
-                        o.has("film") ? o.get("film").getAsString() : "", o.has("room") ? o.get("room").getAsString() : ""
+                        o.has("film") ? o.get("film").getAsString() : "", o.has("room") ? o.get("room").getAsString() : "",
+                        o.has("mission") ? o.get("mission").getAsString() : "", o.has("dark") && o.get("dark").getAsBoolean()
                 ));
             }
         } catch (java.io.IOException e) {

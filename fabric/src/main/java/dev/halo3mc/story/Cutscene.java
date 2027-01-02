@@ -86,6 +86,18 @@ public final class Cutscene {
         }
     }
 
+    /** What is likely to be shown before long: whoever gets this reads it while he still walks, and nobody waits for it later. */
+    public record SoonPayload(java.util.List<String> ids) implements CustomPacketPayload {
+        public static final Type<SoonPayload> TYPE = new Type<>(Identifier.fromNamespaceAndPath(Halo3Mod.MOD_ID, "cutscene_soon"));
+        public static final StreamCodec<FriendlyByteBuf, SoonPayload> CODEC = StreamCodec.of((b, p) -> b.writeUtf(String.join(" ", p.ids), 2048),
+                b -> new SoonPayload(java.util.List.of(b.readUtf(2048).split(" "))));
+
+        @Override
+        public Type<SoonPayload> type() {
+            return TYPE;
+        }
+    }
+
     /** Ticks after which it begins without whoever still loads the place; a little more than a client takes to give up. */
     private static final int WAITS = 200;
 
@@ -116,6 +128,7 @@ public final class Cutscene {
     public static void init() {
         PayloadTypeRegistry.clientboundPlay().register(StartPayload.TYPE, StartPayload.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(StandsPayload.TYPE, StandsPayload.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(SoonPayload.TYPE, SoonPayload.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(SayPayload.TYPE, SayPayload.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(SayPayload.TYPE, (payload, ctx) -> ctx.server().execute(() -> hears(ctx.player(), payload)));
         ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) ->
@@ -125,6 +138,13 @@ public final class Cutscene {
             WATCHING.clear();
             RUNNING.clear();
         });
+    }
+
+    /** Tells somebody which ones may come. */
+    static void soon(ServerPlayer p, java.util.List<String> ids) {
+        if (!ids.isEmpty() && ServerPlayNetworking.canSend(p, SoonPayload.TYPE)) {
+            ServerPlayNetworking.send(p, new SoonPayload(ids));
+        }
     }
 
     /** Whether anybody at all watches one. */

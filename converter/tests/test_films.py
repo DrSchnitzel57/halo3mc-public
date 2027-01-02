@@ -31,3 +31,14 @@ def test_every_film_that_is_named_is_there():
     for scene in json.loads((HERE / "cutscenes.json").read_text(encoding="utf-8"))["cutscenes"]:
         name = scene.get("film", "").split(":")[0]
         assert not name or name in films.FILMS or (HERE / "films" / f"{name}.film").exists()
+
+
+def test_whoever_is_on_a_mission_has_its_scenes_ready():
+    """What a chapter plays says whose it is, or nobody would read it ahead and everybody would wait for it."""
+    story = HERE.parents[1] / "java/dev/halo3mc/story"
+    known = {c["id"]: c.get("mission", "") for c in json.loads((HERE / "cutscenes.json").read_text(encoding="utf-8"))["cutscenes"]}
+    for file in story.glob("*.java"):
+        text = file.read_text(encoding="utf-8")
+        mission = re.search(r'String ID = "(\w+)"', text)
+        for film in re.findall(r'plays\("(\w+)"', text) if mission else []:
+            assert known[film] == mission[1], film

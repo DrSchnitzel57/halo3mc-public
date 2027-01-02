@@ -13,7 +13,7 @@ import org.joml.Vector3f;
 
 /** Our own scenes, {@code halo3mc/films/<name>.film}. What may be written in them is in docs/CUTSCENES.md, and {@link Screenplay} reads it. */
 final class Cut {
-    private static final Map<String, Reel> MADE = new java.util.HashMap<>();
+    private static final Map<String, Reel> MADE = new java.util.concurrent.ConcurrentHashMap<>();
     /** Where they are read anew whenever one begins, while somebody works on them. */
     private static final String BENCH = System.getProperty("halo3mc.films", "");
 

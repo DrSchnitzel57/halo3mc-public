@@ -43,6 +43,12 @@ public final class CutsceneScreen extends Screen implements LiveCamera {
     private double totalDuration;
     private double startedAt;
     private int warming;
+    /** When it was asked for, since when the picture goes dark for it, and how long that takes: what one sees goes on until then. */
+    private final double opened = Seats.clock();
+    private double dims = Double.NaN;
+    private static final double DIM = 0.24, BARS = 0.35, TOO_LONG = 1.4;
+    /** Whether anything of it has been seen yet. */
+    private boolean first = true;
     private int readyTicks;
     private boolean propReady;
     private Entity focus;
@@ -93,9 +99,13 @@ public final class CutsceneScreen extends Screen implements LiveCamera {
         focus = null;
         lastTarget = null;
         reach = 1.0;
+        if (!part.next().isEmpty()) {
+            dev.halo3mc.client.film.Soon.expects(List.of(part.next()));
+        }
     }
 
     public static void register() {
+        ClientPlayNetworking.registerGlobalReceiver(Cutscene.SoonPayload.TYPE, (payload, ctx) -> dev.halo3mc.client.film.Soon.expects(payload.ids()));
         ClientPlayNetworking.registerGlobalReceiver(Cutscene.StartPayload.TYPE, (payload, ctx) -> open(payload));
         ClientPlayNetworking.registerGlobalReceiver(Cutscene.StandsPayload.TYPE, (payload, ctx) -> {
             if (ctx.client().gui.screen() instanceof CutsceneScreen screen && screen.session.session().equals(payload.session())) {
@@ -136,6 +146,11 @@ public final class CutsceneScreen extends Screen implements LiveCamera {
     /** For whoever wants to know how it stands. */
     public boolean begun() {
         return !Double.isNaN(startedAt);
+    }
+
+    @Override
+    public boolean leads() {
+        return begun() || !first;
     }
 
     public boolean voted() {
@@ -330,7 +345,7 @@ public final class CutsceneScreen extends Screen implements LiveCamera {
         }
         if (Double.isNaN(startedAt)) {
             readyTicks = ready() ? readyTicks + 1 : 0;
-            if (++warming < (film == null ? 160 : 500) && readyTicks < 8) return;
+            if (++warming < (film == null ? 160 : 500) && readyTicks < (film == null ? 8 : 1)) return;
             if (!saidReady) {
                 saidReady = true;
                 if (readyTicks < 8) dev.halo3mc.Halo3Mod.LOGGER.warn("Cutscene {} timed out waiting for stage", def.id());
@@ -338,6 +353,15 @@ public final class CutsceneScreen extends Screen implements LiveCamera {
             }
             // The server says when everybody is; but nobody waits for ever.
             if (!going && warming < (film == null ? 280 : 620)) return;
+            // What he sees goes dark, and out of that it comes.
+            if (first && !def.dark()) {
+                dims = Double.isNaN(dims) ? Seats.clock() : dims;
+                if (Seats.clock() - dims < DIM) return;
+            }
+            if (first) {
+                dev.halo3mc.Halo3Mod.LOGGER.info("Cutscene {} began {} ms after it was asked for", def.id(), Math.round((Seats.clock() - opened) * 1000.0));
+            }
+            first = false;
             lastShot = null;
             startedAt = Seats.clock();
             if (!shows) {
@@ -360,7 +384,7 @@ public final class CutsceneScreen extends Screen implements LiveCamera {
     public void removed() {
         if (film != null && film == dev.halo3mc.client.film.Film.now()) {
             dev.halo3mc.client.film.Film.stop();
-            FallView.blacken(60);
+            FallView.blacken(def.dark() || !def.room().isEmpty() || !film.stays() ? 60 : 8);
         }
         if (!gone) {
             gone = true;
@@ -376,15 +400,23 @@ public final class CutsceneScreen extends Screen implements LiveCamera {
     @Override
     public void extractRenderState(GuiGraphicsExtractor gui) {
         double time = elapsed();
-        double edgeFade = Math.clamp(Math.min(time / Math.max(0.1, def.fadeIn()),
-                (totalDuration - time) / Math.max(0.1, def.fadeOut())), 0.0, 1.0);
+        if (film != null && !begun()) {
+            film.ready(); // reads on, with every picture
+        }
+        // The bars come in over what he sees, stay from one part to the next, and go with the last of it.
+        double edgeFade = first ? Math.clamp((Seats.clock() - opened) / BARS, 0.0, 1.0)
+                : film != null || !def.next().isEmpty() ? 1.0 : Math.clamp((totalDuration - time) / Math.max(0.1, def.fadeOut()), 0.0, 1.0);
+        edgeFade = edgeFade * edgeFade * (3.0 - 2.0 * edgeFade);
         int topBar = (int) Math.round(height * 0.135 * edgeFade);
         int botBar = (int) Math.round(height * 0.165 * edgeFade);
         gui.fill(0, 0, width, topBar, 0xFF000000);
         gui.fill(0, height - botBar, width, height, 0xFF000000);
 
         // Clean black fade at very opening and closing moments.
-        if (film != null) {
+        if (first) {
+            double dark = def.dark() || !def.room().isEmpty() ? 1.0 : !Double.isNaN(dims) ? (Seats.clock() - dims) / DIM : (Seats.clock() - opened - TOO_LONG) / 0.5;
+            gui.fill(0, 0, width, height, (int) Math.round(Math.clamp(dark, 0.0, 1.0) * 255.0) << 24);
+        } else if (film != null) {
             dev.halo3mc.client.film.Title words = begun() ? film.title() : null;
             if (words == null || !dev.halo3mc.client.film.Title.drawn()) {
                 gui.fill(0, 0, width, height, Math.round((begun() ? film.black() : 1.0f) * 255.0f) << 24);

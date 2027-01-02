@@ -232,9 +232,14 @@ public final class Film {
 
     /** Whether somebody is not to be seen because one of our scenes plays where he stands. */
     public static boolean hides(net.minecraft.world.entity.Entity who) {
-        return on != null && on.outside && on.ready && (who instanceof net.minecraft.world.entity.player.Player || who instanceof dev.halo3mc.entity.HaloMobEntity
+        return on != null && on.outside && on.ready && on.shot >= 0 && (who instanceof net.minecraft.world.entity.player.Player || who instanceof dev.halo3mc.entity.HaloMobEntity
                 || who instanceof dev.halo3mc.entity.HaloCorpse || who instanceof net.minecraft.world.entity.item.ItemEntity)
                 && who.position().distanceToSqr(on.here) < 90.0 * 90.0;
+    }
+
+    /** Whether it belongs where it plays, and one goes on there afterwards. */
+    public boolean stays() {
+        return outside;
     }
 
     public static Film now() {
@@ -298,9 +303,10 @@ public final class Film {
         return ready;
     }
 
-    /** Reads what a scene needs, somebody new in every picture. */
+    /** Reads what a scene needs, as much of it in every picture as goes unnoticed. */
     private boolean there(Reel.Scene s) {
         boolean all = true;
+        long from = System.nanoTime();
         if (s.shots().stream().anyMatch(x -> x.out() != null)) {
             all = dev.halo3mc.client.sky.HaloSky.uploaded();
         }
@@ -312,7 +318,7 @@ public final class Film {
         for (Reel.Actor a : s.actors()) {
             boolean known = !asked.add(s.name() + "/" + a.name());
             Player who = player(s, a);
-            if (!known) {
+            if (!known && System.nanoTime() - from > 3_000_000L) {
                 return false;
             }
             all &= who == null || who.body.parts.stream().allMatch(part -> part.look().ready());
