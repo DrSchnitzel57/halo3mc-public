@@ -89,7 +89,7 @@ final class ScarabMind {
         ScarabStance s = scarab.stance;
         shot++;
         Vec3 eye = scarab.marker("primary_trigger");
-        boolean bears = turn(eye, at, shot >= CHARGE_TICKS ? 1.6f : 3.0f);
+        boolean bears = turn(eye, at, shot >= CHARGE_TICKS ? 1.6f : 3.0f, true);
         if (shot < 0) {
             s.beam = Math.max(0.0f, s.beam - 0.25f);
             shot = shot == -1 && !(trigger && bears) ? -2 : shot;
@@ -113,6 +113,11 @@ final class ScarabMind {
 
     /** Turns the head towards something. @return whether it can point there at all */
     private boolean turn(Vec3 eye, Vec3 aim, float fast) {
+        return turn(eye, aim, fast, false);
+    }
+
+    /** @param near whether it goes as far that way as it can when it cannot point there: whoever pulls the trigger wants it to fire */
+    private boolean turn(Vec3 eye, Vec3 aim, float fast, boolean near) {
         ScarabStance s = scarab.stance;
         float wantYaw = 0.0f, wantPitch = 0.0f;
         boolean bears = false;
@@ -120,6 +125,10 @@ final class ScarabMind {
             Vec3 to = aim.subtract(eye);
             wantYaw = Mth.wrapDegrees((float) Math.toDegrees(Math.atan2(-to.x, to.z)) - s.yaw);
             wantPitch = (float) Math.toDegrees(Math.atan2(to.y, Math.hypot(to.x, to.z)));
+            if (near) {
+                wantYaw = Math.clamp(wantYaw, -HEAD_TURN + 1.0f, HEAD_TURN - 1.0f);
+                wantPitch = Math.clamp(wantPitch, HEAD_DOWN + 1.0f, HEAD_UP - 1.0f);
+            }
             bears = Math.abs(wantYaw) < HEAD_TURN && wantPitch < HEAD_UP && wantPitch > HEAD_DOWN;
         }
         s.headYaw += Math.clamp((bears ? wantYaw : 0.0f) - s.headYaw, -fast, fast);

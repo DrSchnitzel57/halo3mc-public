@@ -121,9 +121,14 @@ vec3 mirrored(vec3 r, float rough) {
         float even = clamp(rough * 1.6, 0.0, 1.0);
         vec3 around = pow(textureLod(Round, folded(r), even * 5.0).rgb, vec3(2.2));
         // As bright as the hour is for the eye: what matters is how it compares with the rest of what is around.
-        vec3 all = pow(textureLod(Round, vec2(0.5), 5.0).rgb, vec3(2.2)) + pow(textureLod(Round, vec2(0.02), 5.0).rgb, vec3(2.2));
-        float mean = max(dot(all, vec3(0.2126, 0.7152, 0.0722)) * 0.5, 0.004);
-        return around / mean * 0.62 + SunColour.rgb * SunDirection.w * pow(max(dot(r, SunDirection.xyz), 0.0), mix(220.0, 6.0, even)) * mix(2.4, 0.25, even);
+        vec3 all = pow(textureLod(Round, vec2(0.5), 5.0).rgb, vec3(2.2)) + pow(textureLod(Round, vec2(0.02), 5.0).rgb, vec3(2.2))
+                + pow(textureLod(Round, vec2(0.95, 0.5), 5.0).rgb, vec3(2.2)) + pow(textureLod(Round, vec2(0.05, 0.5), 5.0).rgb, vec3(2.2))
+                + pow(textureLod(Round, vec2(0.5, 0.95), 5.0).rgb, vec3(2.2)) + pow(textureLod(Round, vec2(0.5, 0.05), 5.0).rgb, vec3(2.2));
+        float mean = max(dot(all, vec3(0.2126, 0.7152, 0.0722)) / 6.0, 0.004);
+        around *= 0.62 / mean;
+        // A bright sky over dark grass must not burn out: a visor stays golden.
+        around /= 1.0 + 0.5 * max(around.r, max(around.g, around.b));
+        return around * 1.3 + SunColour.rgb * SunDirection.w * pow(max(dot(r, SunDirection.xyz), 0.0), mix(220.0, 6.0, even)) * mix(2.4, 0.25, even);
     }
 #endif
     float soft = mix(0.06, 1.0, clamp(rough, 0.0, 1.0));

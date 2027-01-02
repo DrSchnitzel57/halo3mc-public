@@ -143,7 +143,7 @@ public final class Round {
 
     /** Whether there is one of just now. */
     public static boolean ready() {
-        return of != null && of == Minecraft.getInstance().level && System.nanoTime() - painted < 1_000_000_000L && painted != Long.MIN_VALUE;
+        return of != null && of == Minecraft.getInstance().level && System.nanoTime() - painted < 6_000_000_000L && painted != Long.MIN_VALUE;
     }
 
     /** For whoever draws something that shines, while it is {@link #ready}. */
